@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Piedmont Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Piedmont Atlas (Nov 2026), from the Jura page. Same look as the Bordeaux, Burgundy and Chablis atlases: sectors, appellations,
+   and Piedmont's producers by the crus they bottle (no land registry in Italy). */
+:root{
+  --surface:#F1F3EE; --panel:#FBFCFA; --panel-2:#E9ECE5;
+  --ink:#1A1E1A; --ink-2:#4C534C; --ink-3:#7E867E;
+  --line:#DCE0D6; --line-2:#C8CEC1;
+  --accent:#7A2231; --accent-ink:#7A2231; --accent-wash:rgba(122,34,49,.08);
+  --plain:#ECEFE6;
+  --k-water:#6FA8D6; --k-road:#FFFFFF; --k-roadc:#C2BDB3; --k-rail:#2E6F7C; --k-edge:rgba(36,40,36,.55);
+  --o-vine:#E6E1CF; --o-built:#DCD9D2; --o-wood:#D7E5CC;
+  --aoc:rgba(122,34,49,.07); --aoc-line:rgba(122,34,49,.55); --oth:#B9BDB2; --unk:#8E8F86;
+  --g-w:#D9B23A; --g-w-bg:#FBF3D9; --g-w-line:#E8D38E; --g-r:#8E1F3B; --g-r-bg:#F6E1E6; --g-r-line:#DDA9B6; --g-p:#E8806E; --g-p-bg:#FCE7E2; --g-p-line:#F0B4A6; --vine:#B9C98F;
+  --focus:#2F6F5E;
+  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-data:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  /* soil: Lias marls grey-blue, Keuper red, Jurassic marls ochre, limestone pale, slope deposits brown */
+  --s0:#7C8DA6; --s1:#9BA86A; --s2:#B5574A; --s3:#C9A35E; --s4:#CFC7A6; --s5:#A08A74; --s6:#E2C77E; --s7:#6FA3A0; --s8:#E8DC9C;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --surface:#121512; --panel:#1A1E19; --panel-2:#232822;
+    --ink:#E9ECE5; --ink-2:#A9B1A7; --ink-3:#79817A;
+    --line:#2A302A; --line-2:#3A413A;
+    --accent:#D4788A; --accent-ink:#E39CAA; --accent-wash:rgba(212,120,138,.12);
+    --plain:#171B16;
+    --k-water:#3D6E96; --k-road:#4B4A43; --k-roadc:#0C0E0B; --k-rail:#5FA3B0; --k-edge:rgba(233,236,229,.42);
+    --o-vine:#262821; --o-built:#2A2D2B; --o-wood:#1C271B;
+    --aoc:rgba(212,120,138,.08); --aoc-line:rgba(228,150,166,.6); --oth:#4A4E47; --unk:#8A8C82;
+    --g-w:#E3C25A; --g-w-bg:#2E2A1A; --g-w-line:#5A4E25; --g-r:#E0708C; --g-r-bg:#34202A; --g-r-line:#6A3546; --g-p:#F29A84; --g-p-bg:#3A2420; --g-p-line:#7A4436; --vine:#3E4A2C;
+    --focus:#6FC0A8;
+    --s0:#8EA2C0; --s1:#A9B87A; --s2:#D27566; --s3:#D9B672; --s4:#B8B194; --s5:#9C8A78; --s6:#D8C07C; --s7:#6FB2AE; --s8:#D8CC8C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --surface:#121512; --panel:#1A1E19; --panel-2:#232822;
+  --ink:#E9ECE5; --ink-2:#A9B1A7; --ink-3:#79817A;
+  --line:#2A302A; --line-2:#3A413A;
+  --accent:#D4788A; --accent-ink:#E39CAA; --accent-wash:rgba(212,120,138,.12);
+  --plain:#171B16;
+  --k-water:#3D6E96; --k-road:#4B4A43; --k-roadc:#0C0E0B; --k-rail:#5FA3B0; --k-edge:rgba(233,236,229,.42);
+  --o-vine:#262821; --o-built:#2A2D2B; --o-wood:#1C271B;
+  --aoc:rgba(212,120,138,.08); --aoc-line:rgba(228,150,166,.6); --oth:#4A4E47; --unk:#8A8C82;
+  --g-w:#E3C25A; --g-w-bg:#2E2A1A; --g-w-line:#5A4E25; --g-r:#E0708C; --g-r-bg:#34202A; --g-r-line:#6A3546; --g-p:#F29A84; --g-p-bg:#3A2420; --g-p-line:#7A4436; --vine:#3E4A2C;
+  --focus:#6FC0A8;
+  --s0:#8EA2C0; --s1:#A9B87A; --s2:#D27566; --s3:#D9B672; --s4:#B8B194; --s5:#9C8A78; --s6:#D8C07C; --s7:#6FB2AE; --s8:#D8CC8C;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{overflow-anchor:none}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;text-wrap:balance;margin:0}
+a{color:var(--accent-ink)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mast{padding-block:30px 20px;border-bottom:1px solid var(--line)}
+.mast h1{font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.015em}
+.mast .sub{color:var(--ink-2);max-width:70ch;margin:10px 0 0;font-size:15px}
+.mast .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:10px}
+.controls{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.controls-in{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-block:11px}
+.search{flex:1 1 230px;min-width:0;position:relative;display:flex;align-items:center}
+.search input{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:7px;padding:8px 30px 8px 11px}
+.search input::placeholder{color:var(--ink-3)}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.search .clr{position:absolute;right:5px;border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:17px;line-height:1;padding:4px 6px;border-radius:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips .lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-right:2px}
+.chip{font:inherit;font-size:13px;cursor:pointer;color:var(--ink-2);background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:4px 11px;transition:background .13s,color .13s,border-color .13s}
+.chip:hover{border-color:var(--ink-3)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+@media (max-width:620px){
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;padding-bottom:1px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+}
+.results{padding:10px 0 12px;border-top:1px solid var(--line)}
+.results .rh{font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
+.results .rl{display:flex;flex-wrap:wrap;gap:6px}
+.results button{display:inline-flex;flex-direction:column;align-items:flex-start;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--accent-ink);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.results button small{font-size:10.5px;color:var(--ink-3)}
+.results button:hover,.results button:focus-visible{border-color:var(--accent);background:var(--accent-wash)}
+.results .none{font-size:13px;color:var(--ink-3)}
+main{padding-block:22px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+@media (max-width:620px){.panel{padding:14px}}
+.panel-hd{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.panel-hd h2{font-size:20px;letter-spacing:-.01em}
+.panel-note{color:var(--ink-2);font-size:13.5px;margin:6px 0 14px;max-width:76ch}
+.btn{font:inherit;font-size:13px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line-2);border-radius:7px;padding:5px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink-3);color:var(--ink)}
+.approw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.approw .chip{font-size:12.5px;padding:3px 10px}
+.approw .chip .ha{font-family:var(--font-data);font-size:10.5px;color:var(--ink-3);margin-left:5px}
+.approw .chip[aria-pressed="true"] .ha{color:inherit;opacity:.8}
+.maprow{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+@media (min-width:861px){.maprow{grid-template-columns:minmax(0,1fr) 330px}}
+.mapbox{position:relative;background:var(--plain);border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none}
+#svgMap{display:block;width:100%;height:72vh;max-height:820px;min-height:420px;cursor:grab;user-select:none;-webkit-user-select:none}
+#svgMap.drag{cursor:grabbing}
+@media (max-width:860px){#svgMap{height:62vh;min-height:360px}}
+.mapbox .osmcv{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform;z-index:0}
+.mapbox.osmc #svgMap{position:relative;z-index:1}
+#svgMap .sky{fill:var(--plain);fill-opacity:0}
+.mapbox .approx{position:absolute;left:8px;bottom:6px;right:8px;z-index:2;font-size:10.5px;color:var(--ink-3);pointer-events:auto;text-shadow:0 0 3px var(--plain),0 0 3px var(--plain)}
+.mapbox .approx a{color:var(--ink-3)}
+.zoombtns{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:4px}
+.zoombtns button{width:30px;height:30px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel);color:var(--ink);font:600 16px var(--font-body);cursor:pointer}
+/* map layers */
+/* v19: the overview shows one area per region; a region shows its appellations; plots appear inside an appellation (or when zoomed right in) */
+.rga{fill:color-mix(in srgb,var(--accent) 13%,transparent);stroke:var(--accent);stroke-opacity:.55;stroke-width:1.3;vector-effect:non-scaling-stroke;cursor:pointer}
+.rga:hover{fill:color-mix(in srgb,var(--accent) 24%,transparent)}
+#svgMap:not(.lvl-home) .labs .lr{display:none}
+/* v20: inside a region, the other regions are greyed out (still clickable) */
+#svgMap:not(.lvl-home) .rga.cur{display:none}
+#svgMap:not(.lvl-home) .rga:not(.cur){fill:color-mix(in srgb,var(--ink-3) 30%,transparent);stroke:var(--ink-3);stroke-opacity:.4}
+#svgMap:not(.lvl-home) .rga:not(.cur):hover{fill:color-mix(in srgb,var(--ink-3) 42%,transparent)}
+#svgMap:not(.lvl-home) .aoc.dim{fill:color-mix(in srgb,var(--ink-3) 30%,transparent);stroke:var(--ink-3);stroke-opacity:.35}
+#svgMap.lvl-home #gAoc{display:none}
+#svgMap:not(.lvl-app):not(.zoomed) #gPlots{display:none}
+#svgMap.lvl-reg .aoc:not(.dim){fill:color-mix(in srgb,var(--accent) 10%,transparent)}
+#svgMap.lvl-reg .aoc:not(.dim):hover{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+.labs .lr{font-family:var(--font-display);font-weight:600;fill:var(--accent-ink);font-size:calc(var(--mz,1)*16px);stroke-width:calc(var(--mz,1)*4px);letter-spacing:.02em}
+.maptip{position:absolute;z-index:5;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line-2);border-radius:7px;padding:5px 9px;font-size:12.5px;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.15);max-width:260px}
+.maptip b{display:block;font-weight:600}
+.maptip small{display:block;color:var(--ink-3);font-size:11px}
+/* v23: producer drawer opened from the list (as Burgundy's climat drawer) */
+.scrim{position:fixed;inset:0;background:rgba(10,12,10,.45);z-index:50;opacity:0;pointer-events:none;transition:opacity .18s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;z-index:51;top:0;right:0;bottom:0;width:min(410px,93vw);background:var(--panel);border-left:1px solid var(--line-2);transform:translateX(103%);transition:transform .22s ease;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.drawer.open{transform:none}
+.dw-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dw-x{border:0;background:none;color:var(--ink-2);font-size:24px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:6px}
+.dw-x:hover{background:var(--panel-2)}
+.drawer .dw-body{flex:1;overflow:auto;border:0;border-radius:0;max-height:none}
+@media (max-width:600px){.drawer{top:auto;left:0;right:0;width:auto;max-height:86vh;border-left:0;border-top:1px solid var(--line-2);border-radius:15px 15px 0 0;transform:translateY(103%);padding-left:env(safe-area-inset-left,0px)}}
+.tier{display:inline-block;padding:0 7px;border-radius:999px;font-size:11.5px;line-height:20px;border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap}
+.tier.t-cult,.tier.t-ref{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.tier.t-top{border-color:var(--accent);color:var(--accent-ink)}
+.links a{color:var(--accent-ink)}
+.wl{display:inline-flex;gap:4px;vertical-align:2px;margin-left:4px}
+.wl a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.04em;line-height:1;padding:3px 5px;border:1px solid var(--line-2);border-radius:4px;color:var(--ink-2);text-decoration:none;background:var(--panel)}
+.wl a:hover,.wl a:focus-visible{color:var(--accent-ink);border-color:var(--accent-ink)}
+.sch{margin-top:12px}
+.scores{list-style:none;margin:6px 0 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px}
+.scores li{border:1px solid var(--line);border-radius:6px;padding:3px 4px 4px;text-align:center;background:var(--panel)}
+.scores .sy{display:block;font-size:10.5px;color:var(--ink-2);line-height:1.2}
+.scores b{font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}
+.scores .rg b{font-size:12px;font-weight:600}
+.scores .rg{border-style:dashed}
+.scores .s5{background:var(--accent);border-color:var(--accent)} .scores .s5 b,.scores .s5 .sy{color:var(--panel)}
+.scores .s4{border-color:var(--accent)} .scores .s4 b{color:var(--accent-ink)}
+.scores .s1 b{color:var(--ink-2)}
+.wsopt{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);margin:6px 0 2px;cursor:pointer}
+.wsopt input{margin:0;accent-color:var(--accent)}
+.wsnote{font-size:11.5px;color:var(--ink-3,var(--ink-2));margin:2px 0 8px}
+.conf.c-s{background:var(--panel-2);color:var(--ink-2)}
+.aoc{fill:var(--aoc);stroke:var(--aoc-line);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer}
+.aoc:hover{fill:color-mix(in srgb,var(--accent) 12%,transparent)}
+.aoc.on{fill:none;stroke-width:2}
+.aoc.dim{fill:none;stroke-opacity:.35}
+.unk{fill:url(#hatch);stroke:none;pointer-events:none}
+.oth.off,.chp.off{pointer-events:none}
+#svgMap.lvl-app .oth.off{opacity:.35}
+.oth{fill:var(--oth);stroke:none;opacity:.85}
+.oth:hover{opacity:1}
+.chp{stroke:rgba(0,0,0,.35);stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
+:root[data-theme="dark"] .chp{stroke:rgba(0,0,0,.6)}
+.chp:hover{stroke:var(--ink);stroke-width:1.4}
+.chp.dim{opacity:.22}
+.chp.sel{stroke:rgba(0,0,0,.55);stroke-width:.6}
+.geo{stroke:none;opacity:.55;pointer-events:none}
+.labs text{font-family:var(--font-body);paint-order:stroke;stroke:var(--plain);stroke-linejoin:round;fill:var(--ink);pointer-events:none}
+.labs .la{font-family:var(--font-display);font-weight:600;fill:var(--accent-ink);letter-spacing:.02em;font-size:calc(var(--mz,1)*13px);stroke-width:calc(var(--mz,1)*3.4px)}
+.labs .lc{display:none;font-size:calc(var(--mz,1)*10.5px);stroke-width:calc(var(--mz,1)*2.8px);font-weight:500}
+.labs .lc.k1{display:inline}
+#svgMap.midz .labs .lc{display:inline}
+#svgMap.zoomed .labs .la{opacity:.5}
+.labs .lc.sel{display:inline;font-weight:700}
+/* side pane */
+.mapinfo{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel);font-size:13.5px;max-height:820px;overflow:auto}
+@media (max-width:860px){.mapinfo{max-height:none}}
+.mapinfo h3{font-size:20px;letter-spacing:-.01em;margin:0 0 2px}
+.mapinfo .sub{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.mapinfo h5{font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 6px}
+.mapinfo p{margin:6px 0}
+.mapinfo .note{font-size:12.5px;color:var(--ink-2)}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--accent-wash);color:var(--accent-ink);margin-right:5px}
+.conf{display:inline-block;padding:0 6px;border-radius:4px;font:500 10.5px/18px var(--font-data);border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap}
+.conf.c-n{background:var(--accent-wash);border-color:transparent;color:var(--accent-ink)}
+.conf.c-o{border-style:solid}
+.conf.c-x{border-style:dashed;color:var(--ink-3)}
+.key{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.key li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 4px;border-radius:5px}
+.key li[data-ch]{cursor:pointer}
+.key li[data-ch]:hover,.key li.on{background:var(--panel-2)}
+.key .sw{width:12px;height:12px;border-radius:2px}
+.key .sw.hat{background:repeating-linear-gradient(45deg,var(--unk) 0 1.5px,transparent 1.5px 4px);outline:1px solid var(--line-2)}
+.key .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.key .nm small{color:var(--ink-3);margin-left:4px}
+.key .ha{font:500 11.5px var(--font-data);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sbar{display:flex;height:12px;border-radius:3px;overflow:hidden;margin:6px 0 8px;background:var(--panel-2)}
+.sbar span{display:block;height:100%}
+.gtype{padding:8px 10px;border-radius:8px;background:var(--panel-2);margin:6px 0}
+.gtype b{display:block;font-size:13.5px}
+.gtype small{display:block;color:var(--ink-3);font-size:11.5px;line-height:1.45;margin-top:3px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;margin:4px 0}
+.facts dt{color:var(--ink-3)}
+.facts dd{margin:0;font-variant-numeric:tabular-nums}
+.tlink{border:0;background:none;padding:0;color:var(--accent-ink);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.mapleg{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:10px 0 0;font-size:12.5px;color:var(--ink-2)}
+.mapleg li{display:flex;align-items:center;gap:6px}
+.swatch{width:11px;height:11px;border-radius:2px;flex:none;display:inline-block}
+/* terrain profile (as the Burgundy atlas draws it) */
+.tprof{margin:8px 0 0}
+.tprof svg{display:block;width:100%;height:auto}
+.tprof .tp-a{fill:var(--accent-wash)}
+.tprof .tp-l{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.tprof .tp-box{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:stretch;min-height:14px}
+.tprof .tp-box svg{align-self:center;min-width:0}
+.tprof .tp-ax{position:relative;min-width:3.4em;font:10.5px/1 var(--font-data);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.tprof .tp-y{position:absolute;right:0;transform:translateY(-50%);white-space:nowrap}
+.tprof .tp-g{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.tprof .tp-lab{display:flex;justify-content:space-between;gap:8px;font:11px/1.3 var(--font-data);color:var(--ink-3);margin-top:3px;padding-left:calc(3.4em + 6px)}
+.tprof figcaption{font-size:11.5px;color:var(--ink-3);margin-top:2px;line-height:1.4}
+/* vintages */
+.vc{flex:none;display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 2px;border:1px solid transparent;border-radius:5px;font:500 11px var(--font-data);font-variant-numeric:tabular-nums;cursor:pointer;color:var(--ink);background:none}
+.vc.vb5{background:var(--accent);color:var(--panel)}
+.vc.vb4{background:color-mix(in srgb,var(--accent) 62%,var(--panel));color:var(--panel)}
+.vc.vb3{background:color-mix(in srgb,var(--accent) 30%,var(--panel))}
+.vc.vb2{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.vc.vb1{background:var(--panel-2);color:var(--ink-2)}
+.vc.vb0{background:transparent;border:1px dashed var(--line-2);color:var(--ink-3)}
+.vc:hover,.vc:focus-visible,.vc.on{outline:2px solid var(--ink);outline-offset:1px}
+.vc.sm{min-width:0;width:100%;height:20px;font-size:9.5px;border-radius:3px;padding:0}
+.vmc{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+.vml{font-size:11.5px;color:var(--ink-2);margin-top:4px}
+.vgrid{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.vtab{display:grid;grid-template-columns:170px repeat(var(--vn),38px);gap:4px 3px;width:max-content}
+.vtab .vc{width:38px;min-width:0;height:28px}
+.vrl{position:sticky;left:0;z-index:2;display:flex;align-items:center;padding:2px 10px 2px 0;font-size:12.5px;line-height:1.25;color:var(--ink-2);background:var(--panel);box-shadow:6px 0 6px -4px var(--panel)}
+.vy{text-align:center;font:10px var(--font-data);color:var(--ink-3);align-self:end}
+.vlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2);margin:0 0 12px}
+.vlegend .vc{min-width:14px;width:14px;height:14px;padding:0;cursor:default;vertical-align:-2px;margin-right:5px}
+.vdet{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.vdet h3{margin:0 0 6px;font-size:20px}
+.vds{display:grid;gap:4px;margin-bottom:6px}
+.vds div{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}
+.vds div span{min-width:190px;color:var(--ink-2)}
+.vdet p{margin:6px 0 0;font-size:13.5px;line-height:1.5;max-width:70ch}
+@media (max-width:560px){.vtab{grid-template-columns:110px repeat(var(--vn),38px)}.vrl{font-size:11.5px}}
+/* producer list */
+.clist{display:grid;gap:18px}
+.cgrp h3{font-size:17px;margin:0 0 2px}
+.cgrp .gsub{font-size:12px;color:var(--ink-3);margin-bottom:6px}
+.crow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 64px minmax(80px,1fr);gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:6px 4px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.crow:hover{background:var(--panel-2)}
+.crow .cn{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .cc{font-size:12px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .ch{font:500 12px var(--font-data);text-align:right;color:var(--ink-2)}
+.crow .sbar{margin:0}
+@media (max-width:620px){.crow{grid-template-columns:minmax(0,1fr) 60px}.crow .cc,.crow .sbar{display:none}}
+.srcs{font-size:13px;color:var(--ink-2);max-width:80ch}
+.srcs li{margin:4px 0}
+/* Jura: critics' reviews as a list (wine, vintage, score) */
+.wsc{list-style:none;margin:6px 0 4px;padding:0;font-size:12.5px}
+.wsc li{display:grid;grid-template-columns:40px minmax(0,1fr) 34px;gap:6px;align-items:baseline;padding:3px 0;border-top:1px solid var(--line)}
+.wsc li:first-child{border-top:0}
+.wsc .sy{font-family:var(--font-data);font-size:11px;color:var(--ink-3)}
+.wsc .wn{color:var(--ink-2)}
+.wsc b{text-align:right;font-variant-numeric:tabular-nums}
+.wsc b.s5,.wsc b.s4,.wsc b.s3{color:var(--accent-ink)}
+.crit{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 22px}
+.crg{border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:var(--panel)}
+.crg .crn{font-family:var(--font-display);font-weight:600;font-size:15px;padding:0;text-align:left}
+.crg .crs{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:2px}
+
+/* Piedmont: vineyards (OpenStreetMap) and winery markers */
+.vine{fill:var(--vine);stroke:none;opacity:.8}
+.vine.off{pointer-events:none;opacity:.35}
+.vine.selv{opacity:1}
+#svgMap.lvl-reg #gPlots{display:inline!important}
+.wm{stroke:var(--plain);stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:pointer}
+.wm:hover{stroke:var(--ink);stroke-width:2}
+.wm.sel{stroke:var(--ink);stroke-width:2.2}
+.wm.dim{opacity:.3}
+.wm.off{pointer-events:none;opacity:.15}
+/* labels keep one on-screen size (--lk, from the Rhône page) and overlapping ones hide */
+.labs .lr{font-size:calc(var(--mz,1)*var(--lk,1)*13px)!important;stroke-width:calc(var(--mz,1)*var(--lk,1)*3.4px)!important}
+.labs .la{font-size:calc(var(--mz,1)*var(--lk,1)*10.5px)!important;stroke-width:calc(var(--mz,1)*var(--lk,1)*2.8px)!important}
+.labs .lc{font-size:calc(var(--mz,1)*var(--lk,1)*8.6px)!important;stroke-width:calc(var(--mz,1)*var(--lk,1)*2.4px)!important}
+.labs text.hid{visibility:hidden}
+/* wines and grapes (as the Rhône page) */
+.gd{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.gd.w{background:var(--g-w)}.gd.r{background:var(--g-r)}.gd.p{background:var(--g-p)}
+.stl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.stb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:999px;padding:2px 10px 2px 7px;font-size:12.5px;font-weight:600}
+.stb.sr{background:var(--g-r-bg);border-color:var(--g-r-line)} .stb.sw{background:var(--g-w-bg);border-color:var(--g-w-line)} .stb.sp{background:var(--g-p-bg);border-color:var(--g-p-line)}
+.stb small{font-weight:400;color:var(--ink-3)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0}
+.tags b{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-2);border-radius:999px;padding:2px 9px 2px 6px;font-size:12.5px;font-weight:500}
+.tags b.gw{background:var(--g-w-bg);border-color:var(--g-w-line)} .tags b.gr{background:var(--g-r-bg);border-color:var(--g-r-line)} .tags b.gp{background:var(--g-p-bg);border-color:var(--g-p-line)}
+.tags.crus b{padding:2px 9px;font-weight:500;background:var(--panel-2)}
+.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11.5px;color:var(--ink-3)}
+.gleg span{display:inline-flex;align-items:center;gap:5px}
+.crow{grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) 56px minmax(0,1.2fr)!important}
+.crow .cr{font-size:11.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:620px){.crow{grid-template-columns:minmax(0,1fr) 56px!important}.crow .cr{display:none}}
+</style>
+</head>
+<body>
+<header class="wrap mast">
+  <div class="kicker">Wine Atlas · Piedmont</div>
+  <h1>Piedmont, village by village</h1>
+  <p class="sub">Barolo and Barbaresco village by village, with Roero, Dogliani and Nizza, the region's vineyards, and its best-known producers with the crus they bottle. Pick an area, then a village; click a winery dot to open its producer.</p>
+</header>
+<div class="controls" id="controls">
+  <div class="wrap controls-in">
+    <label class="search"><input id="q" type="search" placeholder="Search producers, villages and crus…" autocomplete="off" aria-label="Search"><button class="clr" id="qclr" type="button" aria-label="Clear search" hidden>×</button></label>
+    <div class="chips" role="group" aria-label="Area" id="regChips"><span class="lab">Area</span></div>
+  </div>
+  <div class="wrap results" id="results" hidden></div>
+</div>
+<main class="wrap">
+  <section class="panel" id="map">
+    <div class="panel-hd"><h2 id="mapTitle">Piedmont, mapped</h2><button class="btn" id="mapBack" type="button" hidden>&larr; All of Piedmont</button></div>
+    <p class="panel-note">Pick Barolo or Barbaresco on the map to see its villages, then a village for its crus and the producers who bottle them. The green ground is vineyard (OpenStreetMap). Each dot is a producer's winery, coloured by producer; pick one and the villages of its crus light up. Italy has no public register of who owns which vineyard, so this page cannot draw each estate's plots as the French tabs do. Scroll or pinch to zoom, drag to pan.</p>
+    <div class="approw" id="appChips" role="group" aria-label="Appellation"></div>
+    <div class="maprow">
+      <div class="mapbox" id="mapbox">
+        <svg id="svgMap" viewBox="0 0 600 860" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the Piedmont vineyards"></svg>
+        <div class="zoombtns"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+        <span class="approx">Vineyards: OpenStreetMap · village areas: commune outlines (OSM), some edges estimated · winery dots: by town</span>
+      </div>
+      <aside class="mapinfo" id="mapInfo" aria-live="polite"></aside>
+    </div>
+    <ul class="mapleg" id="mapLeg"></ul>
+  </section>
+  <section class="panel" id="vintages">
+    <div class="panel-hd"><h2>Critics' scores</h2></div>
+    <p class="panel-note" id="vintNote">Wine Enthusiast's scores (100-point scale) for each producer's top wine, by vintage, as listed on its public ratings search on 26 November 2026. Click a producer to open its panel.</p>
+    <div id="vintBody"></div>
+  </section>
+  <section class="panel" id="chateaux">
+    <div class="panel-hd"><h2>The producers</h2></div>
+    <p class="panel-note">Grouped by home village or appellation, with each producer's best-known wine, its rough price and its main crus. Click a row to open its panel.</p>
+    <div class="clist" id="clist"></div>
+  </section>
+  <section class="panel" id="sources">
+    <div class="panel-hd"><h2>Where this comes from</h2></div>
+    <ul class="srcs">
+      <li><b>Village and appellation areas.</b> Commune outlines from OpenStreetMap (via Overture Maps). Barolo's and Barbaresco's villages are official subzones of the DOCGs (menzioni geografiche aggiuntive, MGA), so each is drawn as its commune: exact for Barolo, Castiglione Falletto, Serralunga d'Alba, Barbaresco, Neive and Treiso, which lie wholly inside, and close for La Morra, Monforte d'Alba and Verduno. Novello, Grinzane Cavour, Diano d'Alba, Roddi and the San Rocco Seno d'Elvio part of Alba are only partly inside: they are drawn as their vineyard next to the fully included villages, and their panels say the edge is approximate. Cherasco's small share of Barolo has no mapped vineyard and is left out. Roero, Dogliani and Nizza are drawn as the communes of their production zones.</li>
+      <li><b>Crus.</b> The official cru (MGA) outlines are not published as open data, so the crus are listed in each village's panel (the best-known ones, not the full list of 170 in Barolo and 66 in Barbaresco), not drawn.</li>
+      <li><b>Vineyards.</b> OpenStreetMap (landuse=vineyard), via Overture Maps (release 2026-11-18). It is well mapped in the Langhe but not complete, and it counts every grape, not only the DOCG's.</li>
+      <li><b>Producers.</b> Italy has no public register of who owns which vineyard (France's register of company-held land has no Italian equivalent), so producers are not drawn plot by plot. Each is a dot at its winery's town (several in one town sit on a small ring round it), tied to the villages of the crus it bottles under its own label. Cru lists, tier, top wine, price, estate size and bottle counts are our rough estimates from general trade knowledge (labels, producer sites), not live data.</li>
+      <li><b>Critics' scores.</b> Wine Enthusiast's public ratings search, read on 26 November 2026; only reviews of the producer's top wine are kept (first page of results per search). Nine producers have none there.</li>
+      <li><b>Terrain.</b> Copernicus GLO-30 surface model (30 m); it includes trees and buildings, so small rises can be hedges or roofs.</li>
+      <li><b>Base map.</b> © OpenStreetMap contributors, via Overture Maps (release 2026-11-18).</li>
+    </ul>
+  </section>
+</main>
+<!--DATA-->
+</body>
+</html>

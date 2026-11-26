@@ -1,0 +1,63 @@
+# Wine Atlas: data sources and licences
+
+Every outside source the atlas uses, which tabs use it, where it came from, and its terms.
+Licences are as published by each provider; check the provider's page before reusing data
+outside this private artifact. "Estimates" means our own figures from general trade knowledge,
+not taken from any source.
+
+## Open geodata
+
+| Source | Used for | Tabs | Where from | Licence / terms |
+|---|---|---|---|---|
+| OpenStreetMap, via Overture Maps release 2026-11-18.0 | Base map (roads, towns, water, land use), vineyard areas (landuse=vineyard), municipality outlines in Spain/Italy, winery places | all map tabs | `s3://overturemaps-us-west-2/release/2026-11-18.0/` (read with pyarrow over HTTP ranges, `build/basemap/ovt.py`); https://overturemaps.org | OSM-derived data: ODbL 1.0, "© OpenStreetMap contributors" (https://www.openstreetmap.org/copyright). Overture's non-OSM themes: CDLA-Permissive-2.0 (https://docs.overturemaps.org/attribution/) |
+| OpenStreetMap climat outlines (Burgundy, Chablis) | Vineyard (climat) outlines | Burgundy, Chablis | carried in the imported original atlas pages | ODbL 1.0, © OpenStreetMap contributors |
+| Copernicus DEM GLO-30 | Elevation, slope, aspect, slope profiles | all region tabs | public bucket `s3://copernicus-dem-30m/` (https://registry.opendata.aws/copernicus-dem/) | Copernicus DEM licence: free use with attribution "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" (https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) |
+| Natural Earth 10 m (countries, admin-1, rivers, lakes) | Old World map borders, coasts, cover ring | Old World | https://www.naturalearthdata.com | Public domain |
+| EU wine PDO inventory (Candiani et al. 2022, *Scientific Data*) | Spain and Italy region outlines; DOCa Rioja outline (PDO-ES-A0117) | Old World, Rioja | figshare https://doi.org/10.6084/m9.figshare.19312094 (`EU_PDO.gpkg`, downloaded with the owner's OK to ~/Downloads; not kept) | CC BY 4.0 (cite the paper) |
+| gregoiredavid/france-geojson | French commune outlines | Old World | https://github.com/gregoiredavid/france-geojson (`communes-version-simplifiee.geojson`) | Repository is Licence Ouverte / Etalab 2.0 (derived from IGN/INSEE data) |
+| @etalab/decoupage-administratif | COG commune list (maps pre-merger INAO codes to current communes) | Old World | npm package `@etalab/decoupage-administratif`, `data/communes.json` | Code MIT; data Licence Ouverte 2.0 |
+
+## French government data (Licence Ouverte / Etalab 2.0)
+
+All fetched through the built-in browser on the owner's Mac, because data.gouv.fr, cadastre.data.gouv.fr and the IGN Géoplateforme are blocked from the build container. Licence Ouverte 2.0 (https://www.etalab.gouv.fr/licence-ouverte-open-licence/) allows reuse with attribution to the source and its date.
+
+| Source | Used for | Tabs | Where from |
+|---|---|---|---|
+| DGFiP "Fichiers des locaux et des parcelles des personnes morales" 2026 | Company-held vineyard plots (owner names) | Burgundy, Chablis, Bordeaux (33), Jura (39), Loire (18, 37, 44, 49, 58), Rhône (07, 26, 30, 42, 69, 84) | https://www.data.gouv.fr/fr/datasets/fichiers-des-locaux-et-des-parcelles-des-personnes-morales/ |
+| Etalab / IGN cadastre parcels | Plot geometry | same tabs | https://cadastre.data.gouv.fr and IGN Géoplateforme WFS (https://data.geopf.fr/wfs) |
+| INAO AOC/AOP areas and parcel delimitation | Appellation outlines | Bordeaux, Jura, Loire, Rhône | IGN Géoplateforme WFS layers of INAO; https://www.data.gouv.fr (INAO "Délimitation parcellaire des AOC viticoles") |
+| INAO "Aires géographiques des AOC/AOP" CSV (2025-10-09) | Commune lists per French region | Old World | data.gouv.fr (INAO) |
+| BRGM BD Charm-50 geology (1:50,000) | Soil and rock units, gravel types | Bordeaux, Jura, Rhône | https://infoterre.brgm.fr ; Gironde shapefile via https://data.cquest.org | 
+| IGN BD TOPO place names | Anchoring estate splits (Rothschild, Barton) | Bordeaux | IGN Géoplateforme |
+
+Individuals' vineyard ownership is not public in France; those vines are drawn hatched.
+
+## Other regional sources
+
+| Source | Used for | Tabs | Where from | Terms |
+|---|---|---|---|---|
+| Consejo Regulador DOCa Rioja, list of Viñedos Singulares (updated 15 Aug 2022) | 122 Viñedos Singulares and their promoters | Rioja | PDF on https://www.riojawine.com | Public notice from the Consejo; no open licence stated. Only names, villages and promoters were taken (facts) |
+| Regione Piemonte open data (DOC/DOCG areas, IDONEITA vine parcels) | **Not used yet**: would replace Piedmont's estimated edges | Piedmont | https://www.datigeo-piem-download.it | CC BY 4.0. Host blocked from the container; downloading needs the owner's OK |
+| crumaps.it MGA outlines | **Not used** | Piedmont | crumaps.it | All rights reserved |
+| Wikipedia (FR, EN) | History behind the Rothschild/Barton estate splits | Bordeaux | wikipedia.org | CC BY-SA 4.0 (only facts used, no text copied) |
+| burgundyatlas.com | Reference the owner asked us to judge Burgundy outlines against | Burgundy | https://burgundyatlas.com | Proprietary; used only for visual comparison, nothing copied |
+
+## Critics and wine trade
+
+| Source | Used for | Tabs | Terms |
+|---|---|---|---|
+| Wine Enthusiast ratings search | Critics' scores by vintage (vintage + score only) | Bordeaux, Jura, Loire, Northern/Southern Rhône, Piedmont (C046). Not yet on Rioja | https://www.winemag.com/ratings (public search, read in the built-in browser). Scores are facts; no review text was copied. Proprietary site |
+| Wine Spectator vintage charts | Vintage scores and drinking advice | Burgundy, Chablis, Bordeaux, Rhône | https://www.winespectator.com/vintage-charts . Notes are in our own words. Proprietary |
+| Jancis Robinson | Vintage notes, paraphrased in our own words | Burgundy, Chablis | https://www.jancisrobinson.com . Proprietary (subscription) |
+| Wine-Searcher, CellarTracker | Outbound links only (no data taken) | all producer tabs | wine-searcher.com, cellartracker.com |
+
+## Our own estimates (no source)
+
+Tiers, top wines, prices, bottles a year, estate sizes and the region/appellation notes in `wineinfo.py`
+files are our own summaries from general trade knowledge, and the pages label them as estimates.
+
+## Imported base
+
+The Burgundy, Chablis and Wines to Try pages were imported on 2026-11-24 from a public "Wine Atlas"
+artifact shared from outside the organisation (https://claude.ai/artifact/8eZ1U8fJPfyLVs4zmQpuVc).
+Its originals are kept unedited in `build/original/`.

@@ -41,16 +41,42 @@ const dir=a=>Math.round(a/45)%8;
 function terOfFeat(f){ const k=RF.indexOf(f), t=k>=0?TER.rf[k]:0; return t&&t[0]===f.nm?t:null; }
 function terOfPlot(p){ const k=KP.indexOf(p), t=k>=0?TER.kp[k]:0; return t&&t[0]===p.nm?t:null; }
 function profileSVG(len,pts){
+  /* Drawn to one scale for every vineyard: heights ×PROF_EX against distance, so the box is
+     as tall as the slope is steep. A 1 m fall across a flat plot stays a thin strip, a steep
+     Corton or Chablis grand cru stands tall. Labels sit outside the drawing so they keep their
+     size whatever its shape. */
   const P=pts.split(",").map(s=>s.split(":").map(Number)); if(P.length<3||!len) return "";
-  const W=300,Hh=74,pad=4, zs=P.map(p=>p[1]), z0=Math.min(...zs), z1=Math.max(...zs), zr=Math.max(z1-z0,1);
-  const x=d=>pad+(d/len)*(W-2*pad), y=z=>pad+(1-(z-z0)/zr)*(Hh-2*pad-12);
+  const PROF_EX=2, W=300, pad=2, zs=P.map(p=>p[1]), z0=Math.min(...zs), z1=Math.max(...zs), zr=Math.max(z1-z0,0.5);
+  const iw=W-2*pad, kx=iw/len;
+  let ih=zr*kx*PROF_EX, ex=PROF_EX;
+  const MAXH=W*0.9, MINH=3;
+  if(ih>MAXH){ ih=MAXH; ex=ih/(zr*kx); }            /* only the very steepest (over 45%) get squeezed */
+  const Hh=Math.max(ih,MINH)+2*pad;
+  const x=d=>pad+d*kx, y=z=>pad+(z1-z)/zr*ih;
   const line=P.map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+y(p[1]).toFixed(1)).join("");
-  const area=line+`L${x(P[P.length-1][0]).toFixed(1)} ${Hh-12}L${x(P[0][0]).toFixed(1)} ${Hh-12}Z`;
-  const ex=((Hh-2*pad-12)/zr)/((W-2*pad)/len);
-  return `<figure class="tprof"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Elevation profile, ${z1} m down to ${z0} m over ${len} m">`
-    +`<path d="${area}" class="tp-a"/><path d="${line}" class="tp-l"/>`
-    +`<text x="${pad}" y="${Hh-2}" class="tp-t">uphill · ${z1} m</text><text x="${W-pad}" y="${Hh-2}" class="tp-t" text-anchor="end">${z0} m · downhill</text></svg>`
-    +`<figcaption>${Math.round(z1-z0)} m of fall over ${len} m along a line through the middle of the outline, top to bottom. Heights drawn ×${ex>=10?Math.round(ex):ex.toFixed(1)}.</figcaption></figure>`;
+  const base=(Hh-pad).toFixed(1);
+  const area=line+`L${x(P[P.length-1][0]).toFixed(1)} ${base}L${x(P[0][0]).toFixed(1)} ${base}Z`;
+  const grade=Math.round(100*(z1-z0)/len);
+  const exT=Math.abs(ex-PROF_EX)<0.05?`×${PROF_EX}, the same for every vineyard, so the shape shows how steep it really is`:`×${ex.toFixed(1)} (this one is too steep to fit at the usual ×${PROF_EX})`;
+  /* the drop scale on the left: metres below the top of the line, at a round step */
+  /* the chart is about 230 px wide in the side panel; keep labels at least 15 px apart there */
+  const drop=z1-z0, pxPerM=(ih/W)*230/Math.max(drop,0.5), GAP=15;
+  const step=[1,2,5,10,20,25,50,100,200].find(st=>st*pxPerM>=GAP)||200;
+  let ticks="", grid="";
+  const pct=z=>(y(z)/Hh*100).toFixed(2)+"%";
+  if(drop*pxPerM<GAP){ ticks=`<span class="tp-y one" style="top:50%">−${Math.round(drop)} m</span>`; }
+  else {
+    for(let d=0; d<=drop+1e-6; d+=step){ const z=z1-d;
+      ticks+=`<span class="tp-y" style="top:${pct(z)}">${d?"−"+d+" m":"0 m"}</span>`;
+      if(d) grid+=`<line x1="${pad}" x2="${W-pad}" y1="${y(z).toFixed(1)}" y2="${y(z).toFixed(1)}" class="tp-g"/>`; }
+    const last=Math.floor(drop/step+1e-6)*step;
+    if((drop-last)*pxPerM>=GAP-2) ticks+=`<span class="tp-y end" style="top:${pct(z0)}">−${Math.round(drop)} m</span>`;
+  }
+  return `<figure class="tprof"><div class="tp-box"><div class="tp-ax" aria-hidden="true">${ticks}</div>`
+    +`<svg viewBox="0 0 ${W} ${Hh.toFixed(1)}" role="img" aria-label="Elevation profile, ${z1} m down to ${z0} m over ${len} m">`
+    +grid+`<path d="${area}" class="tp-a"/><path d="${line}" class="tp-l"/></svg></div>`
+    +`<div class="tp-lab"><span>uphill · ${z1} m</span><span>${z0} m · downhill</span></div>`
+    +`<figcaption>${Math.round(z1-z0)} m of fall over ${len} m (about ${grade}%) along a line through the middle of the outline, top to bottom. Heights drawn ${exT}.</figcaption></figure>`;
 }
 function terrainHTML(t,vname,full){
   if(!t) return "";

@@ -27,6 +27,14 @@ The paths below are relative to the `wine-atlas/` folder. A full package's `file
 |---|---|
 | `index.html` | The tab shell (iframes). This is the page that gets published. |
 | `burgundy.html`, `chablis.html`, `wines.html` | Built pages, published alongside `index.html`. |
+| `bordeaux.html` | Bordeaux page (v16), built by `build/bordeaux/build.py`, which `build_rel.py` calls at the end. Not derived from any original page: its own HTML (`page.html`) and script (`page.js`), plus the shared `basemap/osm_addon.js`. |
+| `oldworld.html` | Old World map (France, Spain, Italy; v31), the first tab (key `oldworld`), built by `build/oldworld/build.py` (called by `build_rel.py`). Regions link to the other tabs by tab key (`regions.js`). |
+| `jura.html` | Jura page (v30), built by `build/jura/build.py` (called by `build_rel.py`) from the Bordeaux page's code. Pipeline: `process.py` → `data.py` → `bmap.py` → `build.py`; producers and register links in `domaines.py`, wine facts in `wineinfo.py`. |
+| `piedmont.html` | Piedmont page (v40), tab key `piedmont`, built by `build/piedmont/build.py` (called by `build_rel.py`) from the Jura page's code. Pipeline: `data.py <dem> <ov>` → `bmap.py <ov>` → `mkpage.py` → `mkhtml.py` → `build.py`; villages, crus and producers in `producers.py`, wine facts in `wineinfo.py`, styles and grapes in `appinfo.py`. No owner register in Italy: producers are winery dots tied to the villages of their crus. See C041. |
+| `nrhone.html`, `srhone.html` | Northern and Southern Rhône pages (v37; one page per region, was `rhone.html` v33), tab keys `nrhone`/`srhone`, both built by `build/rhone/build.py` (called by `build_rel.py`). Pipeline: `process.py` → `scores.py` → `data.py <dem> <ov> north|south` → `bmap.py <ov> north|south` → `build.py`; domaines in `domaines.py`, wine facts and top wines in `wineinfo.py`, styles and grapes in `appinfo.py`. See C034, C039. |
+| `rioja.html` | Rioja page (C042), tab key `rioja`, built by `build/rioja/build.py` (called by `build_rel.py`) from the Rhône page's code. Pipeline: `process.py <overture dir>` → `data.py <dem dir>` → `bmap.py <overture dir>` → `build.py`. Bodegas in `bodegas.py`, prices in `wineinfo.py`, grapes and styles by zone in `appinfo.py`, Viñedos Singulares in `raw/vs_2022.tsv`. No plots: Spain keeps vineyard owners private. |
+| `build/oldworld/` | Old World sources: `geo.py <download dir>` (writes `ow_data.js` from INAO commune lists in `raw/`, commune outlines, the EU wine PDO inventory `EU_PDO.gpkg` and Natural Earth), `regions.js` (France pane text), `regions_es_it.js` (Spain/Italy), `page.html`, `page.js`. |
+| `build/bordeaux/` | Bordeaux sources. `chateaux.py` (regions, appellations, ~125 châteaux with classification and register-owner links), `process.py` (joins `raw/` into `raw/stage.pkl`), `data.py <demdir> <ovdir>` (writes `bdx_data.js`), `bmap.py <ovdir>` (writes `osm_bordeaux.js`), `vint_bdx.json` (Wine Spectator scores + own-words notes), `raw/` (register rows, cadastre geometry, INAO outlines, BRGM geology as fetched). |
 | `build/original/*.html` | The pages exactly as imported. Never edit them. They are the base layer. |
 | `build/build_rel.py` | **The build.** It writes the four pages from `build/original` plus the pieces below. Usage: `python3 build/build_rel.py [outdir]`. |
 | `build/addon.js`, `build/addon.css` | Main add-on, appended before `</body>`: terrain, vintages, ownership, registry plots, search, links, outline fixes. It works by wrapping the page's own global functions (renderMap, markSel, zoomTo, prodBlock, growersFor, infoClimat0, …). |
@@ -40,6 +48,7 @@ The paths below are relative to the `wine-atlas/` folder. A full package's `file
 | `build/build.py`, `build/basemap/build.py` | Older copies of the build with a hard-coded scratch path. Use `build_rel.py` instead. |
 | `build/registry/p3.txt`, `namesg.json` | Raw registry extract (parcels and owner names) that `regclip*.py` / `regpack.py` turn into `reg_*.js`. |
 | `build/*.js` (audit, auditreg, dumprf, shotzoom, strips, ov), `build/basemap/perf.js`, `regsync.js` | Playwright checks: outline audit, screenshots, frame-rate test, zoom-sync test. Serve the folder with `python3 -m http.server 8765` first. |
+| `build/check/` | **The feedback check** (`check_feedback.js`, rules in `rules.js`): every tab against every request the owner has made. See "Feedback check" below. |
 
 Besides the appended block, the build changes the original pages in three places. All three
 are asserted in `build_rel.py`, so a mismatch fails loudly:
@@ -51,14 +60,26 @@ are asserted in `build_rel.py`, so a mismatch fails loudly:
 ## How to update the artifact
 
 1. Make changes in `build/` (add-ons or data). Never change `build/original`.
-2. Run `python3 build/build_rel.py`, then check the result with Playwright on a local server.
+2. Run `python3 build/build_rel.py`, then `node build/check/check_feedback.js`. Fix every failure before publishing, or say in the change log why it stays. Check anything else by hand with Playwright.
    - Use `applyVB(v)` (and set `vbCur`) to move the map in tests. Setting the viewBox attribute directly skips the zoom classes and line widths.
 3. Publish with the Artifact tool, to the same URL:
    - `file_path` = `index.html`
-   - `files` = {`burgundy.html`, `chablis.html`, `wines.html`}
+   - `files` = {`burgundy.html`, `chablis.html`, `wines.html`, `bordeaux.html`, `oldworld.html`, `jura.html`, `nrhone.html`, `srhone.html`, `loire.html`, `piedmont.html`, `rioja.html`} (files left out stay as published)
    - Leave capabilities out so db and user carry over.
+   - The Artifact tool only reads files under the working directory or scratchpad: copy the built pages there first.
    - Only the owner's account can update this URL. Anyone else must publish a new artifact and say so.
 4. Append an entry to `handoff/CHANGELOG.md` (format at the top of that file), so the next package carries the context.
+
+## Feedback check (run it for every change and every new tab)
+
+`node build/check/check_feedback.js` opens each tab in the shell in headless Chromium (no server needed; it answers requests from the folder itself) and tests it against the owner's past requests. It writes `build/check/report.md` and exits 1 if any rule fails.
+
+- **New tabs are found on their own**: every key in index.html's `PAGES`, plus any top-level `*.html` not yet in the shell (checked in a stand-in shell, failing F19 until it is added).
+- **Rules apply by page family**, detected from what the page defines, not by tab name. A region tab built from the Bordeaux page's code (`infoCh`, `infoApp`, `CH`, `APPS`, `REG`, `S`, `#clist [data-go]`, `#cdrawer`, `backnav.js`, `osm_addon.js`) gets every region rule. A page that fits no family fails F00, so a new tab must keep that contract.
+- **The rules** (`rules.js`, each with its source request): list rows open the side drawer · the map fills the pane and the base map covers the view at home, zoomed out and at all four edges (`OSMB.C`) · merged estates split (exceptions listed in `MERGED_OK` with the reason) · Wine-Searcher links `/1/usa-ca/-/ndpe` with the shared auction box (`input[data-wsauct]`, localStorage `atlas-ws-auction`) · critics' score grid by vintage (`ul.scores`) · top wine with WS/CT, tier, price, bottles · Old World grape chips white/red/both · appellation panels list grapes and styles as colour-coded chips (`data-gcol="r|w|p|b"` on grape chips, `data-wstyle="r|w|p"` on style chips) · labels 7-18 px on screen and not overlapping (SVG labels and the base map's town names) · back buttons on producer and appellation panels (`.bk-btn`) · Old World borders and a link to every region tab · no "Copy link" · no selection box · plot hover names (`.maptip`) · other appellations grey and clickable · slope profiles in metres · deep links · tab in the shell, the publish list and the build.
+- `node build/check/check_feedback.js piedmont` checks one tab; `--dir <folder>` checks pages built elsewhere (`python3 build/build_rel.py <folder>` first); `--quick` skips the slow label pass.
+- **When the owner asks for something new**, add a rule to `rules.js` and its check to `check_feedback.js` in the same change, so it is held on every tab from then on.
+- `handoff.py` runs the check on the published pages and puts the report in each package.
 
 ## Data sources (and what was reachable)
 

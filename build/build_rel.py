@@ -13,7 +13,7 @@ for pg,other in [('burgundy','chablis'),('chablis','burgundy')]:
     ter+=open(B+'reg_%s.js'%pg).read()+open(B+'basemap/osm_%s.js'%pg).read()
     x=json.load(open(B+'idx_%s.json'%other))
     xs='const XIDX='+json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'
-    block='<style>\n'+css+'</style>\n<script>\n'+ter+vint+xs+js+open(B+'basemap/osm_addon.js').read()+'</script>\n'
+    block='<style>\n'+css+'</style>\n<script>\n'+ter+vint+xs+js+open(B+'multiapp.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()+'</script>\n'
     # speed (v11): kfold() re-folded every wine name for every plot on each render; memoise it
     kf='const kfold=s=>s.normalize("NFD")'
     assert s.count(kf)==1, 'kfold'
@@ -65,7 +65,83 @@ assert old_hc in s,'hc'
 s=s.replace(old_hc,'''  window.addEventListener("hashchange",()=>{ const t=(location.hash.match(/tab=(\\w+)/)||[])[1], p=parsePlace(location.hash);
     if(p&&(!place||p.raw!==place.raw)){ place=p; const f=show(p.tab); openIn(f,w=>w.__openPlace(p.kind,p.slug,p.name)); return; }
     if(t&&t!==cur) show(t); });''')
+# v16: the Bordeaux page (built by build/bordeaux/build.py) gets its own tab
+nb='''  <button role="tab" id="t-chablis" aria-controls="f-chablis" data-tab="chablis" aria-selected="false">Chablis</button>
+'''
+assert s.count(nb)==1,'nav'
+s=s.replace(nb,nb+'''  <button role="tab" id="t-bordeaux" aria-controls="f-bordeaux" data-tab="bordeaux" aria-selected="false">Bordeaux</button>
+''')
+for a,b in [('chablis:"chablis.html",','chablis:"chablis.html",bordeaux:"bordeaux.html",'),('chablis:"Chablis Atlas"','chablis:"Chablis Atlas",bordeaux:"Bordeaux Atlas"')]:
+    assert s.count(a)==1,a; s=s.replace(a,b)
+# v29/v31: the Old World map (France, Spain, Italy; built by build/oldworld/build.py) is the first tab
+nf='''  <button role="tab" id="t-burgundy" aria-controls="f-burgundy" data-tab="burgundy" aria-selected="false">Burgundy</button>
+'''
+assert s.count(nf)==1,'nav france'
+s=s.replace(nf,'''  <button role="tab" id="t-oldworld" aria-controls="f-oldworld" data-tab="oldworld" aria-selected="false">Old World</button>
+'''+nf)
+a_='    if(!PAGES[tab]) tab="burgundy"; cur=tab;'   # links and saved tabs from v29-v30 said "france"
+assert s.count(a_)==1,'alias'; s=s.replace(a_,'    if(tab==="france") tab="oldworld"; if(!PAGES[tab]) tab="burgundy"; cur=tab;')
+for a_,b_ in [('const PAGES={','const PAGES={oldworld:"oldworld.html",'),('const TITLE={','const TITLE={oldworld:"Old World Wine Map",')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+# v30: the Jura page (built by build/jura/build.py) gets its own tab, just before Wines to Try
+nj='''  <button role="tab" id="t-wines" aria-controls="f-wines" data-tab="wines" aria-selected="false">Wines to Try</button>
+'''
+assert s.count(nj)==1,'nav jura'
+s=s.replace(nj,'''  <button role="tab" id="t-jura" aria-controls="f-jura" data-tab="jura" aria-selected="false">Jura</button>
+'''+nj)
+for a_,b_ in [('wines:"wines.html"}','jura:"jura.html",wines:"wines.html"}'),('const TITLE={','const TITLE={jura:"Jura Atlas",')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+# v33: the Rhône page (built by build/rhone/build.py) gets its own tab, after Bordeaux
+# v36: split in two, Northern Rhône (nrhone.html) and Southern Rhône (srhone.html); old #tab=rhone links
+# open the south when their place names a southern appellation, else the north
+nr='''  <button role="tab" id="t-bordeaux" aria-controls="f-bordeaux" data-tab="bordeaux" aria-selected="false">Bordeaux</button>
+'''
+assert s.count(nr)==1,'nav rhone'
+s=s.replace(nr,nr+'''  <button role="tab" id="t-nrhone" aria-controls="f-nrhone" data-tab="nrhone" aria-selected="false">Northern Rhône</button>
+  <button role="tab" id="t-srhone" aria-controls="f-srhone" data-tab="srhone" aria-selected="false">Southern Rhône</button>
+''')
+for a_,b_ in [('bordeaux:"bordeaux.html",','bordeaux:"bordeaux.html",nrhone:"nrhone.html",srhone:"srhone.html",'),('bordeaux:"Bordeaux Atlas"','bordeaux:"Bordeaux Atlas",nrhone:"Northern Rhône Atlas",srhone:"Southern Rhône Atlas"')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+RHS='/south|chateauneuf|gigondas|vacqueyras|beaumes|rasteau|cairanne|vinsobres|tavel|lirac|cdr/'
+a_='    if(tab==="france") tab="oldworld";'
+assert s.count(a_)==1,'alias rhone'; s=s.replace(a_,'    if(tab==="france") tab="oldworld"; if(tab==="rhone") tab=(place&&'+RHS+'.test(place.raw))?"srhone":"nrhone";')
+a_='return {tab:t?t[1]:"burgundy",raw:m[1],'
+assert s.count(a_)==1,'place rhone'; s=s.replace(a_,'const tb=t?t[1]:"burgundy"; return {tab:tb!=="rhone"?tb:'+RHS+'.test(m[1])?"srhone":"nrhone",raw:m[1],')
+# v33: the Loire page (built by build/loire/build.py) gets its own tab, after the Rhône
+nl='''  <button role="tab" id="t-srhone" aria-controls="f-srhone" data-tab="srhone" aria-selected="false">Southern Rhône</button>
+'''
+assert s.count(nl)==1,'nav loire'
+s=s.replace(nl,nl+'''  <button role="tab" id="t-loire" aria-controls="f-loire" data-tab="loire" aria-selected="false">Loire</button>
+''')
+for a_,b_ in [('srhone:"srhone.html",','srhone:"srhone.html",loire:"loire.html",'),('srhone:"Southern Rhône Atlas"','srhone:"Southern Rhône Atlas",loire:"Loire Atlas"')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+# Piedmont block (v39): the Piedmont page (built by build/piedmont/build.py) gets its own tab, just before Wines to Try
+npd='''  <button role="tab" id="t-wines" aria-controls="f-wines" data-tab="wines" aria-selected="false">Wines to Try</button>
+'''
+assert s.count(npd)==1,'nav piedmont'
+s=s.replace(npd,'''  <button role="tab" id="t-piedmont" aria-controls="f-piedmont" data-tab="piedmont" aria-selected="false">Piedmont</button>
+'''+npd)
+for a_,b_ in [('wines:"wines.html"}','piedmont:"piedmont.html",wines:"wines.html"}'),('const TITLE={','const TITLE={piedmont:"Piedmont Atlas",')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+# end Piedmont block
+# Rioja block (v38): the Rioja page (built by build/rioja/build.py) gets its own tab, just before Wines to Try (so after Piedmont)
+nrj='''  <button role="tab" id="t-wines" aria-controls="f-wines" data-tab="wines" aria-selected="false">Wines to Try</button>
+'''
+assert s.count(nrj)==1,'nav rioja'
+s=s.replace(nrj,'''  <button role="tab" id="t-rioja" aria-controls="f-rioja" data-tab="rioja" aria-selected="false">Rioja</button>
+'''+nrj)
+for a_,b_ in [('wines:"wines.html"}','rioja:"rioja.html",wines:"wines.html"}'),('const TITLE={','const TITLE={rioja:"Rioja Atlas",')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+# end Rioja block
 open(OUT+'index.html','w').write(s); print('index',len(s))
+import subprocess
+subprocess.run([sys.executable,B+'bordeaux/build.py',OUT],check=True)
+subprocess.run([sys.executable,B+'oldworld/build.py',OUT],check=True)
+subprocess.run([sys.executable,B+'jura/build.py',OUT],check=True)
+subprocess.run([sys.executable,B+'rhone/build.py',OUT],check=True)
+subprocess.run([sys.executable,B+'loire/build.py',OUT],check=True)
+subprocess.run([sys.executable,B+'piedmont/build.py',OUT],check=True)   # Piedmont block
+subprocess.run([sys.executable,B+'rioja/build.py',OUT],check=True)      # Rioja block
 
 import shutil
 shutil.copy(B+'original/wines.html',OUT+'wines.html')   # wines.html is published unchanged

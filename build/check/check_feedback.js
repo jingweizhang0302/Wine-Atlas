@@ -1,0 +1,476 @@
+#!/usr/bin/env node
+/* Wine Atlas feedback check: every tab against every request the owner has made (rules.js).
+
+   Usage (from anywhere; needs Node and Playwright, which the cloud container has):
+     node build/check/check_feedback.js                 every tab in index.html, plus any built page not in it yet
+     node build/check/check_feedback.js piedmont        only these tab keys (or page files: piedmont.html)
+     node build/check/check_feedback.js --dir /tmp/out  check pages built into another folder
+                                                        (python3 build/build_rel.py /tmp/out first)
+     node build/check/check_feedback.js --quick         skip the slow per-view label pass (F09)
+   Writes build/check/report.md and report.json next to this file (or under --dir's build/check
+   when --out is given: --out <folder>). Exit code 0 = everything passes, 1 = a rule failed.
+
+   Tabs are found on their own: every key in index.html's PAGES, and every *.html at the top of
+   the atlas folder that is not in PAGES yet (checked in a stand-in shell, and failed on F19 until
+   it is added). Each page's family is detected from what the page defines (see rules.js), so a
+   new region tab built from the Bordeaux page's code gets every region rule automatically. */
+const fs=require('fs'), path=require('path');
+const {chromium}=require('playwright');
+const RULES=require('./rules.js'), MERGED_OK=RULES.MERGED_OK;
+const serve=require('./serve.js');
+
+const args=process.argv.slice(2);
+const opt=k=>{ const i=args.indexOf(k); if(i<0) return null; const v=args[i+1]; args.splice(i,2); return v; };
+const flag=k=>{ const i=args.indexOf(k); if(i<0) return false; args.splice(i,1); return true; };
+const ATLAS=path.resolve(opt('--dir')||path.join(__dirname,'..','..'));
+const SRC=path.resolve(__dirname,'..','..');            /* the wine-atlas folder holding build/ and handoff/ */
+const OUT=path.resolve(opt('--out')||__dirname);
+const QUICK=flag('--quick');
+const want=args.map(a=>a.replace(/\.html$/,''));
+
+const index=fs.readFileSync(path.join(ATLAS,'index.html'),'utf8');
+const objOf=name=>{ const m=index.match(new RegExp('const '+name+'=\\{([^}]*)\\}')); const o={};
+  if(m) m[1].replace(/([a-z_]+):"([^"]*)"/g,(_,k,v)=>{ o[k]=v; }); return o; };
+const PAGES=objOf('PAGES'), TITLE=objOf('TITLE');
+const NAV=[...index.matchAll(/data-tab="([a-z_]+)"/g)].map(m=>m[1]);
+const tabs=Object.keys(PAGES).map(k=>({key:k,file:PAGES[k],inShell:true}));
+fs.readdirSync(ATLAS).filter(f=>f.endsWith('.html')&&f!=='index.html'&&!Object.values(PAGES).includes(f)&&!(RULES.RETIRED||{})[f])
+  .forEach(f=>tabs.push({key:f.replace(/\.html$/,''),file:f,inShell:false}));
+const todo=want.length?tabs.filter(t=>want.includes(t.key)):tabs;
+if(want.length&&!todo.length){ console.error('No such tab or page: '+want.join(', ')); process.exit(2); }
+
+const PRIMER=fs.existsSync(path.join(SRC,'handoff/PRIMER.md'))?fs.readFileSync(path.join(SRC,'handoff/PRIMER.md'),'utf8'):'';
+const BUILD_REL=fs.existsSync(path.join(SRC,'build/build_rel.py'))?fs.readFileSync(path.join(SRC,'build/build_rel.py'),'utf8'):'';
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const results=[];   /* {tab, rule, status: pass|fail|n/a, detail} */
+const put=(tab,rule,ok,detail)=>results.push({tab,rule,status:ok===null?'n/a':ok?'pass':'fail',detail:detail||''});
+
+/* records every word lettered on a canvas (the base map's town names), in CSS pixels of the canvas */
+const CANVAS_HOOK=`(()=>{ const P=CanvasRenderingContext2D.prototype, f=P.fillText; window.__cvText=[];
+  P.fillText=function(t,x,y){ try{ const m=this.getTransform(), cv=this.canvas, sx=1, sy=1;
+    const fs=parseFloat((this.font.match(/([\\d.]+)px/)||[])[1]||10), w=this.measureText(t).width;
+    const px=(m.a*x+m.c*y+m.e)*sx, py=(m.b*x+m.d*y+m.f)*sy, k=Math.hypot(m.a,m.b)*sx;
+    const al=this.textAlign, x0=al==='center'?px-w*k/2:(al==='right'||al==='end')?px-w*k:px;
+    window.__cvText.push({t:String(t),cv,x0,y0:py-fs*k*0.8,x1:x0+w*k,y1:py+fs*k*0.2,size:fs*k,at:performance.now()}); }catch(e){}
+    return f.apply(this,arguments); }; })();`;
+
+async function openTab(ctx,tab,hash){
+  const p=await ctx.newPage(); const errs=[];
+  p.on('pageerror',e=>errs.push(e.message));
+  const url=tab.inShell?`http://atlas.local/index.html#tab=${tab.key}${hash||''}`
+    :`http://atlas.local/__shell__.html?page=${encodeURIComponent(tab.file+(hash?'#'+hash.slice(1):''))}&key=${tab.key}`;
+  await p.goto(url,{waitUntil:'load'});
+  let fr=null;
+  for(let i=0;i<80&&!fr;i++){ const h=await p.$(`iframe#f-${tab.key}`); if(h){ const f=await h.contentFrame(); if(f&&f.url().includes(tab.file)) fr=f; } if(!fr) await sleep(150); }
+  if(!fr) return {p,fr:null,errs};
+  try{ await fr.waitForLoadState('load',{timeout:60000}); }catch(e){}
+  await sleep(1800);
+  return {p,fr,errs};
+}
+const frameBox=async(p,key)=>{ const h=await p.$(`iframe#f-${key}`); return h?await h.boundingBox():{x:0,y:0}; };
+
+/* ---------- in-page helpers, injected into each frame ---------- */
+const HELPERS=`window.__ck={
+  vis(el){ if(!el||!el.getBoundingClientRect) return false; const r=el.getBoundingClientRect(); if(r.width<1||r.height<1) return false;
+    if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true})) return false; return true; },
+  svgOf(){ return (typeof svgMap!=="undefined"&&svgMap)||document.querySelector("svg#map")||document.querySelector("#map svg")||document.querySelector("svg"); },
+  /* the map-unit rectangle actually on screen: the viewBox widened to the element's shape (preserveAspectRatio meet) */
+  visible(){ const s=this.svgOf(), r=s.getBoundingClientRect(), v=(s.getAttribute("viewBox")||"0 0 1 1").split(/[ ,]+/).map(Number);
+    const par=(s.getAttribute("preserveAspectRatio")||"xMidYMid meet");
+    if(par==="none") return v;
+    const ea=r.width/r.height, va=v[2]/v[3]; let w=v[2],h=v[3];
+    if(par.includes("slice")){ if(ea>va) h=w/ea; else w=h*ea; } else { if(ea>va) w=h*ea; else h=w/ea; }
+    return [v[0]+v[2]/2-w/2, v[1]+v[3]/2-h/2, w, h]; },
+  /* labels on screen: SVG text in the map plus base-map names lettered on the visible canvas since t0 */
+  labels(t0){ const s=this.svgOf(), R=s.getBoundingClientRect(), out=[];
+    s.querySelectorAll("text").forEach(t=>{ if(!this.vis(t)||!t.textContent.trim()) return; const b=t.getBoundingClientRect();
+      if(b.right<R.left||b.left>R.right||b.bottom<R.top||b.top>R.bottom) return;
+      const m=t.getScreenCTM(), size=parseFloat(getComputedStyle(t).fontSize)*(m?Math.hypot(m.a,m.b):1);
+      out.push({t:t.textContent.trim().slice(0,40),kind:"map",x0:b.left,y0:b.top,x1:b.right,y1:b.bottom,size}); });
+    const seen=new Set();
+    (window.__cvText||[]).filter(e=>e.at>=t0&&e.cv.isConnected&&getComputedStyle(e.cv).display!=="none").forEach(e=>{
+      const cr=e.cv.getBoundingClientRect(), kx=cr.width/e.cv.width, ky=cr.height/e.cv.height; const k=e.t+"|"+Math.round(e.x0)+"|"+Math.round(e.y0); if(seen.has(k)) return; seen.add(k);
+      const b={x0:cr.left+e.x0*kx,y0:cr.top+e.y0*ky,x1:cr.left+e.x1*kx,y1:cr.top+e.y1*ky};
+      if(b.x1<R.left||b.x0>R.right||b.y1<R.top||b.y0>R.bottom) return;
+      out.push({t:e.t.slice(0,40),kind:"town",...b,size:e.size*ky}); });
+    return out; },
+  overlaps(L){ const bad=[];
+    for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ const a=L[i], b=L[j];
+      const ix=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0), iy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0); if(ix<=0||iy<=0) continue;
+      const sm=Math.min((a.x1-a.x0)*(a.y1-a.y0),(b.x1-b.x0)*(b.y1-b.y0)); if(sm>0&&ix*iy/sm>0.3&&a.t!==b.t) bad.push(a.t+" / "+b.t); }
+    return bad; },
+  /* Old World: its script is wrapped in a function, so drive it through its own hooks */
+  sel(k){ if(k) window.__openPlace("rg",k); else { const z=document.getElementById("zhome"); if(z) z.click(); } },
+  /* a screen point where this element is the top thing under the mouse */
+  hitPoint(el){ const e=el.getBoundingClientRect(), m=this.svgOf().getBoundingClientRect();
+    const r={left:Math.max(e.left,m.left,0),top:Math.max(e.top,m.top,0),right:Math.min(e.right,m.right,innerWidth),bottom:Math.min(e.bottom,m.bottom,innerHeight)};
+    if(r.right-r.left<2||r.bottom-r.top<2) return null;
+    /* appellation areas can be sparse patches of vineyard: sample about every 12 px (at most 60 × 60 points) */
+    const nx=Math.min(60,Math.max(9,Math.round((r.right-r.left)/12))), ny=Math.min(60,Math.max(9,Math.round((r.bottom-r.top)/12)));
+    for(let gy=1;gy<ny;gy++) for(let gx=1;gx<nx;gx++){ const x=r.left+(r.right-r.left)*gx/nx, y=r.top+(r.bottom-r.top)*gy/ny; const h=document.elementFromPoint(x,y); if(h&&(h===el||el.contains(h))) return {x,y}; }
+    return null; }
+};`;
+
+async function family(fr){
+  return fr.evaluate(()=>{
+    if(typeof infoCh==="function"&&typeof infoApp==="function"&&typeof CH!=="undefined"&&typeof APPS!=="undefined"&&typeof S!=="undefined") return "region";
+    if(typeof infoClimat0==="function"&&typeof openDom==="function"&&typeof mapSites!=="undefined") return "burgundy";
+    if(window.FRR&&window.FRG&&typeof window.__openPlace==="function"&&document.querySelector("svg#map")) return "overview";
+    if(!document.querySelector("svg")) return "list";
+    return "unknown"; });
+}
+
+/* ---------- views for the fill and label checks ---------- */
+async function settle(fr,ms){ await sleep(ms||900); }
+async function wheelOut(p,fr,key){ const off=await frameBox(p,key);
+  const r=await fr.evaluate(()=>{ const s=__ck.svgOf(); s.scrollIntoView({block:"center"}); const b=s.getBoundingClientRect(); return {x:b.left+b.width/2,y:b.top+b.height/2}; });
+  await sleep(300); await p.mouse.move(off.x+r.x,off.y+r.y); for(let i=0;i<30;i++){ await p.mouse.wheel(0,600); await sleep(50); } await settle(fr,1200); }
+async function drag(p,fr,key,dx,dy){ const off=await frameBox(p,key);
+  const r=await fr.evaluate(()=>{ const b=__ck.svgOf().getBoundingClientRect(); return {x:b.left+b.width/2,y:b.top+b.height/2,w:b.width,h:b.height}; });
+  const x=off.x+r.x, y=off.y+r.y; await p.mouse.move(x,y); await p.mouse.down();
+  for(let i=1;i<=12;i++){ await p.mouse.move(x+dx*r.w*i/12*0.45,y+dy*r.h*i/12*0.45); await sleep(25); }
+  await p.mouse.up(); await settle(fr,900); }
+async function goHomeView(fr,fam){ await fr.evaluate(f=>{ try{
+  if(f==="region"&&typeof goHome==="function") goHome();
+  else if(f==="overview") __ck.sel(null);
+  else if(f==="burgundy"&&typeof setVB==="function"&&typeof regionHome==="function") setVB(regionHome(),false);
+  }catch(e){} },fam); await settle(fr,1000); }
+
+async function checkFill(t,p,fr,fam,label){
+  const pane=await fr.evaluate(()=>{ const s=__ck.svgOf(), par=s.parentElement, a=s.getBoundingClientRect(), b=par.getBoundingClientRect();
+    const cs=getComputedStyle(par), bw=parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth), bh=parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
+    return {gapW:Math.round(b.width-bw-a.width), gapH:Math.round(b.height-bh-a.height),
+      cover:(typeof OSMB!=="undefined")?(OSMB.C||"none"):(window.FRG&&FRG.base)?(FRG.base.cover||"none"):null}; });
+  const fails=[];
+  if(Math.abs(pane.gapW)>2||Math.abs(pane.gapH)>2) fails.push(`map is ${pane.gapW}×${pane.gapH} px smaller than its pane`);
+  const L=label?label+': ':'';
+  if(pane.cover===null){ put(t.key,'F02',!fails.length,L+(fails.join('; ')||'map fills its pane (no base map data on this page)')); return; }
+  if(pane.cover==="none"){ fails.push('base map has no cover box (OSMB.C, or FRG.base.cover on Old World), so the view is not kept inside the base-map data'); put(t.key,'F02',false,L+fails.join('; ')); return; }
+  const C=pane.cover; /* [x0,y0,x1,y1] */
+  const views=[];
+  const look=async name=>{ const v=await fr.evaluate(()=>__ck.visible()); const tol=Math.max(v[2],v[3])*0.004;
+    const out=[C[0]-v[0],v[0]+v[2]-C[2],C[1]-v[1],v[1]+v[3]-C[3]].map(x=>x>tol?x:0);
+    if(out.some(x=>x>0)){ const pct=Math.round(100*Math.max(out[0]+out[1],0)/v[2]+100*Math.max(out[2]+out[3],0)/v[3]); views.push(`${name}: ${pct||1}% of the view is past the base map`); } };
+  await goHomeView(fr,fam); await look('home');
+  await wheelOut(p,fr,t.key); await look('zoomed out');
+  for(const [n,dx,dy] of [['panned to the west edge',1,0],['east',-1,0],['north',0,1],['south',0,-1]]){
+    for(let i=0;i<4;i++) await drag(p,fr,t.key,dx,dy); await look(n); await goHomeView(fr,fam); await wheelOut(p,fr,t.key); }
+  fails.push(...views);
+  put(t.key,'F02',!fails.length,(label?label+': ':'')+(fails.join('; ')||'fills the pane; base map covers home, zoomed-out and all four edges'));
+}
+
+const MINPX=5, MAXPX=26;
+async function checkLabels(t,p,fr,fam){
+  if(QUICK){ put(t.key,'F09',null,'skipped (--quick)'); return; }
+  const views=[['home',null]];
+  const extra=await fr.evaluate(f=>{
+    if(f==="region") return REG.map(r=>["region "+r[1],["reg",r[0]]]).concat(APPS.map((a,i)=>["appellation "+a.n,["app",i]]));
+    if(f==="burgundy") return (typeof DATA!=="undefined"?DATA.slice(0,12):[]).map(d=>["village "+d.n,["vil",d.s,d.n]]);
+    if(f==="overview"){ const R=window.FRR; return Object.keys(R).filter((k,i)=>i%6===0).map(k=>["region "+R[k].name,["ow",k]]); }
+    return []; },fam);
+  views.push(...extra);
+  const small=[], big=[], ovl=[];
+  for(const [name,how] of views){
+    const t0=await fr.evaluate(([f,h])=>{ const t0=performance.now(); try{
+      if(!h){ if(f==="region") goHome(); else if(f==="overview") __ck.sel(null); else if(typeof setVB==="function") setVB(regionHome(),false); }
+      else if(h[0]==="reg") openReg(h[1],false); else if(h[0]==="app") openApp(h[1],false);
+      else if(h[0]==="vil") window.__openPlace("v",h[1],h[2]); else if(h[0]==="ow") __ck.sel(h[1]);
+    }catch(e){} return t0; },[fam,how]);
+    await sleep(1500);
+    const L=await fr.evaluate(t0=>__ck.labels(t0-5),t0);
+    /* font size on screen. Bordeaux's labels are the reference the owner accepted (C035 sized the Rhône to them): towns
+       up to about 20 px, page labels up to about 24 px. The Rhône bug was about five times that. */
+    L.forEach(l=>{ if(l.size<MINPX) small.push(`${l.t} (${l.size.toFixed(1)} px, ${name})`); if(l.size>MAXPX) big.push(`${l.t} (${l.size.toFixed(0)} px, ${name})`); });
+    const o=await fr.evaluate(L=>__ck.overlaps(L),L); o.forEach(x=>ovl.push(`${x} (${name})`));
+  }
+  const fails=[]; const cut=(a,n)=>a.slice(0,n).join('; ')+(a.length>n?` … and ${a.length-n} more`:'');
+  if(big.length) fails.push(`${big.length} label(s) too big: ${cut(big,4)}`);
+  if(small.length) fails.push(`${small.length} label(s) too small: ${cut(small,4)}`);
+  if(ovl.length) fails.push(`${ovl.length} overlapping pair(s): ${cut(ovl,5)}`);
+  put(t.key,'F09',!fails.length,fails.join(' | ')||`${views.length} views: sizes ${MINPX}-${MAXPX} px, no overlaps`);
+}
+
+/* ---------- region family ---------- */
+async function checkRegion(t,p,fr){
+  /* F01 list row opens drawer, F10 drawer back button */
+  const dw=await fr.evaluate(async()=>{ const b=document.querySelector("#clist [data-go]"); if(!b) return {err:"no list rows (#clist [data-go])"};
+    const nm=CH[+b.dataset.go].n; b.click(); await new Promise(r=>setTimeout(r,400));
+    const d=document.getElementById("cdrawer"), body=document.getElementById("dwBody");
+    const r={open:!!(d&&d.classList.contains("open")), head:body&&body.querySelector("h3")?body.querySelector("h3").textContent:"", nm, bk:!!(body&&body.querySelector(".bk-btn"))};
+    if(typeof closeDrawer==="function") closeDrawer(); return r; });
+  if(dw.err) put(t.key,'F01',false,dw.err);
+  else put(t.key,'F01',dw.open&&dw.head.includes(dw.nm),dw.open?`row "${dw.nm}" opened the drawer`+(dw.head.includes(dw.nm)?'':' but with the wrong panel'):`row "${dw.nm}" did not open the drawer`);
+
+  /* every producer panel */
+  const pr=await fr.evaluate(()=>{ try{ localStorage.setItem("atlas-ws-auction","0"); }catch(e){} if(typeof setWsAuctionB==="function") setWsAuctionB(false,true);
+    const o={n:CH.length,noBk:[],gv:0,noWs:[],badWs:[],noCt:[],tier:0,price:0,bottles:0,sch:0,grid:0,noSch:[],prof:0,box:0,copy:0,merged:[]};
+    CH.forEach((c,ci)=>{ infoCh(ci); const m=mapInfo, f=m.firstElementChild;
+      if(!(f&&f.classList.contains("bk-btn"))&&!m.querySelector(":scope > .bk-btn")) o.noBk.push(c.n);
+      if(c.w&&c.w.gv){ o.gv++; const a=m.querySelector("a.wl-ws"); if(!a) o.noWs.push(c.n); else if(!/wine-searcher\.com\/find\/[^/]+\/1\/usa-ca\/-\/ndpe$/.test(a.href)) o.badWs.push(c.n+": "+a.href.split("/find/")[1]);
+        if(!m.querySelector("a.wl-ct[href*='cellartracker.com']")) o.noCt.push(c.n);
+        if(m.querySelector(".sch")) o.sch++; else o.noSch.push(c.n); if(m.querySelector("ul.scores li, ul.wsc li")) o.grid++; }
+      if(m.querySelector(".tier")||[...m.querySelectorAll(".badge")].some(b=>b.textContent.trim())) o.tier++; if(/\$\s?\d/.test(m.textContent)) o.price++; if(/bottles/i.test(m.textContent)) o.bottles++;
+      if(m.querySelector(".tp-y")&&/\d\s?m\b/.test(m.querySelector(".tp-y").textContent)) o.prof++;
+      if(/copy link/i.test(m.textContent)) o.copy++;
+      if(/\s&\s/.test(c.n)&&!/^(Domaine|Maison|Cave|Vignobles?)\s+[A-ZÉÈ][\p{L}'-]+\s+&\s+[A-ZÉÈ][\p{L}'-]+\s+\S/u.test(c.n)&&!/(P[èe]re|Fils|Fr[èe]res|Filles?|Cie|Enfants)\s*&|&\s*(Fils|Filles?|Fr[èe]res|Cie|Enfants|Figli|Figlio|Hijos|Hermanos)/.test(c.n)) o.merged.push(c.n); });
+    return o; });
+  const list=(a,n)=>a.slice(0,n||5).join(', ')+(a.length>(n||5)?` and ${a.length-(n||5)} more`:'');
+  put(t.key,'F10',!pr.noBk.length&&dw.bk!==false,pr.noBk.length?`${pr.noBk.length} of ${pr.n} producer panels have no back button: ${list(pr.noBk)}`:(dw.bk?`all ${pr.n} producer panels and the drawer have one`:'drawer has no back button'));
+  const mg=pr.merged.filter(n=>!MERGED_OK[n]);
+  put(t.key,'F03',!mg.length,mg.length?`merged entries: ${list(mg)}`:`no merged entries${pr.merged.length?` (kept on purpose: ${pr.merged.join(', ')})`:''}`);
+  const f6=[]; if(pr.noWs.length) f6.push(`no WS link: ${list(pr.noWs)}`); if(pr.noCt.length) f6.push(`no CT link: ${list(pr.noCt)}`);
+  if(pr.tier<pr.n*0.5) f6.push(`tier on only ${pr.tier} of ${pr.n}`); if(pr.price<pr.gv*0.5) f6.push(`price on only ${pr.price} of ${pr.gv}`); if(pr.bottles<pr.n*0.5) f6.push(`bottles on only ${pr.bottles} of ${pr.n}`);
+  put(t.key,'F06',!f6.length&&pr.gv>0,f6.join('; ')||(pr.gv?`${pr.gv} top wines with WS and CT; tier ${pr.tier}, price ${pr.price}, bottles ${pr.bottles} of ${pr.n}`:'no producer has a top wine'));
+  put(t.key,'F05',!pr.noSch.length&&pr.grid>0,pr.grid===0?'no producer panel has scores by vintage (ul.scores or ul.wsc)':pr.noSch.length?`${pr.noSch.length} panels have no scores section: ${list(pr.noSch)}`:`${pr.grid} of ${pr.gv} top wines have a vintage grid; the rest say none are published`);
+  put(t.key,'F17',pr.prof>0,pr.prof?`${pr.prof} producer panels have a profile with a metres scale`:'no producer panel has a slope profile with a metres scale (.tp-y)');
+  put(t.key,'F13',!pr.copy&&!(await fr.evaluate(()=>/copy link/i.test(document.body.innerText))),pr.copy?'a panel offers "Copy link"':'no "Copy link"');
+
+  /* F04: WS link pattern and auction toggle */
+  const ws=await fr.evaluate(async()=>{ const ci=CH.findIndex(c=>c.w&&c.w.gv); if(ci<0) return {err:"no producer with a top wine"};
+    infoCh(ci); const a=()=>mapInfo.querySelector("a.wl-ws"), box=mapInfo.querySelector("input[data-wsauct]");
+    const r={off:a()&&a().href, box:!!box};
+    if(box){ box.click(); await new Promise(r=>setTimeout(r,50)); r.on=a().href; try{ r.ls=localStorage.getItem("atlas-ws-auction"); }catch(e){}
+      box.click(); await new Promise(r=>setTimeout(r,50)); r.back=a().href; try{ r.ls2=localStorage.getItem("atlas-ws-auction"); }catch(e){} }
+    return r; });
+  if(ws.err) put(t.key,'F04',false,ws.err);
+  else { const f=[]; if(pr.badWs.length) f.push(`wrong WS settings: ${list(pr.badWs,3)}`); if(!ws.box) f.push('no auction checkbox (input[data-wsauct])');
+    else { if(!/\/1\/usa-ca\/-\/ndtpe$/.test(ws.on||'')) f.push('ticking auctions does not switch the link to ndtpe'); if(ws.ls!=='1'||ws.ls2!=='0') f.push('the choice is not saved in localStorage atlas-ws-auction'); if(!/\/ndpe$/.test(ws.back||'')) f.push('unticking does not switch back'); }
+    put(t.key,'F04',!f.length,f.join('; ')||`all ${pr.gv} WS links are /1/usa-ca/-/ndpe; the shared auction box switches them`); }
+
+  /* appellation panels: F10 back buttons, F08 grapes and styles */
+  const ap=await fr.evaluate(()=>{ const o={n:APPS.length,multi:REG.length>1,noBk:[],noG:[],noS:[],cols:{g:{},s:{}}};
+    APPS.forEach((a,ai)=>{ infoApp(ai); const m=mapInfo;
+      if(o.multi&&!m.querySelector(":scope > .bk-btn")) o.noBk.push(a.n);
+      const g=m.querySelectorAll("[data-gcol]"), s=m.querySelectorAll("[data-wstyle]"); if(!g.length) o.noG.push(a.n); if(!s.length) o.noS.push(a.n);
+      const col=e=>{ const c=getComputedStyle(e); return c.backgroundColor+"|"+c.borderColor+"|"+c.color; };
+      g.forEach(e=>{ (o.cols.g[e.dataset.gcol]=o.cols.g[e.dataset.gcol]||new Set()).add(col(e)); });
+      s.forEach(e=>{ (o.cols.s[e.dataset.wstyle]=o.cols.s[e.dataset.wstyle]||new Set()).add(col(e)); }); });
+    const flat=x=>Object.fromEntries(Object.entries(x).map(([k,v])=>[k,[...v]])); o.cols={g:flat(o.cols.g),s:flat(o.cols.s)}; return o; });
+  if(!ap.multi) put(t.key,'F10',null,'(appellations) single-region page, no wider level to go back to');
+  else put(t.key,'F10',!ap.noBk.length,ap.noBk.length?`(appellations) ${ap.noBk.length} of ${ap.n} have no back button: ${list(ap.noBk)}`:`(appellations) all ${ap.n} have a back button`);
+  { const f=[]; if(ap.noG.length) f.push(`${ap.noG.length} of ${ap.n} appellations show no grape chips${ap.noG.length<ap.n?': '+list(ap.noG):''}`); if(ap.noS.length) f.push(`${ap.noS.length} of ${ap.n} show no style chips${ap.noS.length<ap.n?': '+list(ap.noS):''}`);
+    const same=(o,a,b)=>o[a]&&o[b]&&o[a].some(x=>o[b].includes(x));
+    if(same(ap.cols.s,'r','w')||same(ap.cols.s,'r','p')||same(ap.cols.s,'w','p')) f.push('red, white and rosé style chips are not coloured apart');
+    if(same(ap.cols.g,'r','w')) f.push('red and white grape chips are not coloured apart');
+    put(t.key,'F08',!f.length,f.join('; ')||`all ${ap.n} appellations show colour-coded grapes and styles`); }
+
+  /* F20 producers in several appellations */
+  const mu=await fr.evaluate(async()=>{ const many=CH.map((c,i)=>[c,i]).filter(([c])=>(c.apps||[]).filter(x=>x[0]>=0&&x[1]>0).length>1);
+    if(!many.length) return {none:true};
+    const o={n:many.length,noList:[],noTw:[],stay:null};
+    many.forEach(([c,ci])=>{ infoCh(ci); if(!mapInfo.querySelector("li[data-pinapp]")) o.noList.push(c.n); if(!mapInfo.querySelector("dl.tw")) o.noTw.push(c.n); });
+    const [c,ci]=many[0], other=c.apps.map(x=>x[0]).find(a=>a>=0&&a!==c.a);
+    openApp(other,false); await new Promise(r=>setTimeout(r,300)); pin(ci,false); await new Promise(r=>setTimeout(r,300));
+    const sub=mapInfo.querySelector(".sub"), cur=mapInfo.querySelector("li[data-pinapp].cur");
+    o.stay={name:c.n,app:APPS[other].n,ok:S.app===other&&!!sub&&sub.textContent.startsWith(APPS[other].n)&&!!cur&&cur.dataset.pinapp.endsWith("~"+other)};
+    return o; });
+  if(mu.none) put(t.key,'F20',null,'no producer has vines in more than one appellation');
+  else { const f=[]; if(mu.noList.length) f.push(`${mu.noList.length} of ${mu.n} multi-appellation producers have no appellation list: ${list(mu.noList)}`);
+    if(mu.noTw.length) f.push(`${mu.noTw.length} of ${mu.n} have no top wines by appellation: ${list(mu.noTw)}`);
+    if(!mu.stay.ok) f.push(`${mu.stay.name} opened from ${mu.stay.app} does not stay in ${mu.stay.app}`);
+    put(t.key,'F20',!f.length,f.join('; ')||`${mu.n} multi-appellation producers list their appellations and top wines; ${mu.stay.name} stays in ${mu.stay.app}`); }
+
+  /* F14 no selection box; F15 hover names; F16 grey but clickable */
+  const off=await frameBox(p,t.key);
+  const hv=await fr.evaluate(async()=>{ const ai=APPS.findIndex((a,i)=>CH.some(c=>c.np&&c.a===i)); if(ai<0) return {err:"no appellation with plots"};
+    openApp(ai,false); await new Promise(r=>setTimeout(r,900)); __ck.svgOf().scrollIntoView({block:"center"}); await new Promise(r=>setTimeout(r,300));
+    const box=!!document.querySelector("#selBox,.selbox");
+    const plots=[...__ck.svgOf().querySelectorAll(".chp:not(.off)")].filter(e=>__ck.vis(e)).sort((a,b)=>{ const A=a.getBoundingClientRect(),B=b.getBoundingClientRect(); return B.width*B.height-A.width*A.height; });
+    let hp=null, ch=null; for(const e of plots.slice(0,30)){ hp=__ck.hitPoint(e); if(hp){ ch=CH[+e.dataset.ch]; break; } }
+    /* an appellation far from the others (Muscadet) may have no neighbour on screen even zoomed out: try a few */
+    let dims=[], cp=null, target=null, wideVB=null, ai16=ai, pe=null;
+    const cands=APPS.map((a,i)=>i).filter(i=>CH.some(c=>c.np&&c.a===i)).slice(0,8);
+    for(const a of cands){ if(a!==ai){ openApp(a,false); await new Promise(r=>setTimeout(r,700)); }
+      const d=[...__ck.svgOf().querySelectorAll(".aoc.dim")].filter(e=>+e.dataset.app!==a&&__ck.vis(e)); if(!dims.length){ dims=d; pe=d[0]?getComputedStyle(d[0]).pointerEvents:null; }
+      /* a grey region area (.rga) counts too: C020 asked to click "a different region/appellation" */
+      const others=d.concat([...__ck.svgOf().querySelectorAll(".rga:not(.cur)")].filter(e=>__ck.vis(e)));
+      const findCp=()=>{ for(const e of others){ cp=__ck.hitPoint(e); if(cp){ target=e.dataset.app!==undefined?+e.dataset.app:"reg:"+e.dataset.reg; return; } } };
+      findCp();
+      for(let z=0;z<3&&!cp&&others.length;z++){ const v=vbCur.slice(); applyVB([v[0]-v[2],v[1]-v[3],v[2]*3,v[3]*3]); await new Promise(r=>setTimeout(r,400)); findCp(); }
+      if(cp){ ai16=a; wideVB=vbCur.slice(); dims=d; break; } }
+    return {ai,ai16,box,hp,name:ch?ch.n:null,lab:ch?(ch.lab||""):"",dims:dims.length,cp,target,wideVB,pe}; });
+  if(hv.err==="no appellation with plots"){ put(t.key,'F15',null,'no producer plots on this page'); put(t.key,'F16',null,'no producer plots on this page'); }
+  else if(hv.err){ put(t.key,'F15',false,hv.err); put(t.key,'F16',false,hv.err); }
+  else {
+    const sb=await fr.evaluate(()=>{ const ci=CH.findIndex(c=>c.np); if(ci>=0) pin(ci,false); return !!document.querySelector("#selBox,.selbox"); });
+    put(t.key,'F14',!hv.box&&!sb,(hv.box||sb)?'a box is drawn round the selection (#selBox/.selbox)':'no selection box');
+    await fr.evaluate(ai=>{ openApp(ai,false); },hv.ai); await sleep(700);
+    if(!hv.hp) put(t.key,'F15',false,'could not find a producer plot to hover');
+    else { await p.mouse.move(off.x+hv.hp.x,off.y+hv.hp.y); await sleep(250); await p.mouse.move(off.x+hv.hp.x+1,off.y+hv.hp.y+1); await sleep(300);
+      const tip=await fr.evaluate(()=>{ const t=document.querySelector(".maptip"); return t&&!t.hidden?t.textContent:""; });
+      const short=s=>s.replace(/^(Château|Domaine|Clos)\s+/i,'').split(/[ ,]/)[0].toLowerCase();
+      put(t.key,'F15',!!tip&&tip.toLowerCase().includes(short(hv.name)),tip?`hovering ${hv.name}'s plot shows "${tip.slice(0,60)}"`:`hovering ${hv.name}'s plot shows no tooltip`); }
+    if(!hv.dims) put(t.key,'F16',false,'other appellations are not greyed out (.aoc.dim) inside an appellation');
+    else if(!hv.cp) put(t.key,'F16',false,`other appellations are grey but none can be clicked (pointer-events ${hv.pe})`);
+    else { await fr.evaluate(([ai,v])=>{ openApp(ai,false); applyVB(v); vbCur=v; },[hv.ai16,hv.wideVB]); await sleep(500); await p.mouse.click(off.x+hv.cp.x,off.y+hv.cp.y); await sleep(700); const now=await fr.evaluate(()=>[S.app,S.reg]);
+      const ok=typeof hv.target==="number"?now[0]===hv.target:(now[0]!==hv.ai16&&("reg:"+now[1])===hv.target);
+      put(t.key,'F16',ok,ok?`${hv.dims} grey appellations; clicking a grey ${typeof hv.target==="number"?"appellation":"region"} opened it`:`clicking a grey area did not open it (now ${now}, wanted ${hv.target})`); }
+  }
+}
+
+/* ---------- Burgundy / Chablis ---------- */
+async function checkBurgundy(t,p,fr){
+  const r=await fr.evaluate(async()=>{ const o={};
+    const row=[...document.querySelectorAll("main [data-dom], .cards [data-dom], [data-dom]")].find(e=>!e.closest("#drawer")&&!e.closest(".mapinfo")&&__ck.vis(e));
+    if(row){ row.click(); await new Promise(r=>setTimeout(r,400)); const d=document.getElementById("drawer"); o.dwOpen=d&&d.classList.contains("open"); o.dwName=row.dataset.dom;
+      const body=document.getElementById("dwBody"); o.dwBk=!!body.querySelector(".bk-btn");
+      try{ localStorage.setItem("atlas-ws-auction","0"); }catch(e){} if(typeof setWsAuction==="function") setWsAuction(false);
+      const a=body.querySelector("a.wl-ws"); o.ws=a&&a.href; const box=body.querySelector("input[data-wsauct]")||document.querySelector("input[data-wsauct]"); o.box=!!box;
+      if(box&&a){ box.click(); await new Promise(r=>setTimeout(r,50)); o.wsOn=body.querySelector("a.wl-ws").href; try{ o.ls=localStorage.getItem("atlas-ws-auction"); }catch(e){} box.click(); await new Promise(r=>setTimeout(r,50)); o.wsOff=body.querySelector("a.wl-ws").href; }
+      if(typeof closeDom==="function") closeDom(); }
+    else o.noRow=true;
+    /* a pinned climat: back button and slope profile */
+    const idx=(typeof XIDX!=="undefined"?null:null);
+    const d=(typeof DATA!=="undefined")?DATA.find(x=>x.c&&x.c.length):null;
+    o.copy=/copy link/i.test(document.body.innerText);
+    o.op=typeof window.__openPlace==="function";
+    return o; });
+  put(t.key,'F01',!r.noRow&&r.dwOpen,r.noRow?'no producer rows ([data-dom]) found':r.dwOpen?`"${r.dwName}" opened the domaine drawer`:`"${r.dwName}" did not open the drawer`);
+  { const f=[]; if(!r.ws) f.push('no Wine-Searcher link in the domaine drawer'); else if(!/\/1\/usa-ca\/-\/ndpe$/.test(r.ws)) f.push('WS link is '+r.ws.split('/find/')[1]);
+    if(!r.box) f.push('no auction checkbox'); else if(r.ws&&(!/ndtpe$/.test(r.wsOn||'')||r.ls!=='1'||!/ndpe$/.test(r.wsOff||''))) f.push('auction box does not switch the links or is not saved');
+    put(t.key,'F04',!f.length,f.join('; ')||'WS links /1/usa-ca/-/ndpe; auction box switches them and is shared'); }
+  put(t.key,'F13',!r.copy,r.copy?'"Copy link" is on the page':'no "Copy link"');
+  /* climat pinned through a deep link */
+  const idx=JSON.parse(fs.readFileSync(path.join(SRC,'build',`idx_${t.key}.json`),'utf8')).filter(x=>x[0]==='c').slice(0,6);
+  const c=await fr.evaluate(async L=>{ const o={tried:0,bk:0,prof:0,pinned:0,names:[]};
+    for(const [k,s,n] of L){ o.tried++; window.__openPlace(k,s,n); await new Promise(r=>setTimeout(r,900));
+      if(typeof pinned!=="undefined"&&pinned!==null) o.pinned++;
+      const m=document.getElementById("mapInfo")||document.querySelector(".mapinfo"); if(!m) continue;
+      if(m.querySelector(".bk-btn")) o.bk++; else o.names.push(n);
+      if([...m.querySelectorAll(".tp-y")].some(e=>/\d\s?m\b/.test(e.textContent))) o.prof++; }
+    return o; },idx);
+  put(t.key,'F10',c.bk===c.tried&&r.dwBk,`${c.bk} of ${c.tried} pinned climats have a back button${c.names.length?' (missing: '+c.names.slice(0,3).join(', ')+')':''}; domaine drawer ${r.dwBk?'has':'has no'} back button`);
+  put(t.key,'F17',c.prof>0,c.prof?`${c.prof} of ${c.tried} climat panels show a profile with a metres scale`:'no climat panel shows a slope profile with metres');
+  put(t.key,'F18',r.op&&c.pinned>0,r.op?`__openPlace pinned ${c.pinned} of ${c.tried} climats`:'no __openPlace');
+  /* F20: domaines listed in several appellations */
+  const ma=await fr.evaluate(async()=>{ if(typeof domIndex==="undefined") return {err:"no domIndex"};
+    const names=Object.keys(domIndex).filter(n=>new Set(domIndex[n].map(d=>d.s)).size>1).slice(0,8); const o={n:names.length,bad:[]};
+    for(const n of names){ openDom(n,null); await new Promise(r=>setTimeout(r,120)); const b=document.getElementById("dwBody");
+      const v=b.querySelectorAll(".dw-vills button"); if(v.length<2||!b.querySelector("dl.tw")) o.bad.push(n); }
+    if(typeof closeDom==="function") closeDom(); return o; });
+  if(ma.err) put(t.key,'F20',false,ma.err);
+  else if(!ma.n) put(t.key,'F20',null,'no domaine is listed in more than one appellation');
+  else put(t.key,'F20',!ma.bad.length,ma.bad.length?`${ma.bad.length} of ${ma.n} multi-appellation domaines lack the appellation list (.dw-vills buttons) or top wines (dl.tw): ${ma.bad.slice(0,4).join(', ')}`:`${ma.n} multi-appellation domaines list their appellations and top wines`);
+}
+
+/* ---------- Old World ---------- */
+async function checkOverview(t,p,fr){
+  const r=await fr.evaluate(async()=>{ const o={}, R=window.FRR, select=k=>__ck.sel(k);
+    const b=document.getElementById("borders"); o.border=!!(b&&(b.getAttribute("d")||"").length>500&&getComputedStyle(b).stroke!=="none"&&parseFloat(getComputedStyle(b).strokeWidth)>0);
+    o.links={}; Object.keys(R).forEach(k=>{ if(R[k].tab) (o.links[R[k].tab]=o.links[R[k].tab]||[]).push(k); });
+    o.go={}; for(const tab of Object.keys(o.links)){ const k=o.links[tab][0]; select(k); await new Promise(r=>setTimeout(r,60)); o.go[tab]=!!document.getElementById("go"); }
+    o.chipBad=[]; o.nG=0; o.leg=true;
+    for(const k of Object.keys(R)){ select(k); const f=R[k]; const chips=[...document.querySelectorAll(".tags b")].filter(e=>/\bg[wrb]\b/.test(e.className)); o.nG+=chips.length;
+      if((f.grapes||[]).length&&chips.length<f.grapes.length) o.chipBad.push(f.name); }
+    o.leg=!!document.body.innerHTML.match(/gleg|class="leg/); select(null);
+    o.op=typeof window.__openPlace==="function"||/place=/.test(document.documentElement.innerHTML);
+    return o; });
+  /* F21: region list as a left pane, collapsible by country */
+  const nv=await fr.evaluate(async()=>{ const o={}, nav=document.getElementById("rnav"), map=document.getElementById("wrap")||document.querySelector("svg").parentElement;
+    if(!nav) return {err:'no left region pane (#rnav)'};
+    const a=nav.getBoundingClientRect(), b=map.getBoundingClientRect(); o.left=a.width>0&&a.right<=b.left+2;
+    o.secs=[...nav.querySelectorAll(".cty-h")].map(h=>h.dataset.c); o.fold=[];
+    for(const h of nav.querySelectorAll(".cty-h")){ const ul=document.getElementById(h.getAttribute("aria-controls")), was=h.getAttribute("aria-expanded")==="true";
+      if(!was) h.click(); await new Promise(r=>setTimeout(r,30)); const shown=ul.offsetHeight>0; h.click(); await new Promise(r=>setTimeout(r,30)); const hid=ul.offsetHeight===0;
+      if(was) h.click(); if(!(shown&&hid)) o.fold.push(h.dataset.c); }
+    const have=new Set([...nav.querySelectorAll("[data-k]")].map(e=>e.dataset.k)); o.miss=Object.keys(window.FRR).filter(k=>!have.has(k)); __ck.sel(null); return o; });
+  if(nv.err) put(t.key,'F21',false,nv.err);
+  else { const f=[]; if(!nv.left) f.push('the region pane is not on the left of the map'); ['fr','es','it'].forEach(c=>{ if(!nv.secs.includes(c)) f.push('no '+c+' section'); });
+    if(nv.fold.length) f.push('sections that do not fold: '+nv.fold.join(', ')); if(nv.miss.length) f.push(`${nv.miss.length} regions missing from the pane: ${nv.miss.slice(0,4).join(', ')}`);
+    put(t.key,'F21',!f.length,f.join('; ')||`left pane with ${nv.secs.length} collapsible country sections listing every region`); }
+  /* F22: the Regions button opens the pane with a real click (desktop and phone widths), the hide button closes it */
+  { const vs=p.viewportSize(), bad=[];
+    const st=()=>fr.evaluate(()=>{ const n=document.getElementById("rnav"), w=document.getElementById("wrap"); if(!n) return null; const a=n.getBoundingClientRect();
+      return {closed:document.getElementById("body").classList.contains("nv-closed"), shown:a.right>4&&a.width>100}; });
+    for(const [w,h,name] of [[1400,900,'desktop'],[760,900,'phone width']]){
+      await p.setViewportSize({width:w,height:h}); await p.waitForTimeout(250);
+      let s0=await st(); if(!s0){ bad.push('no #rnav'); break; }
+      if(!s0.closed){ await fr.locator('#nvx').click({timeout:3000}).catch(()=>bad.push(name+': hide button not clickable')); await p.waitForTimeout(350); s0=await st(); if(!s0.closed) bad.push(name+': hide button does not close the pane'); }
+      await fr.locator('#nvopen').click({timeout:3000}).catch(()=>bad.push(name+': Regions button not clickable')); await p.waitForTimeout(350);
+      const s1=await st(); if(s1.closed||!s1.shown) bad.push(name+': Regions button does not open the pane');
+      if(w<820&&!s1.closed){ await fr.locator('#nvx').click({timeout:3000}).catch(()=>{}); await p.waitForTimeout(300); } }
+    await p.setViewportSize(vs); await p.waitForTimeout(250);
+    put(t.key,'F22',!bad.length,bad.join('; ')||'Regions button opens the pane and the hide button closes it, at desktop and phone widths'); }
+  put(t.key,'F11',r.border,r.border?'national borders drawn (#borders)':'no national border line (#borders) drawn');
+  const tabsHere=Object.keys(PAGES).filter(k=>k!=='oldworld'&&k!=='wines');
+  const notLinked=tabsHere.filter(k=>!r.links[k]), dead=Object.keys(r.links).filter(k=>!PAGES[k]);
+  const noBtn=Object.keys(r.links).filter(k=>PAGES[k]&&!r.go[k]);
+  const f=[]; if(notLinked.length) f.push(`tabs with no Old World link: ${notLinked.join(', ')}`); if(noBtn.length) f.push(`no "Open the tab" button for: ${noBtn.join(', ')}`);
+  put(t.key,'F12',!f.length,(f.join('; ')||`all ${tabsHere.length} region tabs linked`)+(dead.length?` (links waiting for tabs not built yet: ${dead.join(', ')})`:''));
+  put(t.key,'F07',!r.chipBad.length&&r.nG>0&&r.leg,r.chipBad.length?`uncoloured grape chips in ${r.chipBad.slice(0,5).join(', ')}`:`${r.nG} grape chips coloured white/red/both${r.leg?' with a legend':' but no legend'}`);
+}
+
+/* ---------- deep links (fresh load with #place=) ---------- */
+async function checkDeepLink(ctx,t,fam){
+  let hash=null, test=null;
+  if(fam==='region'){ hash='ap'; }
+  else if(fam==='overview'){ hash='rg'; }
+  else return;
+  const probe=await openTab(ctx,t); const info=await probe.fr.evaluate(f=>f==="region"?[APPS[0].k,APPS[0].n]:[Object.keys(FRR)[0],FRR[Object.keys(FRR)[0]].name],fam); await probe.p.close();
+  const o=await openTab(ctx,t,`&place=${hash}~${encodeURIComponent(info[0])}~${encodeURIComponent(info[1])}`);
+  if(!o.fr){ put(t.key,'F18',false,'page did not load'); return; }
+  await sleep(1200);
+  const ok=await o.fr.evaluate(f=>f==="region"?S.app===0:(document.querySelector("svg#map").classList.contains("has-sel")&&document.body.innerText.includes(FRR[Object.keys(FRR)[0]].name)),fam);
+  put(t.key,'F18',ok,ok?`#place=${hash}~${info[0]} opened ${info[1]}`:`#place=${hash}~${info[0]} did not open ${info[1]}`);
+  await o.p.close();
+}
+
+/* ---------- static: shell, publish list, build ---------- */
+function checkStatic(t,fam){
+  const f=[];
+  if(!t.inShell) f.push('not in index.html PAGES (add the tab in build_rel.py)');
+  else { if(!NAV.includes(t.key)) f.push('no nav button'); if(!TITLE[t.key]) f.push('no TITLE entry'); }
+  if(t.key!=='index'&&!PRIMER.includes(t.file)) f.push(`${t.file} is not in PRIMER.md's publish list`);
+  if(fam==='region'&&!BUILD_REL.includes(t.key)) f.push(`build_rel.py does not build or register ${t.key}`);
+  put(t.key,'F19',!f.length,f.join('; ')||'in the shell, the publish list and the build');
+}
+
+(async()=>{
+  const browser=await chromium.launch();
+  const ctx=await browser.newContext({viewport:{width:1400,height:900}});
+  await serve(ctx,ATLAS,Object.keys(PAGES));
+  await ctx.addInitScript(CANVAS_HOOK); await ctx.addInitScript(HELPERS);
+  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+  await serve(phone,ATLAS,Object.keys(PAGES)); await phone.addInitScript(HELPERS);
+  const fams={};
+  for(const t of todo){
+    process.stdout.write(`checking ${t.key} … `);
+    let o;
+    try{ o=await openTab(ctx,t); }catch(e){ put(t.key,'F00',false,'failed to open: '+e.message); console.log('failed'); continue; }
+    if(!o.fr){ put(t.key,'F00',false,'page never loaded in the shell frame'); await o.p.close(); console.log('failed'); continue; }
+    const fam=await family(o.fr); fams[t.key]=fam;
+    try{
+      if(fam==='region') await checkRegion(t,o.p,o.fr);
+      else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
+      else if(fam==='overview') await checkOverview(t,o.p,o.fr);
+      if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
+    }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
+    checkStatic(t,fam);
+    put(t.key,'F00',fam!=='unknown'&&!o.errs.length,fam==='unknown'?'page fits no known contract (see rules.js)':o.errs.length?`script errors: ${o.errs.slice(0,3).join(' | ')}`:`loads cleanly (${fam} page)`);
+    await o.p.close();
+    if(fam==='region'||fam==='burgundy'||fam==='overview'){ try{ const q=await openTab(phone,t); if(q.fr){ await checkFill(t,q.p,q.fr,fam,'phone 390×844'); } await q.p.close(); }catch(e){ put(t.key,'F02',false,'phone check crashed: '+e.message.split('\n')[0]); } }
+    try{ await checkDeepLink(ctx,t,fam); }catch(e){ put(t.key,'F18',false,'deep link check crashed: '+e.message.split('\n')[0]); }
+    /* rules that apply to this family but have no result yet count as a failure of the checker itself */
+    RULES.filter(r=>r.on.includes('*')||r.on.includes(fam)).forEach(r=>{ if(!results.some(x=>x.tab===t.key&&x.rule===r.id)) put(t.key,r.id,null,'not checked on this page type yet'); });
+    const mine=results.filter(x=>x.tab===t.key); console.log(`${fam}: ${mine.filter(x=>x.status==='pass').length} pass, ${mine.filter(x=>x.status==='fail').length} fail`);
+  }
+  await browser.close();
+
+  /* report */
+  const when=new Date().toISOString().replace('T',' ').slice(0,16)+' UTC';
+  let md=`# Wine Atlas feedback check\n\nRun ${when} on \`${path.relative(SRC,ATLAS)||'.'}/\`${QUICK?' (quick: labels skipped)':''}. `
+    +`Rules are in \`build/check/rules.js\`; each names the request it comes from.\n\n`;
+  const fails=results.filter(r=>r.status==='fail');
+  md+=fails.length?`**${fails.length} failures** across ${new Set(fails.map(f=>f.tab)).size} tabs.\n\n`:'**Everything passes.**\n\n';
+  md+='| Rule | What the owner asked for | '+todo.map(t=>t.key).join(' | ')+' |\n|---|---|'+todo.map(()=>'---').join('|')+'|\n';
+  RULES.forEach(r=>{ md+=`| ${r.id} | ${r.what} | `+todo.map(t=>{ const x=results.filter(y=>y.tab===t.key&&y.rule===r.id); if(!x.length) return '–'; return x.some(y=>y.status==='fail')?'**FAIL**':x.every(y=>y.status==='n/a')?'n/a':'pass'; }).join(' | ')+' |\n'; });
+  md+='\n## Failures\n\n'+(fails.length?fails.map(f=>`- **${f.tab} · ${f.rule}** (${RULES.find(r=>r.id===f.rule).src}): ${f.detail}`).join('\n'):'None.')+'\n';
+  md+='\n## Passes and notes\n\n'+results.filter(r=>r.status!=='fail').map(f=>`- ${f.tab} · ${f.rule} · ${f.status}: ${f.detail}`).join('\n')+'\n';
+  fs.mkdirSync(OUT,{recursive:true});
+  fs.writeFileSync(path.join(OUT,'report.md'),md);
+  fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify({when,dir:ATLAS,families:fams,results},null,1));
+  console.log(`\n${fails.length?fails.length+' FAILURES':'ALL PASS'}  ·  report: ${path.join(OUT,'report.md')}`);
+  fails.forEach(f=>console.log(`  ${f.tab} ${f.rule}: ${f.detail.slice(0,220)}`));
+  process.exit(fails.length?1:0);
+})();

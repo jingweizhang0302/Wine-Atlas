@@ -4,7 +4,15 @@
 .tprof svg{display:block;width:100%;height:auto}
 .tprof .tp-a{fill:var(--accent-wash)}
 .tprof .tp-l{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke}
-.tprof .tp-t{font:9.5px var(--font-data);fill:var(--ink-3)}
+.tprof .tp-lab{display:flex;justify-content:space-between;gap:8px;font:11px/1.3 var(--font-data);color:var(--ink-3);margin-top:3px}
+.tprof .tp-box{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:stretch;min-height:14px}
+.tprof .tp-box svg{align-self:center}
+.tprof .tp-box svg{min-width:0}
+.tprof .tp-ax{position:relative;min-width:3.4em;font:10.5px/1 var(--font-data);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.tprof .tp-y{position:absolute;right:0;transform:translateY(-50%);white-space:nowrap}
+.tprof .tp-y.one{right:0}
+.tprof .tp-g{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.tprof .tp-lab{padding-left:calc(3.4em + 6px)}
 .tprof figcaption{font-size:11.5px;color:var(--ink-3);margin-top:2px;line-height:1.4}
 .psrc{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;font:normal 9.5px/16px var(--font-data);letter-spacing:.02em;vertical-align:1px;white-space:nowrap;border:1px solid var(--line-2);color:var(--ink-2)}
 .psrc.s-rec,.psrc.s-recn{border-color:transparent;background:var(--accent-wash);color:var(--accent-ink)}
