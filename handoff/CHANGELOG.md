@@ -780,3 +780,13 @@ the `## C` headings.
 - **Files:** project folder only, from `main`; this entry.
 - **Limits:** the pipeline itself (`full-build.sh`) was not rerun here; `build/original/` already holds its output.
 - **Published:** not yet; waiting on the owner (artifact 8FxjUAy9 is shared by link).
+
+## CC-002 · 2026-11-27 · Wines to Try list matches the Cowork copy's records
+- **Asked:** "update the wines to try to match the other claude instance's records"
+- **Changed:**
+  - Wrote the 15 wines from `tabs/seed.json` (the Cowork copy's `wines` collection, brought in by PR #2) into the 8FxjUAy9 artifact's `wines` collection, with the same document IDs and every field as recorded: 10 Burgundy reds (9 linked to Burgundy stars via `atlasLink`/`starred`) and 5 rosés (Hauvette Petra, Valentini Cerasuolo, Le Puy Rose-Marie, Vajra Rosabella, Simone).
+  - The 8FxjUAy9 collection was empty before, so nothing was overwritten and there were no conflicts to resolve.
+- **Why / context:** 8FxjUAy9 started with an empty database (C001). The Cowork copy's live database (8eZ1U8) can't be read from this account (public artifact from outside the organisation), so the repository snapshot is the newest record reachable here.
+- **Files:** no page or build file changed; database only. This entry.
+- **Limits:** `tabs/seed.json` is a snapshot from 27 Nov (CW-003). Wines the Cowork copy adds or edits later won't appear here unless it commits a fresh `tabs/seed.json` (or an export) to the repository. The two lists are separate databases, so edits made on either page do not sync.
+- **Published:** no page republished; the database rows are live on 8FxjUAy9 now. CC-001's "not yet" is out of date: v44 was published from `main` at 7dda85e on 27 Nov.
