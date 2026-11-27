@@ -728,3 +728,36 @@ the `## C` headings.
 - **Files:** `README.md`, `.gitignore`, `.gitattributes` (repository root), `handoff/PRIMER.md`, `handoff/CHANGELOG.md`.
 - **Limits:** history before 27 Nov has two snapshots (the packages), not one commit per change; the change log has the detail. The data scripts still need the big downloads (and the `stage.pkl` files from the project folder) to rerun. The repository was public when set up; the owner made it private on 27 Nov before the first push, because it holds critics' scores, register owner names and the imported original atlas. The code licence (MIT) does not cover the data (see README and SOURCES.md).
 - **Published:** not published (no page changed).
+
+## CW-001 · 2026-11-26 · Packages 2026-11-25-full and 2026-11-26-incremental taken into the original artifact (8eZ1U8)
+- **Asked:** (25 Nov) "This zip contains incremental updates to the current atlas, can you take a look and implement and catch up to the most current version, context and sources?" (26 Nov) "track the difference and implement all the updates from this version like what you did with the previous one"
+- **Changed:**
+  - In the session that owns https://claude.ai/artifact/8eZ1U8fJPfyLVs4zmQpuVc (the 8FxjUAy9 copy can't be opened from this account): took in 2026-11-25-full (C001–C011) as that artifact's Version 96, then 2026-11-26-incremental (C012–C047).
+  - Checked both: `build/original/*.html` match this session's Version 95 tab pages byte for byte, and `build_rel.py` re-run here reproduces every shipped page exactly (index.html differs only by the publish skeleton).
+  - Pipeline chained: scratchpad `full-build.sh` runs the atlas apply steps and split (`build-all.sh`), `tabs/build.js`, copies the four tab pages into `build/original/`, then `build_rel.py`, so changes to the base atlas and to the add-on and region layers both survive a rebuild.
+  - rhone.html is not published (replaced by nrhone/srhone in C039).
+  - The pages total about 70 MB, over one publish's 64 MB limit, so they go up in two publishes to the same URL.
+- **Why / context:** this artifact's database holds the live Wines to Try list (15 wines, 9 linked to Burgundy stars); the 8FxjUAy9 copy started empty.
+- **Tests:** `check_feedback.js --quick` on the rebuilt pages; plus this session's tab tests (stars and list tags, in-page links stay in the tab, phone filter fold, tab-page redirect).
+- **Published:** 8eZ1U8 Version 97 (and 98 for the second half of the pages).
+
+## CW-002 · 2026-11-26 · "The Côte d'Or on one scale" follows the filters (8eZ1U8 v99)
+- **Asked:** "make the scale adjust as the region setting and other filters" (screenshot of the scale section)
+- **Changed:** the scale's bands now list only climats that pass the region chips (as before), the wine-colour chips (a red-and-white climat stays while either colour is on), the cru chips (grand cru / premier cru) and the search (climat name or alternative name, village, or a grower holding vines there). A line above the bands reads e.g. "Showing 164 of 464 climats · Côte de Nuits"; empty bands say "None with the current filters". It redraws with every filter change (`render()` now calls `buildScale()`).
+- **Files:** upstream atlas pipeline `audit/apply46.js` (in the scratchpad build, not in `build/`), so `build/original/burgundy.html` and `chablis.html` change; the Chablis page has no scale.
+- **Tests:** atlas xtest, ranktest, staytest, searchtest, regiontest, modaltest, feedbacktest; `check_feedback.js burgundy --quick` all pass.
+- **Published:** 8eZ1U8 Version 99 (burgundy.html, chablis.html).
+
+## CW-003 · 2026-11-27 · The Cowork copy (8eZ1U8) joins the repository
+- **Asked:** the owner wants this session to push its work to jingweizhang0302/Wine-Atlas and handle merge conflicts with the other copy's work.
+- **Changed:**
+  - Branch `cowork/atlas-v99-on-main`, built on `main` (C048–C050) instead of merging the bundle branch `cowork/atlas-v99`, which kept the add-on layer under `wine-atlas/` and would have duplicated `build/` and `handoff/`.
+  - Adds the Burgundy/Chablis pipeline at the repository root: `audit/` (apply steps 1–46 on `audit/atlas.v28.html`), `split/`, `tabs/`, `build-all.sh`, `full-build.sh`, `prod/`, `ej/`, `vendor/polygon-clipping/`, `package.json` (acorn), and `cellartracker/cellartracker-helper.js`.
+  - `full-build.sh` now writes into `build/original/` and runs `build/build_rel.py` (it used `wine-atlas/build/`).
+  - `build/original/burgundy.html`, `chablis.html`, `index.html` are now the pipeline's output at 8eZ1U8 Version 99 (CW-002's scale change and the tab shell), so they no longer match the 2026-11-24 import.
+  - The Cowork change log entries C048 and C049 come over as CW-001 and CW-002, since main already uses C048–C050.
+  - `.gitignore` gains the pipeline's outputs and scratch (`split/out/`, `tabs/out/`, `audit/atlas.full.html`, old `audit/atlas.v*.html` snapshots).
+- **Why / context:** keeps one layout (main's), keeps the push small (no built pages, no `.pkl` files), and puts the source of `build/original/burgundy.html` and `chablis.html` in the repository.
+- **Files:** the pipeline folders above, `build/original/{burgundy,chablis,index}.html`, `README.md`, `.gitignore`, `handoff/CHANGELOG.md`.
+- **Limits:** not taken from the bundle: `handoff/memory/` (project-memory export) and `handoff/report-2026-11-26.md`; the bundle branch still has them. `split/hak.js` needs Playwright with Chromium (`npm i playwright && npx playwright install chromium`), which `package.json` does not install. README's "never change `build/original/`" now has an exception for the pipeline's four pages.
+- **Published:** not published (no page changed).

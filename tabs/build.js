@@ -1,0 +1,33 @@
+/* Build the tabbed Wine Atlas: shell (index) + three full pages.  node tabs/build.js */
+const fs=require("fs"), path=require("path"), cp=require("child_process");
+const D=path.join(__dirname), OUT=path.join(D,"out"); fs.mkdirSync(OUT,{recursive:true});
+process.chdir(path.join(D,".."));
+const HAK0=cp.execSync("node split/hak.js audit/atlas.full.html 2>/dev/null | tail -1").toString().trim();
+cp.execSync(`node split/split.js audit/atlas.full.html tabs/split "#tab=chablis" "#tab=burgundy"`,{env:Object.assign({},process.env,{HAK0}),stdio:"inherit"});
+const SHIM=`<script>
+/* a tab's page opened on its own (outside the tab bar) goes back to the tabbed page on that tab */
+(function(){ let inShell=false; try{ inShell=window.parent!==window&&!!window.parent.__showTab; }catch(e){}
+  if(!inShell){ const n=(location.pathname.split("/").pop()||"").replace(/\\.html$/,""); location.replace("index.html#tab="+n); } })();
+/* borrow the tabbed page's runtime, and turn links to the other views into tab switches */
+(function(){ try{ Object.defineProperty(window,"__cl",{get(){ try{ return window.parent!==window&&window.parent.claude||null; }catch(e){ return null; } }}); }catch(e){}
+  const TAB={"8eZ1U8fJPfyLVs4zmQpuVc":"burgundy","KFCUYhMYWP3xYMV8p2A7CQ":"chablis","RKTrsnC95NZGXUAPt13Jss":"wines"};
+  document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[href]"); if(!a) return;
+    const h=a.getAttribute("href"); let t=(h.match(/^#tab=(\\w+)/)||[])[1]; if(!t){ const m=h.match(/claude\\.ai\\/artifact\\/(\\w+)/); t=m&&TAB[m[1]]; }
+    if(!t){
+      /* outside links (Wine-Searcher, CellarTracker, sources): the viewer only opens new windows for
+         links in the top page, so hand the click to the parent page, which opens it from there */
+      /* in-page anchors (#village) and this artifact's own pages stay here */
+      if(h.charAt(0)==="#"||!/^https?:/i.test(a.href)||window.parent===window) return;
+      try{ if(new URL(a.href).origin===location.origin) return; }catch(err){ return; }
+      try{ const pd=window.parent.document, x=pd.createElement("a"); x.href=a.href; x.target="_blank"; x.rel="noopener noreferrer";
+        x.style.display="none"; pd.body.appendChild(x); e.preventDefault(); x.click(); x.remove(); }catch(err){}
+      return; }
+    try{ if(window.parent!==window&&window.parent.__showTab){ e.preventDefault(); window.parent.__showTab(t); } }catch(err){} },true); })();
+</script>`;
+const RESET=`<style>:root{box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>`;
+const doc=body=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${RESET}${SHIM}</head><body>\n${body}\n</body></html>`;
+let b=fs.readFileSync("tabs/split/burgundy.html","utf8"), c=fs.readFileSync("tabs/split/chablis.html","utf8");
+for(const [n,h] of [["burgundy",b],["chablis",c]]){ if(!h.includes("window.__cl||window.claude")) throw new Error(n+": no runtime hook"); fs.writeFileSync(path.join(OUT,n+".html"),doc(h)); }
+fs.writeFileSync(path.join(OUT,"wines.html"),doc(fs.readFileSync("tabs/wines.src.html","utf8")));
+fs.copyFileSync("tabs/shell.html",path.join(OUT,"index.html"));
+console.log("built", fs.readdirSync(OUT).map(f=>f+" "+Math.round(fs.statSync(path.join(OUT,f)).size/1024)+"k").join(", "));

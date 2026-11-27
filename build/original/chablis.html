@@ -685,6 +685,7 @@ mark{background:var(--accent-wash);color:var(--accent-ink);padding:0 2px;border-
 .slink{background:none;border:0;padding:0;font:inherit;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line);cursor:pointer}
 .starlist .wn b{font-weight:500}
 .calt{display:block;font-size:11.5px;font-style:italic;color:var(--ink-3);margin-top:1px}
+.xfilt{margin:0 0 10px;font-size:13px;color:var(--ink-2)} .xnone{font-style:italic;color:var(--ink-3)} .xrow:has(.xnone) .xhd{opacity:.55}
 .wl{display:inline-flex;gap:4px;flex:none;white-space:nowrap}
 .wl a{font-family:var(--font-data);font-size:9.5px;letter-spacing:.04em;line-height:1;padding:3px 5px;border:1px solid var(--line);border-radius:4px;color:var(--ink-3);text-decoration:none;background:var(--surface)}
 .wl a:hover,.wl a:focus-visible{color:var(--accent);border-color:var(--accent)}
@@ -1341,21 +1342,38 @@ function xband(vk,lv,nm){
   return Math.min(7, 3+XVIL[vk]+(3-r.t));
 }
 function featX(f){ const row=climRow(f); return row?xband(mapSites[f.v].s, f.r==="g"?"g":"p", row[0]):null; }
+/* does a climat on the scale pass the colour, cru and search filters? */
+function scaleKeep(d,lv,nm){
+  if(!state.crus.has(lv==="g"?"g":"1")) return false;
+  if(state.colours.size<2){ const c=colourOfClimat(d.s,nm); if(c&&c!=="b"&&!state.colours.has(c)) return false; }
+  const q=state.q?fold(state.q):""; if(!q) return true;
+  if(cHit(d.s,nm,q)||fold(d.n).includes(q)||snorm(d.n).includes(snorm(q))) return true;
+  return growersFor(d.s,nm).some(g=>fold(g.n).includes(q));
+}
 function buildScale(){
   const el=document.getElementById("scaleBody"); if(!el) return;
-  const by={}; 
+  const by={}; let kept=0;
+  /* every climat on the scale, whatever the filters, for the "Showing n of N" line */
+  const all=DATA.reduce((t,d)=>{ const cl=CLIM[d.s]; if(!cl||!XVIL[d.s]) return t; return t+["g","p"].reduce((u,lv)=>u+(cl[lv]||[]).filter(x=>xband(d.s,lv,x[0])).length,0); },0); 
   DATA.forEach(d=>{ const cl=CLIM[d.s]; if(!cl||!XVIL[d.s]||!regOn(d.c)) return;
     ["g","p"].forEach(lv=>(cl[lv]||[]).forEach(x=>{ const b=xband(d.s,lv,x[0]); if(!b) return;
+      if(!scaleKeep(d,lv,x[0])) return; kept++;
       const est=lv==="p"&&!(cl.ph&&typeof x[1]==="number")?haOutline(d.s,"p",x[0]):null;
       const ha=typeof x[1]==="number"&&(lv==="g"||cl.ph)?fmtHa(x[1])+" ha":est?"≈ "+est+" ha":"";
       const num=typeof x[1]==="number"&&(lv==="g"||cl.ph)?x[1]:(est!=null?+est:null);
       (by[b]=by[b]||[]).push({num,approx:num!=null&&!(typeof x[1]==="number"&&(lv==="g"||cl.ph)),n:x[0],v:d.n.replace(" & Flagey-Échezeaux",""),s:d.s,lv,ha,c:colourOfClimat(d.s,x[0]),i:(RK[d.s+"|"+lv+"|"+x[0]]||{i:0}).i}); })); });
   let h="";
+  { const w=[]; if(state.regions.size<ALLREG.length) w.push([...state.regions].map(r=>REGLABEL[r]||r).join(" + "));
+    if(state.colours.size<2) w.push(state.colours.has("r")?"red":state.colours.has("w")?"white":"no colour");
+    if(!state.crus.has("g")||!state.crus.has("1")) w.push(state.crus.has("g")?"grand cru only":state.crus.has("1")?"premier cru only":"no grand or premier cru");
+    if(state.q) w.push("“"+state.q+"”");
+    if(w.length) h+=`<p class="xfilt">Showing <b>${kept}</b> of ${all} climats · ${w.map(esc).join(" · ")}</p>`; }
   [1,2,3,4,5,6,7].forEach(b=>{ const a=by[b]||[];
     const tot=a.reduce((s,o)=>s+(o.num||0),0), apx=a.some(o=>o.approx), none=a.filter(o=>o.num==null).length;
     const tha=a.length?`<span class="xha" title="${apx?"Includes premier cru areas measured from the map outline, which can be a quarter out":"Published areas"}${none?" — "+none+" climat"+(none>1?"s":"")+" with no size not counted":""}">${apx?"≈ ":""}${fmtHa(Math.round(tot*100)/100)} ha${none?` <i>+${none} unsized</i>`:""}</span>`:"";
     h+=`<div class="xrow"><div class="xhd"><span class="xn">${b}</span><span class="xl">${XLAB[b]}</span>${tha}<span class="xc">${a.length}</span></div>`;
-    if(b<=4) h+=`<ul class="xlist">`+a.map(o=>`<li><a href="#${o.s}" data-xs="${o.s}" data-xclim="${esc(o.n)}">${esc(o.n)}</a>${monoTag(monoOf(o.s,o.lv,o.n))}<em>${o.lv==="g"?"grand cru":(b<=4?((RK[o.s+"|p|"+o.n]||{}).s?`<span class="xstar" title="Widely held to be of grand cru standard">★</span> `:NEAR[o.s+"|"+o.n]?`<span class="xstar near" title="Sometimes argued to be of grand cru standard">☆</span> `:""):"")+"1er cru"} · ${esc(o.v)}</em>`
+    if(!a.length) h+=`<p class="xsum xnone">None with the current filters.</p>`;
+    else if(b<=4) h+=`<ul class="xlist">`+a.map(o=>`<li><a href="#${o.s}" data-xs="${o.s}" data-xclim="${esc(o.n)}">${esc(o.n)}</a>${monoTag(monoOf(o.s,o.lv,o.n))}<em>${o.lv==="g"?"grand cru":(b<=4?((RK[o.s+"|p|"+o.n]||{}).s?`<span class="xstar" title="Widely held to be of grand cru standard">★</span> `:NEAR[o.s+"|"+o.n]?`<span class="xstar near" title="Sometimes argued to be of grand cru standard">☆</span> `:""):"")+"1er cru"} · ${esc(o.v)}</em>`
       + `<em class="vtot">${o.c?`<span class="cdot c${o.c}"></span>`:""}${[o.ha,o.c?COLN[o.c]:""].filter(Boolean).join(" · ")}</em></li>`).join("")+`</ul>`;
     else { const vs={}; a.forEach(o=>vs[o.v]=(vs[o.v]||0)+1);
       h+=`<p class="xsum">${Object.keys(vs).map(v=>esc(v)+" "+vs[v]).join(" · ")}. Each climat's band is the small number beside its name in the village cards.</p>`; }
@@ -1588,7 +1606,7 @@ function buildVillages(){
   });
 }
 
-function render(){ buildLegend(); buildChart(); buildVillages(); searchFeedback(); }
+function render(){ buildLegend(); buildChart(); buildVillages(); searchFeedback(); buildScale(); }
 /* Typing filtered the cards, but the cards start ~2,500px down the page: from the top
    nothing visibly changed, so the search looked broken. Say what matched, right here,
    offer a jump to it, and let the map answer too. */

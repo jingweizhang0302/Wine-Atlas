@@ -1,0 +1,311 @@
+# closdelaperriere
+  fixin | Clos de la Perrière
+     KEEP: Domaine Joliet 6.55
+     FLAG: 
+  vougeot | Clos de la Perrière
+     KEEP: Domaine Bertagna 2.17
+     FLAG: 
+# closduchapitre
+  fixin | Clos du Chapitre
+     KEEP: Domaine Guy & Yvan Dufouleur 4.79°; Domaine Jaeger-Defaix°; Domaine Pierre Gelin
+     FLAG: Domaine des Varoilles {gevre2 dup:gevre}; Domaine Drouhin-Laroze {gevre8 dup:gevre}
+  gevrey-chambertin | Clos du Chapitre
+     KEEP: Domaine des Varoilles; Domaine Drouhin-Laroze
+     FLAG: 
+  aloxe-corton | Clos du Chapitre
+     KEEP: Domaine Follin-Arbelet 0.96; Genot-Boulanger
+     FLAG: 
+# arvelet
+  fixin | Arvelets
+     KEEP: Domaine Berthaut-Gerbet 0.96; Domaine Pierre Gelin 0.13; Domaine Joliet
+     FLAG: Hospices de Beaune 0.47 {pomma6 dup:pomma}
+  fixin | Les Arvelets
+     KEEP: Domaine Berthaut-Gerbet 0.96; Domaine Pierre Gelin 0.13; Domaine Joliet
+     FLAG: Hospices de Beaune 0.47 {pomma6 dup:pomma}
+  pommard | Les Arvelets
+     KEEP: Domaine A.F. Gros 0.31; Domaine Michel Gaunoux 0.26; Domaine Michel Rebourgeon°; Hospices de Beaune; Rebourgeon-Mure
+     FLAG: 
+# combotte
+  gevrey-chambertin | Aux Combottes
+     KEEP: Domaine David Duband 0.6; Domaine Arlaud 0.45; Domaine Georges Roumier 0.27; Domaine Hubert Lignier 0.15; Domaine Rossignol-Trapet 0.15; Domaine Marchand Frères 0.05
+     FLAG: Domaine Digioia-Royer {chamb3}; Domaine Ghislaine Barthod {chamb10 dup:chamb}
+  chambolle-musigny | Les Combottes
+     KEEP: Domaine Dujac 1.16; Domaine Leroy 0.46; Domaine Georges Lignier 0.41; Domaine Felettig 0.34; Domaine Georges Roumier 0.27; Domaine Gachot-Monot 0.04
+     FLAG: Domaine Pierre Amiot 0.62 {gevre1}; Domaine Gerard Raphet {gevre2}
+  chambolle-musigny | Aux Combottes
+     KEEP: Domaine Ghislaine Barthod 0.12
+     FLAG: 
+# perriere
+  gevrey-chambertin | La Perrière
+     KEEP: Arnaud Mortet 0.6; Domaine Heresztyn-Mazzini 0.35; Domaine Harmand-Geoffroy 0.29; Domaine Marchand-Grillot 0.22; Domaine Henri Rebourseau 0.15; Domaine Lucien Boillot & Fils
+     FLAG: Domaine Henri Gouges 0.41 {nuits3}
+  nuits-saint-georges | Les Perrières
+     KEEP: Domaine Robert Chevillon 0.53; Domaine Forey Père & Fils 0.42°; Domaine Jean Chauvenet 0.23; Domaine Potinet-Ampeau°; Domaine J-A Ferret°
+     FLAG: Domaine Bitouzet-Prieur 2.21 {beaun1,meurs1}; Domaine Heitz Lochardet 0.75 {pulig1}; Domaine Henri Prudhon 0.54 {pulig1,saint7 dup:saint}; Pierre-Yves Colin-Morey 0.44 {meurs1,pulig2,saint3 dup:saint}; Domaine A&P de Villaine 0.41 { dup:saint}; Domaine Darviot-Perrin 0.29 {beaun1,meurs1}; Vincent Dancer 0.29 {beaun1,pulig1}; Domaine Agnès Paquet 0.25 { dup:saint}; Domaine Antoine Jobard 0.09 {beaun1,meurs3,saint2 dup:saint}
+  beaune | Les Perrières
+     KEEP: Louis Latour 1.32; Domaine de Bellene 0.22; Domaine de Montille; Domaine Loïs Dufouleur°
+     FLAG: 
+  meursault | Perrières
+     KEEP: Bouchard Père & Fils 2.65; Domaine Albert Grivault 1.55°; Château de Meursault 1.13; Domaine des Comtes Lafon 0.91; Domaine Coche-Dury 0.6; Domaine Thierry & Pascale Matrot 0.53; Domaine Pierre Morey 0.52; Domaine Michelot 0.5; Domaine Michel Bouzereau & Fils 0.47; Domaine Ballot-Millot 0.45; Domaine de Montille 0.45; Domaine Jacques Prieur 0.28; Domaine Henri Boillot 0.27; Domaine Roulot 0.26; Domaine Louis Jadot 0.2; Domaine Vincent Latour 0.18; Domaine Henri Germain & Fils 0.16; Domaine Latour-Giraud 0.14; Domaine Boyer-Martenot; Domaine Philippe Bouzereau - Château de Citeaux
+     FLAG: 
+  meursault | Les Perrières
+     KEEP: Bouchard Père & Fils 2.65; Domaine Albert Grivault 1.55°; Château de Meursault 1.13; Domaine des Comtes Lafon 0.91; Domaine Coche-Dury 0.6; Domaine Thierry & Pascale Matrot 0.53; Domaine Pierre Morey 0.52; Domaine Michelot 0.5; Domaine Michel Bouzereau & Fils 0.47; Domaine Ballot-Millot 0.45; Domaine de Montille 0.45; Domaine Jacques Prieur 0.28; Domaine Henri Boillot 0.27; Domaine Roulot 0.26; Domaine Louis Jadot 0.2; Domaine Vincent Latour 0.18; Domaine Henri Germain & Fils 0.16; Domaine Latour-Giraud 0.14; Domaine Boyer-Martenot; Domaine Philippe Bouzereau - Château de Citeaux
+     FLAG: 
+  puligny-montrachet | Les Perrières
+     KEEP: Domaine Jacques Carillon 0.6; Domaine Pernot-Bélicard 0.53; Domaine François Carillon 0.52; Domaine Etienne Sauzet 0.48; Domaine Jean-Louis Chavy 0.36; Domaine Jean Chartron 0.29; Henri Boillot
+     FLAG: Domaine Lucien Boillot & Fils {gevre2,nuits1 dup:gevre}
+  saint-aubin | Les Perrières
+     KEEP: Domaine Antoine Jobard; Domaine Henri Prudhon; Jean Chartron; Pierre-Yves Colin-Morey
+     FLAG: A&P de Villaine { dup:nuits}; Agnes Paquet { dup:nuits}
+# romanee
+  gevrey-chambertin | La Romanée
+     KEEP: Domaine du Couvent 1.06
+     FLAG: 
+  vosne-romanee | La Romanée
+     KEEP: Comte Liger-Belair 0.85
+     FLAG: 
+  chassagne-montrachet | La Romanée
+     KEEP: Domaine Morey-Coffinet 0.81; Vincent Dancer 0.44; Domaine Paul Pillot 0.41; Domaine Fontaine-Gagnard 0.36; Château de la Maltroye 0.27; Domaine Lamy-Caillat 0.22; Domaine Bachelet-Ramonet
+     FLAG: 
+# charme
+  morey-saint-denis | Aux Charmes
+     KEEP: Domaine Pierre Amiot 0.47; Virgile Lignier-Michelot 0.25; Domaine Michel Magnien 0.14; Domaine Dujac
+     FLAG: 
+  chambolle-musigny | Les Charmes
+     KEEP: Domaine Amiot-Servelle 1.37; Christian Clerget 1.01°; Domaine François Bertheau 0.66; Domaine Hudelot-Baillet 0.63; Domaine Michèle & Patrice Rion 0.43; Domaine Gérard Mugneret 0.26; Domaine Ghislaine Barthod 0.26; Domaine Felettig 0.25; Domaine Leroy 0.23; Domaine Tortochot 0.23; Domaine Hudelot-Noëllat 0.21; Domaine de la Pousse d'Or 0.19; Domaine des Terres de Velle 0.16°; Domaine Perrot-Minot 0.09; Domaine Louis Jadot; Domaine Louis Latour°; Domaine Bruno Clair; Domaine Arlaud; Domaine Confuron-Cotetidot; Domaine Digioia-Royer; Domaine Potinet-Ampeau°
+     FLAG: Domaine Philippe Chavy 0.41 {meurs1}; Domaine Darviot-Perrin 0.31 {meurs1}; Domaine Bitouzet-Prieur 0.2 {meurs1}
+  meursault | Charmes
+     KEEP: Domaine des Comtes Lafon 1.9; Hospices de Beaune 1.44; Domaine Michelot 1.32; Château de Meursault 1.22; Xavier Monnot 1.2°; Louis Jadot 1.19; Domaine Thierry & Pascale Matrot 0.93; Domaine François Mikulski 0.8; Domaine Jean Monnier 0.7; Domaine Henri Germain & Fils 0.63; Albert Bichot 0.59°; Domaine Michel Bouzereau & Fils 0.51; Domaine Latour-Giraud 0.45; Bouchard Père & Fils 0.44; Domaine Ballot-Millot 0.35; Domaine Jobard-Morey 0.33°; Domaine Vincent Latour 0.33; Domaine Tessier 0.32; Domaine Roulot 0.28; Domaine Chavy-Chouet 0.26; Domaine Rougeot 0.26; Domaine Antoine Jobard 0.25; Domaine Boyer-Martenot 0.18; Domaine Buisson-Charles 0.18; Domaine Rémi Jobard 0.16; Domaine Patrick Javillier 0.06°; Domaine Bernard-Bonin; Fabien Coche; Domaine Hubert Bouzereau-Gruère & Filles; Domaine Philippe Bouzereau - Château de Citeaux
+     FLAG: 
+  meursault | Les Charmes
+     KEEP: Domaine des Comtes Lafon 1.9; Hospices de Beaune 1.44; Domaine Michelot 1.32; Château de Meursault 1.22; Xavier Monnot 1.2°; Louis Jadot 1.19; Domaine Thierry & Pascale Matrot 0.93; Domaine François Mikulski 0.8; Domaine Jean Monnier 0.7; Domaine Henri Germain & Fils 0.63; Albert Bichot 0.59°; Domaine Michel Bouzereau & Fils 0.51; Domaine Latour-Giraud 0.45; Bouchard Père & Fils 0.44; Domaine Ballot-Millot 0.35; Domaine Jobard-Morey 0.33°; Domaine Vincent Latour 0.33; Domaine Tessier 0.32; Domaine Roulot 0.28; Domaine Chavy-Chouet 0.26; Domaine Rougeot 0.26; Domaine Antoine Jobard 0.25; Domaine Boyer-Martenot 0.18; Domaine Buisson-Charles 0.18; Domaine Rémi Jobard 0.16; Domaine Patrick Javillier 0.06°; Domaine Bernard-Bonin; Fabien Coche; Domaine Hubert Bouzereau-Gruère & Filles; Domaine Philippe Bouzereau - Château de Citeaux
+     FLAG: 
+# riotte
+  morey-saint-denis | La Riotte
+     KEEP: Domaine Perrot-Minot 0.58; Domaine Taupenot-Merme 0.57; Olivier Jouan 0.3; Domaine Hubert Lignier
+     FLAG: 
+  monthelie | Les Riottes
+     KEEP: Domaine Florent Garaudet; Domaine Potinet-Ampeau
+     FLAG: 
+# village
+  morey-saint-denis | Le Village
+     KEEP: Domaine Taupenot-Merme 0.06; Domaine Heresztyn-Mazzini
+     FLAG: 
+  volnay | Le Village
+     KEEP: Domaine François Buffet 0.14
+     FLAG: 
+  saint-aubin | Village
+     KEEP: Hubert Lamy
+     FLAG: 
+  saint-aubin | Le Village
+     KEEP: Hubert Lamy
+     FLAG: 
+# gruencher
+  morey-saint-denis | Les Gruenchers
+     KEEP: Domaine Dujac 0.33; Domaine Fourrier 0.29; Domaine Armelle & Bernard Rion 0.2°; Domaine David Duband; Domaine Georges Lignier; Domaine Marchand Frères
+     FLAG: Domaine Digioia-Royer {chamb2 dup:chamb}; Domaine Ghislaine Barthod {chamb10 dup:chamb}
+  chambolle-musigny | Les Gruenchers
+     KEEP: Domaine Felettig 0.21; Domaine Ghislaine Barthod 0.18; Domaine Digioia-Royer 0.06; Domaine Dujac
+     FLAG: Domaine Fourrier {morey1 dup:morey}
+# cra
+  chambolle-musigny | Les Cras
+     KEEP: Domaine de la Vougeraie 1.43; Domaine Ghislaine Barthod 0.86; Domaine Georges Roumier 0.5; Domaine Hudelot-Baillet 0.37; Domaine Gérard Mugneret 0.27; Domaine Bruno Clavelier 0.25; Domaine Perrot-Minot 0.08; Domaine Michèle & Patrice Rion; Domaine Antonin Guyon; Domaine Hudelot-Noëllat; Domaine Felettig
+     FLAG: Domaine Mongeard-Mugneret 0.32 {vouge2,nuits1,beaun1}; Domaine Joseph Voillot 0.14 {beaun1}
+  vougeot | Les Cras
+     KEEP: Domaine Bertagna 0.6; Domaine Hudelot-Noëllat
+     FLAG: Domaine Jean Féry {meurs1}
+  nuits-saint-georges | Aux Cras
+     KEEP: Domaine Georges Noëllat 0.8; Domaine du Comte Liger-Belair 0.38°
+     FLAG: Domaine Lamarche 0.38 {vouge1}
+  beaune | Aux Cras
+     KEEP: Louis Jadot 1.15; Louis Latour 0.54; Maison Champy 0.42; Camille Giroud 0.32; Domaine Gagey (Jadot)
+     FLAG: 
+  meursault | Les Cras
+     KEEP: Domaine Buisson-Charles 0.21; Domaine Vincent Latour 0.19; Hospices de Beaune 0.17; Henri Boillot
+     FLAG: Domaine Georges Noëllat {nuits1,beaun2 dup:nuits}
+# plante
+  chambolle-musigny | Les Plantes
+     KEEP: Domaine Amiot-Servelle 0.39; Domaine Bertagna 0.23; Domaine Gachot-Monot 0.03; Domaine Berthaut-Gerbet°; Domaine Bruno Clavelier; Domaine Felettig; Maison Joseph Drouhin
+     FLAG: 
+  givry | La Plante
+     KEEP: Domaine Danjean-Berthoux
+     FLAG: 
+# closblanc
+  vougeot | Le Clos Blanc
+     KEEP: Château de Fuissé°; Domaine Bertagna; Domaine de la Vougeraie
+     FLAG: Domaine Albert Grivault 0.89 { dup:pomma}
+  pommard | Clos Blanc
+     KEEP: Domaine Henri Boillot 0.3°; Domaine Launay-Horiot 0.17; Domaine du Moulin aux Moines
+     FLAG: Domaine Genot-Boulanger 1.21 {vouge1}; Domaine Albert Grivault { dup:vouge}
+# brulee
+  vosne-romanee | Aux Brulées
+     KEEP: Domaine d'Eugénie 1.14; Domaine Méo-Camuzet 0.73; Henri Jayer 0.73; Domaine Michel Gros 0.63; Domaine Bruno Clavelier 0.3; Domaine Gérard Mugneret 0.27; Domaine Leroy 0.27; Domaine Jean Grivot 0.26; Domaine Jean-Pierre Guyon 0.15; Domaine Confuron-Gindre 0.12; Comte Liger-Belair 0.12; Domaine Jacques Cacheux & Fils 0.04
+     FLAG: 
+  vosne-romanee | Aux Brûlées
+     KEEP: Domaine d'Eugénie 1.14; Domaine Méo-Camuzet 0.73; Henri Jayer 0.73; Domaine Michel Gros 0.63; Domaine Bruno Clavelier 0.3; Domaine Gérard Mugneret 0.27; Domaine Leroy 0.27; Domaine Jean Grivot 0.26; Domaine Jean-Pierre Guyon 0.15; Domaine Confuron-Gindre 0.12; Comte Liger-Belair 0.12; Domaine Jacques Cacheux & Fils 0.04
+     FLAG: 
+  givry | La Brûlée
+     KEEP: Domaine Masse; François Lumpp
+     FLAG: 
+# corvee
+  nuits-saint-georges | Aux Corvées
+     KEEP: Domaine Prieuré Roch
+     FLAG: 
+  ladoix | La Corvée
+     KEEP: Chevalier Père & Fils 1.65; Domaine Michel Mallard 0.78; Domaine Nudant; Edmond Cornu; G&P Ravaut; Jean Guiton°
+     FLAG: Domaine Henri Naudin-Ferrand 0.5597 {nuits1}; Domaine Parent 0.39 {nuits1}
+# corton
+  aloxe-corton | Corton
+     KEEP: Domaine Louis Latour 12.5; Domaine Comte Senard 8.8; Domaine Bouchard Père & Fils 8.5; Domaine Chandon de Briailles 5; Domaine Louis Jadot 4.5; Domaine Rapet Père & Fils 3.3; Domaine d'Ardhuy 3.22; Domaine Tollot-Beaut 3.2; Domaine Dubreuil-Fontaine 2.9; Domaine Faiveley 2.75; Hospices de Beaune 2.34; Domaine Joseph Drouhin 2.3; Domaine de la Romanée-Conti 2.28; Domaine Prince Florent de Mérode 2.27°; Domaine Michel Voarick 1.8°; Domaine Bonneau du Martray 1.7; Domaine de la Pousse d'Or 1.45°; Domaine Maillard Père et Fils 1.44°; Albert Bichot 1.41; Chevalier Père & Fils 1.15; Domaine Thénard 0.91°; Domaine de Montille 0.84; Domaine Michel Juillot 0.8; Domaine Jacques Prieur 0.73; Domaine Chanson 0.65°; Domaine Michel Mallard 0.65; Domaine Henri & Gilles Buisson 0.64; Domaine Michel Gaunoux 0.63°; Domaine Antonin Guyon 0.55; Domaine Leroy 0.5; Domaine de la Vougeraie 0.5; Domaine Jean-Baptiste Boudier 0.48; Domaine Genot-Boulanger 0.47; Domaine Méo-Camuzet 0.45°; Domaine Poisot 0.43; Château Corton C. 0.4276; Domaine Taupenot-Merme 0.41°; Domaine Clos de la Chapelle 0.34; Domaine Bruno Clavelier 0.34°; Maison Capitain-Gagnerot 0.33; Maison Champy 0.32; Domaine Follin-Arbelet 0.3; Domaine des Croix 0.29; Domaine Parent 0.28°; Domaine Françoise André 0.28; Domaine Bertagna 0.25; Domaine Berthelemot 0.17; Domaine Jean-Marc et Hugues Pavelot 0.09°; Domaine Hubert Bouzereau-Gruère & Filles°; Domaine Jean Féry; Domaine Philippe Bouzereau - Château de Citeaux°
+     FLAG: Au Pied de Mont Chauve 0.36 {saint5}; Domaine Larue 0.16 {saint8 dup:saint}
+  saint-aubin | Les Cortons
+     KEEP: Domaine Roux Père & Fils 0.63°; Domaine Larue 0.48
+     FLAG: 
+# bassesvergelesse
+  pernand-vergelesses | Les Basses Vergelesses
+     KEEP: Antonin Guyon; Chandon de Briailles; Domaine Chanson; Domaine Jean-Jacques Girard; Domaine Rapet Père & Fils; Domaine Rollin Père et Fils; Maison Champy
+     FLAG: Domaine François Buffet {savig2}; Hospices de Beaune {savig5 dup:savig}; Mongeard-Mugneret {savig2}
+  savigny-les-beaune | Basses Vergelesses
+     KEEP: Hospices de Beaune 1.81
+     FLAG: 
+# clou
+  savigny-les-beaune | Aux Clous
+     KEEP: Domaine d'Ardhuy 6.56; Louis Chenu Père & Filles 1.78; P&J-B Lebreuil
+     FLAG: 
+  monthelie | Les Clous
+     KEEP: Domaine Changarnier 0.72; Domaine Pierrick Bouley°
+     FLAG: 
+# marconnet
+  savigny-les-beaune | Les Marconnets
+     KEEP: Domaine Simon Bize 0.6; Domaine Chanson; Domaine de la Vougeraie°; Domaine I&P Germain°; Hospices de Beaune
+     FLAG: 
+  beaune | Les Marconnets
+     KEEP: Bouchard Père & Fils 2.32; Albert Morot 0.67; Domaine Chanson
+     FLAG: 
+# closdesmouche
+  beaune | Le Clos des Mouches
+     KEEP: Joseph Drouhin 13.57; Domaine Chanson 4.24; Albert Bichot 0.75°; Domaine François Gaunoux 0.7°; Seguin Manuel 0.35; Domaine Berthelemot 0.34; Domaine Violot-Guillemard 0.3°; Domaine Nicolas Rossignol 0.28; Hospices de Beaune 0.25; Domaine du Pavillon (Bichot)°
+     FLAG: 
+  beaune | Clos des Mouches
+     KEEP: Joseph Drouhin 13.57; Domaine Chanson 4.24; Albert Bichot 0.75°; Domaine François Gaunoux 0.7°; Seguin Manuel 0.35; Domaine Berthelemot 0.34; Domaine Violot-Guillemard 0.3°; Domaine Nicolas Rossignol 0.28; Hospices de Beaune 0.25; Domaine du Pavillon (Bichot)°
+     FLAG: 
+  santenay | Clos des Mouches
+     KEEP: David Moreau 0.92; F&D Clair
+     FLAG: 
+# boucherotte
+  beaune | Les Boucherottes
+     KEEP: Louis Jadot 3.48; Hospices de Beaune 0.7; Domaine A.F. Gros 0.3; Domaine Gagey (Jadot); Domaine Mazilly Père & Fils; Héritiers Louis Jadot
+     FLAG: Domaine Fernand & Laurent Pillot 0.46 {pomma3}
+  pommard | Les Boucherottes
+     KEEP: Domaine Coste-Caumartin
+     FLAG: 
+# bressande
+  beaune | Les Bressandes
+     KEEP: Hospices de Beaune 3.74; Louis Jadot 1.89; Domaine Chanson 1.75; Albert Morot 1.27; Domaine Berthelemot 0.95; Domaine des Croix 0.89; Domaine Besancenot 0.4; Domaine Jean-Marc et Hugues Pavelot 0.39°; Domaine Rapet Père & Fils 0.35; Domaine de Bellene 0.22; Jean-Claude Rateau 0.2°; Seguin Manuel 0.2; Domaine Henri Germain & Fils°; Héritiers Louis Jadot
+     FLAG: 
+  rully | La Bressande
+     KEEP: Château de Rully
+     FLAG: 
+# platiere
+  pommard | La Platière
+     KEEP: Château de Meursault 0.8; Fabien Coche°
+     FLAG: 
+  montagny | Les Platières
+     KEEP: Domaine Berthenet 1.8
+     FLAG: 
+# cailleret
+  volnay | Les Caillerets
+     KEEP: Bouchard Père & Fils 3.76; Domaine de la Pousse d'Or 2.24; Domaine Henri Boillot 0.72; Domaine Marquis d'Angerville 0.45; Domaine Y Clerget 0.31; Domaine Michel Prunier & Fille 0.29°; Domaine Michel Lafarge 0.28; Domaine B&T Glantenay 0.19; Domaine Jean-Marc & Thomas Bouley 0.18; Domaine Lucien Boillot & Fils; Domaine Joseph Voillot 0.14
+     FLAG: 
+  volnay | Caillerets
+     KEEP: Bouchard Père & Fils 3.76; Domaine de la Pousse d'Or 2.24; Domaine Henri Boillot 0.72; Domaine Marquis d'Angerville 0.45; Domaine Y Clerget 0.31; Domaine Michel Prunier & Fille 0.29°; Domaine Michel Lafarge 0.28; Domaine B&T Glantenay 0.19; Domaine Jean-Marc & Thomas Bouley 0.18; Domaine Lucien Boillot & Fils; Domaine Joseph Voillot 0.14
+     FLAG: 
+  meursault | Les Caillerets
+     KEEP: Domaine de Montille 0.85; Domaine Coche-Dury 0.18; Domaine Latour-Giraud 0.18; Domaine François Mikulski
+     FLAG: Domaine Jean-Noel Gagnard 1.06 {pulig1,chass10 dup:chass}; Domaine Morey-Coffinet 0.65 {pulig2,chass8 dup:chass}; Domaine Blain-Gagnard 0.56 {volna2,pulig2,chass6 dup:chass}; Domaine Fontaine-Gagnard 0.56 {volna1,pulig2,chass10 dup:chass}; Domaine Lamy-Caillat 0.55 {chass3 dup:chass}; Domaine Paul Pillot 0.51 {chass7 dup:chass}; Caroline Morey 0.36 {chass4}; Domaine Sylvain Morey 0.35 {chass2}; Domaine Ramonet 0.34 {pulig5,chass12 dup:chass}; Jean-Marc Pillot 0.3 {chass7}; Pierre-Yves Colin-Morey 0.18 {pulig2,chass4}; Domaine Louis Boillot 0.17 {volna4,chass1}; Domaine Bitouzet-Prieur 0.15 {volna6}; Au Pied de Mont Chauve 0.11 {pulig2,chass8}; Domaine Fernand & Laurent Pillot {chass5 dup:chass}
+  puligny-montrachet | Le Cailleret
+     KEEP: Domaine Jean Chartron 0.3; Domaine Michel Bouzereau & Fils 0.13; Domaine de Montille; Domaine des Lambrays
+     FLAG: Domaine Boyer-Martenot {meurs3}; Domaine de la Pousse d'Or {volna3 dup:volna}
+  chassagne-montrachet | Cailleret
+     KEEP: Domaine Ramonet 0.99; Joseph Colin 0.39; Domaine Fernand & Laurent Pillot 0.34; Domaine Coffinet-Duvernay 0.25; Domaine Guy Amiot et Fils; Domaine Marc Colin et Fils; Domaine Vincent et Sophie Morey; Domaine Marc Morey 0.2; Domaine Bachelet-Ramonet; Domaine Jean-Noël Gagnard; Domaine Morey-Coffinet; Domaine Blain-Gagnard; Domaine Fontaine-Gagnard; Domaine Lamy-Caillat; Domaine Paul Pillot
+     FLAG: Domaine Jean Chartron 0.99 {pulig5 dup:pulig}; Domaine Nicolas Rossignol 0.41 {volna8}; Domaine des Lambrays 0.37 {pulig1 dup:pulig}; Hospices de Beaune {volna5,meurs3,pulig1}
+  chassagne-montrachet | En Cailleret
+     KEEP: Domaine Ramonet 0.99; Joseph Colin 0.39; Domaine Fernand & Laurent Pillot 0.34; Domaine Coffinet-Duvernay 0.25; Domaine Guy Amiot et Fils; Domaine Marc Colin et Fils; Domaine Vincent et Sophie Morey; Domaine Marc Morey 0.2; Domaine Bachelet-Ramonet; Domaine Jean-Noël Gagnard; Domaine Morey-Coffinet; Domaine Blain-Gagnard; Domaine Fontaine-Gagnard; Domaine Lamy-Caillat; Domaine Paul Pillot
+     FLAG: Domaine Jean Chartron 0.99 {pulig5 dup:pulig}; Domaine Nicolas Rossignol 0.41 {volna8}; Domaine des Lambrays 0.37 {pulig1 dup:pulig}; Hospices de Beaune {volna5,meurs3,pulig1}
+# grandschamp
+  volnay | Les Grands Champs
+     KEEP: Domaine Dubuet-Monthelie 0.26°; Domaine Pierrick Bouley 0.24
+     FLAG: Domaine Taupenot-Merme 0.31 { dup:auxey}
+  auxey-duresses | Les Grands Champs
+     KEEP: Domaine Diconne 0.69
+     FLAG: Taupenot-Merme { dup:volna}
+# duresse
+  monthelie | Les Duresses
+     KEEP: Bouchard Père & Fils 1.72°; Domaine des Comtes Lafon 1.06°; Domaine Douhairet-Porcheret 0.25; Domaine Florent Garaudet 0.15; Domaine Changarnier 0.14; Domaine Faiveley°; Domaine Potinet-Ampeau
+     FLAG: Hospices de Beaune 0.89 { dup:auxey}; Domaine Taupenot-Merme 0.22 {auxey1}; Domaine Violot-Guillemard 0.15 {auxey1}
+  auxey-duresses | Les Duresses
+     KEEP: Domaine Diconne 0.41; Domaine des Terres de Velle 0.17°; Domaine Jean & Gilles Lafouge
+     FLAG: Domaine Changarnier {month2 dup:month}; Hospices de Beaune { dup:month}
+# chapelle
+  auxey-duresses | La Chapelle
+     KEEP: 
+     FLAG: Domaine Pierre Damoy 2.15 { dup:chass}; Domaine Louis Jadot 0.64 {chass2 dup:chass}; Domaine Rossignol-Trapet 0.55 { dup:chass}; Domaine Drouhin-Laroze 0.51 { dup:chass}; Domaine Louis Boillot 0.37 { dup:chass}; Domaine Jean Raphet 0.34 { dup:chass}; Domaine Ponsot 0.33 { dup:chass}; Domaine René Leclerc 0.27 { dup:chass}; Domaine Cécile Tremblay 0.24 { dup:chass}; Domaine Trapet Père et Fils { dup:chass}
+  chassagne-montrachet | La Chapelle
+     KEEP: Domaine Louis Jadot 0.64
+     FLAG: Domaine Pierre Damoy 2.15 { dup:auxey}; Domaine Rossignol-Trapet 0.55 { dup:auxey}; Domaine Drouhin-Laroze 0.51 { dup:auxey}; Domaine Louis Boillot 0.37 { dup:auxey}; Domaine Jean Raphet 0.34 { dup:auxey}; Domaine Ponsot 0.33 { dup:auxey}; Domaine René Leclerc 0.27 { dup:auxey}; Domaine Cécile Tremblay 0.24 { dup:auxey}; Domaine Trapet Père et Fils { dup:auxey}
+# piecesousleboi
+  meursault | La Pièce sous le Bois
+     KEEP: Domaine Thierry & Pascale Matrot 1.43; Domaine Comtesse de Chérisey 0.33; Benjamin Leroux 0.22; Domaine Chapelle de Blagny
+     FLAG: Domaine Lamy-Pillot 0.24 { dup:blagn}; Matrot-Wittersheim { dup:blagn}; Paul Pernot { dup:blagn}
+  blagny | La Pièce sous le Bois
+     KEEP: Domaine Thierry & Pascale Matrot 1.43; Domaine Comtesse de Chérisey 0.33; Domaine Chapelle de Blagny
+     FLAG: Domaine Lamy-Pillot 0.24 { dup:meurs}; Benjamin Leroux 0.22 {meurs1 dup:meurs}; Matrot-Wittersheim { dup:meurs}; Paul Pernot { dup:meurs}
+# sousblagny
+  meursault | Sous Blagny
+     KEEP: Domaine Comtesse de Chérisey 1.63; Domaine Thierry & Pascale Matrot 0.98; Domaine Antoine Jobard 0.5; Domaine Chapelle de Blagny; Domaine Michel Bouzereau & Fils
+     FLAG: Domaine Gerard Thomas { dup:blagn}; Domaine Sylvain Langoureau { dup:blagn}
+  blagny | Sous Blagny
+     KEEP: Domaine Comtesse de Chérisey 1.63; Domaine Thierry & Pascale Matrot 0.98; Domaine Chapelle de Blagny
+     FLAG: Domaine Antoine Jobard 0.5 {meurs2 dup:meurs}; Domaine Gerard Thomas { dup:meurs}; Domaine Michel Bouzereau & Fils {meurs4 dup:meurs}; Domaine Sylvain Langoureau { dup:meurs}
+# sousledosdane
+  meursault | Sous le Dos d'Ane
+     KEEP: Domaine Chapelle de Blagny 1
+     FLAG: Domaine Leflaive 1.26 { dup:blagn}; Olivier Leflaive Frères { dup:blagn}; Philippe Chavy { dup:blagn}
+  meursault | Sous le Dos d'Âne
+     KEEP: Domaine Chapelle de Blagny 1
+     FLAG: Domaine Leflaive 1.26 { dup:blagn}; Olivier Leflaive Frères { dup:blagn}; Philippe Chavy { dup:blagn}
+  blagny | Sous le Dos d'Ane
+     KEEP: Domaine Chapelle de Blagny 1
+     FLAG: Domaine Leflaive 1.26 { dup:meurs}; Olivier Leflaive Frères { dup:meurs}; Philippe Chavy { dup:meurs}
+# pucelle
+  puligny-montrachet | Les Pucelles
+     KEEP: Domaine Leflaive 2.75; Domaine Henri Boillot 0.53; Domaine Paul Pernot 0.46; Olivier Leflaive Frères 0.3; Domaine Philippe Chavy 0.28; Domaine du Cellier aux Moines 0.27°; Domaine Marc Morey 0.2; Domaine Morey-Coffinet 0.2; Domaine Alain Chavy 0.15; Domaine Antonin Guyon 0.13°; Domaine Jean Chartron
+     FLAG: 
+  rully | La Pucelle
+     KEEP: Domaine Belleville 0.95; Domaine Briday 0.5; Domaine Jean Féry 0.42°; Emmanuel Giboulot°; P&M Jacqueson; Château de Rully
+     FLAG: Domaine Jean Chartron 1.16 {pulig5 dup:pulig}
+# remilly
+  chassagne-montrachet | En Rémilly
+     KEEP: Pierre-Yves Colin-Morey 0.64; Bouchard Père & Fils 0.55°; Domaine Ramonet 0.5; Bruno Colin 0.47; Au Pied de Mont Chauve 0.4; Domaine Morey-Coffinet 0.35; Domaine Bernard Moreau & Fils 0.25; Domaine Bouard-Bonnefoy 0.13; Philippe Colin
+     FLAG: 
+  chassagne-montrachet | En Remilly
+     KEEP: Pierre-Yves Colin-Morey 0.64; Bouchard Père & Fils 0.55°; Domaine Ramonet 0.5; Bruno Colin 0.47; Au Pied de Mont Chauve 0.4; Domaine Morey-Coffinet 0.35; Domaine Bernard Moreau & Fils 0.25; Domaine Bouard-Bonnefoy 0.13; Philippe Colin
+     FLAG: 
+  saint-aubin | En Remilly
+     KEEP: Domaine Hubert Lamy 2.02; Domaine de Montille 1.69°; Domaine Marc Colin et Fils 1.32; Domaine Derain 0.7; Joseph Colin 0.56; Domaine Larue 0.36; Domaine Alain Chavy 0.34°; Domaine Bertrand Bachelet 0.34; Domaine Henri Prudhon 0.27; Domaine Jean-Claude Bachelet & Fils 0.17; Xavier Monnot°; Au Pied de Mont Chauve
+     FLAG: Domaine Bachelet-Monnot {chass1}; Domaine Bernard Moreau & Fils {chass5 dup:chass}; Domaine Guy Amiot et Fils {chass9}
+# beauregard
+  santenay | Beauregard
+     KEEP: Domaine Roger Belland 3.04; Domaine Chanson 1.47°; Domaine Justin Girardin 0.93; David Moreau 0.28; Domaine du Cellier aux Moines 0.26°; Domaine Lucien Muzard & Fils 0.17
+     FLAG: Domaine Pattes Loup {chabl2 dup:chabl}
+  chablis | Les Beauregards
+     KEEP: Domaine Pattes Loup 1.6; Jean-Marc Brocard; Domaine Fillon & Fils°; Christophe Patrice°; Domaine George°
+     FLAG: 
+# cloux
+  rully | Les Cloux
+     KEEP: Domaine A&P de Villaine 1.81; Domaine Belleville 0.77; Domaine Briday 0.41; Vincent Dureuil-Janthial 0.18; Domaine Claudie Jobard°; Domaine Jaeger-Defaix; P&M Jacqueson
+     FLAG: 
+  montagny | Le Cloux
+     KEEP: Cave de Buxy; Domaine Stéphane Aladame; Château de la Saule
+     FLAG: 
+

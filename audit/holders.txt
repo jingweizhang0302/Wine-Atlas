@@ -1,0 +1,750 @@
+
+## marsannay: 0 holders, 0 curated-here, 0 not listed here
+
+## fixin: 13 holders, 4 curated-here, 9 not listed here
+      Domaine Guy & Yvan Dufouleur — 4.79 ha | 1er(1): Clos du Chapitre 4.79
+      Domaine Derey — 0.91 ha | 1er(1): Hervelets 0.91
+      Domaine Armelle & Jean-Michel Molin — 0.47 ha | 1er(1): Hervelets 0.47
+      Hospices de Beaune — 0.47 ha | 1er(1): Arvelets 0.47
+  [W] Domaine Drouhin-Laroze — 0.00 ha | 1er(1): Clos du Chapitre
+      Domaine des Varoilles — 0.00 ha | 1er(1): Clos du Chapitre
+      Domaine Jaeger-Defaix — 0.00 ha | 1er(1): Clos du Chapitre
+      Bouchard Aîné & Fils — 0.00 ha | 1er(1): Hervelets
+      Domaine du Clos Saint-Louis — 0.00 ha | 1er(1): Hervelets
+
+## gevrey-chambertin: 83 holders, 17 curated-here, 66 not listed here
+      Domaine Louis Jadot — 5.51 ha | GC: Chambertin 0.8; Charmes-Chambertin 2.2; Mazis-Chambertin 0.45; Latricières-Chambertin 0.6; Chapelle-Chambertin 0.64; Ruchottes-Chambertin 0.25; Griotte-Chambertin 0.02; Mazoyères-Chambertin 0.55
+      Domaine Faiveley — 10.59 ha | GC: Chambertin Clos de Bèze 1.29; Mazis-Chambertin 1.23; Latricières-Chambertin 1.21; Mazoyères-Chambertin 1.2 | 1er(3): Issarts 1.6; Les Cazetiers 4.06; Petits Cazetiers
+      Domaine Camus Père et Fils — 10.11 ha | GC: Chambertin 1.694; Charmes-Chambertin 3.03; Latricières-Chambertin 1.511; Mazoyères-Chambertin 3.87 | 1er(2): En Ergot; Petite Chapelle
+      Domaine Pierre Damoy — 8.91 ha | GC: Chambertin 1.4; Chambertin Clos de Bèze 5.36; Chapelle-Chambertin 2.15
+      Domaine Joseph Drouhin — 2.30 ha | GC: Chambertin 0.53; Chambertin Clos de Bèze 0.54; Latricières-Chambertin 0.7; Griotte-Chambertin 0.53
+  [W] Domaine Ponsot — 2.40 ha | GC: Charmes-Chambertin 1.18; Chapelle-Chambertin 0.33; Griotte-Chambertin 0.89
+      Domaine Joseph Roty — 1.30 ha | GC: Mazis-Chambertin 0.5; Griotte-Chambertin 0.05; Mazoyères-Chambertin 0.3 | 1er(2): En Ergot; Fonteny 0.45
+      Domaine Henri Rebourseau — 2.43 ha | GC: Charmes-Chambertin 1.32; Mazis-Chambertin 0.96 | 1er(2): Fonteny; La Perrière 0.15
+  [W] Domaine Bruno Clair — 4.23 ha | GC: Chambertin Clos de Bèze 1.85 | 1er(4): Clos Saint-Jacques 1; Fonteny; Les Cazetiers 0.87; Petite Chapelle 0.51
+  [W] Domaine Perrot-Minot — 1.04 ha | GC: Charmes-Chambertin 1.04; Mazoyères-Chambertin
+  [W] Domaine Taupenot-Merme — 0.89 ha | GC: Ruchottes-Chambertin 0.13; Mazoyères-Chambertin 0.33 | 1er(1): Bel Air 0.43
+      Domaine René Leclerc — 0.78 ha | GC: Chapelle-Chambertin 0.27; Griotte-Chambertin 0.08 | 1er(2): Champeaux 0.43; Les Corbeaux
+  [W] Domaine Leroy — 0.57 ha | GC: Chambertin; Latricières-Chambertin 0.57
+  [W] Domaine Cécile Tremblay — 0.36 ha | GC: Chapelle-Chambertin 0.24; Griotte-Chambertin 0.12
+      Domaine des Varoilles — 6.00 ha | 1er(2): Clos des Varoilles 6; Clos du Chapitre
+      Domaine Henri Magnien — 2.21 ha | GC: Ruchottes-Chambertin 0.16 | 1er(3): Champeaux 0.25; Estournelles-Saint-Jacques 0.33; Les Cazetiers 1.47
+      Domaine Hospices de Beaune — 1.95 ha | GC: Mazis-Chambertin 1.95
+  [W] Domaine Arlaud — 1.59 ha | GC: Charmes-Chambertin 1.14 | 1er(1): Aux Combottes 0.45
+  [W] Domaine Dujac — 1.35 ha | GC: Charmes-Chambertin 1.35
+      Domaine Dupont-Tisserandot — 1.29 ha | GC: Mazis-Chambertin 1.29 | 1er(1): Craipillot
+      Domaine Marchand-Grillot — 1.22 ha | GC: Ruchottes-Chambertin 0.23 | 1er(2): La Perrière 0.22; Petite Chapelle 0.77
+  [W] Domaine de la Vougeraie — 1.01 ha | GC: Charmes-Chambertin | 1er(1): Bel Air 1.01
+      Arnaud Mortet — 1.00 ha | GC: Mazoyères-Chambertin 0.4 | 1er(1): La Perrière 0.6
+      Marchand-Tawse — 0.94 ha | GC: Mazis-Chambertin 0.67 | 1er(1): Champeaux 0.27
+      Domaine Maume — 0.86 ha | GC: Mazis-Chambertin 0.86
+  [W] Domaine Pierre Gelin — 0.83 ha | GC: Chambertin Clos de Bèze 0.6 | 1er(1): Clos Prieur 0.23
+      Louis Latour — 0.81 ha | GC: Chambertin 0.81
+  [W] Domaine Georges Roumier — 0.81 ha | GC: Ruchottes-Chambertin 0.54 | 1er(1): Aux Combottes 0.27
+
+## morey-saint-denis: 42 holders, 12 curated-here, 30 not listed here
+      Domaine Georges Lignier — 4.54 ha | GC: Clos de la Roche 1.05; Clos Saint-Denis 1.49 | 1er(2): Clos des Ormes 2; Les Gruenchers
+      Domaine du Clos de Tart — 7.53 ha | GC: Clos de Tart 7.53
+      Domaine Louis Jadot — 0.88 ha | GC: Clos de la Roche 0.65; Clos Saint-Denis 0.23
+  [W] Domaine Armand Rousseau — 1.49 ha | GC: Clos de la Roche 1.49
+      Domaine Coquard-Loison-Fleurot — 1.17 ha | GC: Clos de la Roche 1.17
+      Domaine Joseph Drouhin — 0.90 ha | GC: Clos de la Roche 0.9
+      Domaine Faiveley — 0.74 ha | GC: Clos de la Roche 0.74 | 1er(1): Clos des Ormes
+      Domaine Philippe Jouan — 0.68 ha | GC: Clos Saint-Denis 0.36 | 1er(1): Clos Sorbè 0.32
+  [W] Domaine Leroy — 0.67 ha | GC: Clos de la Roche 0.67
+  [W] Domaine Heresztyn-Mazzini — 0.61 ha | GC: Clos Saint-Denis 0.23 | 1er(2): Le Village; Les Millandes 0.38
+  [W] Domaine Bertagna — 0.57 ha | GC: Clos Saint-Denis 0.57
+  [W] Domaine Drouhin-Laroze — 0.53 ha | GC: Clos Saint-Denis 0.53
+  [W] Domaine Lécheneaut — 0.32 ha | GC: Clos de la Roche | 1er(2): Clos des Ormes 0.17; Les Charrières 0.15
+      Domaine Pierre Amiot — 1.60 ha | 1er(4): Aux Charmes 0.47; Les Blanchards 0.15; Les Millandes 0.45; Les Ruchots 0.53
+      Domaine Michel Magnien — 1.28 ha | 1er(3): Aux Charmes 0.14; Les Chaffots 0.74; Les Millandes 0.4
+  [W] Domaine Hervé Sigaut — 0.95 ha | 1er(3): Les Chaffots; Les Charrières 0.62; Les Millandes 0.33
+      Olivier Jouan — 0.61 ha | 1er(2): La Riotte 0.3; Les Ruchots 0.31
+  [W] Domaine Fourrier — 0.39 ha | 1er(2): Clos Sorbè 0.1; Les Gruenchers 0.29
+  [W] Domaine Sérafin Père et Fils — 0.34 ha | 1er(1): Les Millandes 0.34
+      Domaine David Duband — 0.32 ha | 1er(2): Clos Sorbè 0.32; Les Gruenchers
+      Domaine Armelle & Bernard Rion — 0.20 ha | 1er(1): Les Gruenchers 0.2
+      Domaine Michel Noëllat — 0.15 ha | 1er(1): Les Sorbès 0.15
+      Domaine Louis Rémy — 0.00 ha | 1er(1): Aux Cheseaux
+      Domaine Étienne Cosson — 0.00 ha | 1er(1): Clos Baulet
+      Domaine Frédéric Magnien — 0.00 ha | 1er(2): Clos Baulet; Les Blanchards
+      Domaine Marchand Frères — 0.00 ha | 1er(5): Clos des Ormes; Les Faconnières; Les Genavrières; Les Gruenchers; Les Millandes
+      Domaine Alain Jeanniard — 0.00 ha | 1er(1): Les Chenevery
+  [W] Domaine Digioia-Royer — 0.00 ha | 1er(1): Les Gruenchers
+
+## chambolle-musigny: 64 holders, 10 curated-here, 54 not listed here
+      Domaine Joseph Drouhin — 2.19 ha | GC: Bonnes-Mares 1.52; Musigny 0.67
+  [W] Domaine de la Vougeraie — 2.19 ha | GC: Bonnes-Mares 0.55; Musigny 0.21 | 1er(1): Les Cras 1.43
+  [W] Domaine Dujac — 1.88 ha | GC: Bonnes-Mares 0.55; Musigny 0.17 | 1er(2): Les Gruenchers; Les Combottes 1.16
+  [W] Domaine Drouhin-Laroze — 1.49 ha | GC: Bonnes-Mares 1.49
+  [W] Domaine Bruno Clair — 1.10 ha | GC: Bonnes-Mares 1.1
+  [W] Domaine Bart — 1.03 ha | GC: Bonnes-Mares 1.03
+  [W] Domaine Jacques Prieur — 0.77 ha | GC: Musigny 0.77
+  [W] Domaine Fougeray de Beauclair — 0.75 ha | GC: Bonnes-Mares 0.75
+  [W] Domaine Leroy — 0.73 ha | GC: Musigny 0.27 | 1er(3): Les Combottes 0.46; Les Lavrottes; Aux Echanges
+      Domaine Faiveley — 0.32 ha | GC: Musigny 0.32 | 1er(1): Les Fuées
+      Domaine Louis Jadot — 0.15 ha | GC: Musigny 0.15
+  [W] Domaine Arlaud — 0.00 ha | GC: Bonnes-Mares | 1er(4): Les Sentiers; Les Baudes; Les Noirots; Les Chatelots
+  [W] Domaine d'Auvenay — 0.00 ha | GC: Bonnes-Mares
+      Domaine Robert Groffier Père & Fils — 0.00 ha | GC: Bonnes-Mares | 1er(3): Les Amoureuses; Les Sentiers; Les Hauts-Doix
+      Domaine Bruno Clavelier — 1.22 ha | 1er(4): Les Cras 0.25; Les Noirots 0.15; Les Plantes; La Combe d'Orveau 0.82
+      Christian Clerget — 1.01 ha | 1er(1): Les Charmes 1.01
+      Maison Joseph Drouhin — 0.92 ha | 1er(8): Les Amoureuses 0.59; Les Baudes 0.33; Les Noirots; Les Chatelots; Les Plantes; Les Hauts-Doix
+  [W] Domaine de la Pousse d'Or — 0.72 ha | 1er(2): Les Amoureuses 0.2; Les Groseilles 0.52
+  [W] Domaine Perrot-Minot — 0.72 ha | 1er(4): Les Fuées 0.13; Les Cras 0.08; Les Baudes 0.04; La Combe d'Orveau 0.47
+      Domaine Pierre Amiot — 0.62 ha | 1er(1): Les Combottes 0.62
+      Domaine Boursot — 0.61 ha | 1er(3): Les Fuées 0.46; Les Chatelots 0.15; Les Lavrottes
+      Domaine Gérard Mugneret — 0.53 ha | 1er(2): Les Charmes 0.26; Les Cras 0.27
+      Domaine David Duband — 0.52 ha | 1er(1): Les Sentiers 0.52
+  [W] Domaine Taupenot-Merme — 0.45 ha | 1er(1): La Combe d'Orveau 0.45
+  [W] Domaine Michèle & Patrice Rion — 0.43 ha | 1er(2): Les Charmes 0.43; Les Cras
+      Domaine Philippe Chavy — 0.41 ha | 1er(1): Les Charmes 0.41
+  [W] Domaine Stéphane Magnien — 0.41 ha | 1er(1): Les Sentiers 0.41
+      Louis Jadot — 0.41 ha | 1er(1): Les Fuées 0.41
+
+## vougeot: 30 holders, 8 curated-here, 22 not listed here
+      Domaine Louis Jadot — 2.60 ha | GC: Clos de Vougeot 2.6
+  [W] Domaine Mongeard-Mugneret — 2.24 ha | GC: Clos de Vougeot 2 | 1er(1): Les Petits Vougeots 0.24
+      Domaine Henri Rebourseau — 2.20 ha | GC: Clos de Vougeot 2.2
+  [W] Domaine Leroy — 1.91 ha | GC: Clos de Vougeot 1.91
+  [W] Domaine Jean Grivot — 1.86 ha | GC: Clos de Vougeot 1.86
+      Domaine Joseph Drouhin — 1.80 ha | GC: Clos de Vougeot 1.8
+  [W] Domaine Amiot-Servelle — 0.00 ha | GC: Clos de Vougeot
+  [W] Domaine Arnoux-Lachaux — 0.00 ha | GC: Clos de Vougeot
+  [W] Domaine Capitain-Gagnerot — 0.00 ha | GC: Clos de Vougeot
+  [W] Domaine Castagnier — 0.00 ha | GC: Clos de Vougeot
+  [W] Domaine Confuron-Cotetidot — 0.00 ha | GC: Clos de Vougeot
+  [W] Domaine Drouhin-Laroze — 0.00 ha | GC: Clos de Vougeot
+  [W] Domaine Jacques Prieur — 0.00 ha | GC: Clos de Vougeot
+  [W] Domaine Michel Gros — 0.00 ha | GC: Clos de Vougeot
+  [W] Domaine Mugneret-Gibourg — 0.00 ha | GC: Clos de Vougeot
+  [W] Domaine Thibault Liger-Belair — 0.00 ha | GC: Clos de Vougeot
+      Domaine Albert Grivault — 0.89 ha | 1er(1): Le Clos Blanc 0.89
+      Christian Clerget — 0.46 ha | 1er(1): Les Petits Vougeots 0.46
+  [W] Domaine Fourrier — 0.34 ha | 1er(1): Les Petits Vougeots 0.34
+      Château de Fuissé — 0.00 ha | 1er(1): Le Clos Blanc
+      Domaine Jean Féry — 0.00 ha | 1er(1): Les Cras
+      Maison Joseph Drouhin — 0.00 ha | 1er(1): Les Petits Vougeots
+
+## vosne-romanee: 57 holders, 19 curated-here, 38 not listed here
+  [W] Domaine Mongeard-Mugneret — 5.00 ha | GC: Échezeaux 2.17; Grands Échezeaux 1.45; Richebourg 0.3 | 1er(2): En Orveaux 1.08; Les Suchots
+      Domaine Joseph Drouhin — 5.10 ha | GC: Échezeaux 4.5; Grands Échezeaux 0.6
+  [W] Domaine Gros Frère et Sœur — 0.00 ha | GC: Échezeaux; Grands Échezeaux; Richebourg
+      Domaine Louis Jadot — 2.83 ha | GC: Échezeaux 2.4; Grands Échezeaux 0.43
+  [W] Domaine Eugénie — 1.64 ha | GC: Échezeaux; Grands Échezeaux 0.5 | 1er(1): Aux Brulées 1.14
+      Domaine Gros Frère & Sœur — 1.06 ha | GC: Grands Échezeaux 0.37; Richebourg 0.69 | 1er(1): Les Chaumes
+  [W] Domaine Dujac — 0.73 ha | GC: Échezeaux; Romanée-Saint-Vivant | 1er(2): Aux Malconsorts; Les Beaux Monts 0.73
+      Henri Jayer — 1.80 ha | GC: Richebourg 0.35 | 1er(2): Aux Brulées 0.73; Cros Parantoux 0.72
+      Domaine Faiveley — 1.22 ha | GC: Échezeaux 1.22
+      Domaine des Perdrix — 1.15 ha | GC: Échezeaux 1.15
+      Christian Clerget — 1.10 ha | GC: Échezeaux 1.1
+  [W] Domaine de l'Arlot — 0.85 ha | GC: Romanée-Saint-Vivant | 1er(1): Les Suchots 0.85
+      Domaine Louis Latour — 0.80 ha | GC: Romanée-Saint-Vivant 0.8
+  [W] Domaine Jean-Jacques Confuron — 0.80 ha | GC: Romanée-Saint-Vivant 0.5 | 1er(1): Les Beaux Monts 0.3
+  [W] Domaine de la Vougeraie — 0.71 ha | GC: Grands Échezeaux 0.71 | 1er(1): Les Rouges
+      Domaine Michel Noëllat — 3.65 ha | 1er(3): Les Beaux Monts 1.7; Les Chaumes 0.15; Les Suchots 1.8
+      Domaine Thénard — 0.55 ha | GC: Grands Échezeaux 0.55
+      Poisot Family — 0.50 ha | GC: Romanée-Saint-Vivant 0.5
+      Domaine Poisot — 0.49 ha | GC: Romanée-Saint-Vivant 0.49
+  [W] Domaine Follin-Arbelet — 0.00 ha | GC: Romanée-Saint-Vivant
+  [W] Domaine Prieuré Roch — 1.02 ha | 1er(1): Les Suchots 1.02
+  [W] Domaine Perrot-Minot — 0.83 ha | 1er(1): Les Beaux Monts 0.83
+      Domaine Bruno Clavelier — 0.80 ha | 1er(2): Aux Brulées 0.3; Les Beaux Monts 0.5
+      Domaine René Cacheux — 0.78 ha | 1er(1): Les Suchots 0.78
+      Domaine Jean Féry — 0.70 ha | 1er(1): En Orveaux 0.7
+      Domaine Gérard Mugneret — 0.66 ha | 1er(2): Aux Brulées 0.27; Les Suchots 0.39
+  [W] Domaine de Montille — 0.50 ha | 1er(2): Au-dessus des Malconsorts; Aux Malconsorts 0.5
+      Domaine Armelle & Bernard Rion — 0.46 ha | 1er(1): Les Chaumes 0.46
+
+## nuits-saint-georges: 76 holders, 12 curated-here, 64 not listed here
+  [W] Domaine Jacques-Frédéric Mugnier — 9.55 ha | 1er(1): Clos de la Maréchale 9.55
+      Domaine des Perdrix — 4.22 ha | 1er(3): Aux Champs Perdrix; Aux Perdrix 3.45; Les Terres Blanches 0.77
+      Hospices de Nuits — 3.73 ha | 1er(6): Aux Murgers; Aux Vignerondes 0.99; Les Didiers 2.45; Les Saints-Georges; Les Terres Blanches; Rue de Chaux 0.29
+      Domaine David Duband — 3.39 ha | 1er(3): Aux Thorey 2.2; Les Procès 1.19; Les Pruliers
+      Domaine Alain Michelot — 2.68 ha | 1er(7): Aux Chaignots 0.38; Aux Champs Perdrix 0.18; En la Perrière Noblot; La Richemone 0.56; Les Cailles 0.88; Les Saints-Georges
+  [W] Domaine du Comte Liger-Belair — 2.58 ha | 1er(3): Aux Cras 0.38; Clos des Grandes Vignes 2.2; Les Saints-Georges
+      Domaine Bitouzet-Prieur — 2.21 ha | 1er(1): Les Perrières 2.21
+  [W] Domaine Jean Grivot — 2.11 ha | 1er(4): Aux Boudots 0.85; Les Damodes; Les Pruliers 0.76; Roncière 0.5
+  [W] Domaine Georges Noëllat — 1.90 ha | 1er(2): Aux Boudots 1.1; Aux Cras 0.8
+  [W] Domaine Méo-Camuzet — 1.79 ha | 1er(2): Aux Boudots 1.06; Aux Murgers 0.73
+      Domaine Faiveley — 1.54 ha | 1er(4): Aux Chaignots 0.73; Les Damodes 0.81; Les Poulettes; Les Saints-Georges
+  [W] Domaine Leroy — 1.20 ha | 1er(2): Aux Boudots 1.2; Aux Vignerondes
+  [W] Domaine Eugénie — 1.07 ha | 1er(1): Les Cailles 1.07
+      Domaine Remoriquet — 1.05 ha | 1er(4): Aux Bousselots 0.14; Les Damodes 0.52; Les Saints-Georges; Rue de Chaux 0.39
+  [W] Domaine Perrot-Minot — 1.00 ha | 1er(2): Aux Murgers 0.18; La Richemone 0.82
+      Domaine Jean Chauvenet — 0.99 ha | 1er(4): Aux Argillas 0.17; Les Poulettes 0.17; Les Vaucrains 0.41; Rue de Chaux 0.24
+      Domaine Bouchard Père & Fils — 0.95 ha | 1er(2): Clos Saint-Marc 0.95; Les Cailles
+  [W] Domaine de la Vougeraie — 0.92 ha | 1er(1): Les Damodes 0.92
+  [W] Domaine Sylvain Cathiard — 0.91 ha | 1er(2): Aux Murgers 0.48; Aux Thorey 0.43
+      Domaine Chantal Lescure — 0.77 ha | 1er(2): Les Cailles; Les Vallerots 0.77
+      Domaine Heitz Lochardet — 0.75 ha | 1er(1): Les Perrières 0.75
+  [W] Domaine Hudelot-Noëllat — 0.68 ha | 1er(1): Aux Murgers 0.68
+  [W] Domaine Arnoux-Lachaux — 0.63 ha | 1er(3): Aux Boudots; Les Hauts Pruliers; Les Procès 0.63
+      Domaine Jean Monnier — 0.54 ha | 1er(1): Clos des Argillières 0.54
+  [W] Domaine Henri Prudhon & Fils — 0.54 ha | 1er(1): Les Perrières 0.54
+  [W] Domaine Taupenot-Merme — 0.53 ha | 1er(2): Les Hauts Pruliers; Les Pruliers 0.53
+      Domaine Michel Noëllat — 0.47 ha | 1er(1): Aux Boudots 0.47
+  [W] Pierre-Yves Colin-Morey — 0.44 ha | 1er(1): Les Perrières 0.44
+
+## cote-de-nuits-villages: 0 holders, 0 curated-here, 0 not listed here
+
+## ladoix: 15 holders, 4 curated-here, 11 not listed here
+  [W] Domaine du Clos Salomon — 2.19 ha | 1er(1): Le Clou d'Orge 2.19
+      Domaine Henri Naudin-Ferrand — 0.56 ha | 1er(1): La Corvée 0.5597
+  [W] Domaine Parent — 0.39 ha | 1er(1): La Corvée 0.39
+  [W] Domaine d'Ardhuy — 0.00 ha | 1er(1): Basses Mourottes
+      G&P Ravaut — 0.00 ha | 1er(3): Basses Mourottes; Bois Roussot; La Corvée
+      Domaine Cornu — 0.00 ha | 1er(1): Bois Roussot
+      Edmond Cornu — 0.00 ha | 1er(2): Bois Roussot; La Corvée
+      J-C Boisset — 0.00 ha | 1er(1): Hautes Mourottes
+      Domaine Nudant — 0.00 ha | 1er(2): La Corvée; Les Buis
+      Jean Guiton — 0.00 ha | 1er(1): La Corvée
+      Domaine C. Perrin — 0.00 ha | 1er(1): Les Joyeuses
+
+## aloxe-corton: 51 holders, 8 curated-here, 43 not listed here
+      Domaine Louis Latour — 22.03 ha | GC: Corton 12.5; Corton-Charlemagne 9.5; Charlemagne 0.03
+      Domaine Bouchard Père & Fils — 13.50 ha | GC: Corton 8.5; Corton-Charlemagne 5
+      Domaine Louis Jadot — 8.50 ha | GC: Corton 4.5; Corton-Charlemagne 4
+  [W] Domaine Rapet Père & Fils — 5.90 ha | GC: Corton 3.3; Corton-Charlemagne 2.6
+  [W] Domaine Dubreuil-Fontaine — 5.17 ha | GC: Corton 2.9; Corton-Charlemagne 1.8 | 1er(1): Les Vercots 0.47
+      Domaine Faiveley — 4.85 ha | GC: Corton 2.75; Corton-Charlemagne 2.1
+  [W] Domaine de la Romanée-Conti — 2.91 ha | GC: Corton; Corton-Charlemagne 2.91
+  [W] Domaine Henri & Gilles Buisson — 0.00 ha | GC: Corton; Corton-Charlemagne
+  [W] Domaine Capitain-Gagnerot — 1.75 ha | GC: Corton-Charlemagne | 1er(3): Les Moutottes 1.48; La Coutière 0.27; La Toppe au Vert
+  [W] Domaine Chevalier Père & Fils — 1.30 ha | GC: Corton-Charlemagne | 1er(1): Les Valozières 1.3
+      Hospices de Beaune — 0.82 ha | GC: Charlemagne 0.82
+  [W] Domaine de la Vougeraie — 0.42 ha | GC: Charlemagne 0.42
+  [W] Château de Puligny-Montrachet — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Bruno Clair — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Coche-Dury — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Denis Père & Fils — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Georges Roumier — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Henri Boillot — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Maratray-Dubreuil — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Marius Delarche — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Michel Juillot — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Patrick Javillier — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Simon Bize & Fils — 0.00 ha | GC: Corton-Charlemagne
+  [W] Domaine Bizot — 0.00 ha | GC: Charlemagne
+      Château de Meursault — 2.78 ha | 1er(2): Les Maréchaudes 1.39; La Maréchaude 1.39
+      Domaine Antonin Guyon — 2.03 ha | 1er(2): Les Valozières 0.68; Les Fournières 1.35
+      Château Corton C. — 0.49 ha | 1er(1): Les Paulands 0.4917
+  [W] Domaine Jean Petitot — 0.21 ha | 1er(1): La Coutière 0.21
+
+## pernand-vergelesses: 26 holders, 5 curated-here, 21 not listed here
+      Domaine Chanson — 7.19 ha | 1er(2): En Caradeux 1.88; Ile des Vergelesses 5.31
+      Maison Champy — 2.15 ha | 1er(3): En Caradeux 0.93; Ile des Vergelesses 0.5; Les Fichots 0.72
+      Domaine Rollin Père et Fils — 1.88 ha | 1er(3): Ile des Vergelesses 0.66; Les Fichots 0.66; Sous Frétille 0.56
+      Domaine Antonin Guyon — 1.59 ha | 1er(2): Les Fichots 0.59; Sous Frétille 1
+      Domaine Jean-Baptiste Boudier — 0.98 ha | 1er(1): Les Fichots 0.98
+  [W] Domaine Nicolas Rossignol — 0.91 ha | 1er(1): Les Fichots 0.91
+      Domaine Thénard — 0.85 ha | 1er(1): Ile des Vergelesses 0.85
+      Louis Latour — 0.75 ha | 1er(1): Ile des Vergelesses 0.75
+  [W] Domaine Follin-Arbelet — 0.70 ha | 1er(2): En Caradeux 0.15; Les Fichots 0.55
+      Domaine Françoise André — 0.68 ha | 1er(3): En Caradeux 0.13; Les Fichots 0.09; Sous Frétille 0.46
+      Domaine Berthelemot — 0.67 ha | 1er(1): Sous Frétille 0.67
+      Domaine Jean-Jacques Girard — 0.59 ha | 1er(2): Les Fichots 0.32; Sous Frétille 0.27
+      Domaine Rossignol-Cornu — 0.57 ha | 1er(1): Sous Frétille 0.57
+      Domaine Charlopin-Parizot — 0.50 ha | 1er(1): Sous Frétille 0.5
+      Domaine Poisot — 0.36 ha | 1er(1): En Caradeux 0.36
+      Domaine Clos de la Chapelle — 0.25 ha | 1er(1): Sous Frétille 0.25
+      Domaine Cornu-Camus — 0.00 ha | 1er(1): Creux de la Net
+      Domaine Denis — 0.00 ha | 1er(2): Creux de la Net; Ile des Vergelesses
+      Domaine Louis Jadot — 0.00 ha | 1er(1): En Caradeux
+      Héritiers Louis Jadot — 0.00 ha | 1er(1): En Caradeux
+      L&L Pavelot — 0.00 ha | 1er(1): En Caradeux
+
+## savigny-les-beaune: 59 holders, 8 curated-here, 51 not listed here
+  [W] Domaine d'Ardhuy — 10.55 ha | 1er(5): Aux Clous 6.56; Aux Guettes 2.55; Les Narbantons 0.13; Les Peuillets 1.19; Les Rouvrettes 0.12
+      Hospices de Beaune — 4.33 ha | 1er(6): Aux Gravains; Basses Vergelesses 1.81; Les Marconnets; Les Peuillets 1; Les Talmettes 0.65; Les Vergelesses 0.87
+      Bouchard Père & Fils — 3.91 ha | 1er(1): Les Lavières 3.91
+      Domaine Simon Bize — 3.85 ha | 1er(5): Aux Guettes 0.5; Aux Serpentières 0.35; Les Marconnets 0.6; Les Talmettes 0.8; Les Vergelesses 1.6
+      Louis Chenu Père & Filles — 3.63 ha | 1er(4): Aux Clous 1.78; Les Hauts Jarrons 0.75; Les Lavières 0.88; Les Talmettes 0.22
+      Domaine Jean Féry — 2.80 ha | 1er(1): Les Vergelesses 2.8
+      Domaine Jean-Jacques Girard — 2.64 ha | 1er(4): Aux Serpentières 0.56; Les Lavières 0.59; Les Peuillets 0.72; Les Rouvrettes 0.77
+      Louis Jadot — 2.61 ha | 1er(2): La Dominode 1.75; Les Lavières 0.86
+  [W] Domaine Dubreuil-Fontaine — 1.98 ha | 1er(1): Les Vergelesses 1.98
+  [W] Domaine Albert Morot — 1.87 ha | 1er(1): Bataillère 1.87
+      Domaine Chanson — 1.67 ha | 1er(2): La Dominode 1.67; Les Marconnets
+  [W] Domaine Rapet Père & Fils — 1.41 ha | 1er(1): Les Vergelesses 1.41
+  [W] Domaine Mongeard-Mugneret — 1.37 ha | 1er(1): Les Narbantons 1.37
+  [W] Domaine Michel Mallard & Fils — 1.10 ha | 1er(1): Aux Serpentières 1.1
+  [W] Domaine Bruno Clair — 1.10 ha | 1er(1): La Dominode 1.1
+      Domaine Françoise André — 1.00 ha | 1er(1): Les Vergelesses 1
+      Domaine François Buffet — 0.97 ha | 1er(2): Les Narbantons 0.36; Les Vergelesses 0.61
+      Domaine Jean-Baptiste Boudier — 0.88 ha | 1er(1): Les Peuillets 0.88
+  [W] Domaine Leroy — 0.81 ha | 1er(1): Les Narbantons 0.81
+      Domaine de Bellene — 0.77 ha | 1er(2): Les Hauts Jarrons 0.47; Les Peuillets 0.3
+      Seguin Manuel — 0.75 ha | 1er(1): Les Lavières 0.75
+  [W] Domaine Patrick Javillier — 0.71 ha | 1er(1): Aux Serpentières 0.71
+  [W] Domaine A.F. Gros — 0.67 ha | 1er(1): Aux Guettes 0.67
+      Domaine des Terres de Velle — 0.59 ha | 1er(1): Les Vergelesses 0.59
+      Domaine Antonin Guyon — 0.58 ha | 1er(1): Les Vergelesses 0.58
+  [W] Domaine des Croix — 0.57 ha | 1er(1): Les Peuillets 0.57
+  [W] Domaine Nicolas Rossignol — 0.54 ha | 1er(1): Les Lavières 0.54
+      Domaine Serrigny — 0.53 ha | 1er(1): La Dominode 0.529
+
+## chorey-les-beaune: 0 holders, 0 curated-here, 0 not listed here
+
+## beaune: 77 holders, 7 curated-here, 70 not listed here
+      Bouchard Père & Fils — 20.40 ha | 1er(10): Belissand; Champs Pimont 0.88; Clos de la Mousse 3.36; Clos du Roi 0.83; Clos Saint-Landry 1.98; Les Avaux 4.36
+      Louis Jadot — 20.38 ha | 1er(13): Aux Cras 1.15; Clos des Ursules 2.15; Les Aigrots 0.4; Les Avaux 1.43; Les Boucherottes 3.48; Les Bressandes 1.89
+      Domaine Chanson — 17.82 ha | 1er(10): A l'Ecu 1.01; Champs Pimont 2.05; Clos du Roi 2.72; Le Clos des Mouches 4.24; Les Bressandes 1.75; Les Fèves
+      Joseph Drouhin — 15.35 ha | 1er(6): Champs Pimont 0.3; Le Clos des Mouches 13.57; Les Grèves 0.8; Les Sizies 0.68; Sur les Grèves; Sur les Grèves-Clos Sainte-Anne
+      Hospices de Beaune — 14.93 ha | 1er(15): Champs Pimont 0.62; Clos des Avaux 1.63; En Genêt 0.18; La Mignotte 1.9; Le Bas des Teurons 0.48; Le Clos des Mouches 0.25
+      Louis Latour — 4.62 ha | 1er(5): Aux Cras 0.54; Clos du Roi; Les Grèves; Les Perrières 1.32; Les Vignes Franches 2.76
+      Château de Meursault — 3.14 ha | 1er(5): Blanches Fleurs; Les Cents Vignes 1.99; Les Fèves 0.61; Les Teurons 0.54; Les Toussaints
+      Château de Chamirey — 3.09 ha | 1er(1): Clos du Roi 3.09
+      Domaine Genot-Boulanger — 2.25 ha | 1er(1): Les Grèves 2.25
+  [W] Domaine Rapet Père & Fils — 2.17 ha | 1er(6): Champs Pimont 0.48; Clos du Roi 0.54; Les Bressandes 0.35; Les Cents Vignes 0.8; Sur les Grèves; Sur les Grèves-Clos Sainte-Anne
+      Domaine de Bellene — 2.01 ha | 1er(6): Clos du Roi 0.58; Les Bressandes 0.22; Les Perrières 0.22; Les Teurons 0.54; Montée Rouge 0.23; Pertuisots 0.22
+      Domaine Berthelemot — 1.97 ha | 1er(3): Le Clos des Mouches 0.34; Les Bressandes 0.95; Les Grèves 0.68
+      Maison Champy — 1.92 ha | 1er(3): Aux Cras 0.42; Champs Pimont 0.6; Les Tuvilains 0.9
+  [W] Domaine Antoine Jobard — 1.32 ha | 1er(1): Les Montrevenots 1.32
+      Domaine Bitouzet-Prieur — 1.26 ha | 1er(1): Les Cents Vignes 1.26
+  [W] Domaine Rossignol-Trapet — 1.17 ha | 1er(2): Le Bas des Teurons; Les Teurons 1.17
+  [W] Domaine Jessiaume — 1.16 ha | 1er(1): Les Cents Vignes 1.16
+  [W] Domaine Tollot-Beaut — 1.10 ha | 1er(3): Clos du Roi 1.1; Les Grèves; Sur les Grèves
+      Seguin Manuel — 1.01 ha | 1er(3): Champs Pimont 0.33; Le Clos des Mouches 0.35; Les Cents Vignes 0.33
+  [W] Domaine Georges Noëllat — 0.98 ha | 1er(2): La Mignotte 0.3; Les Tuvilains 0.68
+      Domaine Denis Carré — 0.96 ha | 1er(1): Les Tuvilains 0.96
+  [W] Domaine Vincent Dancer — 0.91 ha | 1er(1): Les Montrevenots 0.91
+      Domaine Besson — 0.90 ha | 1er(1): Champs Pimont 0.9
+      Albert Bichot — 0.75 ha | 1er(1): Le Clos des Mouches 0.75
+      Marchand-Tawse — 0.70 ha | 1er(1): Clos du Roi 0.7
+      Domaine François Gaunoux — 0.70 ha | 1er(1): Le Clos des Mouches 0.7
+      Domaine Dubuet-Monthelie — 0.66 ha | 1er(1): Les Aigrots 0.66
+      Camille Giroud — 0.63 ha | 1er(2): Aux Cras 0.32; Les Avaux 0.31
+
+## pommard: 68 holders, 11 curated-here, 57 not listed here
+      Domaine de la Commaraine — 3.75 ha | 1er(1): Clos de la Commaraine 3.75
+      Hospices de Beaune — 2.35 ha | 1er(6): La Refène; Les Arvelets; Les Bertins; Les Charmots 0.48; Les Petits Epenots 1.23; Les Rugiens Bas 0.64
+  [W] Domaine Antoine Jobard — 1.24 ha | 1er(3): Les Grands Epenots 0.58; Les Pézerolles 0.1; Les Saussilles 0.56
+      Domaine Genot-Boulanger — 1.21 ha | 1er(1): Clos Blanc 1.21
+  [W] Domaine Ballot-Millot — 1.08 ha | 1er(2): La Refène 0.54; Les Charmots 0.54
+      Domaine Heitz Lochardet — 1.03 ha | 1er(2): Les Pézerolles 0.6; Les Rugiens Bas 0.43
+      Domaine Mussy — 0.98 ha | 1er(1): Les Pézerolles 0.98
+      Domaine Fernand & Laurent Pillot — 0.95 ha | 1er(3): Clos de Verger; Les Charmots 0.3; Les Rugiens Bas 0.65
+      Domaine Y Clerget — 0.85 ha | 1er(1): Les Rugiens Bas 0.85
+      Château de Meursault — 0.80 ha | 1er(1): La Platière 0.8
+      Domaine B&T Glantenay — 0.78 ha | 1er(1): Les Saussilles 0.78
+      Domaine Launay-Horiot — 0.77 ha | 1er(2): Clos Blanc 0.17; Les Chaponnières 0.6
+      Domaine Georges Joillot — 0.73 ha | 1er(2): Les Charmots 0.37; Les Petits Epenots 0.36
+      Bouchard Père & Fils — 0.73 ha | 1er(3): Les Combes Dessus; Les Pézerolles 0.31; Les Rugiens Bas 0.42
+  [W] Domaine A.F. Gros — 0.65 ha | 1er(2): Les Arvelets 0.31; Les Pézerolles 0.34
+  [W] Domaine Dubreuil-Fontaine — 0.56 ha | 1er(1): Les Grands Epenots 0.56
+      Domaine Clos de la Chapelle — 0.54 ha | 1er(1): Les Grands Epenots 0.54
+      Domaine François Buffet — 0.51 ha | 1er(2): Le Clos Micot 0.24; Les Poutures 0.27
+      Domaine Parigot Père & Fils — 0.50 ha | 1er(1): Les Charmots 0.5
+  [W] Domaine Jean-Marc Bouley — 0.49 ha | 1er(2): Les Fremiers 0.49; Les Rugiens Bas
+  [W] Domaine Pierre Morey — 0.43 ha | 1er(1): Les Grands Epenots 0.43
+      Louis Latour — 0.41 ha | 1er(1): Les Grands Epenots 0.41
+  [W] Domaine Joseph Voillot — 0.40 ha | 1er(3): Le Clos Micot; Les Pézerolles 0.4; Les Rugiens Bas
+  [W] Domaine Marquis d'Angerville — 0.38 ha | 1er(1): Les Combes Dessus 0.38
+      Domaine Alain Jeanniard — 0.36 ha | 1er(1): Les Saussilles 0.36
+      Domaine François Gaunoux — 0.35 ha | 1er(1): Les Grands Epenots 0.35
+      Domaine du Pavillon (Bichot) — 0.33 ha | 1er(1): Les Rugiens Bas 0.33
+  [W] Domaine Henri Boillot — 0.30 ha | 1er(1): Clos Blanc 0.3
+
+## volnay: 54 holders, 11 curated-here, 43 not listed here
+      Bouchard Père & Fils — 4.99 ha | 1er(5): Clos des Chênes 0.85; En Chevret; Les Caillerets 3.76; Pitures Dessus; Taillepieds 0.38
+  [W] Domaine Henri Boillot — 4.32 ha | 1er(4): En Chevret; Frémiets 1.8; Frémiets – Clos de la Rougeotte 1.8; Les Caillerets 0.72
+      Albert Bichot — 3.76 ha | 1er(1): Santenots 3.76
+      Hospices de Beaune — 2.86 ha | 1er(4): Champans 0.64; Clos de la Chapelle 0.63; Santenots 1.03; Taillepieds 0.56
+      Domaine François Buffet — 2.83 ha | 1er(6): Carelle sous la Chapelle 0.44; Champans 0.47; Clos de la Rougeotte 0.52; Clos des Chênes 0.96; Le Village 0.14; Taillepieds 0.3
+      Domaine B&T Glantenay — 2.54 ha | 1er(4): Clos des Chênes 0.49; Les Brouillards 1.18; Les Caillerets 0.19; Santenots 0.68
+      Domaine Bitouzet-Prieur — 1.89 ha | 1er(4): Clos des Chênes 0.54; Les Mitans 0.13; Pitures Dessus 0.5; Taillepieds 0.72
+      Domaine Y Clerget — 1.80 ha | 1er(5): Carelle sous la Chapelle 0.65; Clos du Verseuil; Les Caillerets 0.31; Les Mitans 0.16; Santenots 0.68
+      Château de Meursault — 1.64 ha | 1er(1): Clos des Chênes 1.64
+      Domaine Georges Glantenay — 1.50 ha | 1er(2): Le Ronceret 0.4; Les Brouillards 1.1
+      Louis Boillot — 1.44 ha | 1er(4): Frémiets 0.28; Frémiets – Clos de la Rougeotte 0.28; Les Angles 0.6; Les Brouillards 0.28
+      Louis Jadot — 1.31 ha | 1er(4): Clos de la Barre; Clos des Chênes 0.96; Les Mitans; Santenots 0.35
+      Marchand-Tawse — 1.18 ha | 1er(2): Frémiets 0.59; Frémiets – Clos de la Rougeotte 0.59
+  [W] Domaine Darviot-Perrin — 1.08 ha | 1er(2): La Gigotte 0.27; Santenots 0.81
+  [W] Domaine Jean-Marc Boillot — 1.04 ha | 1er(3): Carelle sous la Chapelle 0.28; Le Ronceret 0.32; Pitures Dessus 0.44
+      Domaine Lucien Boillot & Fils — 0.88 ha | 1er(3): Les Angles 0.54; Les Brouillards 0.34; Les Caillerets
+      Domaine Antonin Guyon — 0.87 ha | 1er(1): Clos des Chênes 0.87
+  [W] Domaine du Comte Armand — 0.80 ha | 1er(2): Frémiets 0.4; Frémiets – Clos de la Rougeotte 0.4
+      Domaine Pierrick Bouley — 0.78 ha | 1er(3): Champans 0.26; Le Ronceret 0.13; Robardelle 0.39
+      Domaine Clos de la Chapelle — 0.74 ha | 1er(2): Clos de la Chapelle 0.27; Taillepieds 0.47
+  [W] Domaine Blain-Gagnard — 0.73 ha | 1er(2): Champans 0.36; Pitures Dessus 0.37
+      Domaine François Gaunoux — 0.61 ha | 1er(1): Clos des Chênes 0.61
+      Domaine Douhairet-Porcheret — 0.59 ha | 1er(1): Champans 0.59
+      Domaine Rossignol-Cornu — 0.43 ha | 1er(1): Robardelle 0.43
+  [W] Domaine Ballot-Millot — 0.38 ha | 1er(1): Taillepieds 0.38
+      Domaine Heitz Lochardet — 0.37 ha | 1er(1): Taillepieds 0.37
+  [W] Domaine Jacques Prieur — 0.35 ha | 1er(1): Champans 0.35
+  [W] Domaine Leroy — 0.35 ha | 1er(1): Santenots 0.35
+
+## monthelie: 27 holders, 6 curated-here, 21 not listed here
+      Bouchard Père & Fils — 1.72 ha | 1er(1): Les Duresses 1.72
+  [W] Domaine Rémi Jobard — 1.07 ha | 1er(2): Les Vignes Rondes 0.65; Sur la Velle 0.42
+      Hospices de Beaune — 0.89 ha | 1er(1): Les Duresses 0.89
+      Domaine Douhairet-Porcheret — 0.67 ha | 1er(2): Le Meix Bataille 0.42; Les Duresses 0.25
+      Domaine Dujardin — 0.48 ha | 1er(1): Les Vignes Rondes 0.48
+      Domaine Serrigny — 0.47 ha | 1er(1): Sur la Velle 0.465
+  [W] Domaine Hubert Lignier — 0.35 ha | 1er(1): Sur la Velle 0.35
+  [W] Domaine Taupenot-Merme — 0.22 ha | 1er(1): Les Duresses 0.22
+      Domaine Florent Garaudet — 0.15 ha | 1er(4): La Taupine; Le Clos Gauthey; Les Duresses 0.15; Les Riottes
+  [W] Domaine Violot-Guillemard — 0.15 ha | 1er(1): Les Duresses 0.15
+      Louis Latour — 0.00 ha | 1er(1): Clos des Toisières
+      Pascal Mure — 0.00 ha | 1er(1): Le Cas Rougeot
+      Florent Garaudet — 0.00 ha | 1er(1): Le Château Gaillard
+      Philippe Pacalet — 0.00 ha | 1er(1): Le Clos Gauthey
+      Fabien Coche — 0.00 ha | 1er(1): Les Barbières
+      Domaine Pierrick Bouley — 0.00 ha | 1er(1): Les Clous
+      Domaine Faiveley — 0.00 ha | 1er(1): Les Duresses
+      Domaine Potinet-Ampeau — 0.00 ha | 1er(2): Les Duresses; Les Riottes
+  [W] Domaine Confuron-Cotetidot — 0.00 ha | 1er(1): Les Vignes Rondes
+      Prunier-Bonheur — 0.00 ha | 1er(1): Les Vignes Rondes
+      Laurent Boussey — 0.00 ha | 1er(1): Sur la Velle
+
+## auxey-duresses: 28 holders, 3 curated-here, 25 not listed here
+      Domaine Pierre Damoy — 2.15 ha | 1er(1): La Chapelle 2.15
+      Domaine Jean & Gilles Lafouge — 0.64 ha | 1er(2): Climat du Val 0.64; Les Duresses
+      Domaine Louis Jadot — 0.64 ha | 1er(1): La Chapelle 0.64
+  [W] Domaine Rossignol-Trapet — 0.55 ha | 1er(1): La Chapelle 0.55
+  [W] Domaine Drouhin-Laroze — 0.51 ha | 1er(1): La Chapelle 0.51
+      Domaine Louis Boillot — 0.37 ha | 1er(1): La Chapelle 0.37
+      Domaine Jean Raphet — 0.34 ha | 1er(1): La Chapelle 0.34
+  [W] Domaine Ponsot — 0.33 ha | 1er(1): La Chapelle 0.33
+      Domaine Serrigny — 0.28 ha | 1er(1): Bas des Duresses 0.276
+      Domaine René Leclerc — 0.27 ha | 1er(1): La Chapelle 0.27
+  [W] Domaine Cécile Tremblay — 0.24 ha | 1er(1): La Chapelle 0.24
+      Domaine des Terres de Velle — 0.17 ha | 1er(1): Les Duresses 0.17
+      Domaine Carré — 0.00 ha | 1er(1): Bas des Duresses
+      Vincent Bouzereau — 0.00 ha | 1er(1): Bas des Duresses
+      J-P&L Prunier — 0.00 ha | 1er(1): Climat du Val
+      J&G Lafouge — 0.00 ha | 1er(1): Climat du Val
+      Prunier-Bonheur — 0.00 ha | 1er(1): Climat du Val
+      Prunier-Damy — 0.00 ha | 1er(1): Clos du Val
+  [W] Domaine Trapet Père et Fils — 0.00 ha | 1er(1): La Chapelle
+      Domaine Jean-Marc Vincent — 0.00 ha | 1er(1): Les Bréterins
+  [W] Domaine Changarnier — 0.00 ha | 1er(1): Les Duresses
+      Hospices de Beaune — 0.00 ha | 1er(1): Les Duresses
+  [W] Domaine Taupenot-Merme — 0.00 ha | 1er(1): Les Grands Champs
+  [W] Domaine Violot-Guillemard — 0.00 ha | 1er(1): Reugne
+      Pierre Boisson — 0.00 ha | 1er(1): Reugne
+
+## saint-romain: 0 holders, 0 curated-here, 0 not listed here
+
+## meursault: 57 holders, 14 curated-here, 43 not listed here
+      Bouchard Père & Fils — 9.06 ha | 1er(3): Perrières 2.65; Les Bouchères 6.03; Les Gouttes d'Or 0.38
+      Hospices de Beaune — 3.09 ha | 1er(3): Genevrières 1.48; Charmes 1.44; Les Cras 0.17
+      Domaine Michelot — 2.60 ha | 1er(3): Perrières 0.5; Genevrières 0.78; Charmes 1.32
+      Château de Meursault — 2.35 ha | 1er(2): Perrières 1.13; Charmes 1.22
+      Domaine Comtesse de Chérisey — 1.96 ha | 1er(2): La Pièce sous le Bois 0.33; Sous Blagny 1.63
+      Domaine Albert Grivault — 1.55 ha | 1er(1): Perrières 1.55
+  [W] Domaine Leflaive — 1.26 ha | 1er(1): Sous le Dos d'Ane 1.26
+      Xavier Monnot — 1.20 ha | 1er(1): Charmes 1.2
+      Louis Jadot — 1.19 ha | 1er(1): Charmes 1.19
+  [W] Domaine Jean-Noël Gagnard — 1.06 ha | 1er(1): Les Caillerets 1.06
+      Domaine Chapelle de Blagny — 1.00 ha | 1er(4): Les Ravelles; La Pièce sous le Bois; Sous Blagny; Sous le Dos d'Ane 1
+  [W] Domaine de Montille — 0.85 ha | 1er(1): Les Caillerets 0.85
+      Domaine Jean Monnier — 0.70 ha | 1er(1): Charmes 0.7
+      Domaine Morey-Coffinet — 0.65 ha | 1er(1): Les Caillerets 0.65
+      Domaine Genot-Boulanger — 0.61 ha | 1er(1): Les Bouchères 0.61
+  [W] Domaine Blain-Gagnard — 0.56 ha | 1er(1): Les Caillerets 0.56
+  [W] Domaine Fontaine-Gagnard — 0.56 ha | 1er(1): Les Caillerets 0.56
+      Domaine Lamy-Caillat — 0.55 ha | 1er(1): Les Caillerets 0.55
+  [W] Domaine Paul Pillot — 0.51 ha | 1er(1): Les Caillerets 0.51
+  [W] Domaine Darviot-Perrin — 0.41 ha | 1er(1): Genevrières 0.41
+  [W] Domaine Caroline Morey — 0.36 ha | 1er(1): Les Caillerets 0.36
+      Domaine Sylvain Morey — 0.35 ha | 1er(1): Les Caillerets 0.35
+  [W] Domaine Ramonet — 0.34 ha | 1er(1): Les Caillerets 0.34
+      Domaine Jean Féry — 0.30 ha | 1er(1): Les Bouchères 0.3
+      Domaine Vincent Latour — 0.29 ha | 1er(2): Les Cras 0.19; Les Gouttes d'Or 0.1
+      Domaine Rougeot — 0.28 ha | 1er(1): Les Santenots Blancs 0.28
+  [W] Domaine Jacques Prieur — 0.25 ha | 1er(1): Les Santenots Blancs 0.25
+  [W] Domaine Lamy-Pillot — 0.24 ha | 1er(1): La Pièce sous le Bois 0.24
+
+## blagny: 14 holders, 2 curated-here, 12 not listed here
+      Domaine Comtesse de Chérisey — 1.96 ha | 1er(2): La Pièce sous le Bois 0.33; Sous Blagny 1.63
+  [W] Domaine Leflaive — 1.26 ha | 1er(1): Sous le Dos d'Ane 1.26
+      Domaine Chapelle de Blagny — 1.00 ha | 1er(3): La Pièce sous le Bois; Sous le Dos d'Ane 1; Sous Blagny
+  [W] Domaine Antoine Jobard — 0.50 ha | 1er(1): Sous Blagny 0.5
+      Benjamin Leroux — 0.22 ha | 1er(1): La Pièce sous le Bois 0.22
+  [W] Domaine Paul Pernot & Fils — 0.00 ha | 1er(1): La Pièce sous le Bois
+      Matrot-Wittersheim — 0.00 ha | 1er(1): La Pièce sous le Bois
+      Olivier Leflaive Frères — 0.00 ha | 1er(1): Sous le Dos d'Ane
+      Philippe Chavy — 0.00 ha | 1er(1): Sous le Dos d'Ane
+  [W] Domaine Gérard Thomas — 0.00 ha | 1er(1): Sous Blagny
+  [W] Domaine Michel Bouzereau & Fils — 0.00 ha | 1er(1): Sous Blagny
+  [W] Domaine Sylvain Langoureau — 0.00 ha | 1er(1): Sous Blagny
+
+## puligny-montrachet: 93 holders, 12 curated-here, 81 not listed here
+      Domaine Louis Jadot — 1.61 ha | GC: Bâtard-Montrachet 0.62; Montrachet 0.23; Chevalier-Montrachet 0.57; Bienvenues-Bâtard-Montrachet 0.19
+  [W] Domaine Ramonet — 1.68 ha | GC: Bâtard-Montrachet 0.65; Montrachet 0.26; Bienvenues-Bâtard-Montrachet 0.44 | 1er(1): Champ Canet 0.33
+      Domaine Joseph Drouhin — 1.28 ha | GC: Bâtard-Montrachet 0.75; Chevalier-Montrachet 0.21; Bienvenues-Bâtard-Montrachet 0.32
+  [W] Domaine Michel Niellon — 0.00 ha | GC: Bâtard-Montrachet; Chevalier-Montrachet
+  [W] Pierre-Yves Colin-Morey — 0.00 ha | GC: Bâtard-Montrachet; Chevalier-Montrachet
+      Domaine Bouchard Père & Fils — 2.55 ha | GC: Chevalier-Montrachet 2.55
+  [W] Domaine Jacques Prieur — 2.09 ha | GC: Montrachet 0.59 | 1er(1): Les Combettes 1.5
+      Marquis de Laguiche — 2.06 ha | GC: Montrachet 2.06
+      Domaine Thénard — 1.83 ha | GC: Montrachet 1.83
+      Domaine Caillot — 1.15 ha | GC: Bâtard-Montrachet 1.15
+      Bouchard Père & Fils — 0.89 ha | GC: Montrachet 0.89
+      Boillerault de Chauvigny — 0.80 ha | GC: Montrachet 0.7998
+  [W] Domaine de Montille — 0.77 ha | GC: Chevalier-Montrachet 0.25 | 1er(3): Le Cailleret; Les Chalumaux; Les Folatières 0.52
+  [W] Domaine de la Romanée-Conti — 0.68 ha | GC: Montrachet 0.68
+  [W] Domaine Blain-Gagnard — 0.61 ha | GC: Bâtard-Montrachet 0.61
+  [W] Domaine Jean-Marc Boillot — 3.58 ha | 1er(5): Champ Canet 0.61; La Garenne 1.6; La Truffière; Les Combettes 1.13; Les Referts 0.24
+  [W] Domaine Fontaine-Gagnard — 0.53 ha | GC: Bâtard-Montrachet 0.53
+      Domaine Chartron et Trébuchet — 0.52 ha | GC: Chevalier-Montrachet 0.52
+  [W] Domaine d'Auvenay — 0.51 ha | GC: Chevalier-Montrachet | 1er(1): Les Folatières 0.51
+      Olivier Leflaive Frères — 0.50 ha | GC: Chevalier-Montrachet 0.2 | 1er(1): Les Pucelles 0.3
+  [W] Domaine Jean-Noël Gagnard — 0.49 ha | GC: Bâtard-Montrachet 0.49
+  [W] Domaine Pierre Morey — 0.49 ha | GC: Bâtard-Montrachet 0.49
+  [W] Domaine de la Vougeraie — 0.46 ha | GC: Bienvenues-Bâtard-Montrachet 0.46
+      Domaine Louis Latour — 0.43 ha | GC: Chevalier-Montrachet 0.43
+  [W] Domaine des Comtes Lafon — 0.32 ha | GC: Montrachet 0.32
+      Philippe Colin — 0.31 ha | GC: Chevalier-Montrachet 0.24 | 1er(1): Les Demoiselles 0.07
+      Domaine Henri Clerc — 0.26 ha | GC: Bienvenues-Bâtard-Montrachet 0.26
+      Domaine Guillemard-Clerc — 0.18 ha | GC: Bienvenues-Bâtard-Montrachet 0.18
+
+## chassagne-montrachet: 71 holders, 11 curated-here, 60 not listed here
+  [W] Domaine Roger Belland — 2.27 ha | GC: Criots-Bâtard-Montrachet 0.11 | 1er(3): Clos Pitois 1.71; Les Champs Gain 0.45; Morgeot
+      Domaine Marc Morey — 4.52 ha | 1er(4): En Virondot 2.02; Les Chenevottes 1.16; Les Vergers 0.96; Morgeot 0.38
+      Domaine Louis Jadot — 0.69 ha | GC: Criots-Bâtard-Montrachet 0.05 | 1er(1): La Chapelle 0.64
+  [W] Domaine Hubert Lamy — 0.44 ha | GC: Criots-Bâtard-Montrachet 0.05 | 1er(2): Les Chaumées 0.23; Les Macherelles 0.16
+      Domaine Joseph Belland — 0.35 ha | GC: Criots-Bâtard-Montrachet 0.35
+      Château de la Maltroye — 3.07 ha | 1er(7): Clos Saint-Jean 0.73; Dent de Chien 0.21; La Boudriotte 0.51; La Maltroie; La Romanée 0.27; Les Grandes Ruchottes 0.29
+  [W] Domaine d'Auvenay — 0.06 ha | GC: Criots-Bâtard-Montrachet 0.064
+      Château de Saint-Aubin — 0.05 ha | GC: Criots-Bâtard-Montrachet 0.05
+      Philippe Colin — 2.84 ha | 1er(4): En Rémilly; Les Chaumées 1.51; Les Chenevottes 0.82; Les Vergers 0.51
+      Domaine Fernand & Laurent Pillot — 2.75 ha | 1er(6): Cailleret 0.34; En Cailleret 0.34; Les Champs Gain 0.34; Les Grandes Ruchottes 0.37; Les Vergers 0.91; Vide Bourse 0.45
+      Domaine Thomas Morey — 2.46 ha | 1er(6): Clos Saint-Jean 0.5; Dent de Chien 0.07; Les Baudines 0.5; Les Chenevottes 0.48; Morgeot 0.72; Vide Bourse 0.19
+      Au Pied de Mont Chauve — 2.43 ha | 1er(6): Clos Saint-Jean 0.53; En Rémilly 0.4; La Maltroie 0.2; Les Chaumées 0.21; Les Chenevottes 0.61; Les Macherelles 0.48
+      Marquis de Laguiche — 2.26 ha | 1er(1): Morgeot 2.26
+      Domaine Jean-Marc Pillot — 2.15 ha | 1er(6): Clos Saint-Jean 0.44; Les Champs Gain 0.24; Les Chenevottes 0.29; Les Fairendes 0.47; Les Macherelles 0.28; Les Vergers 0.43
+      Domaine Pierre Damoy — 2.15 ha | 1er(1): La Chapelle 2.15
+      Domaine Chanson — 1.99 ha | 1er(1): Les Chenevottes 1.99
+  [W] Domaine Jean Chartron — 1.98 ha | 1er(2): Cailleret 0.99; En Cailleret 0.99
+  [W] Pierre-Yves Colin-Morey — 1.83 ha | 1er(4): Abbaye de Morgeot 0.57; En Rémilly 0.64; Les Chenevottes 0.62; Les Grandes Ruchottes
+      Domaine Guy Amiot et Fils — 1.79 ha | 1er(7): Cailleret; En Cailleret; La Maltroie 0.22; Les Baudines 0.12; Les Champs Gain 0.404; Les Macherelles 0.5
+      Domaine Morey-Coffinet — 1.74 ha | 1er(5): Blanchot Dessus 0.06; Dent de Chien 0.08; En Rémilly 0.35; La Romanée 0.81; Les Fairendes 0.44
+      Domaine Genot-Boulanger — 1.63 ha | 1er(2): Clos Saint-Jean 0.5; Les Chenevottes 1.13
+      Domaine Coffinet-Duvernay — 1.55 ha | 1er(7): Blanchot Dessus; Cailleret 0.25; Dent de Chien 0.22; En Cailleret 0.25; La Maltroie 0.27; Les Fairendes 0.56
+      Domaine Vincent et Sophie Morey — 1.10 ha | 1er(3): Cailleret; En Cailleret; Les Baudines 1.1
+      Joseph Colin — 0.92 ha | 1er(3): Cailleret 0.39; En Cailleret 0.39; Vide Bourse 0.14
+  [W] Domaine Ballot-Millot — 0.90 ha | 1er(1): Morgeot 0.9
+      Domaine Jean-Claude Bachelet & Fils — 0.88 ha | 1er(3): Blanchot Dessus 0.12; La Boudriotte 0.22; Les Macherelles 0.54
+  [W] Domaine Nicolas Rossignol — 0.82 ha | 1er(2): Cailleret 0.41; En Cailleret 0.41
+      Domaine Bouard-Bonnefoy — 0.80 ha | 1er(4): En Rémilly 0.13; La Maltroie 0.11; Les Chaumées 0.26; Les Macherelles 0.3
+
+## saint-aubin: 41 holders, 7 curated-here, 34 not listed here
+      Au Pied de Mont Chauve — 6.00 ha | 1er(4): Le Charmois 5.37; Les Champlots 0.11; Les Frionnes; Pitangeret 0.52
+      Domaine Marc Colin et Fils — 3.96 ha | 1er(9): En Créot 0.14; En Montceau 1.01; En Remilly 1.32; La Chatenière 0.54; Le Charmois 0.33; Les Castets
+      Domaine Jean-Claude Bachelet & Fils — 3.43 ha | 1er(8): Derrière la Tour 1.24; En Montceau; En Remilly 0.17; La Chatenière; Le Charmois 0.94; Les Champlots 0.6
+      Domaine Moingeon André et Fils — 3.03 ha | 1er(4): En Créot 0.64; La Chatenière 0.6; Les Frionnes 0.84; Sur Gamay 0.95
+      Joseph Colin — 2.07 ha | 1er(7): En Remilly 0.56; La Chatenière 0.58; Les Champlots 0.18; Les Combes au Sud; Les Frionnes 0.22; Sous Roche Dumay 0.32
+  [W] Domaine Paul Pillot — 1.79 ha | 1er(2): Le Charmois 1.23; Pitangeret 0.56
+      Domaine des Meix — 1.73 ha | 1er(1): Les Murgers des Dents de Chien 1.73
+  [W] Domaine de Montille — 1.69 ha | 1er(1): En Remilly 1.69
+  [W] Domaine Lamy-Pillot — 1.45 ha | 1er(4): En Créot 0.63; Le Charmois 0.47; Les Castets 0.35; Les Combes au Sud
+      Domaine Bertrand Bachelet — 1.05 ha | 1er(3): En Remilly 0.34; Les Combes au Sud 0.17; Sur Gamay 0.54
+  [W] Domaine Bertagna — 1.00 ha | 1er(1): Les Murgers des Dents de Chien 1
+      Gilles Bouton — 0.94 ha | 1er(4): En Créot; La Chatenière; Les Champlots 0.18; Les Murgers des Dents de Chien 0.76
+      F & D Clair — 0.85 ha | 1er(4): Les Champlots; Les Frionnes; Les Murgers des Dents de Chien 0.85; Sous Roche Dumay
+      Domaine Derain — 0.82 ha | 1er(2): En Remilly 0.7; Le Puits 0.12
+      Domaine Fornerot — 0.80 ha | 1er(1): Les Murgers des Dents de Chien 0.8
+      Domaine Marc Morey — 0.78 ha | 1er(1): Le Charmois 0.78
+      Domaine Roux Père & Fils — 0.63 ha | 1er(1): Les Cortons 0.63
+  [W] Domaine François Carillon — 0.58 ha | 1er(1): Pitangeret 0.58
+  [W] Domaine Antoine Jobard — 0.56 ha | 1er(3): Derrière Chez Edouard 0.13; Les Perrières; Sur le Sentier du Clou 0.43
+      Domaine Thomas Morey — 0.46 ha | 1er(2): Le Puits 0.21; Les Castets 0.25
+  [W] Domaine Jean Chartron — 0.44 ha | 1er(2): Les Murgers des Dents de Chien 0.44; Les Perrières
+  [W] Domaine Jacques Carillon — 0.44 ha | 1er(1): Pitangeret 0.44
+  [W] Domaine Chopin & Fils — 0.43 ha | 1er(1): Les Murgers des Dents de Chien 0.43
+      Domaine Vincent et Sophie Morey — 0.38 ha | 1er(1): Le Charmois 0.38
+  [W] Domaine Alain Chavy — 0.34 ha | 1er(1): En Remilly 0.34
+      Domaine Billard — 0.25 ha | 1er(2): Les Castets 0.25; Vignes Moingeon
+      Domaine Vincent Latour — 0.19 ha | 1er(1): Les Frionnes 0.19
+  [W] Domaine Ramonet — 0.15 ha | 1er(1): Le Charmois 0.15
+
+## santenay: 35 holders, 7 curated-here, 28 not listed here
+      Domaine Jean-Marc Vincent — 3.86 ha | 1er(4): Beaurepaire 0.57; Les Gravières 1.24; Les Gravières-Clos de Tavannes 1.24; Passetemps 0.81
+      Domaine Vincent et Sophie Morey — 2.75 ha | 1er(4): Beaurepaire 1.35; Les Gravières 0.56; Les Gravières-Clos de Tavannes 0.56; Passetemps 0.28
+      David Moreau — 2.56 ha | 1er(4): Beauregard 0.28; Beaurepaire 0.96; Clos des Mouches 0.92; Clos Rousseau 0.4
+      Domaine Michelot — 2.00 ha | 1er(3): La Comme 1.2; Les Gravières 0.4; Les Gravières-Clos de Tavannes 0.4
+  [W] Domaine Chevrot & Fils — 1.50 ha | 1er(1): Clos Rousseau 1.5
+      Domaine Chanson — 1.47 ha | 1er(1): Beauregard 1.47
+      Louis Jadot — 1.22 ha | 1er(1): La Comme 1.22
+      Les Héritiers Saint-Genys — 1.19 ha | 1er(1): La Maladière 1.19
+      Philippe Colin — 1.02 ha | 1er(2): Les Gravières 0.51; Les Gravières-Clos de Tavannes 0.51
+      Château de la Maltroye — 0.92 ha | 1er(1): La Comme 0.92
+  [W] Domaine Bruno Colin — 0.78 ha | 1er(2): Les Gravières 0.39; Les Gravières-Clos de Tavannes 0.39
+      Domaine Thomas Morey — 0.73 ha | 1er(2): Clos Rousseau 0.4; Passetemps 0.33
+  [W] Domaine A&P de Villaine — 0.73 ha | 1er(1): Passetemps 0.73
+  [W] Domaine Charleux — 0.51 ha | 1er(1): Clos Rousseau 0.51
+      Domaine Berthelemot — 0.45 ha | 1er(1): La Maladière 0.45
+      Domaine Sylvain Morey — 0.41 ha | 1er(1): Clos Rousseau 0.41
+      Maison Chanzy — 0.34 ha | 1er(1): Beaurepaire 0.34
+  [W] Domaine Jean-Noël Gagnard — 0.30 ha | 1er(1): Clos de Tavannes 0.3
+  [W] Domaine du Cellier aux Moines — 0.26 ha | 1er(1): Beauregard 0.26
+  [W] Domaine Pattes Loup — 0.00 ha | 1er(1): Beauregard
+      Domaine Mestre — 0.00 ha | 1er(4): Beaurepaire; Clos de Tavannes; Clos Faubard; Passetemps
+  [W] Domaine de la Pousse d'Or — 0.00 ha | 1er(1): Clos de Tavannes
+      F&D Clair — 0.00 ha | 1er(2): Clos de Tavannes; Clos des Mouches
+      Michel Clair / Abbaye de Santenay — 0.00 ha | 1er(1): Clos de Tavannes
+  [W] Domaine Caroline Morey — 0.00 ha | 1er(1): La Comme
+      Château de Santenay — 0.00 ha | 1er(1): La Comme
+  [W] Domaine Vincent & Sophie Morey — 0.00 ha | 1er(1): Les Gravières
+      Château de Passetemps — 0.00 ha | 1er(1): Passetemps
+
+## maranges: 19 holders, 5 curated-here, 14 not listed here
+      Domaine Edmond Monnot & Fils — 4.61 ha | 1er(5): Clos de la Boutière 1.4; La Fussière 1.04; Le Clos des Loyères 1.09; Le Clos des Rois 0.28; Les Clos Roussots 0.8
+      Domaine Bertrand Bachelet — 3.42 ha | 1er(2): La Fussière 2.8; Les Clos Roussots 0.62
+  [W] Domaine Roger Belland — 1.25 ha | 1er(1): La Fussière 1.25
+      Maison Chanzy — 1.18 ha | 1er(1): La Fussière 1.18
+      Domaine Vincent et Sophie Morey — 0.50 ha | 1er(1): La Fussière 0.5
+      Philippe Colin — 0.45 ha | 1er(1): La Fussière 0.45
+  [W] Domaine Bruno Colin — 0.42 ha | 1er(1): La Fussière 0.42
+      Domaine Thomas Morey — 0.40 ha | 1er(1): La Fussière 0.4
+      Domaine Fiona Leroy — 0.23 ha | 1er(1): Le Clos des Loyères 0.23
+      Château de la Charrière — 0.00 ha | 1er(1): Le Clos des Loyères
+      Nicolas Perrault — 0.00 ha | 1er(3): Le Clos des Loyères; Le Clos des Rois; Les Clos Roussots
+      Ponsard Chevalier — 0.00 ha | 1er(1): Le Clos des Rois
+      Camille Giroud — 0.00 ha | 1er(1): Le Croix Moines
+      Domaine des Rouges Queues — 0.00 ha | 1er(1): Les Clos Roussots
+
+## cote-de-beaune: 0 holders, 0 curated-here, 0 not listed here
+
+## chablis: 68 holders, 11 curated-here, 57 not listed here
+      La Chablisienne — 25.21 ha | GC: Grenouilles 7; Les Preuses | 1er(6): Côte des Prés-Girots; Fourchaume 10.78; L'Homme Mort 0.79; Mont de Milieu 2.41; Morein; Vaulorent 4.23
+      Long-Depaquit — 11.80 ha | GC: Blanchot 1.66; Bougros 0.52; Les Clos 1.54; Les Preuses 0.25; Vaudésir 2.61 | 1er(1): Vaucoupin 5.22
+      Domaine Nathalie & Gilles Fèvre — 14.50 ha | GC: Les Preuses 2.3 | 1er(2): Fourchaume 10; Vaulorent 2.2
+      Domaine Louis Moreau — 4.75 ha | GC: Blanchot 0.1; Les Clos 3.2; Valmur 0.99; Vaudésir 0.46
+      Domaine Vocoret & Fils — 4.14 ha | GC: Blanchot 2.12; Les Clos 1.62; Valmur 0.29; Vaudésir 0.11
+      Domaine Servin — 3.30 ha | GC: Blanchot 0.91; Bougros 0.46; Les Clos 0.88; Les Preuses 0.69 | 1er(1): Vaucoupin 0.36
+      Domaine Laroche — 8.25 ha | GC: Blanchot 4.35; Les Clos 1.12 | 1er(2): L'Homme Mort 2.2; Les Fourneaux 0.58
+      Drouhin-Vaudon — 1.30 ha | GC: Bougros; Les Clos 1.3; Les Preuses
+      Domaine Pinson — 7.15 ha | GC: Les Clos 2.57 | 1er(2): Mont de Milieu 4.24; Vaugiraut 0.34
+      Domaine Billaud-Simon — 0.00 ha | GC: Bougros; Les Preuses; Valmur | 1er(1): Vaulorent
+      Domaine Bessin-Tremblay — 4.23 ha | GC: Valmur 2.08 | 1er(1): Fourchaume 2.15
+      Domaine de l'Enclos — 0.79 ha | GC: Blanchot 0.22; Vaudésir 0.57
+      Domaine Daniel-Etienne Defaix — 0.45 ha | GC: Blanchot 0.15; Grenouilles 0.3
+      Domaine Bernard Defaix — 0.00 ha | GC: Bougros; Vaudésir
+      Domaine Vrignaud — 5.96 ha | 1er(3): Côte de Fontenay 1.23; Fourchaume 3.88; Vaupulent 0.85
+      Domaine d'Henri — 5.18 ha | 1er(2): Fourchaume 2.38; L'Homme Mort 2.8
+      Domaine des Malandes — 2.12 ha | GC: Vaudésir 0.83 | 1er(1): Fourchaume 1.29
+      Alain & Cyril Gautheron — 5.05 ha | 1er(4): L'Homme Mort 0.35; Les Fourneaux 2.8; Mont de Milieu 1; Vaucoupin 0.9
+      Daniel Seguinot & Filles — 4.60 ha | 1er(2): Fourchaume 4; L'Homme Mort 0.6
+      Domaine Jean Collet & Fils — 0.51 ha | GC: Valmur 0.51
+      Charly Nicolle — 3.50 ha | 1er(2): Les Fourneaux 2.5; Mont de Milieu 1
+      Château de Fleys — 3.50 ha | 1er(2): Les Fourneaux 0.5; Mont de Milieu 3
+      Domaine du Colombier — 3.40 ha | 1er(2): Fourchaume 2.3; Vaucoupin 1.1
+      Domaine Grossot — 3.35 ha | 1er(2): Les Fourneaux 1.75; Vaucoupin 1.6
+  [W] Clotilde Davenne — 0.00 ha | GC: Bougros
+      Domaine de Vauroux — 0.00 ha | GC: Bougros
+      Domaine Sébastien Dampt — 0.00 ha | GC: Bougros
+  [W] Jean-Marc Brocard — 0.00 ha | GC: Les Preuses | 1er(2): Les Beauregards; Vaulorent
+
+## rully: 22 holders, 5 curated-here, 17 not listed here
+  [W] Domaine A&P de Villaine — 8.41 ha | 1er(7): Champs Cloux 1.9; Grésigny 0.54; Les Cloux 1.81; Margotés 1; Montpalais 0.4; Rabourcé 2.36
+      Domaine Ninot — 4.50 ha | 1er(2): Grésigny; Marissou 4.5
+  [W] Domaine de Suremain — 3.37 ha | 1er(4): Agneux 0.4; Le Meix Caillet 0.37; Pillot 0.6; Préaux 2
+      Domaine de la Folie — 3.26 ha | 1er(1): Clos du Chaigne 3.26
+  [W] Domaine Jean Chartron — 1.16 ha | 1er(1): La Pucelle 1.16
+      Domaine Jean Féry — 0.42 ha | 1er(1): La Pucelle 0.42
+      Domaine Duvernay — 0.00 ha | 1er(3): Champs Cloux; Rabourcé; Raclot
+      Gouffier — 0.00 ha | 1er(2): Champs Cloux; Rabourcé
+      Jaeger-Defaix — 0.00 ha | 1er(1): Chapitre
+      Château de Rully — 0.00 ha | 1er(3): La Bressande; La Pucelle; Molesme
+      Christophe Grandmougin — 0.00 ha | 1er(2): La Fosse; Marissou
+      Emmanuel Giboulot — 0.00 ha | 1er(1): La Pucelle
+      Domaine Delorme (status unknown) — 0.00 ha | 1er(1): La Renarde
+      Jacques Dury — 0.00 ha | 1er(2): Le Meix Cadot; Margotés
+      Domaine Claudie Jobard — 0.00 ha | 1er(1): Les Cloux
+      Domaine Jaeger-Defaix — 0.00 ha | 1er(4): Les Cloux; Montpalais; Préaux; Rabourcé
+      Domaine Rois Mages — 0.00 ha | 1er(1): Les Pierres
+
+## mercurey: 45 holders, 6 curated-here, 39 not listed here
+      Château de Chamirey — 8.53 ha | 1er(6): En Sazenay 1.52; La Mission 1.92; Le Clos du Roy; Le Clos l'Évêque 2.06; Les Champs Martin 0.49; Les Ruelles 2.54
+      Domaine Jeannin-Naltet — 4.92 ha | 1er(3): Clos des Grands Voyens 4.92; Le Clos l'Évêque; Les Naugues
+      Maison Chanzy — 3.21 ha | 1er(2): Clos Voyens 1.18; Le Clos du Roy 2.03
+      Les Héritiers Saint-Genys — 3.15 ha | 1er(1): Clos Marcilly 3.15
+      Domaine Tupinier-Bautista — 2.49 ha | 1er(2): En Sazenay 1.94; Le Clos du Roy 0.55
+      Albert Bichot — 0.90 ha | 1er(1): Les Champs Martin 0.9
+  [W] Domaine Belleville — 0.65 ha | 1er(1): Le Clos l'Évêque 0.65
+      Domaine Voarick — 0.49 ha | 1er(2): Clos de Paradis; Le Clos du Roy 0.49
+      Domaine Genot-Boulanger — 0.43 ha | 1er(1): Les Saumonts 0.43
+      Domaine Laurent Cognard — 0.35 ha | 1er(1): Clos de Paradis 0.35
+      Capuano-Ferreri — 0.00 ha | 1er(1): Clos de Paradis
+      Philippe Garrey — 0.00 ha | 1er(3): Clos de Paradis; Clos des Montaigus; La Chassière
+      Jean Maréchal — 0.00 ha | 1er(3): Clos des Barraults; Le Clos l'Évêque; Les Naugues
+      Levert-Barault (Picard) — 0.00 ha | 1er(1): Clos des Barraults
+      Laurent & Romain Pillot — 0.00 ha | 1er(2): Clos des Montaigus; En Sazenay
+      Narjoux-Normand — 0.00 ha | 1er(2): Clos des Montaigus; La Chassière
+      Patrick Guillot — 0.00 ha | 1er(1): Clos des Montaigus
+      Domaine Faiveley — 0.00 ha | 1er(2): Clos des Myglands; Le Clos du Roy
+      Domaine Anne & Thierry Dureault — 0.00 ha | 1er(1): Clos Voyens
+      Domaine Bressande (Rodet) — 0.00 ha | 1er(1): En Sazenay
+      Domaine Ninot — 0.00 ha | 1er(3): En Sazenay; Les Crêts; Les Saumonts
+      Genot-Boulanger — 0.00 ha | 1er(1): En Sazenay
+      Domaine Bordeaux-Montrieux (Baron Thénard) — 0.00 ha | 1er(1): Grand Clos Fortoul
+      Jean-Pierre Charton — 0.00 ha | 1er(3): La Chassière; Le Clos du Roy; Les Naugues
+      Domaine Brintet — 0.00 ha | 1er(1): La Levrière
+      Château d'Etroyes — 0.00 ha | 1er(5): Le Clos l'Évêque; Les Champs Martin; Les Combins; Les Crêts; Les Velley
+      Domaine Lefort — 0.00 ha | 1er(2): Le Clos l'Évêque; Les Champs Martin
+      Gouffier — 0.00 ha | 1er(1): Le Clos l'Évêque
+
+## givry: 42 holders, 7 curated-here, 35 not listed here
+      Domaine Thénard — 15.74 ha | 1er(3): Clos du Cellier aux Moines 5.95; Clos Saint-Pierre 2.13; Les Bois Chevaux 7.66
+      Domaine Chofflet — 6.50 ha | 1er(3): Clos Jus 1; En Choué 4; Les Galaffres 1.5
+      Domaine Laurent Mouton — 6.26 ha | 1er(4): Clos Charlé 2.4102; Clos Jus 2.0575; La Grande Berge 1.2023; Les Grands Prétans 0.5861
+      Domaine Besson — 3.10 ha | 1er(3): Le Petit Prétan 0.6; Les Bois Gautiers 1; Les Grands Prétans 1.5
+      Domaine Tatraux — 1.00 ha | 1er(3): Clos Jus 1; La Grande Berge; Le Médenchot
+      Maison Chanzy — 0.74 ha | 1er(2): Le Champ Lalot 0.74; Pied de Chaume
+      Bouchard Père & Fils — 0.74 ha | 1er(1): Les Combes 0.74
+  [W] Domaine Larue — 0.72 ha | 1er(1): Les Combes 0.72
+      Domaine de la Ferté — 0.67 ha | 1er(1): Servoisine 0.67
+      Philippe Colin — 0.35 ha | 1er(1): Les Combes 0.35
+  [W] Pierre-Yves Colin-Morey — 0.33 ha | 1er(1): Les Combes 0.33
+  [W] Domaine Lamy-Pillot — 0.27 ha | 1er(1): Les Combes 0.27
+      Domaine Bouard-Bonnefoy — 0.20 ha | 1er(1): Les Combes 0.2
+      Joseph Colin — 0.19 ha | 1er(1): Les Combes 0.19
+      Domaine Thomas Morey — 0.16 ha | 1er(1): Les Combes 0.16
+      Domaine des Moirots — 0.00 ha | 1er(1): A Vigne Rouge
+      Parize Père & Fils — 0.00 ha | 1er(1): Champ Nalot
+      Domaine Deliance — 0.00 ha | 1er(4): Clos Charlé; Clos Marole; Les Combes; Servoisine
+      Domaine Desvignes — 0.00 ha | 1er(3): Clos Charlé; La Grande Berge; Le Vernoy
+      René Bourgeon — 0.00 ha | 1er(1): Clos de la Baraude
+      Steinmaier (Cave de Buxy) — 0.00 ha | 1er(1): Clos de la Baraude
+      Domaine Danjean-Berthoux — 0.00 ha | 1er(2): Clos du Cras Long; La Plante
+      Cave de Buxy (Domaine Laborbe-Juillot) — 0.00 ha | 1er(1): Clos Marceaux
+      Domaine Ducret — 0.00 ha | 1er(2): Clos Marole; Les Grands Prétans
+      Jean Dubuisson — 0.00 ha | 1er(1): Crémillons
+      Seguin Manuel — 0.00 ha | 1er(1): Crémillons
+      Domaine Masse — 0.00 ha | 1er(4): En Choué; En Veau; La Brûlée; Le Champ Lalot
+      Domaine Goubard — 0.00 ha | 1er(1): La Grande Berge
+
+## montagny: 35 holders, 4 curated-here, 31 not listed here
+      Domaine Laurent Cognard — 3.55 ha | 1er(2): Le Vieux Château 1.1; Les Bassets 2.45
+      Albert Sounit — 2.51 ha | 1er(2): Les Chaniots 1.72; Les Coères 0.79
+      Aline Beaune — 0.00 ha | 1er(1): Chazelle
+      Cave de Buxy — 0.00 ha | 1er(28): Chazelle; Cornevent; Creux de Beaux Champs; L'Épaule; La Condemine du Vieux Château; La Grande Pièce
+      Château du Cray (André Goichot) — 0.00 ha | 1er(1): Cornevent
+      Jean-Marc Vincent — 0.00 ha | 1er(2): Creux de Beaux Champs; L'Épaule
+      Laurent Cognard — 0.00 ha | 1er(5): Creux de Beaux Champs; La Grande Pièce; Le Clos Chaudron; Les Beaux Champs; Vignes Saint-Pierre
+      Domaine François d'Allaines — 0.00 ha | 1er(1): L'Épaule
+      Château de Davenay — 0.00 ha | 1er(2): La Grande Pièce; Le Clos Chaudron
+      Domaine Cognard — 0.00 ha | 1er(1): Le Vieux Château
+      Domaine des Moirots — 0.00 ha | 1er(1): Le Vieux Château
+      Domaine Masse — 0.00 ha | 1er(1): Le Vieux Château
+      Jean-Marc Pillot — 0.00 ha | 1er(2): Les Bassets; Les Gouresses
+      Domaine Jean-Philippe Marchand — 0.00 ha | 1er(1): Les Beaux Champs
+      Olivier Leflaive Frères — 0.00 ha | 1er(3): Les Bonneveaux; Vignes Couland; Vignes sur le Cloux
+      Chartron et Trébuchet — 0.00 ha | 1er(1): Les Bouchots
+      Colin Barollet — 0.00 ha | 1er(1): Les Bouchots
+      Domaine Protheau — 0.00 ha | 1er(1): Les Bouchots
+      Moillard — 0.00 ha | 1er(1): Les Bouchots
+      Château de Chamilly — 0.00 ha | 1er(2): Les Burnins; Les Jardins
+      Domaine Pigneret Fils — 0.00 ha | 1er(1): Les Coères
+      Domaine Faiveley — 0.00 ha | 1er(1): Les Las
+      André Goichot — 0.00 ha | 1er(1): Les Resses
+      Romuald Valot — 0.00 ha | 1er(1): Les Resses
+  [W] Domaine Bruno Lorenzon — 0.00 ha | 1er(2): Les Treuffères; Mont Laurent
+      Domaine Cottenceau — 0.00 ha | 1er(1): Les Vignes Longues
+      Maison Chanzy — 0.00 ha | 1er(1): Les Vignes Longues
+      Maison Evenstad — 0.00 ha | 1er(1): Les Vignes Longues

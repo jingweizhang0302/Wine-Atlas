@@ -31,3 +31,14 @@ node_modules/
 # Feedback checker output (rewritten on every run of build/check/check_feedback.js)
 build/check/report.json
 build/check/report.md
+
+# Burgundy/Chablis pipeline (build-all.sh / full-build.sh) output and scratch
+/split/out/
+/tabs/out/
+/audit/atlas.full.html
+# old snapshots and test output (the pipeline reads only audit/atlas.v28.html)
+/audit/atlas.v*.html
+!/audit/atlas.v28.html
+/audit/prev.html
+*.png
+*.log
