@@ -113,17 +113,17 @@ def snapshot(now):
 # ---------- change log ----------
 def split_log(s):
     """(head, [(id, text)]): head is everything before the first entry (title, template)"""
-    m = re.search(r"(?m)^## C\d{3} ", re.sub(r"```.*?```", lambda x: " " * len(x.group(0)), s, flags=re.S))
+    m = re.search(r"(?m)^## C(?:[WC]-)?\d{3} ", re.sub(r"```.*?```", lambda x: " " * len(x.group(0)), s, flags=re.S))
     if not m: return s, []
     head, body = s[:m.start()], s[m.start():]
-    parts = re.split(r"(?m)^(?=## C\d{3} )", body)
-    return head, [(re.match(r"## (C\d{3})", p).group(1), p.rstrip("\n")) for p in parts if re.match(r"## C\d{3} ", p)]
+    parts = re.split(r"(?m)^(?=## C(?:[WC]-)?\d{3} )", body)
+    return head, [(re.match(r"## (C(?:[WC]-)?\d{3})", p).group(1), p.rstrip("\n")) for p in parts if re.match(r"## C(?:[WC]-)?\d{3} ", p)]
 def entries(path=None):
     p = path or os.path.join(H, "CHANGELOG.md")
     return split_log(open(p, encoding="utf-8").read())[1] if os.path.exists(p) else []
 def ent_hash(t):
     """an entry's identity: its text without the number and without merge notes"""
-    t = re.sub(r"(?m)^- \*\*Merged:\*\* .*$\n?", "", re.sub(r"^## C\d{3}", "", t))
+    t = re.sub(r"(?m)^- \*\*Merged:\*\* .*$\n?", "", re.sub(r"^## C(?:[WC]-)?\d{3}", "", t))
     return hashlib.sha256(t.strip().encode()).hexdigest()[:16]
 
 def merge_changelog(base_txt, ours_txt, theirs_txt):
@@ -134,7 +134,7 @@ def merge_changelog(base_txt, ours_txt, theirs_txt):
     B = dict(base); O = dict(ours); notes = []
     have = {ent_hash(t) for _, t in ours}
     out = list(ours)
-    def nxt(): return "C%03d" % (max([int(i[1:]) for i, _ in out] + [0]) + 1)
+    def nxt(): return "C%03d" % (max([int(i[1:]) for i, _ in out if re.fullmatch(r"C\d{3}", i)] + [0]) + 1)
     for i, t in theirs:
         if ent_hash(t) in have: continue                         # already here (maybe under another number)
         if i not in O:
@@ -145,7 +145,7 @@ def merge_changelog(base_txt, ours_txt, theirs_txt):
         elif i in B and ent_hash(t) == ent_hash(B[i]):           # only we edited it
             pass
         elif i not in B:                                         # both copies wrote a new entry with this number
-            n = nxt(); t2 = re.sub(r"^## C\d{3}", "## " + n, t, count=1)
+            n = nxt(); t2 = re.sub(r"^## C(?:[WC]-)?\d{3}", "## " + n, t, count=1)
             t2 = t2.rstrip("\n") + "\n- **Merged:** written as %s on the other copy; renumbered here because both copies used that number." % i
             out.append((n, t2)); have.add(ent_hash(t)); have.add(ent_hash(t2)); notes.append("%s from the other copy renumbered to %s (both copies wrote a %s)" % (i, n, i))
         else:                                                    # both edited the same old entry
@@ -281,7 +281,7 @@ def write(mode):
                 p = os.path.join(d, f); zf.write(p, os.path.join(name, os.path.relpath(p, out)))
     # the row for the Handoff log artifact's `packages` collection (doc id = package name)
     def ent(t):
-        m = re.match(r"## (C\d{3}) · (\S+) · (.+)", t.splitlines()[0]); pub = re.search(r"(?m)^- \*\*Published:\*\* (.+?)\.?$", t)
+        m = re.match(r"## (C(?:[WC]-)?\d{3}) · (\S+) · (.+)", t.splitlines()[0]); pub = re.search(r"(?m)^- \*\*Published:\*\* (.+?)\.?$", t)
         return {"id": m.group(1) if m else t[3:7], "date": m.group(2) if m else "", "title": m.group(3).strip() if m else t.splitlines()[0][8:], "published": pub.group(1) if pub else ""}
     row = {"name": name, "kind": kind, "direction": "sent", "instance": inst, "parent": man["parent"], "supersedes": pend,
            "createdUtc": created, "builtOn": base, "appliedOnOther": False,
