@@ -1,0 +1,730 @@
+# Wine Atlas change log
+
+Append-only. The newest entry goes at the bottom. Each package carries the entries added since
+the previous package. To add an entry, use this shape exactly: `handoff.py` splits the log on
+the `## C` headings.
+
+```
+## C012 · 2026-11-27 · Short title
+- **Asked:** what the owner asked for, in their words where possible
+- **Changed:** what was done
+- **Why / context:** reasoning, data sources, decisions the owner made
+- **Files:** which files under wine-atlas/ changed
+- **Limits:** what is still not right, if anything
+- **Published:** artifact version, or "not published"
+```
+
+## C001 · 2026-11-24 · Rebuild as the owner's own artifact 
+- **Asked:** "Rebuild the wine atlas artifact." The coordinator added: ask before editing or deleting existing files.
+- **Changed:**
+  - Copied the public Wine Atlas (https://claude.ai/artifact/8eZ1U8fJPfyLVs4zmQpuVc) into a new private artifact owned by the owner: https://claude.ai/artifact/8FxjUAy9QeE78biFA7KL6x.
+  - It keeps the same index shell and the Burgundy, Chablis and Wines to Try pages, with db + user capabilities and the `wines` collection.
+- **Why / context:** the original was shared from outside the organisation, so the owner couldn't edit it, and its database wasn't readable. The new copy started with an empty database.
+- **Files:** `build/original/*.html` (as imported), `index.html`, `burgundy.html`, `chablis.html`, `wines.html`.
+- **Published:** yes (an early version).
+
+## C002 · 2026-11-24 · Ideas from Burgundy Atlas: terrain, vintages, ownership labels, search and links
+- **Asked:** "https://burgundyatlas.com/world?region=all can you take a look and see if there is anything that this website does better and propose any changes?" The owner then picked "Items 1 to 4".
+- **Changed:**
+  1. A terrain section per vineyard: elevation, slope, aspect and a profile, from the Copernicus GLO-30 DEM.
+  2. A Vintages panel: Wine Spectator scores, with short notes in our own words from Wine Spectator and Jancis Robinson.
+  3. Ownership confidence labels (On record / In their range / Wine list) with coverage %.
+  4. Search across both atlases, and `#tab=..&place=kind~slug~name` deep links.
+- **Why / context:**
+  - It all works by injecting an add-on script that wraps the pages' own functions, so the originals stay untouched.
+  - The DEM came from the public copernicus-dem-30m S3 bucket.
+  - The Wine Spectator and Jancis Robinson sites only opened in the built-in browser on the owner's Mac.
+- **Files:** `build/addon.js`, `addon.css`, `ter_*.js`, `vint.js`, `idx_*.json`, and the index.html patch in `build_rel.py`.
+- **Limits:** vineyard-vs-vineyard compare and image export from the comparison were not built.
+- **Published:** yes (an early version).
+
+## C003 · 2026-11-24 · Remove "Copy link"; fix the vintage chart
+- **Asked:** "remove that function because it's not useful. And the vintage chart doesn't line up vertically and the scrolling is broken on the left hand side where the words of the region is showing over the vintage value."
+- **Changed:**
+  - Removed the Copy link button. Deep links via the URL hash still work.
+  - Rebuilt the vintage chart so the rows line up, and stopped the sticky region names on the left from covering the values when scrolling sideways.
+- **Files:** `build/addon.js`, `addon.css`.
+- **Published:** yes (an early version).
+
+## C004 · 2026-11-24 · Vineyard ownership strips
+- **Asked:** "can you draw up the vineyard ownership strips that Burgundy Atlas also has?"
+- **Changed:**
+  - Each climat card got strips sized by each holder's registered share of the hectares.
+  - The strips run downslope (terrain aspect), and the share nobody has on record is hatched.
+- **Why / context:** at this point the real plot positions weren't available. Cadastre and data.gouv were blocked from the container. So these strips were schematic: right shares, invented positions, labelled as such.
+- **Files:** `build/addon.js`, `addon.css`, `strips.js`.
+- **Published:** yes (an early version).
+
+## C005 · 2026-11-24 · Strips moved onto the map
+- **Asked:** "overlay the strips onto the map itself as opposed to the side pane"
+- **Changed:**
+  - The strips are now drawn inside the pinned climat's outline on the map (hooked on markSel/renderMap), with the unrecorded share pale.
+  - The side pane keeps the holder list and a note that positions are schematic.
+- **Files:** `build/addon.js`, `addon.css`.
+- **Published:** yes (an early version).
+
+## C006 · 2026-11-24 · Fix Les Grèves and audit every vineyard (v6)
+- **Asked:** "for the les greves, the map is not drawn correctly. can you draw it properly?" Then: "https://burgundyatlas.com/place/ba_designation_iq45rnymkbuyjyz3ub72exwbii/les-greves?area=beaune This was the website where the detail came from. Can you check all other vineyards as well and make sure everything is drawn correctly?"
+- **Changed:**
+  - An audit of all 650 climats: strips fill every outline.
+  - The Chambertin outline contained Clos de Bèze. Fixed at runtime; it is now 12.9 ha.
+  - Clos de Vougeot overlapped 4 premier crus. Fixed; it is now 54.6 ha, against 50.6 ha delimited.
+  - The known monopole parcel, Bouchard's Vigne de l'Enfant Jésus in Beaune Les Grèves, is drawn in its real place.
+- **Files:** `build/addon.js` (outline-fix block), `audit.js`, `dumprf.js`.
+- **Limits:** small mismatches remain in Chambolle (Les Combottes, Les Véroilles, Les Feusselottes).
+- **Published:** v6.
+
+## C007 · 2026-11-24 · Real plot positions from the French land registry (v7)
+- **Asked:** "they are still wrong right? They don't match", then "yes, go try or redraw it based on what Burgundy Atlas already shows"
+- **Changed:**
+  - Ownership on the map now uses real plots: Etalab cadastre parcels joined to the DGFiP "parcelles des personnes morales" companies file, clipped to each climat outline in EPSG:2154 with shapely.
+  - The card shows "Who owns which plot" and a note on where the positions come from.
+  - Plots cover 577 of 650 climats. The other 73 keep the schematic strips, clearly labelled.
+- **Why / context:**
+  - data.gouv hosts are blocked from the cloud container, and folder access on the owner's Mac was declined. So the data was fetched in the built-in browser and came back through tool output.
+  - Only companies are public. Individuals' holdings are drawn hatched.
+  - Register names (often GFA/GFV holding companies) link to atlas domaines only by strict token match: atlas tokens must be a subset of the register name's tokens.
+- **Files:** `build/registry/*`, `extract.py`, `regclip.py`, `regclip2.py`, `regpack.py`, `reg_*.js`, `addon.js` (regFor / regHTML / mapStrips), `auditreg.js`.
+- **Limits:** individual owners are unknown, and the name matching is conservative.
+- **Published:** v7.
+
+## C008 · 2026-11-24 · Bouchard label and the Enfant Jésus outline (v8)
+- **Asked:** "change that to bouchard and update the dashed line for de l'enfant jesus"
+- **Changed:**
+  - Added a manual alias (`ALIAS` in regpack.py): Vignoble des Cabottes shows as "Bouchard Père & Fils, registered as Vignoble des Cabottes" in every climat.
+  - The dashed Enfant Jésus outline is now the registry block itself (`REGP.pf` override).
+- **Why / context:** the Cabottes company sits exactly on Bouchard's Enfant Jésus parcel, and the owner confirmed it is Bouchard.
+- **Files:** `build/regpack.py`, `reg_*.js`, `addon.js`.
+- **Limits:** the registry block is 4.46 ha, against the 3.92 ha usually quoted.
+- **Published:** v8.
+
+## C009 · 2026-11-24 · Street base map of the whole region (v9)
+- **Asked:** "can you overlay the actual map of the region with street and etc so that the map extends more outwards and don't look so jarring outside of the immediate vineyards?"
+- **Changed:** added a base map under the atlas with roads, towns, woods, water, railways, the vineyards beyond the atlas and place names, in light and dark themes.
+- **Why / context:**
+  - The data is OpenStreetMap via the Overture Maps release 2026-11-18.0 on S3, read with pyarrow over HTTP Range requests (`ovt.py`). Overpass and geofabrik are blocked.
+  - It is thinned per page (`basemap.py`): full detail within about 3 km of the villages, and only main roads, towns, woods and rivers across the rest of the frame.
+- **Files:** `build/basemap/ovt.py`, `basemap.py`, `osm_burgundy.js`, `osm_chablis.js`, `osm_addon.js`, `addon.css`.
+- **Limits:** the Burgundy page is about 6.7 MB.
+- **Published:** v9.
+
+## C010 · 2026-11-25 · Smooth zoom and pan (v10)
+- **Asked:** "the map zoom and pan actions are now a bit laggy. Are there optimizations that can be done to make it more speedy and responsive?"
+- **Changed:**
+  - The base map is now painted into a canvas behind the SVG instead of living in it as megabytes of paths. During gestures it only moves with a CSS transform, and it is repainted when the view settles or the zoom drifts more than 1.8×.
+  - The data is bucketed into a grid and thinned for wide views.
+  - The `--mz` line-width variable is only rewritten on zoom changes over 5%.
+- **Why / context:**
+  - Tests measured about 5 fps before and 60 fps after.
+  - The SVG sky uses `fill-opacity:0`, not `fill:transparent`, because evenShade() reads the sky's fill as the ground colour. With transparent, the vineyards turned black.
+- **Files:** `build/basemap/osm_addon.js`, `build/addon.css`, `basemap/perf.js`.
+- **Published:** v10.
+
+## C011 · 2026-11-25 · Region zoom in sync with the outlines (v11)
+- **Asked:** "when clicking on the region filter, the map zooms in but the region outline and the map zoom at a different speed. Can you fix while making sure that it's smooth?"
+- **Changed:**
+  - osm_addon.js replaces setVB. The animation clock starts at the first frame, vbCur follows the animation frame by frame (so the base map moves in step), and the destination base map is painted before the move starts.
+  - An overview canvas always sits underneath, so zooming out never shows blank edges.
+  - plotWines() results are memoised, and kfold() is memoised by a patch in `build_rel.py`.
+  - A region click now moves the map first and re-renders the cards, chart and rails 470 ms later.
+- **Why / context:**
+  - The page's setVB only set vbCur at the end of its 420 ms animation. The base map read vbCur, so it stayed put and then jumped.
+  - The time from click to motion went from 0.34–0.74 s to about 0.11 s in tests.
+- **Files:** `build/basemap/osm_addon.js`, `build/build_rel.py`, `basemap/regsync.js`.
+- **Published:** v11.
+
+## C012 · 2026-11-25 · Slope profile drawn to a true scale (v12)
+- **Asked:** "make this dynamic where if the drop off is steeper, the height of the graph should also be higher. Currently, the height of the box is the same regardless if the drop is 1m or 100m"
+- **Changed:**
+  - The terrain profile in each climat card is now drawn at one fixed vertical exaggeration (×2) for every vineyard, so its height follows the slope. A 1 m fall over 140 m is a thin strip; Raclot's 50% slope stands taller than it is wide.
+  - Only slopes over 45% are squeezed to fit, and the caption then says so.
+  - The caption now gives the grade in %.
+  - The uphill and downhill labels moved outside the drawing, so they no longer grow with it.
+- **Why / context:** before this, every profile was stretched to the same 74-unit box, so a 1 m drop and a 100 m drop looked alike. Grades across the 601 Burgundy profiles run from 0.7% to 50%, with a median of 11%.
+- **Files:** `build/addon.js` (profileSVG), `build/addon.css` (.tp-lab), published pages.
+- **Published:** v12.
+
+## C013 · 2026-11-25 · Metres scale on the slope chart (v13)
+- **Asked:** "for the chart, add a meter drop number on the Y axis, so it's easy to see how big the drop is"
+- **Changed:**
+  - The slope profile now has a scale down its left edge in metres below the top of the line (0 m, −10 m, −20 m …), with faint guide lines across the chart.
+  - The step is chosen so the labels stay about 15 px apart in the side panel. The full drop is labelled at the foot when it doesn't land on a step.
+  - A near-flat plot shows just its total drop, for example "−1 m".
+- **Files:** `build/addon.js` (profileSVG), `build/addon.css` (.tp-box, .tp-ax, .tp-y, .tp-g), published pages.
+- **Limits:** the step assumes the chart is about 230 px wide (the side panel). On a much wider screen the labels sit further apart than needed.
+- **Published:** v13.
+
+## C014 · 2026-11-25 · Base map stays sharp after zooming (v14)
+- **Asked:** "when zooming in and out, the map becomes slightly blurry, can you make sure that it doesn't do that?"
+- **Changed:**
+  - Once a zoom or pan stops, the street map is now always redrawn so one canvas pixel lands on exactly one screen pixel. It no longer sits slightly stretched or at a half-pixel offset.
+  - Before, it was only redrawn when the scale had drifted more than 30%, or 2% for the overview picture.
+  - During a zoom it redraws whenever the picture has stretched by 25% (it was 80%), so it stays close to sharp while it moves.
+  - Phones with 3× screens get full resolution (it was capped at 2×), and the margin painted around the view went from 40% to 30% to keep canvases a reasonable size.
+- **Why / context:**
+  - Three things made it soft: a canvas size that wasn't a whole number of pixels, a fractional CSS translate, and the loose repaint tolerance.
+  - A test now checks that every settled view shows its canvas at scale 1 with pixel-exact size and position. Pan and zoom still run at 60 fps median in tests.
+- **Files:** `build/basemap/osm_addon.js`, published pages. Test: scratchpad `sharp.js`.
+- **Limits:** while a zoom is under way, the picture can stretch by up to 25% before it redraws, so it may soften briefly mid-gesture.
+- **Published:** v14.
+
+## C015 · 2026-11-25 · Base map re-sharpens much sooner during big zooms (v15)
+- **Asked:** "it's still a bit too slow on sharpening the image than I prefer. Can you increase the redraw rate on large zoom in and out? while ensuring that the zoom and pan are still smooth"
+- **Changed:**
+  - The street map is now painted in background workers (OffscreenCanvas), off the page's main thread, so redrawing no longer competes with zooming and panning.
+  - Each redraw is split into horizontal strips, one per worker (up to three, one fewer than the processor cores), painted in parallel and joined without a seam.
+  - During a zoom it asks for a sharper picture once the current one has stretched by 8% (was 25%), and paints a 12% margin round the view instead of 30%, so each redraw lands sooner. The full margin is filled in once the map stops.
+  - Every finished picture is shown as soon as it lands, even if a newer one is already being painted.
+  - The settle check runs 90 ms after the map stops.
+  - Place names are still lettered on the page, in the page font. Browsers without workers or OffscreenCanvas fall back to painting on the page, as in v14.
+- **Why / context:** in tests (headless, software rendering, so slower than a real laptop), a 10-step wheel zoom-in now ends sharp 20 to 65 ms after the last step (v14: about 200 ms), and the most the picture stretches mid-zoom fell from 4.2× to 1.8×. One redraw takes about 95 ms per strip (one worker painting the whole thing took about 350 ms). Pan and zoom frame times are unchanged from v14, region zooms stay in sync, and every settled view is still pixel-exact. The worker and fallback renders match to 4 pixels in 2 million.
+- **Files:** `build/basemap/osm_addon.js`, published pages. Tests: scratchpad `lat.js` (re-sharpen latency), `sharp.js`, `perf2.js`, `regsync.js`.
+- **Limits:** each worker holds its own copy of the base map data (tens of MB each). Zoom-out still takes 0.2 to 0.25 s to sharpen in tests, because it has the most ground to paint. Debug hooks: `__osmMode()` names the mode, and `__osmStats()` gives paint timings.
+- **Published:** v15.
+
+## C016 · 2026-11-25 · New Bordeaux page (v16)
+- **Asked:** "Can you build a page in the wine atlas for Bordeaux? Also by regions (medoc, st emillion, pessac leognan, graves, pomerol) and the appellations that are within each region ... and within each region, draw out the land ownership of each famous chateau (first growth, second growth, highly ranked and famous). Scrape the web for new data and sources and rebuild as much of the Burgundy functions as possible, with an addition of gravel type for each of the land plots owned by chateaus."
+- **Changed:**
+  - New "Bordeaux" tab (index nav, PAGES and TITLE patched in `build_rel.py`), page `bordeaux.html`.
+  - Regions Médoc, Pessac-Léognan, Graves & Sauternes, Saint-Émilion, Pomerol, with 11 appellations (INAO outlines) as chips; region and appellation zooms use the shared worker-painted street base map (`osm_addon.js`, unmodified).
+  - About 125 châteaux: 1855 growths 1-5, Haut-Brion, Graves crus classés, Sauternes/Barsac 1855, Saint-Émilion 2022 classification (plus the four that left it), leading Pomerol and crus bourgeois. 117 have real plots: 10,564 cadastre parcels in their true place and shape. Other companies' vines grey; vineyard with no public owner hatched.
+  - Colour by Owner or Soil, optional faint BRGM geology layer. Each château's side pane: classification badge, confidence label, registered company names, ha by appellation, soil bar, "gravel type" box (BRGM unit + description, e.g. Günz gravel, Mindel, Riss, sandy gravel, asteriated limestone), terrain facts and slope profile (metres Y axis, ×10 exaggeration), vintage mini chart.
+  - Vintage chart (Wine Spectator, Left Bank / Right Bank / Sauternes, 1995-2023 scores, notes in our own words), château list with soil bars, search across Bordeaux plus Burgundy and Chablis, `#tab=bordeaux&place=ch~<app>~<name>` links (kinds ch, ap, rg).
+- **Why / context:** data fetched through the built-in browser on the owner's Mac (government hosts are blocked from the container): DGFiP "parcelles des personnes morales" 2026 (Gironde file PM_26_NB_330.csv, via HTTP ranges on the zip), IGN Géoplateforme WFS for cadastre parcels and INAO AOC areas (0.05° tiles), BRGM BD Charm-50 Gironde shapefile from data.cquest.org. Overture base map and Copernicus DEM from S3 in the container. Tests: no console errors; pan/zoom 57-60 fps; region zoom stays in sync; dark mode; phone width 390 px with no sideways scroll.
+- **Files:** `bordeaux.html`, `index.html`, `build/build_rel.py`, everything in `build/bordeaux/`.
+- **Limits:**
+  - Ownership is only as good as the company register. "named in register" = the château's name is in the company name; "owner's company" = a known owner company (e.g. the Mouton group's GFA, shared with d'Armailhac and Clerc Milon; Domaine Clarence Dillon for Haut-Brion + La Mission, drawn as one). Vines owned by private people are not public and show hatched.
+  - Not found in the register: Léoville Poyferré, Branaire-Ducru, Rieussec, Canon-la-Gaffelière, La Mondotte, Larcis Ducasse, Le Pin. Some totals are low (e.g. Ausone 5.3 ha, Beau-Séjour Bécot 5.3 ha) where part of the estate is held under another name.
+  - Geology is 1:50,000: too coarse for small features (Petrus's blue-clay dome is noted by hand). Copernicus is a surface model (trees, roofs).
+  - Burgundy and Chablis search does not yet list Bordeaux châteaux (their add-on searches one other atlas).
+- **Published:** v16.
+
+
+## C017 · 2026-11-25 · No box around the selected château (v17)
+- **Asked:** "make sure that there is no box around the area selected"
+- **Changed:** removed the dashed bounding rectangle (`#selBox` / `.selbox`) that the Bordeaux page drew round a selected château. The selection now shows only through the château's own plots (others dimmed).
+- **Why / context:** the owner found the box distracting (screenshot of Château Bouscaut). Burgundy and Chablis draw no such box: their dashed lines are real outlines (the Enfant Jésus registry block, estimated climat outlines), so they are unchanged.
+- **Files:** `build/bordeaux/page.js`, `build/bordeaux/page.html`, `bordeaux.html`.
+- **Limits:** none.
+- **Published:** v17.
+
+## C018 · 2026-11-25 · La Mission Haut-Brion on its own (v18)
+- **Asked:** "where is la mission haut brion?"
+- **Changed:** the single entry "Haut-Brion & La Mission Haut-Brion" is now two châteaux. Both are registered to Domaine Clarence Dillon, so plots are split by commune: Pessac (33318) plots go to Haut-Brion (49.3 ha) and Talence (33522) plots go to La Mission (29.3 ha). That is close to the published sizes of about 51 and 29 ha. `ch(..., com=...)` in `chateaux.py`; `process.py` picks the château whose commune holds the plot.
+- **Why / context:** the owner could not find La Mission, because it only existed inside the merged name.
+- **Files:** `build/bordeaux/chateaux.py`, `process.py`, `data.py`, `bdx_data.js`, `bordeaux.html`.
+- **Limits:** the line between the two estates is inferred from commune boundaries, and both panels say so.
+- **Published:** v18.
+
+## C019 · 2026-11-25 · Region and appellation areas, hover names, owner audit (v19)
+- **Asked:**
+  - "for each of the appellations and regions, draw an all encompassing area on the map like in burgundy, and when clicked into the area, then show all the plots"
+  - "when hovering on a plot of land, show the name of the chateau that owns it (when available) just like how burgundy does it with the vineyards"
+  - "are there other chateaus like haut brion and la mission haut brion where they should be split? double check all chateaus that have been indexed"
+- **Changed:**
+  - **Map levels.**
+    - The overview shows one closed area per region: the union of its appellations, closed by a 900 m / −800 m buffer (`BDX.rg`).
+    - A region shows its appellations as filled areas. These are the INAO outlines closed with a 350 m / −300 m buffer, holes filled. They are for display only; plot assignment still uses the exact outlines.
+    - Plots, other companies' vines, hatching and château labels (`#gPlots`) appear only inside an appellation, or when zoomed right in (the `.zoomed` class).
+    - Clicking empty ground steps back a level.
+  - **Hover tooltip** (`.maptip`):
+    - a château plot shows the château, its class and, in soil mode, the soil;
+    - grey plots show "another company's vines";
+    - areas show their name.
+    - The old SVG `<title>` tooltips are removed.
+  - **Owner audit** of all 125 châteaux. I looked for one company behind several estates, and for a company's plots in communes outside the estate.
+    - Limited to the estate's commune(s), with the rest shown grey and flagged "split by commune":
+      - Ducru-Beaucaillou: Saint-Julien only, 71.8 ha (was 126).
+      - Clarke: Listrac only, 92 ha.
+      - Pape Clément: Pessac, 32.7 ha.
+      - Domaine de Chevalier: Léognan, 62 ha.
+      - Carbonnieux: Léognan and Villenave-d'Ornon, 97 ha.
+      - La Louvière: Léognan, 39 ha.
+      - Les Carmes Haut-Brion: Pessac and Bordeaux, 3.9 ha (was 38).
+      - Haut-Brion and La Mission, as in C018.
+    - Cannot be split (one company, same commune), so they are drawn together and named that way, with search aliases:
+      - "Château Mouton Rothschild, d'Armailhac & Clerc Milon": 219.7 ha, one Baronne Philippine de Rothschild GFA.
+      - "Château Léoville Barton & Langoa Barton".
+      - "Château Boyd-Cantenac & Pouget": two family companies, both names in the register.
+    - Léoville Poyferré and Rieussec: their companies are in the register, but no vine plots stand in their names, so the notes now say that.
+  - Appellation chips with no château vines (Graves) are hidden.
+- **Why / context:** the owner wanted the Burgundy feel (areas first, plots on entry, names on hover) and asked for every merged estate to be checked. Tests: no errors, 60 fps pan/zoom, phone width 390 px, dark mode.
+- **Files:** `build/bordeaux/chateaux.py`, `process.py`, `data.py`, `page.js`, `page.html`, `bdx_data.js`, `bordeaux.html`.
+- **Limits:**
+  - Cos d'Estournel (138 ha vs about 100 published) may include other Reybier vines in Saint-Estèphe. It cannot be split by commune.
+  - Lagrange, Beychevelle and La Tour Carnet include some Haut-Médoc or Listrac plots, shown in their appellation breakdown.
+  - Rochemorin and Couhins-Lurton are not separate entries.
+- **Published:** v19.
+
+## C020 · 2026-11-25 · Other regions greyed out, and still clickable (v20)
+- **Asked:** "when clicked into a region, the other regions should be greyed out similar to when you click on the chateau, the rest greys out" and "you should also still be able to click on a different region/appellation when you have selected an appellation"
+- **Changed:**
+  - Inside a region or appellation, the other regions' areas are drawn grey, under the appellation layer. The chosen region's own area is hidden.
+  - Appellations outside the current one are drawn grey too. Château plots outside the chosen appellation are dimmed.
+  - Grey areas stay clickable: hovering shows "click to see its plots", and a click goes straight to that region or appellation.
+  - Plots outside the chosen appellation (`.oth.off`, `.chp.off`) let clicks pass through to the grey area underneath.
+  - Region areas no longer overlap: Graves gives way round Pessac-Léognan, and Saint-Émilion round Pomerol, in `data.py`.
+- **Why / context:** this matches how the map dims round a selected château. Tests: switching between Pessac, Sauternes, Pauillac and Saint-Julien by clicking the map works; 60 fps; no errors.
+- **Files:** `build/bordeaux/data.py`, `page.js`, `page.html`, `bdx_data.js`, `bordeaux.html`.
+- **Limits:** none known.
+- **Published:** v20.
+
+## C021 · 2026-11-25 · Château Lafleur de Gay and La Croix de Gay (v21)
+- **Asked:** "can you also include the chateau lafleur de gay"
+- **Changed:**
+  - Added Château La Croix de Gay (GFA Château La Croix de Gay) and Château Lafleur de Gay.
+  - Both are registered to the same company. The new `near=(château, metres)` option in `chateaux.py`, handled in `process.py`, gives Lafleur de Gay the sister company's plots that touch Château Lafleur's vines. That is one plot, cadastre Pomerol B 1275, 1.1 ha.
+  - Search no longer lists an alias that repeats the château's own name.
+- **Why / context:** Lafleur de Gay is made from La Croix de Gay's parcel next to Lafleur. The panel says the boundary is inferred.
+- **Files:** `build/bordeaux/chateaux.py`, `process.py`, `page.js`, `bdx_data.js`, `bordeaux.html`.
+- **Limits:** the parcel is inferred from adjacency, not from any record.
+- **Published:** v21.
+
+## C022 · 2026-11-25 · Wine facts on each château: tier, grand vin, price, bottles, links (v22)
+- **Asked:**
+  - "For each of the wine, can you add a quality metric (for instance, Palmer is considered a super second). Can you also include the first wine when you click on the chateau and the WS and CT links? And the rough price for the wine? Also add the score for each of the past vintages."
+  - "Also add the number of bottles that each of the chateau produces and also the number of bottles that each of the appellation produces"
+- **Changed:**
+  - New `build/bordeaux/wineinfo.py` holds, per château: tier (First-growth level, Super second, Right Bank star, Plays above its classification, Classed growth, Good value, Top Sauternes, Classed Sauternes), grand vin name, rough USD price, and grand-vin bottles where known.
+  - `data.py` adds `w` to each château and computes:
+    - total bottles = registered vine ha × typical yield (40 hl/ha reds, 15 hl/ha Sauternes/Barsac) × 133 bottles/hl;
+    - per appellation, bottles from the mapped vineyard area (château + other company + owner-not-public ha) × yield.
+  - Château panel: a tier badge next to the classification, and a "The wine" box with grand vin, price, bottles, and links to Wine Spectator, CellarTracker and Wine-Searcher.
+  - Appellation panel: "Roughly N bottles a year".
+  - Château list rows show the tier when it differs from the classification.
+- **Why / context:** Wine-Searcher, Liv-ex, Wine Spectator and CellarTracker are blocked from the container, and the built-in browser on the owner's Mac was offline. So tiers, prices and grand-vin bottle counts are our estimates from general trade knowledge, and the page says so.
+- **Files:** `build/bordeaux/wineinfo.py` (new), `data.py`, `page.js`, `page.html`, `bdx_data.js`, `bordeaux.html`.
+- **Limits:**
+  - Scores by vintage for each wine are NOT done yet. They need a reachable source (the built-in browser), and they were not filled in from memory.
+  - The Wine Spectator link format (`/wine/search?submitted=Y&winery=`) is unverified.
+  - Saint-Émilion production counts Saint-Émilion and Saint-Émilion Grand Cru together. Haut-Médoc is only partly mapped.
+- **Published:** v22.
+
+## C023 · 2026-11-25 · Château list opens a side drawer (v23)
+- **Asked:** "when you click on these, it should open up the side pane" (the château list below the Bordeaux map)
+- **Changed:**
+  - Clicking a row in "The châteaux" now opens that château's full panel in a drawer at the right, the same pattern as Burgundy's climat drawer. On phones it is a bottom sheet.
+  - The page no longer jumps up to the map. The map still selects the château behind the drawer.
+  - The drawer has "Show on the map" and close (×). Escape or a click on the dimmed page also closes it.
+  - The caption now says "Click a row to open its panel."
+- **Why / context:** the old behaviour scrolled to the map, so the panel opened away from where the owner was reading.
+- **Files:** `build/bordeaux/page.js`, `page.html`, `bordeaux.html`.
+- **Limits:** the drawer shows a copy of the side-pane content, re-rendered on theme change.
+- **Published:** v23.
+
+## C024 · 2026-11-25 · Wider Bordeaux base map (v24)
+- **Asked:** "extend the map around the regions more" (blank plain showed past the base-map edge when zoomed out or panned)
+- **Changed:**
+  - The base map now reaches about 70 km east and west of the mapped vineyards and 30 km north and south: the Atlantic coast, Arcachon basin, Bergerac and the Dordogne and Garonne valleys. Far out it is a light layer of woods, towns, water, rivers, railways and main roads.
+  - Panning and zooming now stop at the edge of that data, so no blank area shows, on desktop or phone.
+  - Maximum zoom-out is 1.4 × the home view.
+  - Town labels that repeat an appellation name (Pauillac, Margaux, Pomerol, Saint-Émilion, Sauternes and others) are dropped, so "Pauillac" no longer appears twice.
+- **Files:** `build/bordeaux/bmap.py` (FAR zone, SKIPN), `osm_bordeaux.js` (5.7 MB), `page.js` (MAXW, COVER, clampVB wrapping the add-on's applyVB), `bordeaux.html`. Wider Overture extract fetched with scratchpad `scripts/fetch_wide.py` (bbox −1.65,44.05 to 0.85,45.75).
+- **Limits:** the clamp box COVER is hard-coded in page.js; widen it if the base map extract grows.
+- **Published:** v24.
+
+## C025 · 2026-11-26 · Rothschild and Barton estates split (v25)
+- **Asked:** "can you break out these chateaus?" (the merged Mouton Rothschild, d'Armailhac & Clerc Milon panel)
+- **Changed:**
+  - Mouton Rothschild, d'Armailhac and Clerc Milon are now three separate châteaux, each with its own panel, colour, label, tier, price and bottles.
+  - Léoville Barton and Langoa Barton are also split.
+  - Each panel is tagged "split inferred" and explains the method.
+- **Method:** the register has one company for each group, with no lieu-dit (place name), so we couldn't split plot by plot.
+  - Each plot goes to the nearest of that estate's places, using BD TOPO place names from the IGN Géoplateforme.
+    - Mouton: its château.
+    - d'Armailhac: the old Mouton Baron Philippe château and Pibran.
+    - Clerc Milon: the hamlets of Milon and Mousset.
+    - Langoa: its château.
+    - Léoville Barton: Léoville.
+  - Borders are then weighted so each estate gets its published share. Published areas: 84, 70 and 41 ha; 50 and 17 ha.
+  - Sources: Wikipedia (FR and EN). Clerc Milon is on the "croupes de Milon et de Mousset". D'Armailhac historically ran from Mouton south to Pibran. Langoa was the old Pontet-Langlois estate, and Léoville Barton was Léoville land.
+  - Result: Mouton 94.6 ha, d'Armailhac 79.5 ha, Clerc Milon 45.6 ha. The company registers 220 ha against 195 ha published, and the panels say so. Léoville Barton 48.8 ha, Langoa 16.8 ha.
+- **Not split:** Boyd-Cantenac and Pouget. Both are run from the same buildings in Cantenac, and their 28 ha are in one block of sections, so there is no place to anchor a split.
+- **Files:**
+  - `build/bordeaux/chateaux.py`: the `zone=` parameter.
+  - `process.py`: zone pass after `near`.
+  - `data.py`: split=2, zp, zha.
+  - `page.js`: "split inferred" tag.
+  - `wineinfo.py`: new entries for d'Armailhac ($70) and Clerc Milon ($90), both "plays above its classification", and Langoa ($60, classed growth).
+  - `bordeaux.html`.
+  - v24 copies of these files were backed up in the scratchpad (bk24).
+- **Limits:**
+  - The borders are an estimate, and individual plots near a border may belong to the neighbouring estate.
+  - Place names came through the built-in browser.
+- **Published:** v25.
+
+## C026 · 2026-11-26 · Bordeaux WS and CT links match Burgundy (v26)
+- **Asked:** "fix the bottle score, CT and WS links"
+- **Changed:**
+  - In this atlas, WS means Wine-Searcher, as on the Burgundy page. The château panel's text links (Wine Spectator search, CellarTracker, Wine-Searcher) are replaced by Burgundy-style WS and CT chips beside the grand vin's name.
+  - **WS link:** wine-searcher.com/find/<grand vin + appellation>/1/usa-ca/-/ndpe, or ndtpe when the shared localStorage setting atlas-ws-auction is on.
+  - **CT link:** a CellarTracker list search on the grand vin and the appellation, with accents stripped and chateau, clos, domaine and articles dropped.
+  - The Wine Spectator search link is gone: it only lists results for subscribers.
+- **Not done:** "bottle score" is unclear (the bottles-a-year figure, or a score per vintage?), so I've asked. Per-wine vintage scores are still blocked: Wine Spectator ratings need a subscription, Wine-Searcher returned 403 (bot block) and CellarTracker 429 from the built-in browser.
+- **Files:** `build/bordeaux/page.js` (ascB, wsB, ctB, wlB), `page.html` (.wl CSS), `bordeaux.html`.
+- **Published:** v26.
+
+## C027 · 2026-11-26 · Bordeaux Wine-Searcher auction toggle (v27)
+- **Asked:** "for the wine searcher's search setting, use the same as the burgundy page with a toggle for auction"
+- **Changed:**
+  - The château panel (and its drawer) now has Burgundy's checkbox "Include auctions in Wine-Searcher results" and its explanatory note.
+  - Ticking it switches every WS link between /1/usa-ca/-/ndpe and ndtpe.
+  - The setting is stored under the same localStorage key as Burgundy (atlas-ws-auction), so it is shared across the atlas tabs.
+- **Files:** `build/bordeaux/page.js` (setWsAuctionB plus a change listener on [data-wsauct]), `page.html` (.wsopt, .wsnote), `bordeaux.html`.
+- **Published:** v27.
+
+## C028 · 2026-11-26 · Critics' scores by vintage, and links open from the top page (v28)
+- **Asked:** "critic's score for each of the vintages for each of the bottle" (the earlier "add the score for each of the past vintages")
+- **Changed:**
+  - Each château panel has a "Critic's scores by vintage" grid for its grand vin, newest vintage first.
+    - The scores are Wine Enthusiast's (100-point scale).
+    - A range such as 96–98 is a barrel-sample score, and the tile is dashed.
+    - Filled tiles are 97 or more; outlined tiles are 95–96.
+  - 134 of 136 grand vins have scores, 2,072 in all, from about 1999 to 2024.
+  - Château Lafleur and Le Pin say they have no published reviews.
+  - Outside links (WS, CT) are now handed to the parent page to open, as on the Burgundy page.
+  - The Wine-Searcher auction choice is also kept in memory and picked up from other tabs (a storage event).
+- **Why / context:**
+  - Wine Spectator's ratings need a subscription.
+  - Wine-Searcher returned 403 and CellarTracker 429 to the built-in browser.
+  - Wine Enthusiast's ratings search is public. It was read through the built-in browser, and only the vintage and score were kept.
+  - The method for picking out the grand vin is in `build/bordeaux/scores.py`. In short:
+    - The producer must match the château.
+    - The wine name may hold only grape or style words and the château's own appellation, so second wines and whites drop out.
+    - Red and white reviews that share a title are told apart by their wording, and an unresolved vintage is left out.
+- **Files:**
+  - `build/bordeaux/raw/we_scores.json` (new)
+  - `scores.py` (method notes and a summary print)
+  - `data.py` (adds w.sc)
+  - `page.js` (scoreStrip, WSA, the parent-page click handler)
+  - `page.html` (.scores CSS)
+  - `bordeaux.html`
+- **Limits:**
+  - These are one critic's scores. Some wines have only a few years (L'Église-Clinet 1, Haut-Batailley 3).
+  - Pichon Baron is listed only from 2017, under its current name.
+  - Wine Enthusiast's Bordeaux coverage, and so these scores, mostly starts around 2000.
+- **Published:** v28.
+
+## C029 · 2026-11-26 · France overview map tab (v29)
+- **Asked:** "create a new tab that's an interactive map that shows the full of France with its wine regions. For each of the regions, when the user clicks on the page, it will show a pane with the high-level detail and for the regions that have a dedicated tab, include a link that directs the user to that tab. For Burgundy, break up Chablis and the rest of the region like the tab does." The owner attached a France wine map as a reference for coverage.
+- **Changed:**
+  - New first tab **France** (`france.html`): 18 regions (Champagne, Alsace, Lorraine, Chablis, Burgundy, Beaujolais, Jura, Savoie, Bugey, Northern Rhône, Southern Rhône, Loire Valley, Auvergne & upper Loire, Bordeaux, South-West, Languedoc-Roussillon, Provence, Corsica) on a base map of France and its neighbours, with rivers and main towns.
+  - Pan, wheel and pinch zoom, +/−/All buttons, hover names, a chip row of all regions (marked TAB where the atlas has a tab), and a side pane (bottom sheet on phones) with a summary, main grapes, styles, districts, appellations to know and approximate vineyard area.
+  - Regions with a tab get an "Open the … tab" button: Burgundy, Chablis, Bordeaux, Jura, Loire (tab keys burgundy, chablis, bordeaux, jura, loire), and Northern/Southern Rhône (tab rhone, opened with place rg~north / rg~south as the Rhône thread agreed). The button only appears once that tab exists in the shell's nav; until then the pane says the tab is being built. So the Rhône, Loire and Jura links switch on by themselves when those tabs are added.
+  - Deep link: `#tab=france&place=rg~<region key>~<name>`; selecting a region updates the hash.
+- **Why / context:**
+  - Region shapes are the union of the communes in each region's AOC geographic areas: INAO "Aires géographiques des AOC/AOP" CSV (data.gouv, 2025-10-09), read through the built-in browser (data.gouv is blocked from the container); only the per-region commune lists were kept (`build/france/raw/regions_communes.json`, with the AOC names used in `geo.py`'s comments and the list in that file).
+  - Commune outlines: gregoiredavid/france-geojson `communes-version-simplifiee.geojson` (raw.githubusercontent.com). Pre-merger INAO codes are mapped to the current commune with the COG list from the npm package @etalab/decoupage-administratif (data/communes.json). Base map: Natural Earth 10 m (countries, rivers, lakes). None of these downloads are kept; `geo.py` needs them in a folder passed as its argument.
+  - Choices: Burgundy = Bourgogne/Mâcon/Grand Auxerrois areas minus the Chablis, Petit Chablis and Beaujolais communes, and minus the Rhône department. Côtes du Rhône communes north of 44.65°N go to the Northern Rhône (which also takes the Diois); overlaps go to the Rhône before Languedoc and Provence.
+  - The pane text and vineyard areas are written from general reference knowledge; areas are rounded and marked approximate.
+- **Files:** `build/france/` (new: `geo.py`, `fr_data.js`, `regions.js`, `page.html`, `page.js`, `build.py`, `raw/regions_communes.json`), `build/build_rel.py` (France tab patch on index.html and a call to `france/build.py`), `index.html`, `france.html`.
+- **Limits:**
+  - Areas are whole communes, so they are wider than the vineyards themselves (the map says so). Generic AOCs (Crémant de Loire, Bourgogne) make some regions look larger than their vines.
+  - Cognac, Armagnac and IGP-only areas (e.g. Côtes de Gascogne, Pays d'Oc) are not drawn.
+  - The tab links use the tab keys above; if a tab ships under another key, change `tab` in `regions.js`.
+- **Published:** v29 (index.html + france.html).
+
+## C030 · 2026-11-26 · New Jura page (v30)
+- **Asked:** "Build the same views for the Rhone region (northern rhone and southern rhone), Loire Valley, Jura." This entry is the Jura part. It should have the same views as the Bordeaux and Burgundy pages: appellation areas that dim the others and stay clickable, plots with the owner's name on hover, and side panes with tier, top wine, WS/CT links, price, bottles a year, critics' scores and confidence labels.
+- **Changed:**
+  - New tab **Jura** (`jura.html`), placed just before Wines to Try. It is built from the Bordeaux page's code: four sectors (Arbois & Poligny, Château-Chalon & the Seille, L'Étoile & Lons, Sud Revermont) and eight appellation areas (Arbois Pupillin, Arbois, Château-Chalon, L'Étoile, and Côtes du Jura split into four sectors by latitude).
+  - 35 producers. 19 of them have company-held vines in the land register: 689 plots, 506 ha (Henri Maire 202 ha, Rolet 47, Tissot 39, Maison du Vigneron 35, La Pinte 34, Arlay 27, and others).
+  - The other 16 hold their vines in their own names, so no plots can be drawn for them (Overnoy, Puffeney, Ganevat, Labet, Macle, Montbourgeau, Miroirs, Bornard, Tournelle and others). They are listed with their wine facts, marked "not found in register", with their published estate size. Each appellation pane lists them under "Family-owned, no plots on record".
+  - Each producer pane shows:
+    - its kind (cult grower, leading estate, family estate, house, co-op) and tier (cult, leading, benchmark, classic, value, large house);
+    - its best-known wine, with WS/CT links (the Burgundy settings, plus the shared auction toggle `atlas-ws-auction`);
+    - rough price, with the 62 cl clavelin noted for vin jaune and Château-Chalon;
+    - bottles a year, worked out from registered or published hectares × 40 hl/ha;
+    - Wine Enthusiast scores as a list of each reviewed wine and vintage;
+    - the register link with its confidence label, the communes its vines are in, soil and rock (BRGM units), and the lie of the land, with the profile at ×2 as in Burgundy.
+  - The Vintages panel is replaced by **Critics' scores**, a card per producer with every Wine Enthusiast review. No major guide publishes a Jura vintage chart.
+  - Owner colours are picked across the whole region, so producers that share an appellation never share a colour. A producer counts as "in" a sector when any of its vines are there, because the houses farm across sectors.
+  - Deep link: `#tab=jura&place=ch|ap|rg~<slug>~<name>`. The France map's Jura button now opens this tab.
+- **Why / context:**
+  - Data: the DGFiP "parcelles des personnes morales" 2026 file for département 39, the Etalab cadastre, the INAO parcel delimitation, BRGM BD Charm-50 geology, Copernicus GLO-30 and Overture base map. Government hosts are blocked from the container, so the files were fetched in the built-in browser on the owner's Mac and passed across in chunks. Compact copies are in `build/jura/raw/`.
+  - A company called "Domaine Overnoy" in the register farms at Beaufort-Orbagna. It is not Pierre Overnoy's Pupillin estate, so it is not linked and shows as grey ("another company").
+  - The Côtes du Jura sector edges are latitude bands (`BANDS` in `domaines.py`). The Seille edge was moved to 46.815° so that the Domblans plots are not split.
+- **Files:** `build/jura/` (new: `domaines.py`, `wineinfo.py`, `process.py`, `data.py`, `bmap.py`, `page.html`, `page.js`, `build.py`, `jur_data.js`, `osm_jura.js`, `raw/`), `build/build_rel.py` (v30 Jura block and a call to `jura/build.py`), `index.html`, `jura.html`.
+- **Limits:**
+  - Only about 900 of the Jura's roughly 2,100 ha of vines are held by companies, so most of the map is hatched "owner not public". That is the true state of the register.
+  - Tier, top wine, price and bottle counts are our rough estimates. Wine Enthusiast coverage is thin (7 producers) and mostly older vintages.
+  - Crémant du Jura, Macvin and Côtes du Jura's overlap with the small appellations are not drawn separately.
+  - Rebuild order: `python3 process.py` → `python3 data.py <dem dir> <overture dir>` → `python3 bmap.py <overture dir>` → `python3 build.py`. The DEM and Overture downloads are not kept.
+- **Published:** v30 (index.html + jura.html).
+
+## C031 · 2026-11-26 · Old World map: France, Spain and Italy; grape colours (v31)
+- **Asked:** "extend the france wine region map to also include spain and italy and call it Old World" (with Spain and Italy reference maps), then "for the main grapes, color code then white or red or both".
+- **Changed:**
+  - The France tab is now **Old World** (`oldworld.html`, tab key `oldworld`): the 18 French regions plus 15 Spanish (Galicia, Castilla y León, País Vasco, Rioja, Navarra, Aragón, Catalunya, Madrid, Castilla-La Mancha, Valencia, Murcia, Extremadura, Andalucía, Balearic Islands, Canary Islands in an inset) and 20 Italian regions, each with the same click-for-overview pane.
+  - Country buttons (All, France, Spain, Italy) zoom to each country and scroll the chip row to its regions; region names hide when they would overlap or are too small on screen, and appear as you zoom in.
+  - "Main grapes" chips are colour-coded: gold = white grape, wine red = red grape, half-and-half = both (grey or pink-skinned grapes such as Pinot Gris and Gewürztraminer). Legend under the chips. Applies to every region.
+  - Old `#tab=france` links and saved tabs open Old World (alias in the shell).
+  - The Jura link now works (Jura tab, C030). Rhône and Loire links still switch on when those tabs land.
+- **Why / context:**
+  - Spain and Italy outlines: EU wine PDO inventory, Candiani et al. 2022, Scientific Data, figshare 10.6084/m9.figshare.19312094 (`EU_PDO.gpkg`, 44.6 MB, md5 b4cb2714…). Downloaded with the owner's OK through the built-in browser into ~/Downloads, then staged into the container (figshare is blocked from the container and the device VM). Not kept in project files; `geo.py` reads it from the download folder.
+  - Each country's PDOs are unioned and cut along Natural Earth 10 m admin-1 borders (autonomous communities / regions). DOCa Rioja (PDO-ES-A0117) is kept whole across La Rioja, Álava and Navarra and taken out of its neighbours. Asturias and Cantabria are left out.
+  - Whole map now in ETRS89-LAEA Europe (EPSG:3035) instead of Lambert-93; France's regions are unchanged in method.
+  - Pane text for Spain and Italy written from general reference knowledge; vineyard areas rounded and approximate.
+- **Files:** `build/france/` renamed `build/oldworld/` (`geo.py` now writes `ow_data.js`; new `regions_es_it.js`; `page.html`, `page.js`, `build.py` updated), `build/build_rel.py` (Old World tab patch, france alias, calls `oldworld/build.py`; the Jura block is unchanged), `index.html`, `oldworld.html`; `france.html` removed and unpublished.
+- **Limits:**
+  - Regional PDOs (Sicilia DOC, Cava, Piemonte, Delle Venezie, etc.) make some areas look much larger than their vineyards, e.g. all of Sicily is coloured.
+  - The inventory dates from 2022, so newer DOs are missing. Single-estate Vinos de Pago are included but tiny.
+  - The "both" grape class is a judgement: only grey/pink-skinned grapes are marked both.
+- **Published:** v31 (index.html + oldworld.html, france.html removed).
+
+## C032 · 2026-11-26 · Old World grape colours by how each region uses the grape (v32)
+- **Asked:** "double check the grape color. Although pinot is used in Champagne, it isn't always used as a red varietal"
+- **Changed:** grape chips now show the colour of wine the grape makes in that region, not its skin. "Both" (half gold, half red) = used for white and red wine there: Pinot Noir and Pinot Meunier in Champagne (blanc de noirs and rosé Champagne, still red Coteaux Champenois), Pinot Noir in Alsace and Jura (red and Crémant), Pinot Nero in Lombardy (Franciacorta and red Oltrepò). Pinot Gris/Grigio and Gewürztraminer are now white (they make white wine), not "both". Legend: White / Red / Both white and red wine here; each chip has a tooltip.
+- **Files:** `build/oldworld/page.js` (BOTH_IN per region, gcol(g,k)), `oldworld.html`.
+- **Limits:** the per-region "both" list is a judgement for the main cases; other minor uses (e.g. Pinot Noir in Crémant de Bourgogne) stay red.
+- **Published:** v32 (oldworld.html only; index.html unchanged from v31).
+
+## C033 · 2026-11-26 · New Loire Valley page (v33)
+- **Asked:** "Build the same views for the Rhone region (northern rhone and southern rhone), Loire Valley, Jura." This entry is the Loire part, with the same views as the Bordeaux and Burgundy pages: areas that dim the others and stay clickable, plots with owner names on hover, and side panes with tier, top wine, WS/CT links, price, bottles a year, critics' vintage scores and confidence labels.
+- **Changed:**
+  - New tab **Loire** (`loire.html`), after Rhône. It is generated from the Bordeaux page by asserted replacements (`build/loire/mkpage.py`).
+  - Five regions (Pays Nantais, Anjou, Saumur, Touraine, Centre-Loire) and 17 appellations from INAO's parcel delimitation. Nested ones are cut out of the larger one (Quarts de Chaume and Bonnezeaux from the Layon, Champigny from Saumur, Roche aux Moines and Coulée de Serrant from Savennières, Saint-Nicolas from Bourgueil).
+  - 91 domaines with tier, top wine, WS/CT links (Burgundy settings plus the shared auction toggle), rough price and bottles a year (company-held ha × typical yield × 133).
+  - 49 domaines have company-held vines in the 2026 DGFiP register: 1,709 plots, about 605 ha. Examples: Couly-Dutheil 53 ha, Tracy 42, Haute Févrie 42, Fesles 29, Filliatreau 28, Vacheron 27, Clos Rougeard 16. The other 42 hold vines in family names (Huet, Joly, Cotat, Chidaine and others) and get a "no company-held vines found" pane that still gives wine, price and scores.
+  - Each domaine is tied to the register by hand-picked company names (`REG` in `domaines.py`), labelled "named in register" or "owner's company". A plot only counts if it lies within the domaine's region's appellations plus 2 km. Common family names were left out rather than guessed.
+  - Critics' scores: Wine Enthusiast vintage scores for 48 domaines' top wines (`raw/we_scores.json`, method in `scores.py`). Where the best-known wine had no reviews, the reviewed cuvée is named as the top wine. The Vintages panel averages these scores by style (Muscadet, dry Chenin, sweet Chenin, Cabernet Franc, Sauvignon), because no official Loire vintage chart exists.
+  - No BRGM geology was fetched, so the Soil and Geology views are hidden. Region, appellation and domaine notes in our own words take their place (`wineinfo.py`).
+  - The home map is a 350 km strip. At home the map box is as tall as the strip (aspect 3.6, or 2 on phones), labels are sized as if the map were at least 560 px tall, and the view is padded sideways so the end region names fit.
+  - Deep link: `#tab=loire&place=rg|ap|ch~<slug>~<name>`. The Old World map's Loire button opens this tab.
+- **Why / context:** Data: the DGFiP "parcelles des personnes morales" 2026 file (départements 18, 37, 44, 49, 58; vine rows only), the Etalab cadastre (IGN WFS), INAO areas, Copernicus GLO-30 and the Overture base map. Government hosts are blocked from the container, so the files were fetched in the built-in browser on the owner's Mac (downloads approved by the owner) and copied across. Compact copies are in `build/loire/raw/`.
+- **Files:** `build/loire/` (new: `domaines.py`, `aoc.py`, `process.py`, `bmap.py`, `data.py`, `wineinfo.py`, `scores.py`, `mkpage.py`, `build.py`, generated `page.js`, `page.html`, `loire_data.js`, `osm_loire.js`, `raw/`), `build/build_rel.py` (v33 Loire block and a call to `loire/build.py`), `index.html`, `loire.html`.
+- **Limits:**
+  - Most Loire vineyard is held in private names, so most of the map is hatched "owner not public". This is the true state of the register.
+  - A family company can include a cousin's vines. Each card names the companies so the reader can judge.
+  - Tier, top wine, price and bottles are rough estimates. Wine Enthusiast coverage is thin for some top growers (Huet, Clos Rougeard, Cotat and others have no scores).
+  - Rebuild order: `python3 aoc.py` → `python3 process.py` → `python3 bmap.py <overture dir>` → `python3 data.py <dem dir> <overture dir>` → `python3 build.py`. The DEM and Overture downloads are not kept. bmap.py was run before process.py wrote `raw/stage.pkl`, so the base-map detail follows the appellations only. Run bmap again to add detail around out-of-appellation plots.
+- **Published:** v33 (index.html + loire.html).
+
+## C034 · 2026-11-26 · New Rhône page (v33)
+- **Asked:** "Build the same views for the Rhone region (northern rhone and southern rhone), Loire Valley, Jura." This entry is the Rhône part. It should have the same views as the Bordeaux and Burgundy pages: region and appellation areas that dim the others and stay clickable, plots with the owner's name on hover, and side panes with tier, top wine, WS/CT links, price, bottles a year, critics' scores and confidence labels.
+- **Changed:**
+  - New tab **Rhône** (`rhone.html`, tab key `rhone`), placed after Bordeaux. It is built from the Bordeaux page's code, with two regions (Northern and Southern Rhône) and 17 appellations: Côte-Rôtie, Condrieu, Château-Grillet, Saint-Joseph, Hermitage, Crozes-Hermitage, Cornas and Saint-Péray; Châteauneuf-du-Pape, Gigondas, Vacqueyras, Beaumes-de-Venise, Rasteau, Cairanne, Vinsobres, Tavel and Lirac.
+  - 79 domaines tied to the company land register: 3,977 plots, about 2,300 ha (Genestière 157, Mont-Redon 130, Chapoutier 120, Beaucastel 104, Perrin's other estates 94, La Nerthe 93, Vieux Télégraphe 87, Jaboulet 76, Nalys 76 and others).
+  - 15 well-known growers are not in the register under any name we could tie to them (Allemand, Gonon, Graillot, Barge, Levet, Gerin, Clusel-Roch, Sorrel, Bonneau, Vieux Donjon, Janasse, Bosquet des Papes, Marcoux, Gourt de Mautens, Raspail-Ay). They are listed under their appellation in its pane and in the domaine list, marked "not in the register".
+  - Tiers are our market view, since the Rhône has no official classification: Legend, Top estate, Rising star, Big house, Good value, Co-operative.
+  - Each domaine pane shows its flagship wine with WS/CT links (Burgundy's Wine-Searcher settings and the shared auction toggle `atlas-ws-auction`), rough price, bottles a year, Wine Enthusiast scores by vintage, the register link and its confidence label, the vines split by appellation (other land is mostly Côtes du Rhône), soil and rock, and the lie of the land (profile ×2, as in Burgundy). A domaine with vines outside its home appellation gets an "All its plots" button.
+  - Soil families (BRGM 1:50,000, grouped by us): granite, schist and gneiss, rolled pebbles and old terraces, loess, limestone, sand and safres, marl and clay, recent alluvium, colluvium and scree.
+  - The Vintages panel has Wine Spectator's scores and drinking advice for Northern and Southern Rhône reds, 1995–2023. It has no own-words notes.
+  - Deep link: `#tab=rhone&place=rg~north~Northern Rhône`, `ap~<key>~<name>`, `ch~<app key>~<domaine name>`. The Old World map's Northern and Southern Rhône buttons now open this tab.
+- **Why / context:**
+  - Data: the DGFiP "parcelles des personnes morales" 2026 file for départements 07, 26, 30, 42, 69 and 84, the Etalab/IGN cadastre parcels, INAO AOC outlines, BRGM BD Charm-50 geology, Copernicus GLO-30 and Overture 2026-11-18. Government hosts are blocked from the container, so the files were fetched in the built-in browser on the owner's Mac and passed across in chunks. Compact copies are in `build/rhone/raw/`.
+  - Two gaps in the IGN AOC layer are filled by approximation and marked "approximate area" on their panes. Vacqueyras is missing altogether: it is drawn as the vineyard of Vacqueyras and Sarrians communes outside Gigondas and Beaumes-de-Venise (about 2,000 ha, above the real figure because Côtes du Rhône land there is included). Châteauneuf-du-Pape lacks Courthézon's share: it is drawn as the vineyard of Courthézon west of the A7 (`raw/cdpx.pkl`), so its area reads 3,924 ha against roughly 3,200 delimited. Sorgues's small share is left out.
+  - Scores: Wine Enthusiast's public ratings search, read in the built-in browser (titles and scores only, `raw/we_raw.json`), filtered by producer, wine and appellation patterns in `scores.py` into `raw/we_scores.json`, keyed by domaine. 54 of 79 flagships have at least one score.
+  - The base map build ran out of memory on the Rhône's road file. `bmap.py` now reads the files in batches and simplifies outlines before buffering.
+- **Files:** `build/rhone/` (new: `domaines.py`, `wineinfo.py`, `process.py`, `data.py`, `bmap.py`, `scores.py`, `page.html`, `page.js`, `build.py`, `vint_rh.json`, `rh_data.js`, `osm_rhone.js`, `raw/`), `build/build_rel.py` (v33 Rhône block and a call to `rhone/build.py`), `index.html`, `rhone.html`.
+- **Limits:**
+  - Many Rhône growers own vines in their own names, which the register does not show, so some domaines are small here (Chave 11 ha, Jamet 7, Clape 2.5) or missing. Most vineyard is hatched "owner not public".
+  - Several flagships have no matched Wine Enthusiast score (Rayas, Chave, Château-Grillet, Clos des Papes, Rostaing and others), and coverage is often a few years.
+  - Tier, flagship, price and bottle counts are our rough estimates.
+  - Côtes du Rhône and the other regional appellations are not drawn. Condrieu/Saint-Joseph and Cornas/Saint-Péray overlaps go to the first in `ORDER` (domaines.py).
+  - At the home view the frame is tall and narrow, so on a wide screen the base map shows as a band with plain sides.
+  - Rebuild order: `python3 process.py <overture dir>` → `python3 scores.py` → `python3 data.py <dem dir> <overture dir>` (about 7 minutes) → `python3 bmap.py <overture dir>` → `python3 build.py`. The DEM and Overture downloads are not kept.
+- **Published:** v33 (index.html + rhone.html, together with loire.html).
+
+## C035 · 2026-11-26 · Rhône map labels fixed (v34)
+- **Asked:** "rhone map has issues with the labels, please fix" (screenshot: town names huge, overlapping each other and the domaine names, running past the frame).
+- **Changed:**
+  - Town names on the Rhône map are now the same size as on Bordeaux at every zoom. The base map sizes them from the home view and its width (HOME, VBW). The Rhône's tall, narrow frame made them about five times too big. The page now widens its home view to the map box's shape, takes the town-name scale from the map's real width, and keeps the zoom bands at the same distances as before.
+  - The page's own labels (regions, appellations, domaines) keep one on-screen size, phones included, and a label that would overlap one already shown is hidden: regions and appellations win, then the picked domaine, then the larger domaines. Hidden names come back as you zoom in.
+  - Shared base map (`build/basemap/osm_addon.js`): a town name that would overlap a bigger one already drawn is skipped. This applies to every tab. Burgundy and Bordeaux were checked and look as before, with fewer collisions.
+- **Files:** `build/rhone/page.js`, `build/rhone/page.html`, `build/basemap/osm_addon.js`, all built pages (the add-on is in each).
+- **Limits:** domaine names are placed on their largest block, so in a crowded appellation some are hidden until you zoom in.
+- **Published:** v34.
+
+## C036
+- **What:** Old World map: clear national borders. France, Spain and Italy now have a dark border line (with a light halo so it reads over any region colour) along their land borders with each other and their neighbours (Andorra, Monaco, Switzerland, Portugal and others). Faint country names (FRANCE, SPAIN, ITALY, PORTUGAL, SWITZERLAND) show at the overview zoom and hide when zoomed in.
+- **Files:** `build/oldworld/geo.py` (base.borders from Natural Earth 10m countries; base.countries), `build/oldworld/page.js`, `build/oldworld/page.html`, `oldworld.html`.
+- **Limits:** borders are Natural Earth 10m, simplified to about 0.5 km; coastlines keep their existing thin outline.
+- **Published:** v35.
+
+## C037 · 2026-11-26 · Back buttons on producer and appellation panels
+- **Asked:** "on all the producer tabs, add the back button to go back to the appellation and appellation to the larger appellation if available"
+- **Changed:**
+  - A "← Back to …" button now sits at the top of every producer panel and every appellation panel on the region tabs. A producer goes back to its appellation; an appellation goes back to the larger appellation it sits in, or to its region where there is none.
+  - Bordeaux, Loire, Jura (and the Rhône pages): a château/domaine goes back to the appellation being looked at if it has vines there, else its home appellation. Appellations inside a larger one in this atlas: Barsac → Sauternes, Château-Grillet → Condrieu, Savennières Roche aux Moines and Coulée de Serrant → Savennières, Quarts de Chaume and Bonnezeaux → Coteaux du Layon, Saumur-Champigny → Saumur, Arbois Pupillin → Arbois (`PARENT` in backnav.js, by app key). Other appellations go back to their region (e.g. Pauillac → Médoc) when the page has more than one region. In the château drawer the button closes the drawer and opens that appellation on the map.
+  - Burgundy and Chablis: a pinned grand or premier cru climat, or a pinned village lieu-dit, goes back to its village appellation (map panel and climat card). The domaine drawer goes back to the panel it was opened from (the climat or village underneath, by closing the drawer), or, when opened from search or elsewhere, to the domaine's first village, pinned on the map.
+- **Why / context:** one shared file, `build/backnav.js`, appended after each page's own script; it wraps infoCh/infoApp (Bordeaux-family pages) and infoClimat0/infoPlot0/openDom (Burgundy/Chablis). Village and region panels get no button: the existing "All villages" / "All of …" button at the top of the map does that.
+- **Files:** `build/backnav.js` (new), `build/build_rel.py` (Burgundy/Chablis block), `build/bordeaux/build.py`, `build/loire/build.py`, `build/jura/build.py`; the Rhône split thread adds it to `build/rhone/build.py`.
+- **Limits:** Chablis climats go back to "Chablis" (the page's appellation for its grands and premiers crus). Saint-Émilion Grand Cru has no "Saint-Émilion" parent drawn, so it goes back to the region.
+- **Published:** 2026-11-26 14:34 UTC with the map-fill publish (Burgundy, Chablis, Bordeaux, Jura, Loire). The Rhône pages get it with the Northern/Southern split.
+
+## C038 · 2026-11-26 · Map fills the whole map pane on every tab (v36)
+- **Asked:** "for all the tabs, make sure the map fills up the entire map pane. If it doesn't expand the map area"
+- **Changed:**
+  - A survey (desktop 1280–1920 px and phone, at home, at full zoom-out and after panning to the corners) found: Bordeaux already filled; Burgundy, Chablis and Old World went blank when panned (no pan limit); Jura and Loire showed plain ground at the sides when zoomed out; Rhône was a narrow band even at home (left to the Rhône split thread, which widens its own `osm_north.js`/`osm_south.js`).
+  - Shared clamp (`build/basemap/osm_addon.js`, every page with a street base map): when the data carries `OSMB.C` (the box the base map fills, map units), every view is kept inside it for the map box's real shape. A zoom-out stops before the view is wider or taller than the data, a pan stops at its edge, and it is re-applied when the pane resizes. Bordeaux and Jura's own `COVER` now read `OSMB.C`; Loire's (via `mkpage.py`) too.
+  - Wider base maps, a thin far ring of the same layers as Bordeaux's v24 FAR zone (woods, towns, water, rivers, railways, motorways/trunk/primary roads, cities and towns):
+    - Jura: now about 180 × 135 km, from the Bresse and the Saône to Lake Geneva and Neuchâtel (`OSMB.C` [-600,-250,1200,1100]).
+    - Loire: about 530 × 200 km, from the Atlantic (Noirmoutier, Les Sables) to beyond Nevers, Le Mans to Poitiers ([-750,-550,4550,1450]), thinned more (LITE=3) to keep the page size down.
+    - Burgundy: from the Morvan to the Jura and Lake Geneva, Dijon's north to Bourg-en-Bresse ([-200,20,1150,1220]; the old data stopped at 46.05°N and 5.75°E).
+    - Chablis: Sens and Joigny to Avallon ([-150,-200,350,300]).
+  - Old World: neighbouring countries (Natural Earth 10 m) are now drawn up to 1,400 km beyond the frame (Scandinavia, the Balkans, the Sahara) and stored as `base.cover`; `page.js` keeps every view inside it, home included (phones used to show the cut-off edge of Africa).
+- **Why / context:** Overture 2026-11-18.0 extracts filtered to far-zone classes only (`build/basemap/farfetch.py`), added to each page's existing data by `build/basemap/farmap.py` (clips old features to the old box, unions polygons tile by tile, writes `C`). Burgundy/Chablis map units were fitted from place names (x = 363.741·lon − 1268.637, y = −534.146·lat + 25586.915; residual 0.005 units), since feat_burgundy.json is gone. Old World: `build/oldworld/widen.py <ne_10m_admin_0_countries.geojson>` (from raw.githubusercontent nvkelso/natural-earth-vector) rewrites `base.nb` and `base.cover` in `ow_data.js`. Pan and zoom still run at 60 fps in tests (old and new pages alike).
+- **Files:** `build/basemap/osm_addon.js`, `farfetch.py`, `farmap.py` (new), `osm_burgundy.js`, `osm_chablis.js`; `build/jura/osm_jura.js`, `page.js`; `build/loire/osm_loire.js`, `mkpage.py`; `build/bordeaux/osm_bordeaux.js` (C only), `page.js`; `build/oldworld/widen.py` (new), `ow_data.js`, `page.js`; built `burgundy.html`, `chablis.html`, `bordeaux.html`, `jura.html`, `loire.html`, `oldworld.html`.
+- **Limits:**
+  - Page sizes grew: Burgundy 6.7 → 9.0 MB, Chablis 1.6 → 1.9, Jura 5.4 → 7.0, Loire 10.2 → 12.4 MB.
+  - On panes far from the home view's shape (e.g. Loire on a phone, Jura on a short laptop window) the zoom-out now stops a little earlier, rather than show blank sides.
+  - The far ring is sparse by design (no small roads or villages); the zoom-out reaches it, the close-up detail is unchanged.
+  - Rhône: handled by the Rhône split thread (its pages need `"C"` in their OSMB data to get the clamp).
+- **Published:** v36 (burgundy, chablis, bordeaux, jura, loire, oldworld; index.html and rhone.html unchanged), together with C037.
+
+## C039 · 2026-11-26 · Rhône split into Northern and Southern tabs, Côtes du Rhône, grapes and styles, producers by appellation (v37)
+- **Asked:** "break the northern rhone and souther rhone into their own separate tabs and also map the cote de rhone in the southern rhone region. Make sure that the old world map reflects that as well." Also (via the coordinator): put Fonsalette on the map linked with Rayas and des Tours; "la combe des rieu is a chateau"; "for each of the appellation in northern and southern rhone region, label what the common grapes are and style of wine (white, red, rose) and color code them accordingly"; and, from the Condrieu list, a producer opened Côte-Rôtie instead ("If a single producer makes wine for multiple regions ... their card should state as such and ... list the top wine by region").
+- **Changed:**
+  - Two tabs, **Northern Rhône** (`nrhone.html`) and **Southern Rhône** (`srhone.html`); `rhone.html` is removed from the artifact. Old `#tab=rhone` links open the south when their place names a southern appellation, else the north. Each page has its own wider base map (`osm_north.js`, `osm_south.js`, with the `C` cover box).
+  - **Côtes du Rhône** (south only) is a new appellation on the Southern Rhône tab: IGN outline clipped south of Montélimar's latitude, company vines from a new register pull for départements 07/26/30/84 (`raw/pm_south.json`, `raw/cad_south.json`), hatched private vines. Crus win over it where they overlap.
+  - **Château de Fonsalette** (Lagarde-Paréol) has its own card and plots. It shares the GFA Château Rayas company with Rayas, split by commune; Rayas, Fonsalette and des Tours name each other.
+  - **La Combe des Rieu** is Gaël Petit's Tavel cuvée (Domaine Moulin-la-Viguerie), not a château. No company under those names is in the register, so it's listed under "Not found in the register" for Tavel.
+  - **Grapes and styles:** each appellation is shaded on the map by the wines it makes (red, white, rosé; stripes when it makes several) and labelled with them. Its panel shows style chips (`data-wstyle`), its main grapes coloured by the wine they go into (`data-gcol`), and a line on styles. Data is in `build/rhone/appinfo.py`.
+  - **Producers in several appellations:** a producer opened from an appellation stays in it (subtitle and map). Its card lists every appellation it has vines in (clickable; vines on the other Rhône tab link there) and "Top wines by appellation" (`TOP` in `wineinfo.py`). A producer from the other region with at least 0.3 ha here is listed on both tabs (e.g. Chapoutier in Châteauneuf).
+  - Old World map: Northern Rhône → `nrhone`, Southern Rhône → `srhone` (mentions the Côtes du Rhône).
+  - Town labels checked again at phone and desktop sizes: normal size, no overlap.
+- **Files:** `build/rhone/` (domaines.py, wineinfo.py, appinfo.py new, process.py, data.py <dem> <ov> north|south, bmap.py <ov> north|south, page.js, page.html, build.py; raw/pm_south.json, cad_south.json, cdr.txt), `build/build_rel.py` (Rhône block, Loire anchors), `build/oldworld/regions.js`.
+- **Limits:** the Côtes du Rhône Villages and named villages aren't drawn apart. Geology is thin in the far north-west and north-east of the southern Côtes du Rhône. Top-wine lists are our summary, not every cuvée. The south data step takes about 22 minutes and peaks at about 13 GB; don't run two at once.
+- **Follow-up (artifact version 39):** every multi-appellation producer now shows "Top wines by appellation" (its flagship at least, and a note naming appellations with no well-known cuvée of its own). The Rhône pages also append the shared `build/labels.js` before `osm_addon.js`. `check_feedback.js nrhone srhone`: all pass.
+- **Published:** v37 (index.html, nrhone.html, srhone.html, oldworld.html; rhone.html removed). The other pages were left as published in v36. Piedmont and Rioja tabs are in build_rel.py but were stripped from the published index because they aren't ready.
+
+## C040 · 2026-11-26 · Feedback check for every tab; grapes and styles and label fixes on the other tabs
+- **Asked:** "Build a checking script to make sure all the comments that I've highlighted previously are implemented throughout including all future new tabs."
+- **Changed:**
+  - New `build/check/`: `check_feedback.js` (Playwright, no server: it answers the pages' requests from the folder), `rules.js` (one rule per request, each citing its change-log entry or chat message), `serve.js`. It finds tabs on its own (index.html `PAGES` plus any loose top-level page), detects each page's family (region / Burgundy / Old World / list) from what the page defines, and runs every rule for that family. Report: `build/check/report.md`; exit 1 on any failure.
+  - Rules F00–F20 (others threads have since added F21): drawer from the list, map fills the pane on desktop and a 390×844 phone (cover box, 30 wheel zoom-outs, drags to each edge), merged estates, Wine-Searcher settings and shared auction box, score grids, top wine/tier/price/bottles, Old World grape colours, appellation grapes and styles, label size and overlap (SVG labels and the base map's canvas town names), back buttons, Old World borders and tab links, no Copy link, no selection box, hover names, grey-but-clickable areas, slope profiles in metres, deep links, tab in shell/publish list/build, multi-appellation producers.
+  - `handoff.py` runs the check on the published pages and puts `report.md` in each package, with the failures listed in HANDOFF.md. PRIMER.md has a "Feedback check" section and step 2 of "How to update" now runs it.
+  - Fixes for what the first run found:
+    - **Grapes and styles** on Bordeaux (13), Loire (17) and Jura (8) appellation panels, the same chips and colours as the Rhône (`build/appinfo.js` + `build/appinfo_data.js`, appended after backnav.js by each build.py).
+    - **Labels that overlapped** on Bordeaux, Loire and Jura (e.g. Pichon Baron over Pichon Comtesse): the Rhône's declutter, shared as `build/labels.js`. It also hands the base map the page labels' boxes, so a town name under a producer or appellation name is no longer lettered (`osm_addon.js`). Burgundy and Chablis get the town part (build_rel.py).
+    - Old World: a city name under a region name is hidden (Turin under Piedmont, Arbois under Jura) in `placeLabels`.
+- **Why / context:** the label limits are calibrated on Bordeaux, which the owner accepted as the reference in C035 (towns about 20 px). Merged-name exceptions are in `MERGED_OK` (Boyd-Cantenac & Pouget, C025); family names like "& Fils", "& Figli", or two first names on one domaine are not merges.
+- **Files:** `build/check/` (new), `build/appinfo.js`, `build/appinfo_data.js`, `build/labels.js` (new), `build/basemap/osm_addon.js`, `build/oldworld/page.js`, `build/bordeaux/build.py`, `build/loire/build.py`, `build/jura/build.py`, `build/build_rel.py`, `handoff/handoff.py`, `handoff/PRIMER.md`.
+- **Limits:** grape lists are main grapes only, from general knowledge of the appellation rules. On Chablis a few town names can still sit under climat names drawn after the base map repaints. The Rhône, Piedmont and Rioja pages need `labels.js` (and Piedmont/Rioja `appinfo`) added by their own threads.
+- **Published:** not yet (to go out with the next combined build).
+
+## C041 · 2026-11-26 · New Piedmont page (v40)
+- **Asked:** "create tabs for piedmont and rioja. Build a checking script to make sure all the comments that I've highlighted previously are implemented throughout including all future new tabs." (Rioja is C042, the checker C040.)
+- **Changed:**
+  - New **Piedmont** tab (`piedmont.html`, key `piedmont`), before Wines to Try. Areas: Barolo, Barbaresco, Roero, Dogliani, Nizza & Asti. Barolo's and Barbaresco's villages (the DOCGs' official subzones) are drawn one by one, each with its best-known crus (MGAs) listed, its wines and grapes (style and grape chips), mapped vineyard, terrain profile and the producers bottling crus there.
+  - 70 producers, each a dot at its winery's town (one colour each), tied to the villages of its crus: tier, top wine with Wine-Searcher (shared auction box) and CellarTracker links, rough price, estate size and bottles, the crus it bottles by village (li[data-pinapp]) and top wines by village (dl.tw). A producer opened from another village stays there.
+  - Old World map: Italy's Piedmont region links to the tab (`regions_es_it.js`).
+  - Labels: one on-screen size, overlapping ones hide, and base-map town names give way to page labels (`labels.js`).
+- **Why / context:** Italy has no public register of who owns which vineyard and no open cru (MGA) outlines, so plots can't be drawn as on the French tabs. A decision card asked the owner how to handle crus (listed, approximate outlines, or the owner supplies the official map); the owner chose "villages drawn, crus listed" (26 Nov, 20:26 UTC), which is what the page does.
+- **Files:** `build/piedmont/` (new: producers.py, wineinfo.py, appinfo.py, data.py, bmap.py, mkpage.py, mkhtml.py, build.py, pie_data.js, osm_piedmont.js, page.js, page.html, raw/), `build/build_rel.py` (Piedmont block), `build/oldworld/regions_es_it.js`, `handoff/PRIMER.md`.
+- **Data:** commune outlines, vineyards (OSM landuse=vineyard), base map from Overture Maps 2026-11-18.0; terrain Copernicus GLO-30.
+- **Limits:**
+  - Village areas are commune outlines. Novello, Grinzane Cavour, Diano d'Alba, Roddi and Alba's San Rocco Seno d'Elvio are only partly in the DOCG; they are drawn as their vineyard next to the fully included villages and marked approximate. Cherasco's small share is left out.
+  - Regione Piemonte publishes the DOC/DOCG outlines and the vine parcels with their DO suitability as open data (CC BY 4.0), but its download host is blocked from the build container and downloading needs the owner's OK; they would replace the estimated edges.
+  - Cru lists, tiers, top wines, prices, sizes and bottles are rough estimates from trade knowledge, not live data.
+  - No critics' scores by vintage yet (checker F05 fails): the Mac's browser, used for Wine Enthusiast scores and the vintage chart, was offline. Everything else passes the checker (19 of 20 rules).
+- **Published:** artifact version 40 at 19:36 UTC (index.html, piedmont.html, rioja.html; oldworld.html as published in C043 already links Piedmont and Rioja). C040's changes to the other tabs are not in this publish.
+
+## C042 · 2026-11-26 · New Rioja page
+- **Asked:** "create tabs for piedmont and rioja. Build a checking script to make sure all the comments that I've highlighted previously are implemented throughout including all future new tabs." This entry is the Rioja tab.
+- **Changed:**
+  - New tab **Rioja** (`rioja.html`, tab key `rioja`, after Piedmont, before Wines to Try), built from the Rhône page's code. Three zones (Rioja Alta, Rioja Alavesa, Rioja Oriental) → 140 villages (municipalities) → 75 bodegas → 122 Viñedos Singulares.
+  - Zones and villages: home shows the three zones; a zone shows its villages (others grey and clickable); a village pane gives mapped vineyard ha, rough bottles, wines and grapes (colour-coded `data-wstyle`/`data-gcol` chips, by zone), its bodegas, its Viñedos Singulares and the lie of the land (slope profile in metres on its largest vineyard block).
+  - Bodegas are dots at their wineries (larger for benchmark houses and top estates), with hover names, a side pane and list drawer: tier (our view: Benchmark house, Top estate, New-wave star, Large house, Good value, Co-operative), top wine with WS/CT links and the shared auction toggle, rough price, bottles a year from published vineyard ha, its Viñedos Singulares, terrain round the winery, and back buttons.
+  - Viñedos Singulares are small diamonds set in their village; each is tied to its bodega where the promoter matches (Luis Cañas 10, Valdelana 11, Sonsierra co-op 9, Ysios 4…). Searchable.
+  - The Old World map's Rioja region links to the tab (`tab: "rioja"` in `regions_es_it.js`).
+- **Why / context:**
+  - Spain publishes no register of who owns which vineyard (the Catastro keeps owners private; no equivalent of France's company-land file), so no producer plots are drawn. Pages say so.
+  - Villages: Overture (OSM) municipality outlines in La Rioja, Álava and Navarra at least 30% inside the EU PDO inventory's DOCa outline (PDO-ES-A0117, from the Old World tab). 140 against the official 144. Zones: Álava = Alavesa, Navarra = Oriental, La Rioja split at the Iregua (Logroño in Alta), our reading.
+  - Vineyard: OSM via Overture (58,700 ha of the DOCa's ~66,000). Wineries: Overture places matched by name (72 of 75; three shown at their village and marked).
+  - Viñedos Singulares: the Consejo Regulador's list updated 15 Aug 2022 (riojawine.com PDF), text decoded in the built-in browser; 122 of its 133 rows (11 from 2022 came out without names). Terrain: Copernicus GLO-30. Tiers, top wines, prices and estate sizes: our estimates from general knowledge.
+  - Feedback check (`build/check/check_feedback.js rioja`): 17 of 19 rules pass on a fresh build; F05 fails (below) and F19 is fixed by this entry's PRIMER edit.
+- **Files:** `build/rioja/` (new: `process.py`, `data.py`, `bmap.py`, `build.py`, `bodegas.py`, `wineinfo.py`, `appinfo.py`, `page.js`, `page.html`, `rj_data.js`, `osm_rioja.js`, `raw/stage.pkl`, `raw/vs_2022.tsv`), `build/build_rel.py` (Rioja block), `build/oldworld/regions_es_it.js`, `handoff/PRIMER.md`, `index.html`, `oldworld.html`, `rioja.html`.
+- **Limits:**
+  - No critics' scores or vintage chart yet (F05): Wine Enthusiast and Wine Spectator are only reachable in the built-in browser on the owner's Mac, which was offline. Panels say no scores are matched.
+  - OSM vineyard is thin in Rioja Alavesa (about 2,700 ha mapped of roughly 13,000) and missing in a few eastern villages (Tudelilla, Préjano), so those village figures and bottle estimates are low.
+  - Viñedos Singulares recognised in 2023–2025 (to 162+) are not included; markers show the village, not the vineyard.
+  - Rebuild: `python3 process.py <overture dir>` → `python3 data.py <dem dir>` → `python3 bmap.py <overture dir>` → `python3 build.py`. Overture (lon −3.85…−1.0, lat 41.75…42.95) and DEM tiles N41/N42 W002–W004 are not kept.
+- **Published:** artifact version 40, in the combined Piedmont + Rioja publish (C041).
+
+## C043 · 2026-11-26 · Old World region list as a left pane, collapsible by country (v38)
+- **Asked:** "make the old world map's region navigation a horizontal pane on the left that is collapsible by country"
+- **Changed:**
+  - The row of region chips above the Old World map is replaced by a pane on the left of the map: "Regions" with an "All" button, then France, Spain and Italy as sections that fold and unfold (count of regions on each header). Opening a country also zooms the map to it; folding just hides its list. Picking a region on the map unfolds its country and scrolls the list to it.
+  - The whole pane can be hidden with the "‹" button; a "☰ Regions" button on the map brings it back. On phones (≤820 px) the pane starts hidden and slides over the map, and closes when a region is picked.
+  - Which countries are folded, and whether the pane is hidden on desktop, is remembered per viewer in localStorage (`ow-nav-collapsed`, `ow-nav-hidden`).
+  - The TAB mark (list, map labels, hover tip, welcome pane) now shows only when that tab is in the shell's nav, so Rioja and Piedmont, which are built but not published, are no longer marked.
+  - New feedback rule **F21** (`rules.js`, check in `check_feedback.js`): left pane present, a section per country that folds, every region listed.
+- **Why / context:** "horizontal pane on the left" was read as a side pane beside the map, listing the regions down the page by country.
+- **Files:** `build/oldworld/page.js`, `build/oldworld/page.html`, `build/check/rules.js`, `build/check/check_feedback.js`, `oldworld.html`.
+- **Limits:** the pane takes 236 px of map width on desktop; hide it for a wider map.
+- **Published:** artifact version 38 at 19:32 UTC (oldworld.html only; index.html kept as live, so Rioja and Piedmont are still unpublished; C042's planned "v38" will be a later version). Feedback check on oldworld: 10 pass, 0 fail.
+
+## C044 · 2026-11-26 · Producers in several appellations on Bordeaux, Loire, Jura, Burgundy and Chablis (v41)
+- **Asked:** "when I click on condrieu's producers like E Guigal or Domaine Jamet, it redirects me to Cote Rotie. If a single producer makes wine for multiple regions and are listed under multiple regions, their card should state as such and for their top wines, the card should also list the top wine by region if they have multiple highly rated cuvees per region, also list them out." The Rhône pages were done in C039; this entry is the same change on the other producer tabs.
+- **Changed:**
+  - Bordeaux, Loire, Jura: a producer clicked from an appellation it has vines in now opens in that appellation. Its title line reads that appellation, "All of …" goes there, "Zoom to its vines here" and the map fly to its plots there, and the back button returns there. Before, it jumped to the home appellation (Giscours from Haut-Médoc opened in Margaux).
+  - Producers with vines in two or more appellations get a "Vines in N appellations" list on their card. The current one is marked "shown" and the home one "home", with hectares on record in each. Clicking one shows the producer there, in the side pane and in the drawer. Then comes "Top wines by appellation", the current appellation first, listing every well-known cuvée in each. Where it has vines but no wine is sold under that name that we know of, the card says so. Counts: Bordeaux 26 châteaux, Loire 14 domaines, Jura 9. Jura's four Côtes du Jura sections share one "Côtes du Jura" row, since the wine carries that one name.
+  - Burgundy and Chablis: in the domaine drawer, "Listed under" now says how many appellations it covers and puts the one it was opened from first (highlighted). A new "Top wines by appellation" section groups the atlas's own best-known bottlings by village appellation, with grands crus under the village they lie in and regional wines last. The opened-from appellation comes first.
+  - A deep link to a producer (`ch~<app key>~<name>`) opens it in the appellation the link names.
+- **Why / context:** one shared file, `build/multiapp.js`, appended after page.js and before backnav.js (Bordeaux/Loire/Jura build.py) and after addon.js and before backnav.js (Burgundy/Chablis, build_rel.py). It wraps pin/infoCh/openDom and post-processes the panel, so page.js is untouched. It stands aside on pages that have their own multiApp (the Rhône pages). The top wines are `TOP` in each `wineinfo.py` (Jura also has `TOPNAME` for the Côtes du Jura), and build.py puts them in as `MA_TOP`/`MA_NAMES`. They are our summary from general trade knowledge, and only cuvées we are confident of are listed. Markup kept for the feedback check F20: `li[data-pinapp]` with `.cur` and `dl.tw` on region pages; `.dw-vills button` (`.cur` = opened from) and `#dwBody dl.tw` on Burgundy/Chablis.
+- **Files:** `build/multiapp.js` (new), `build/bordeaux/wineinfo.py`, `build/loire/wineinfo.py`, `build/jura/wineinfo.py` (TOP), `build/bordeaux/build.py`, `build/loire/build.py`, `build/jura/build.py`, `build/build_rel.py`, `bordeaux.html`, `loire.html`, `jura.html`, `burgundy.html`, `chablis.html`.
+- **Limits:**
+  - Many Bordeaux châteaux are listed under Haut-Médoc or a neighbour for under a hectare of register plots, so the card lists those too. Unless a wine is known (Lagrange, Beychevelle and Giscours make a Haut-Médoc), it says no wine is sold under that name.
+  - Burgundy wines are placed by the name they start with, so a wine named for something else falls under "Other".
+  - Feedback check (fresh build): Bordeaux 19/0, Jura 19/0, Burgundy 11/0, Chablis 11/0, Loire 18/1. The Loire F16 failure (grey appellations cannot be clicked at the checker's hit point) is there without this change too.
+- **Published:** v41 (bordeaux, loire, jura, burgundy, chablis; index.html kept as live). These pages also carry the shared appinfo and labels add-ons from C040, which had not been published before.
+
+## C045 · 2026-11-26 · Old World "Regions" button opens the pane again (v42)
+- **Asked:** "fix this bug that the hamburger menu doesn't expand when clicked"
+- **Changed:** the map's drag handler captured the pointer on pointerdown, so a mouse click on the "☰ Regions" button (shown when the region pane is hidden, and always on narrow windows) never reached the button. The handler now skips `.nv-open` as it already skipped the zoom buttons. New feedback rule **F22**: a real mouse click on Regions opens the pane and the hide button closes it, at desktop (1400 px) and phone (760 px) widths. F22 fails on the v38 page and passes now.
+- **Files:** `build/oldworld/page.js` (one line), `build/check/rules.js`, `build/check/check_feedback.js`, `oldworld.html`.
+- **Published:** artifact version 42 (oldworld.html only; index.html kept as live). Feedback check on oldworld: 11 pass, 0 fail.
+
+## C046 · 2026-11-26 · Piedmont critics' scores by vintage (v43)
+- **Asked:** follow-up to C041 (checker rule F05: every producer panel has critics' scores by vintage).
+- **Changed:** each Piedmont producer panel now lists Wine Enthusiast's scores for its top wine by vintage (ul.wsc), and the "Critics' scores" section lists them all. 61 of 70 producers have scores (485 reviews); the other nine (Giacomo Conterno, Roberto Voerzio, Elio Altare, Aldo Conterno, Cappellano, Giovanni Canonica, Paolo Conterno, San Fereolo, Anna Maria Abbona) have none there and say so. Wording says these are top-wine reviews, not every wine.
+- **Why / context:** Wine Enthusiast's public ratings search (wineenthusiast.com/?s=<query>&search_type=ratings), read on 26 Nov 2026 in the built-in browser on the owner's Mac (not reachable from the build container). One search per producer plus its top wine (a broader one where that found nothing), first page of results only. A review counts when its producer, appellation and wine name match the top wine (accents and case ignored); two scores for one vintage more than 2 points apart are dropped. Malvirà's Arneis reviews were taken out (its top wine is the red Renesio Riserva). Titles and scores only; no review text is stored.
+- **Files:** `build/piedmont/raw/we_scores.json` (new, read by data.py), `mkpage.py` (score wording), `mkhtml.py` (section note, sources), `pie_data.js`, `page.js`, `page.html`.
+- **Limits:** first result page per search, so older vintages can be missing; Borgogno's and Olim Bauda's lists are short because Wine Enthusiast names those wines differently. Piedmont passes all 20 checker rules.
+- **Published:** artifact version 43 (piedmont.html only; index.html kept as live).
+
+## C047 · 2026-11-26 · Export package with sources and project memory
+- **Asked:** "after the piedmont work is done, run a diff and package up all the changes, context, memory and sources used for export". Also: fix the Old World Regions button first (done in C045).
+- **Changed:**
+  - New `handoff/SOURCES.md`: every outside data source the atlas uses, by tab, with its URL and licence (OSM/Overture ODbL, Copernicus DEM, Licence Ouverte for the French registers, CC BY 4.0 EU PDO inventory, proprietary critics' sites used for scores only), plus what is our own estimate.
+  - `handoff.py` now puts `PRIMER.md`, `CHANGELOG.md`, `SOURCES.md` and a `memory/` snapshot of project memory at the root of every package, and its publish step points to the primer's full page list instead of the old four pages.
+  - `piedmont.html` and `rioja.html` in the project folder were older than the live artifact (the Piedmont page there also had a script error, so it failed checker rule F00). Both were replaced with the live version 43 files, which `build/piedmont/build.py` and `build/rioja/build.py` reproduce byte for byte from the current sources. Every page in the folder now matches the live artifact.
+  - Built incremental package `2026-11-26-incremental` covering C012–C047 since `2026-11-25-full`.
+- **Why / context:** the owner wants an export another Claude can load without this project's memory. Licences are as published by each provider; worth re-checking before any reuse outside the private artifact.
+- **Files:** `handoff/SOURCES.md` (new), `handoff/handoff.py`, `handoff/CHANGELOG.md`.
+- **Limits:** the package holds compact raw copies, not the big downloads (Overture parquet, DEM tiles, EU_PDO.gpkg), which have to be fetched again to rerun the data scripts.
+- **Published:** not published (no page changed).
+
+## C048 · 2026-11-27 · Handoff packages work like pull requests between the two copies
+- **Asked:** "Update the difference tracking logic assuming changes would be made on the other instance of the wine atlas (similar to the code repo PR)." Then: "build a function on tracking which exports have been implemented. The 11.25 and 11.26 packages have been updated on the other instance".
+- **Changed:**
+  - `handoff.py` packages now name, file by file, the version they start from and the new one (manifest format 2), carry the base versions of changed text files (`base/`) and a copy of `handoff.py`, and record the package they are built on and the sending copy (`instance`).
+  - New `apply <zip>` merges a package from the other copy like a pull request: fast-forward where this copy is unchanged, three-way merge for text changed on both sides, change log merged by entry (clashing numbers renumbered), built pages and data kept and flagged for a rebuild, deletions only if unchanged. Report in `APPLY.md`, conflict copies in `conflicts/`; `--dry-run` and `--theirs`.
+  - New `applied` and `mark-applied <package>… --note` track which sent packages the other copy has applied. The merge base (what both copies have) moves only when a package is marked applied, or when a package from the other copy is applied here, so unconfirmed packages are repeated in the next one rather than lost.
+  - Content store `handoff/objects/` (text files by hash, 18 MB, not tracked) and a full snapshot per package (`packages/<name>.state.json`).
+  - Recorded 2026-11-25-full and 2026-11-26-incremental as applied on the other instance (owner, 27 Nov); the merge base is now 2026-11-26-incremental. Handoff log rows updated (`appliedOnOther`).
+- **Why / context:** the other instance may edit its copy between packages, and blindly copying files over would undo its work.
+- **Files:** `handoff/handoff.py`, `handoff/PRIMER.md` (new section "Two copies"), `handoff/CHANGELOG.md`.
+- **Limits:** tested on two simulated copies (parallel edits to the same file and change log, a deletion, a conflicting line, a built page changed on both sides). Change-log numbers can differ between the copies after both write entries at the same time. The other instance's copy of `handoff.py` is the old one until it applies the next package, so its first package back will be in the old format (still accepted: this copy's merge base stands in for the missing per-file bases).
+- **Published:** not published (no page changed).
+
+## C049 · 2026-11-27 · Handoff log shows which packages the other copy has merged
+- **Asked:** "can you update the handoff artifact to show which ones have been merged with the other one?"
+- **Changed:** the Handoff log artifact (https://claude.ai/artifact/HRYDfPzCuT1qSAvnfcSc4C, version 2) now marks each package "Merged into the other copy" (with when it was recorded and the note) or "Waiting to be merged", and lists packages received from the other copy with their conflicts. The summary counts merged and waiting packages and names the package the next one starts from; filters for All / Merged / Waiting / Received. It reads the `packages` rows' `appliedOnOther`, `appliedOnOtherUtc`, `appliedNote` and `direction` fields. `apply` now also writes a row for received packages (`packages/received/<name>.db.json`). The page's source is kept in `handoff/log_page.html`.
+- **Why / context:** 25 Nov and 26 Nov are recorded as merged (C048). To keep it current: after `mark-applied`, set the package's row from its `.db.json` with ArtifactData.
+- **Files:** `handoff/log_page.html` (new), `handoff/handoff.py`, `handoff/CHANGELOG.md`.
+- **Published:** Handoff log version 2 (the atlas itself is unchanged).
+
+## C050 · 2026-11-27 · Track the atlas in GitHub
+- **Asked:** the owner wants the atlas tracked in GitHub like a code base, in the repository jingweizhang0302/Wine-Atlas, so future changes go in as pull requests.
+- **Changed:**
+  - The repository (empty until now apart from a README and an MIT licence) holds the atlas source: `build/` (scripts, add-ons, data bundles, raw register extracts, the imported originals) and `handoff/` (primer, change log, sources, `handoff.py`, `state.json`, the Handoff log page).
+  - History is rebuilt as commits: the imported originals, then package 2026-11-25-full (tag `handoff-2026-11-25-full`), then package 2026-11-26-incremental (tag `handoff-2026-11-26-incremental`, the state both copies have), then C048–C050.
+  - `.gitignore` leaves out the built pages (`/*.html`, which `build_rel.py` rebuilds byte for byte from the tracked files: checked for all 12 pages), the old `rhone.html`, the `stage.pkl` / `aoc.pkl` intermediates (87 MB), `handoff/packages/` and `handoff/objects/`, `*.bak`, `__pycache__/` and checker reports. `.gitattributes` keeps the big data bundles out of diffs. Largest tracked file 13 MB, about 117 MB in all, so no Git LFS.
+  - New `README.md`; `PRIMER.md` gains "The repository" (pull requests, publish from `main`, the other copy works from a clone, packages kept as a fallback).
+- **Why / context:** the zip packages were doing a version-control job by hand. Git gives the same three-way merge against shared history, plus review and a full record.
+- **Files:** `README.md`, `.gitignore`, `.gitattributes` (repository root), `handoff/PRIMER.md`, `handoff/CHANGELOG.md`.
+- **Limits:** history before 27 Nov has two snapshots (the packages), not one commit per change; the change log has the detail. The data scripts still need the big downloads (and the `stage.pkl` files from the project folder) to rerun. The repository was public when set up; the owner made it private on 27 Nov before the first push, because it holds critics' scores, register owner names and the imported original atlas. The code licence (MIT) does not cover the data (see README and SOURCES.md).
+- **Published:** not published (no page changed).

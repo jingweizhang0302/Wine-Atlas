@@ -1,0 +1,33 @@
+# Wine Atlas: what is NOT tracked, and why. See README.md ("What is not in the repo").
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Built pages: python3 build/build_rel.py rebuilds all of them, byte for byte,
+# from build/ (originals + add-ons + data). Publish from a fresh build.
+/*.html
+
+# Intermediate stage files (3-37 MB each). process.py / aoc.py / data.py write them
+# from raw/ plus big downloads (DEM, Overture) that are not kept either; they are
+# only needed to rerun the data scripts, never to build the pages.
+build/*/raw/stage.pkl
+build/loire/raw/aoc.pkl
+
+# Old copies kept before the v36 Rhone split; git history replaces them
+*.bak
+
+# Handoff packages (zips up to 97 MB) and their content store. The repo replaces
+# them as the tracking source; they stay in the project folder.
+handoff/packages/
+handoff/objects/
+handoff/conflicts/
+handoff/APPLY.md
+
+# Local scratch
+.DS_Store
+node_modules/
+
+# Feedback checker output (rewritten on every run of build/check/check_feedback.js)
+build/check/report.json
+build/check/report.md
