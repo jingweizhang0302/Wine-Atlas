@@ -696,3 +696,35 @@ the `## C` headings.
 - **Files:** `handoff/SOURCES.md` (new), `handoff/handoff.py`, `handoff/CHANGELOG.md`.
 - **Limits:** the package holds compact raw copies, not the big downloads (Overture parquet, DEM tiles, EU_PDO.gpkg), which have to be fetched again to rerun the data scripts.
 - **Published:** not published (no page changed).
+
+## C048 · 2026-11-27 · Handoff packages work like pull requests between the two copies
+- **Asked:** "Update the difference tracking logic assuming changes would be made on the other instance of the wine atlas (similar to the code repo PR)." Then: "build a function on tracking which exports have been implemented. The 11.25 and 11.26 packages have been updated on the other instance".
+- **Changed:**
+  - `handoff.py` packages now name, file by file, the version they start from and the new one (manifest format 2), carry the base versions of changed text files (`base/`) and a copy of `handoff.py`, and record the package they are built on and the sending copy (`instance`).
+  - New `apply <zip>` merges a package from the other copy like a pull request: fast-forward where this copy is unchanged, three-way merge for text changed on both sides, change log merged by entry (clashing numbers renumbered), built pages and data kept and flagged for a rebuild, deletions only if unchanged. Report in `APPLY.md`, conflict copies in `conflicts/`; `--dry-run` and `--theirs`.
+  - New `applied` and `mark-applied <package>… --note` track which sent packages the other copy has applied. The merge base (what both copies have) moves only when a package is marked applied, or when a package from the other copy is applied here, so unconfirmed packages are repeated in the next one rather than lost.
+  - Content store `handoff/objects/` (text files by hash, 18 MB, not tracked) and a full snapshot per package (`packages/<name>.state.json`).
+  - Recorded 2026-11-25-full and 2026-11-26-incremental as applied on the other instance (owner, 27 Nov); the merge base is now 2026-11-26-incremental. Handoff log rows updated (`appliedOnOther`).
+- **Why / context:** the other instance may edit its copy between packages, and blindly copying files over would undo its work.
+- **Files:** `handoff/handoff.py`, `handoff/PRIMER.md` (new section "Two copies"), `handoff/CHANGELOG.md`.
+- **Limits:** tested on two simulated copies (parallel edits to the same file and change log, a deletion, a conflicting line, a built page changed on both sides). Change-log numbers can differ between the copies after both write entries at the same time. The other instance's copy of `handoff.py` is the old one until it applies the next package, so its first package back will be in the old format (still accepted: this copy's merge base stands in for the missing per-file bases).
+- **Published:** not published (no page changed).
+
+## C049 · 2026-11-27 · Handoff log shows which packages the other copy has merged
+- **Asked:** "can you update the handoff artifact to show which ones have been merged with the other one?"
+- **Changed:** the Handoff log artifact (https://claude.ai/artifact/HRYDfPzCuT1qSAvnfcSc4C, version 2) now marks each package "Merged into the other copy" (with when it was recorded and the note) or "Waiting to be merged", and lists packages received from the other copy with their conflicts. The summary counts merged and waiting packages and names the package the next one starts from; filters for All / Merged / Waiting / Received. It reads the `packages` rows' `appliedOnOther`, `appliedOnOtherUtc`, `appliedNote` and `direction` fields. `apply` now also writes a row for received packages (`packages/received/<name>.db.json`). The page's source is kept in `handoff/log_page.html`.
+- **Why / context:** 25 Nov and 26 Nov are recorded as merged (C048). To keep it current: after `mark-applied`, set the package's row from its `.db.json` with ArtifactData.
+- **Files:** `handoff/log_page.html` (new), `handoff/handoff.py`, `handoff/CHANGELOG.md`.
+- **Published:** Handoff log version 2 (the atlas itself is unchanged).
+
+## C050 · 2026-11-27 · Track the atlas in GitHub
+- **Asked:** the owner wants the atlas tracked in GitHub like a code base, in the repository jingweizhang0302/Wine-Atlas, so future changes go in as pull requests.
+- **Changed:**
+  - The repository (empty until now apart from a README and an MIT licence) holds the atlas source: `build/` (scripts, add-ons, data bundles, raw register extracts, the imported originals) and `handoff/` (primer, change log, sources, `handoff.py`, `state.json`, the Handoff log page).
+  - History is rebuilt as commits: the imported originals, then package 2026-11-25-full (tag `handoff-2026-11-25-full`), then package 2026-11-26-incremental (tag `handoff-2026-11-26-incremental`, the state both copies have), then C048–C050.
+  - `.gitignore` leaves out the built pages (`/*.html`, which `build_rel.py` rebuilds byte for byte from the tracked files: checked for all 12 pages), the old `rhone.html`, the `stage.pkl` / `aoc.pkl` intermediates (87 MB), `handoff/packages/` and `handoff/objects/`, `*.bak`, `__pycache__/` and checker reports. `.gitattributes` keeps the big data bundles out of diffs. Largest tracked file 13 MB, about 117 MB in all, so no Git LFS.
+  - New `README.md`; `PRIMER.md` gains "The repository" (pull requests, publish from `main`, the other copy works from a clone, packages kept as a fallback).
+- **Why / context:** the zip packages were doing a version-control job by hand. Git gives the same three-way merge against shared history, plus review and a full record.
+- **Files:** `README.md`, `.gitignore`, `.gitattributes` (repository root), `handoff/PRIMER.md`, `handoff/CHANGELOG.md`.
+- **Limits:** history before 27 Nov has two snapshots (the packages), not one commit per change; the change log has the detail. The data scripts still need the big downloads (and the `stage.pkl` files from the project folder) to rerun. The repository was public when set up; the owner made it private on 27 Nov before the first push, because it holds critics' scores, register owner names and the imported original atlas. The code licence (MIT) does not cover the data (see README and SOURCES.md).
+- **Published:** not published (no page changed).

@@ -27,3 +27,7 @@ handoff/APPLY.md
 # Local scratch
 .DS_Store
 node_modules/
+
+# Feedback checker output (rewritten on every run of build/check/check_feedback.js)
+build/check/report.json
+build/check/report.md

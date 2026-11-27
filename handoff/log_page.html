@@ -1,0 +1,182 @@
+<title>Wine Atlas Handoff Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a ledger. A short summary line, then one entry per package, newest first, each
+   showing whether the other copy has merged it and listing the change-log entries it carries. */
+:root{
+  --bg:#F6F5F3; --panel:#FFFFFF; --ink:#1E1A1C; --ink-2:#5A5357; --ink-3:#8A8287; --line:#E4E0E1;
+  --claret:#7A1F35; --claret-soft:#F3E6EA; --slate:#2F4A5C; --slate-soft:#E5EDF2;
+  --ok:#2E6B45; --ok-soft:#E3F0E7; --wait:#8A5A12; --wait-soft:#F7EDDB;
+  --f-head:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151214; --panel:#1E1A1D; --ink:#EEE9EB; --ink-2:#B9B0B5; --ink-3:#877E83; --line:#332D31;
+  --claret:#E58AA0; --claret-soft:#3A2129; --slate:#9CC1D8; --slate-soft:#1F2E38;
+  --ok:#8FD1A6; --ok-soft:#1C3125; --wait:#E8C07A; --wait-soft:#3A2D17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151214; --panel:#1E1A1D; --ink:#EEE9EB; --ink-2:#B9B0B5; --ink-3:#877E83; --line:#332D31;
+  --claret:#E58AA0; --claret-soft:#3A2129; --slate:#9CC1D8; --slate-soft:#1F2E38;
+  --ok:#8FD1A6; --ok-soft:#1C3125; --wait:#E8C07A; --wait-soft:#3A2D17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font:600 11px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--claret)}
+h1{font:600 clamp(26px,4.4vw,34px)/1.15 var(--f-head);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0;color:var(--ink-2);max-width:62ch}
+.lede a{color:var(--claret)}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sum div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sum b{font:500 18px/1.2 var(--f-mono);font-variant-numeric:tabular-nums}
+.sum span{font-size:12px;color:var(--ink-3)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{font:500 13px/1 var(--f-body);color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:14px;list-style:none;margin:0;padding:0}
+.pkg{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pkg.merged{border-left-color:var(--ok)}
+.pkg.pending{border-left-color:var(--wait)}
+.pkg.received{border-left-color:var(--slate)}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.date{font:600 19px/1.2 var(--f-head)}
+.pname{font:400 12.5px var(--f-mono);color:var(--ink-3)}
+.pill{font:600 11px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px}
+.pill.full{background:var(--claret-soft);color:var(--claret)}
+.pill.incremental{background:var(--slate-soft);color:var(--slate)}
+.merge{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;padding:8px 10px;border-radius:6px}
+.merge b{font-weight:600}
+.merge.merged{background:var(--ok-soft);color:var(--ok)}
+.merge.pending{background:var(--wait-soft);color:var(--wait)}
+.merge.received{background:var(--slate-soft);color:var(--slate)}
+.merge small{color:inherit;opacity:.85}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font:400 12.5px/1.4 var(--f-mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.meta .path{color:var(--ink-3);overflow-wrap:anywhere}
+.ents{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.ents li{display:grid;grid-template-columns:52px 88px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.ents li:last-child{border-bottom:0}
+.cid{font:500 12.5px var(--f-mono);color:var(--claret)}
+.cdate{font:400 12.5px var(--f-mono);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ctitle{min-width:0}
+.ctitle small{display:block;color:var(--ink-3);font-size:12.5px}
+.none{color:var(--ink-3);font-size:13.5px;margin:0}
+.empty,.note{background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:22px 20px;color:var(--ink-2);margin:0}
+.note{border-style:solid;font-size:13.5px}
+footer{color:var(--ink-3);font-size:12.5px}
+footer code{font-family:var(--f-mono);font-size:12px}
+@media (max-width:520px){ .ents li{grid-template-columns:48px 1fr} .cdate{grid-column:2;grid-row:1;text-align:right} .ctitle{grid-column:1/-1} }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Wine Atlas · handoff packages</div>
+    <h1>Handoff log</h1>
+    <p class="lede">Every package of Wine Atlas changes exchanged with the other copy of the <a href="https://claude.ai/artifact/8FxjUAy9QeE78biFA7KL6x" target="_blank" rel="noopener">atlas</a>, and whether that copy has merged it. Each new package starts from the last one the other copy merged, so a package that is still waiting is repeated in the next one, not lost.</p>
+  </header>
+
+  <div class="sum" id="sum" aria-live="polite">
+    <div><b id="sMerged">–</b><span>merged into the other copy</span></div>
+    <div><b id="sPending">–</b><span>waiting to be merged</span></div>
+    <div><b id="sBase">–</b><span>next package starts from</span></div>
+    <div><b id="sEntries">–</b><span>changes covered</span></div>
+    <div><b id="sNext">Every other day</b><span>next run, 03:33 UTC on odd dates</span></div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Show">
+    <button type="button" data-f="all" aria-pressed="true">All</button>
+    <button type="button" data-f="merged" aria-pressed="false">Merged</button>
+    <button type="button" data-f="pending" aria-pressed="false">Waiting</button>
+    <button type="button" data-f="received" aria-pressed="false">Received</button>
+  </div>
+
+  <p class="note" id="status" hidden></p>
+  <ol class="list" id="list">
+    <li class="empty" id="empty">Packages appear here as they are built. The first one is a full package; later ones are incremental.</li>
+  </ol>
+
+  <footer>Packages live in the project's shared files under <code>wine-atlas/handoff/packages/</code>. Each zip starts with <code>HANDOFF.md</code>. A package is marked merged with <code>handoff.py mark-applied &lt;name&gt;</code> once the other copy confirms it.</footer>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const fmtSize=b=>b>=1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB";
+  const fmtDate=s=>{ try{ const d=new Date(s); if(isNaN(d)) return String(s||""); return d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}); }catch(e){ return String(s||""); } };
+  const fmtWhen=s=>{ try{ const d=new Date(s); if(isNaN(d)) return String(s||""); return d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }catch(e){ return String(s||""); } };
+  const el=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=String(text); return e; };
+  let filter="all"; try{ filter=localStorage.getItem("handoff-filter")||"all"; }catch(e){}
+  let last=[];
+  const stateOf=r=>r.direction==="received"?"received":(r.appliedOnOther?"merged":"pending");
+  document.querySelectorAll(".filters button").forEach(b=>{
+    b.setAttribute("aria-pressed",String(b.dataset.f===filter));
+    b.addEventListener("click",()=>{ filter=b.dataset.f; try{ localStorage.setItem("handoff-filter",filter); }catch(e){}
+      document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); render(last); });
+  });
+  function render(docs){
+    last=docs;
+    const list=$("list"); list.textContent="";
+    const rows=docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>String(b.createdUtc||"").localeCompare(String(a.createdUtc||"")));
+    const sent=rows.filter(r=>r.direction!=="received");
+    const merged=sent.filter(r=>r.appliedOnOther);
+    $("sMerged").textContent=merged.length+" of "+sent.length;
+    $("sPending").textContent=sent.length-merged.length;
+    const base=merged.sort((a,b)=>String(b.createdUtc||"").localeCompare(String(a.createdUtc||"")))[0];
+    $("sBase").textContent=base?fmtDate(base.createdUtc):"the start";
+    $("sEntries").textContent=sent.reduce((n,r)=>n+((r.entries||[]).length),0);
+    const shown=rows.filter(r=>filter==="all"||stateOf(r)===filter);
+    if(!shown.length){ list.appendChild(el("li","empty",rows.length?"No packages in this view.":"Packages appear here as they are built. The first one is a full package; later ones are incremental.")); return; }
+    shown.forEach(r=>{
+      const st=stateOf(r);
+      const li=el("li","pkg "+st);
+      const top=el("div","top");
+      top.appendChild(el("span","date",fmtDate(r.createdUtc)));
+      const k=r.kind==="full"?"full":"incremental";
+      top.appendChild(el("span","pill "+k,k==="full"?"Full":"Incremental"));
+      top.appendChild(el("span","pname",r.name||""));
+      li.appendChild(top);
+      const m=el("div","merge "+st);
+      if(st==="merged"){
+        m.appendChild(el("b","","✓ Merged into the other copy"));
+        if(r.appliedOnOtherUtc) m.appendChild(el("small","","recorded "+fmtWhen(r.appliedOnOtherUtc)));
+        if(r.appliedNote) m.appendChild(el("small","","· "+r.appliedNote));
+      } else if(st==="pending"){
+        m.appendChild(el("b","","Waiting to be merged"));
+        m.appendChild(el("small","","its changes are repeated in the next package until the other copy confirms it"));
+      } else {
+        m.appendChild(el("b","","Received from the other copy, merged here"));
+        const c=(r.conflicts||[]); m.appendChild(el("small","",c.length?c.length+" conflict(s) to settle: "+c.join(", "):"no conflicts"));
+      }
+      li.appendChild(m);
+      const meta=el("div","meta");
+      if(r.sizeBytes) meta.appendChild(el("span","",fmtSize(+r.sizeBytes||0)));
+      meta.appendChild(el("span","",(r.fileCount||0)+" files"+(r.removedCount?" · "+r.removedCount+" removed":"")));
+      const pg=(r.pagesChanged||[]);
+      if(r.direction!=="received") meta.appendChild(el("span","",pg.length?"pages changed: "+pg.join(", "):"published pages unchanged"));
+      if(r.parent) meta.appendChild(el("span","","built on "+r.parent));
+      meta.appendChild(el("span","path",r.zip||""));
+      li.appendChild(meta);
+      const ents=r.entries||[];
+      if(ents.length){
+        const ul=el("ul","ents");
+        ents.forEach(c=>{ const x=el("li");
+          x.appendChild(el("span","cid",c.id)); x.appendChild(el("span","cdate",c.date||""));
+          const t=el("span","ctitle",c.title||""); if(c.published) t.appendChild(el("small","","Published: "+c.published)); x.appendChild(t);
+          ul.appendChild(x); });
+        li.appendChild(ul);
+      } else li.appendChild(el("p","none","No change notes; the package holds file changes only."));
+      list.appendChild(li);
+    });
+  }
+  (async()=>{
+    let db=null; try{ db=await window.claude.use("db"); }catch(e){}
+    if(!db){ const s=$("status"); s.hidden=false; s.textContent="The log can't be read in this view. Open the artifact while signed in to see it."; return; }
+    let settled=false;
+    const timer=setTimeout(()=>{ if(!settled){ const s=$("status"); s.hidden=false; s.textContent="Still loading the log. It may be out of date until it connects."; } },10000);
+    db.collection("packages").onSnapshot(snap=>{
+      if(!snap.metadata.fromCache){ settled=true; clearTimeout(timer); $("status").hidden=true; }
+      render(snap.docs);
+    },err=>{ settled=true; clearTimeout(timer); const s=$("status"); s.hidden=false; s.textContent="The log couldn't be loaded ("+(err&&err.code||"error")+"). Reload the page to try again."; });
+  })();
+})();
+</script>

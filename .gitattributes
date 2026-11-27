@@ -1,0 +1,12 @@
+# Generated data bundles and raw downloads: stored normally, but kept out of
+# PR diffs and language stats (one changed byte would print megabytes).
+build/**/osm_*.js     -diff linguist-generated
+build/**/*_data.js    -diff linguist-generated
+build/**/rh_*.js      -diff linguist-generated
+build/ter_*.js        -diff linguist-generated
+build/reg_*.js        -diff linguist-generated
+build/idx_*.json      -diff linguist-generated
+build/**/raw/**       -diff linguist-generated
+build/registry/**     -diff linguist-generated
+build/original/*.html linguist-vendored
+*.pkl binary

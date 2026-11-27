@@ -8,7 +8,7 @@ says what changed and why. This file says what the thing is and how to work on i
 
 - A private claude.ai artifact: https://claude.ai/artifact/8FxjUAy9QeE78biFA7KL6x
   - It belongs to the project owner.
-  - It has three tabs: **Burgundy**, **Chablis** and **Wines to Try**.
+  - It has one tab per region plus Wines to Try (the page list is under "Files"; it started with Burgundy, Chablis and Wines to Try).
   - Capabilities: `db` and `user`.
 - It was imported on 2026-11-24 from an older public "Wine Atlas" shared from outside the organisation:
   https://claude.ai/artifact/8eZ1U8fJPfyLVs4zmQpuVc.
@@ -18,6 +18,27 @@ says what changed and why. This file says what the thing is and how to work on i
   - Fields: name, category, status (to-try/tried), researched, producer, appellation, grapes, priceUsd, myNote, source/atlasLink, …
   - It was empty on 2026-11-25.
   - It lives in the artifact, not in these files. Read and write it with the ArtifactData tool on the URL above.
+
+## The repository (tracking source since C050)
+
+Since 2026-11-27 the atlas is tracked in GitHub: https://github.com/jingweizhang0302/Wine-Atlas.
+The repository holds everything in this folder except what `.gitignore` leaves out (built
+pages, `stage.pkl` files, handoff zips and their store, caches); its README lists what and why.
+
+- **Every change goes in as a pull request** from a branch off `main`, with its change log
+  entry in the same pull request. The branch is the review; merging is the owner's call.
+- **Publish from `main`**: build with `build/build_rel.py` from a checkout of `main`, run the
+  feedback check, then publish as below. The built pages are not tracked; the build
+  reproduces the published ones byte for byte.
+- **The other copy** should work from a clone of the same repository and send its changes as
+  pull requests too. Git then does what `handoff.py apply` did (three-way merge against the
+  common history). The tag `handoff-2026-11-26-incremental` is the state both copies had on
+  27 Nov.
+- **Handoff packages** (`handoff.py`, `packages/`) still work and stay in the project folder,
+  for a copy that cannot reach GitHub. They are no longer the record of changes: the
+  repository and its change log are.
+- **The project folder** `/mnt/project-files/wine-atlas/` is a working copy that can fall
+  behind `main`. Before building or packaging from it, bring it up to date from `main`.
 
 ## Files
 
@@ -68,7 +89,7 @@ are asserted in `build_rel.py`, so a mismatch fails loudly:
    - Leave capabilities out so db and user carry over.
    - The Artifact tool only reads files under the working directory or scratchpad: copy the built pages there first.
    - Only the owner's account can update this URL. Anyone else must publish a new artifact and say so.
-4. Append an entry to `handoff/CHANGELOG.md` (format at the top of that file), so the next package carries the context.
+4. Append an entry to `handoff/CHANGELOG.md` (format at the top of that file), in the same pull request as the change (see "The repository").
 
 ## Feedback check (run it for every change and every new tab)
 
@@ -80,6 +101,17 @@ are asserted in `build_rel.py`, so a mismatch fails loudly:
 - `node build/check/check_feedback.js piedmont` checks one tab; `--dir <folder>` checks pages built elsewhere (`python3 build/build_rel.py <folder>` first); `--quick` skips the slow label pass.
 - **When the owner asks for something new**, add a rule to `rules.js` and its check to `check_feedback.js` in the same change, so it is held on every tab from then on.
 - `handoff.py` runs the check on the published pages and puts the report in each package.
+
+## Two copies: handoff packages work like pull requests
+
+_Since C050 the GitHub repository does this job (see "The repository"). This section describes the zip packages, still available for a copy that cannot reach GitHub._
+
+The atlas is edited in two places: this project and another Claude instance that loads the packages. `handoff/handoff.py` keeps them in step.
+
+- **Merge base:** what both copies are known to have, kept in `handoff/state.json`. Every package is built on it, and lists for each file the version it started from (`base`) and the new one (`manifest.json`, format 2). Text files also travel with their base version (`base/`), from the store in `handoff/objects/`.
+- **Tracking what the other copy applied:** `python3 handoff/handoff.py applied` lists every sent package and whether the other copy has applied it. `mark-applied <package>… [--note "…"]` records it (and flags the package's `.db.json` row; set that row in the Handoff log artifact too). Only that moves the merge base forward. Until a package is marked applied, the next `incremental` repeats its changes, and its HANDOFF.md says which pending packages it supersedes.
+- **Changes coming back:** `python3 handoff/handoff.py apply <zip> [--dry-run] [--theirs]` merges a package from the other copy: files unchanged here are updated; files changed on both sides are merged three ways (`git merge-file`); the change log is merged entry by entry (if both copies wrote the same number, the incoming entry is renumbered, so numbers can differ between copies while the content matches); built pages and data files changed on both sides keep this copy's version and are settled by rebuilding. Anything that needs a decision is listed in `APPLY.md` under `handoff/packages/received/<name>/`, with the other version in `conflicts/`. The merge base then moves to the sender's versions.
+- Each package carries `handoff.py` itself, so the other copy can run `apply` and, when it sends changes back, `incremental` on its own folder (`--root <wine-atlas dir>`).
 
 ## Data sources (and what was reachable)
 

@@ -1,2 +1,67 @@
-# Wine-Atlas
-Wine Learning
+# Wine Atlas
+
+The source of the Wine Atlas, a private claude.ai artifact with one tab per wine region:
+Old World map, Burgundy, Chablis, Bordeaux, Northern and Southern Rhône, Loire, Jura,
+Piedmont, Rioja and Wines to Try.
+
+This repository is the tracking source for the atlas. Every change goes in as a pull
+request, with its context in `handoff/CHANGELOG.md`. Before this repository existed the
+atlas moved between its two copies as zip "handoff packages"; the history of those is
+the first commits here (see "History").
+
+Start with **`handoff/PRIMER.md`**: what the atlas is, every file, how to build, check
+and publish, and the owner's standing preferences.
+
+## Build
+
+```sh
+python3 build/build_rel.py [outdir]     # writes the 12 published pages (default: repo root)
+node build/check/check_feedback.js      # every tab against every request the owner has made
+```
+
+The pages (`index.html`, `burgundy.html`, …) are not tracked: the build reproduces the
+published ones byte for byte from what is in `build/`. Publishing is described in the
+primer ("How to update the artifact").
+
+## Working on it
+
+1. Branch from `main`.
+2. Change `build/` (never `build/original/`, the imported base layer).
+3. Build, run the feedback check, fix failures.
+4. Append a `## Cnnn` entry to `handoff/CHANGELOG.md` (asked / changed / why / files /
+   limits / published).
+5. Open a pull request. Publish the artifact from the merged `main`.
+
+## What is not in the repo
+
+See `.gitignore`. In short:
+
+| Left out | Size | Why |
+|---|---|---|
+| Built pages, `/*.html` | ~80 MB per build | `build/build_rel.py` rebuilds them exactly; tracking them would add ~80 MB to history per change. |
+| `rhone.html` | 9.5 MB | Old v33 page, replaced by `nrhone.html` / `srhone.html` in v36. |
+| `build/*/raw/stage.pkl`, `build/loire/raw/aoc.pkl` | 3–37 MB each, 87 MB total | Intermediate files written by `process.py` / `aoc.py` / `data.py`. Only needed to rerun the data scripts, which also need big downloads that are not kept (Overture parquet ~460 MB, DEM ~130 MB). |
+| `handoff/packages/`, `handoff/objects/` | 384 MB, 18 MB | The zip packages and their content store. They stay in the project folder. |
+| `*.bak`, `__pycache__/`, checker reports | small | Old copies and generated output. |
+
+Everything else is tracked as ordinary files, including the base map and data bundles
+(`osm_*.js`, `*_data.js`, up to ~11 MB) and the raw register extracts in `build/*/raw/`
+(up to ~13 MB). No file is near GitHub's 100 MB limit, so Git LFS is not used.
+`.gitattributes` keeps those bundles out of diffs.
+
+## History
+
+| Commit / tag | State |
+|---|---|
+| Import the original atlas pages | `build/original/`, as imported on 2026-11-24 |
+| `handoff-2026-11-25-full` | Package 2026-11-25-full: C001–C011, artifact v1–v11 |
+| `handoff-2026-11-26-incremental` | Package 2026-11-26-incremental: C012–C047, artifact v12–v43. Both copies have this state (merge base). |
+| Track the atlas in GitHub | C048–C050 |
+
+## Data and licences
+
+The code is MIT (see `LICENSE`). The data is not ours to relicense: each source keeps its
+own licence and attribution (OpenStreetMap/Overture under ODbL, Copernicus DEM, French
+public registers under Licence Ouverte, the EU PDO inventory under CC BY 4.0, critics'
+scores used for reference only). `handoff/SOURCES.md` lists every source with its URL and
+licence. `build/original/` is the imported earlier atlas the rest is layered on.
