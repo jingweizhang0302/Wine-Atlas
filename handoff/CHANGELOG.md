@@ -761,3 +761,11 @@ the `## C` headings.
 - **Files:** the pipeline folders above, `build/original/{burgundy,chablis,index}.html`, `README.md`, `.gitignore`, `handoff/CHANGELOG.md`.
 - **Limits:** not taken from the bundle: `handoff/memory/` (project-memory export) and `handoff/report-2026-11-26.md`; the bundle branch still has them. `split/hak.js` needs Playwright with Chromium (`npm i playwright && npx playwright install chromium`), which `package.json` does not install. README's "never change `build/original/`" now has an exception for the pipeline's four pages.
 - **Published:** not published (no page changed).
+
+## CW-004 · 2026-11-27 · handoff.py reads session-prefixed change log IDs
+- **Asked:** the owner asked for a check of the local repository after PR #2 was merged.
+- **Changed:** `handoff.py` matched only `## Cnnn` headings, so CW-001..CW-003 were read as part of C050 (49 entries instead of 52), and `nxt()` would have failed on a `CW-` ID. The ID pattern now also accepts `CW-nnn` and `CC-nnn`; `nxt()` numbers only from plain `Cnnn` IDs.
+- **Why / context:** README asks both sessions to prefix new IDs (CW- Cowork, CC- Claude Code); the package tool had not caught up.
+- **Files:** `handoff/handoff.py`, `handoff/CHANGELOG.md`.
+- **Limits:** none known.
+- **Published:** not published (no page changed).
