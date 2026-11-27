@@ -787,6 +787,6 @@ the `## C` headings.
   - Wrote the 15 wines from `tabs/seed.json` (the Cowork copy's `wines` collection, brought in by PR #2) into the 8FxjUAy9 artifact's `wines` collection, with the same document IDs and every field as recorded: 10 Burgundy reds (9 linked to Burgundy stars via `atlasLink`/`starred`) and 5 rosés (Hauvette Petra, Valentini Cerasuolo, Le Puy Rose-Marie, Vajra Rosabella, Simone).
   - The 8FxjUAy9 collection was empty before, so nothing was overwritten and there were no conflicts to resolve.
 - **Why / context:** 8FxjUAy9 started with an empty database (C001). The Cowork copy's live database (8eZ1U8) can't be read from this account (public artifact from outside the organisation), so the repository snapshot is the newest record reachable here.
-- **Files:** no page or build file changed; database only. This entry.
+- **Files:** no page or build file changed; database only. This entry and `handoff/notes/CC-002-wines-to-try.md` (handoff note for the other copy).
 - **Limits:** `tabs/seed.json` is a snapshot from 27 Nov (CW-003). Wines the Cowork copy adds or edits later won't appear here unless it commits a fresh `tabs/seed.json` (or an export) to the repository. The two lists are separate databases, so edits made on either page do not sync.
 - **Published:** no page republished; the database rows are live on 8FxjUAy9 now. CC-001's "not yet" is out of date: v44 was published from `main` at 7dda85e on 27 Nov.
