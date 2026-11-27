@@ -769,3 +769,14 @@ the `## C` headings.
 - **Files:** `handoff/handoff.py`, `handoff/CHANGELOG.md`.
 - **Limits:** none known.
 - **Published:** not published (no page changed).
+
+## CC-001 · 2026-11-27 · Project-folder atlas brought up to main (PRs #2 and #3)
+- **Asked:** "check the repo for the latest, pull the latest if there are changes and then implement those changes in this atlas"
+- **Changed:**
+  - `main` had two merges after PR #1: #2 (CW-001..CW-003, the Cowork copy's Burgundy/Chablis pipeline and CW-002's scale change) and #3 (CW-004, handoff.py reads CW-/CC- IDs).
+  - Copied the 169 added or changed files (plus `LICENSE`, missing locally) from `main` at 7dda85e into /mnt/project-files/wine-atlas/ and checked each against the commit's blob hash. No local edits clashed: every file tracked at PR #1 matched the project folder.
+  - Rebuilt with `python3 -I build/build_rel.py`: only `burgundy.html`, `chablis.html` and `index.html` changed (index only loses the publish skeleton). Burgundy's "Côte d'Or on one scale" now follows the filters.
+- **Tests:** `node build/check/check_feedback.js` on all 11 tabs: 3 failures, all also present before this change (same run on the previously published burgundy/chablis pages gives the same F09 label overlaps; rioja.html did not change): burgundy F09 (Charlemagne / Ladoix), chablis F09 (6 label pairs), rioja F05 (no producer has a score grid).
+- **Files:** project folder only, from `main`; this entry.
+- **Limits:** the pipeline itself (`full-build.sh`) was not rerun here; `build/original/` already holds its output.
+- **Published:** not yet; waiting on the owner (artifact 8FxjUAy9 is shared by link).
