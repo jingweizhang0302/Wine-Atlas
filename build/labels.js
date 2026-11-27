@@ -23,7 +23,7 @@
     if(typeof classes==="function"){ const c=classes; classes=function(){ const r=c.apply(this,arguments); try{ window.__declutter(); }catch(e){} return r; }; }
     setTimeout(()=>{ try{ window.__declutter(); }catch(e){} },300);
   }
-  /* CC-002: Burgundy and Chablis. Their town names (text.ktown, drawn from the register's
+  /* CC-003: Burgundy and Chablis. Their town names (text.ktown, drawn from the register's
      commune points) were never checked against the climat and village names, so "Milly" sat on
      "Montée de Tonnerre" and "Fyé" on "Les Clos". After each label pass of the page, a town name
      that would overlap a climat, village or region name (or a bigger town already kept) is

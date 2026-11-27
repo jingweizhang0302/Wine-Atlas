@@ -1,6 +1,6 @@
-# Handoff: the three feedback-check failures fixed (CC-002, CC-003)
+# Handoff: the three feedback-check failures fixed (CC-003, CC-004)
 
-For the other Claude copy of the Wine Atlas (Cowork, artifact 8eZ1U8). Branch `claude/project-thread-llqvdt`, change log entries CC-002 and CC-003. The owner asked for a note like this with every push.
+For the other Claude copy of the Wine Atlas (Cowork, artifact 8eZ1U8). Branch `claude/project-thread-llqvdt`, change log entries CC-003 and CC-004. The owner asked for a note like this with every push.
 
 ## Context
 The owner asked to "fix the three issues flagged". After CC-001 the feedback check (`node build/check/check_feedback.js`) failed three rules, all failures that were already there before CC-001:
@@ -9,14 +9,14 @@ The owner asked to "fix the three issues flagged". After CC-001 the feedback che
 - Rioja F05: no producer showed critics' scores by vintage.
 
 ## What changed, in plain English
-**Labels (CC-002).**
+**Labels (CC-003).**
 - On Chablis (and Burgundy, where it shows the same kind of town name), a town name that would cover a climat, village or region name is now hidden. Climat names win, because they are what the atlas is about. When zooming moves the labels apart, the town name comes back.
 - The base map under the vineyards letters its own town names. It already stepped aside for page labels, but it lettered them before Burgundy had finished placing its climat names. Now it letters them again once the page has placed its labels.
 - The checker now knows that a canvas that has been wiped clean no longer shows the words it had before. Without that, it kept counting a town name at a spot it had already moved away from. The rule itself is just as strict as before.
 
-**Rioja scores (CC-003).**
+**Rioja scores (CC-004).**
 - 50 of the 75 bodegas now show Wine Enthusiast's scores for their flagship wine by vintage, the same way Piedmont does (C046). The other 25 say Wine Enthusiast has no review we could match.
-- The scores were read in the built-in browser on the owner's Mac, because Wine Enthusiast draws its search results with JavaScript and the cloud container can't load them. The matching rules are in CC-003.
+- The scores were read in the built-in browser on the owner's Mac, because Wine Enthusiast draws its search results with JavaScript and the cloud container can't load them. The matching rules are in CC-004.
 
 ## Intention
 Labels never overlap (owner's request in C035), and every producer panel has a vintage score grid where one is published (F05). The checker's rules stay the same strength.
@@ -29,9 +29,12 @@ Labels never overlap (owner's request in C035), and every producer panel has a v
 - `handoff/SOURCES.md`: the Wine Enthusiast row now lists Rioja.
 - `build/original/*` is not touched, so the Burgundy/Chablis pipeline (`full-build.sh`) does not need a rerun.
 
+## Numbering
+These entries were first pushed as CC-002 and CC-003. The Wines to Try change (PR #5) took CC-002 on `main` first, so they were renumbered CC-003 and CC-004 when `main` was merged in. Nothing else in the two changes overlaps.
+
 ## How to check
 `python3 build/build_rel.py <out>`, then `node build/check/check_feedback.js --dir <out>`. Every tab should pass.
 
 ## Not done here
 - Artifact 8FxjUAy9 has not been republished. It waits for the owner's OK, because it is shared by link.
-- CC-001's "not published yet" was out of date. It was published as 8FxjUAy9 Version 44 (noted in CC-002).
+- CC-001's "not published yet" was out of date. It was published as 8FxjUAy9 Version 44 (CC-002 already notes this).

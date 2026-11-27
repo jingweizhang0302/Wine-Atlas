@@ -781,26 +781,36 @@ the `## C` headings.
 - **Limits:** the pipeline itself (`full-build.sh`) was not rerun here; `build/original/` already holds its output.
 - **Published:** not yet; waiting on the owner (artifact 8FxjUAy9 is shared by link).
 
-## CC-002 · 2026-11-27 · Town names no longer sit on climat names (Burgundy, Chablis)
+## CC-002 · 2026-11-27 · Wines to Try list matches the Cowork copy's records
+- **Asked:** "update the wines to try to match the other claude instance's records"
+- **Changed:**
+  - Wrote the 15 wines from `tabs/seed.json` (the Cowork copy's `wines` collection, brought in by PR #2) into the 8FxjUAy9 artifact's `wines` collection, with the same document IDs and every field as recorded: 10 Burgundy reds (9 linked to Burgundy stars via `atlasLink`/`starred`) and 5 rosés (Hauvette Petra, Valentini Cerasuolo, Le Puy Rose-Marie, Vajra Rosabella, Simone).
+  - The 8FxjUAy9 collection was empty before, so nothing was overwritten and there were no conflicts to resolve.
+- **Why / context:** 8FxjUAy9 started with an empty database (C001). The Cowork copy's live database (8eZ1U8) can't be read from this account (public artifact from outside the organisation), so the repository snapshot is the newest record reachable here.
+- **Files:** no page or build file changed; database only. This entry and `handoff/notes/CC-002-wines-to-try.md` (handoff note for the other copy).
+- **Limits:** `tabs/seed.json` is a snapshot from 27 Nov (CW-003). Wines the Cowork copy adds or edits later won't appear here unless it commits a fresh `tabs/seed.json` (or an export) to the repository. The two lists are separate databases, so edits made on either page do not sync.
+- **Published:** no page republished; the database rows are live on 8FxjUAy9 now. CC-001's "not yet" is out of date: v44 was published from `main` at 7dda85e on 27 Nov.
+
+## CC-003 · 2026-11-27 · Town names no longer sit on climat names (Burgundy, Chablis)
 - **Asked:** "fix the three issues flagged" (the feedback check's three failures after CC-001: burgundy F09, chablis F09, rioja F05). This entry covers the two label failures; Rioja's scores need the owner's Mac (see Limits).
 - **Changed:**
   - Chablis: the page's own town names (`text.ktown`, drawn from the register's commune points) were never checked against climat, village and region names, so "Milly" sat on "Montée de Tonnerre", "Fyé" on "Les Clos", "Poinchy" on "Bougros", "La Chapelle-Vaupelteigne" on "Fourchaume" and "Chablis" on "Montée de Tonnerre". `build/labels.js` now wraps the page's `labelPass()`: after each pass, a town name that would overlap a climat, village or region name, or a town already kept, is hidden (with its dot).
   - Burgundy: the base map's own town name "Ladoix" (lettered on the canvas) sat on "Charlemagne". The canvas already avoided page labels (v37), but it was lettered before the page moved Charlemagne out to a leader line. `build/basemap/osm_addon.js` now keeps each picture unlettered as well and exposes `__osmReletter()`, which letters the town names again round the labels now on show; the new town pass calls it.
   - `build/check/check_feedback.js`: its canvas hook now forgets the words on a canvas when the whole canvas is cleared, so a town name that was lettered again elsewhere is not counted where it used to be. `present()` clears the canvas before each new picture so this holds for every picture.
 - **Why / context:** C035 asked that labels never overlap ("rhone map has issues with the labels"); F09 holds every tab to it.
-- **Tests:** label views of the checker on Burgundy (Ladoix-Serrigny) and Chablis (Chablis): no overlaps (were 1 and 6). Full `check_feedback.js` run on every tab: see CC-003.
+- **Tests:** label views of the checker on Burgundy (Ladoix-Serrigny) and Chablis (Chablis): no overlaps (were 1 and 6). Full `check_feedback.js` run on every tab: see CC-004.
 - **Files:** `build/labels.js`, `build/basemap/osm_addon.js`, `build/check/check_feedback.js`, `handoff/CHANGELOG.md`, `handoff/notes/2026-11-27-checker-fixes.md`.
-- **Limits:** Rioja's scores are CC-003. Hidden town names come back when zooming moves the labels apart. Each base-map picture keeps an unlettered copy (one extra canvas per picture buffer).
-- **Published:** not yet; publishing artifact 8FxjUAy9 waits on the owner's OK. Correction to CC-001: it was published, as artifact 8FxjUAy9 Version 44 (27 Nov 19:41 UTC, from main 7dda85e).
+- **Limits:** Rioja's scores are CC-004. Hidden town names come back when zooming moves the labels apart. Each base-map picture keeps an unlettered copy (one extra canvas per picture buffer).
+- **Published:** not yet; publishing artifact 8FxjUAy9 waits on the owner's OK. (CC-002 already corrected CC-001's publish note: v44, 27 Nov 19:41 UTC, from main 7dda85e.)
 
-## CC-003 · 2026-11-27 · Rioja critics' scores by vintage
+## CC-004 · 2026-11-27 · Rioja critics' scores by vintage
 - **Asked:** "fix the three issues flagged" (the third: rioja F05, no producer panel has critics' scores by vintage).
 - **Changed:** 50 of the 75 Rioja bodegas now show Wine Enthusiast's scores for their flagship wine by vintage (282 vintages, 1970–2021). The other 25 say Wine Enthusiast has no reviews of that wine we could match. The page code already had the score grid (`scoreStrip`); only the data was missing.
   - `build/rioja/raw/we_scores.json` (new): bodega → {vintage: points}, the same file `data.py` already reads.
   - `build/rioja/scores.py` (new): writes those scores into `rj_data.js` without rerunning `data.py` (which needs the DEM and `raw/stage.pkl`). Without scores it rewrites `rj_data.js` byte for byte.
   - `handoff/SOURCES.md`: the Wine Enthusiast row now lists Rioja.
 - **Why / context:** same source and method as Piedmont (C046): Wine Enthusiast's public ratings search (wineenthusiast.com/?s=<query>&search_type=ratings), read on 27 Nov 2026 in the built-in browser on the owner's Mac (the container can't load it: the results are drawn by JavaScript). One search per bodega for producer + flagship, first page only. A review counts when it is a Rioja wine from that producer whose name, once grape and colour words ("Tempranillo", "Red", "Blend"…) and the producer's name are set aside, is the flagship's name; white, rosé and sweet wines are left out. Older bottlings that carried "Reserva" on the label count for a flagship with no ageing tier (Barón de Chirel, Cosme Palacio, Cuesta Clara). Three name variants are taken as the same wine: Remelluri "Granja … Gran Reserva", Tobía "Alma Tobía Tinto de Autor", Campillo "Finca Cuesta Clara Raro". Two scores for one vintage more than 2 points apart are dropped (Ontañón 2004 and 2005, Faustino I 2004); otherwise the higher is kept. Titles and scores only; no review text is stored.
-- **Tests:** `check_feedback.js` on every tab after CC-002 and CC-003: see the PR description for the run.
+- **Tests:** `check_feedback.js` on every tab after CC-002 and CC-004: see the PR description for the run.
 - **Files:** `build/rioja/raw/we_scores.json`, `build/rioja/scores.py`, `build/rioja/rj_data.js`, `handoff/SOURCES.md`, `handoff/CHANGELOG.md`, `handoff/notes/2026-11-27-checker-fixes.md`.
 - **Limits:** first result page per search, so some older vintages are missing. No match for Gómez Cruzado, Urbina, Sonsierra, Contador, Abel Mendoza, Miguel Merino, Peciña, Perica, David Moreno, Vallemayor, Patrocinio, Leza García, Franco-Españolas (only its white Diamante is reviewed), Valdemar (only the white Finca Alto Cantabria), Ysios, Eguren Ugarte, Mitarte, Tierra, Zuazo Gastón, Lavalle, Palacios Remondo, Ilurce, Viñedos de Alfaro, Aldeanueva, Arizcuren. Wine Enthusiast's own wine names are sometimes inconsistent, so a few reviews may sit under a sibling wine.
 - **Published:** not yet; publishing artifact 8FxjUAy9 waits on the owner's OK.

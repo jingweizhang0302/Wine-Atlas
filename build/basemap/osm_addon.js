@@ -159,7 +159,7 @@ self.onmessage=e=>{ const m=e.data;
     cv.style.width=(w.R[2]*w.sc)+"px"; cv.style.height=(w.R[3]*w.sc)+"px";
     const c=cv.getContext("2d"); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,W,H);
     src.forEach(p=>{ c.drawImage(p.src,0,p.y); try{ if(p.src.close) p.src.close(); }catch(e){} });
-    /* CC-002: keep the unlettered picture, so the town names can be lettered again when the
+    /* CC-003: keep the unlettered picture, so the town names can be lettered again when the
        page's own labels move after the picture landed (Burgundy and Chablis place theirs later) */
     let bare=BARE.get(cv); if(!bare){ bare=document.createElement("canvas"); BARE.set(cv,bare); }
     if(bare.width!==W) bare.width=W; if(bare.height!==H) bare.height=H;

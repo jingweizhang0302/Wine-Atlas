@@ -46,7 +46,7 @@ Individuals' vineyard ownership is not public in France; those vines are drawn h
 
 | Source | Used for | Tabs | Terms |
 |---|---|---|---|
-| Wine Enthusiast ratings search | Critics' scores by vintage (vintage + score only) | Bordeaux, Jura, Loire, Northern/Southern Rhône, Piedmont (C046), Rioja (CC-003) | https://www.winemag.com/ratings (public search, read in the built-in browser). Scores are facts; no review text was copied. Proprietary site |
+| Wine Enthusiast ratings search | Critics' scores by vintage (vintage + score only) | Bordeaux, Jura, Loire, Northern/Southern Rhône, Piedmont (C046), Rioja (CC-004) | https://www.winemag.com/ratings (public search, read in the built-in browser). Scores are facts; no review text was copied. Proprietary site |
 | Wine Spectator vintage charts | Vintage scores and drinking advice | Burgundy, Chablis, Bordeaux, Rhône | https://www.winespectator.com/vintage-charts . Notes are in our own words. Proprietary |
 | Jancis Robinson | Vintage notes, paraphrased in our own words | Burgundy, Chablis | https://www.jancisrobinson.com . Proprietary (subscription) |
 | Wine-Searcher, CellarTracker | Outbound links only (no data taken) | all producer tabs | wine-searcher.com, cellartracker.com |

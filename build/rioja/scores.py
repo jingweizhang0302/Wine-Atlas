@@ -1,4 +1,4 @@
-# CC-003: puts Wine Enthusiast's scores (raw/we_scores.json: producer -> {vintage: points}) into rj_data.js
+# CC-004: puts Wine Enthusiast's scores (raw/we_scores.json: producer -> {vintage: points}) into rj_data.js
 # without rerunning data.py (which needs the DEM and raw/stage.pkl). data.py reads the same file, so a rerun keeps them.
 # Run: python3 build/rioja/scores.py   (then build.py / build_rel.py)
 import json,os
