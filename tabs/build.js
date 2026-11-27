@@ -1,4 +1,4 @@
-/* Build the tabbed Wine Atlas: shell (index) + three full pages.  node tabs/build.js */
+/* Build the tabbed Wine Atlas: shell (index) + four full pages (burgundy, chablis, wines, cellar).  node tabs/build.js */
 const fs=require("fs"), path=require("path"), cp=require("child_process");
 const D=path.join(__dirname), OUT=path.join(D,"out"); fs.mkdirSync(OUT,{recursive:true});
 process.chdir(path.join(D,".."));
@@ -9,7 +9,18 @@ const SHIM=`<script>
 (function(){ let inShell=false; try{ inShell=window.parent!==window&&!!window.parent.__showTab; }catch(e){}
   if(!inShell){ const n=(location.pathname.split("/").pop()||"").replace(/\\.html$/,""); location.replace("index.html#tab="+n); } })();
 /* borrow the tabbed page's runtime, and turn links to the other views into tab switches */
-(function(){ try{ Object.defineProperty(window,"__cl",{get(){ try{ return window.parent!==window&&window.parent.claude||null; }catch(e){ return null; } }}); }catch(e){}
+(function(){
+  /* data handed to the parent's runtime must be plain JSON objects of the PARENT page: objects made in
+     this frame are refused ("arguments must be plain JSON data"), so db calls are wrapped to rebuild
+     their object arguments with the parent's JSON before passing them on */
+  let CW=null;
+  const wrapCl=pc=>{ const P=window.parent;
+    const conv=x=>(x&&typeof x==="object")?P.JSON.parse(JSON.stringify(x)):x;
+    const wrap=r=>new Proxy({},{get(_,k){ const v=r[k]; if(typeof v!=="function") return v;
+      return (...a)=>{ const out=v.apply(r,a.map(conv)); return (out&&typeof out==="object"&&typeof out.then!=="function")?wrap(out):out; }; }});
+    const memo={};
+    return {use(n){ if(!memo[n]) memo[n]=Promise.resolve(pc.use(n)).then(ns=>n==="db"&&ns?wrap(ns):ns); return memo[n]; }}; };
+  try{ Object.defineProperty(window,"__cl",{get(){ try{ const pc=window.parent!==window&&window.parent.claude; if(!pc) return null; if(!CW) CW=wrapCl(pc); return CW; }catch(e){ return null; } }}); }catch(e){}
   const TAB={"8eZ1U8fJPfyLVs4zmQpuVc":"burgundy","KFCUYhMYWP3xYMV8p2A7CQ":"chablis","RKTrsnC95NZGXUAPt13Jss":"wines"};
   document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[href]"); if(!a) return;
     const h=a.getAttribute("href"); let t=(h.match(/^#tab=(\\w+)/)||[])[1]; if(!t){ const m=h.match(/claude\\.ai\\/artifact\\/(\\w+)/); t=m&&TAB[m[1]]; }
@@ -29,5 +40,6 @@ const doc=body=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 let b=fs.readFileSync("tabs/split/burgundy.html","utf8"), c=fs.readFileSync("tabs/split/chablis.html","utf8");
 for(const [n,h] of [["burgundy",b],["chablis",c]]){ if(!h.includes("window.__cl||window.claude")) throw new Error(n+": no runtime hook"); fs.writeFileSync(path.join(OUT,n+".html"),doc(h)); }
 fs.writeFileSync(path.join(OUT,"wines.html"),doc(fs.readFileSync("tabs/wines.src.html","utf8")));
+fs.writeFileSync(path.join(OUT,"cellar.html"),doc(fs.readFileSync("tabs/cellar.src.html","utf8")));   /* My Cellar tab (CW-005) */
 fs.copyFileSync("tabs/shell.html",path.join(OUT,"index.html"));
 console.log("built", fs.readdirSync(OUT).map(f=>f+" "+Math.round(fs.statSync(path.join(OUT,f)).size/1024)+"k").join(", "));

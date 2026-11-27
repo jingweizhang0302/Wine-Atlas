@@ -50,6 +50,7 @@ Individuals' vineyard ownership is not public in France; those vines are drawn h
 | Wine Spectator vintage charts | Vintage scores and drinking advice | Burgundy, Chablis, Bordeaux, Rhône | https://www.winespectator.com/vintage-charts . Notes are in our own words. Proprietary |
 | Jancis Robinson | Vintage notes, paraphrased in our own words | Burgundy, Chablis | https://www.jancisrobinson.com . Proprietary (subscription) |
 | Wine-Searcher, CellarTracker | Outbound links only (no data taken) | all producer tabs | wine-searcher.com, cellartracker.com |
+| CellarTracker, the owner's own account | The owner's collection for My Cellar (My Cellar export `xlquery.asp?Table=List`, read in the owner's signed-in tab with `cellartracker/cellartracker-helper.js`) | My Cellar (CW-005) | The owner's own data; personal use. CellarTracker is contacted only when the owner asks (see `handoff/notes/CW-005-my-cellar.md`) |
 
 ## Our own estimates (no source)
 

@@ -3,7 +3,18 @@
 (function(){ let inShell=false; try{ inShell=window.parent!==window&&!!window.parent.__showTab; }catch(e){}
   if(!inShell){ const n=(location.pathname.split("/").pop()||"").replace(/\.html$/,""); location.replace("index.html#tab="+n); } })();
 /* borrow the tabbed page's runtime, and turn links to the other views into tab switches */
-(function(){ try{ Object.defineProperty(window,"__cl",{get(){ try{ return window.parent!==window&&window.parent.claude||null; }catch(e){ return null; } }}); }catch(e){}
+(function(){
+  /* data handed to the parent's runtime must be plain JSON objects of the PARENT page: objects made in
+     this frame are refused ("arguments must be plain JSON data"), so db calls are wrapped to rebuild
+     their object arguments with the parent's JSON before passing them on */
+  let CW=null;
+  const wrapCl=pc=>{ const P=window.parent;
+    const conv=x=>(x&&typeof x==="object")?P.JSON.parse(JSON.stringify(x)):x;
+    const wrap=r=>new Proxy({},{get(_,k){ const v=r[k]; if(typeof v!=="function") return v;
+      return (...a)=>{ const out=v.apply(r,a.map(conv)); return (out&&typeof out==="object"&&typeof out.then!=="function")?wrap(out):out; }; }});
+    const memo={};
+    return {use(n){ if(!memo[n]) memo[n]=Promise.resolve(pc.use(n)).then(ns=>n==="db"&&ns?wrap(ns):ns); return memo[n]; }}; };
+  try{ Object.defineProperty(window,"__cl",{get(){ try{ const pc=window.parent!==window&&window.parent.claude; if(!pc) return null; if(!CW) CW=wrapCl(pc); return CW; }catch(e){ return null; } }}); }catch(e){}
   const TAB={"8eZ1U8fJPfyLVs4zmQpuVc":"burgundy","KFCUYhMYWP3xYMV8p2A7CQ":"chablis","RKTrsnC95NZGXUAPt13Jss":"wines"};
   document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[href]"); if(!a) return;
     const h=a.getAttribute("href"); let t=(h.match(/^#tab=(\w+)/)||[])[1]; if(!t){ const m=h.match(/claude\.ai\/artifact\/(\w+)/); t=m&&TAB[m[1]]; }
