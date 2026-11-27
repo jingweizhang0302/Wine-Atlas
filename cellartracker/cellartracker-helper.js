@@ -134,6 +134,61 @@
       wine:rows[0]?rows[0].Vintage+" "+rows[0].Wine:"", lastPurchase:{store:p.StoreName,date:p.PurchaseDate,price:p.Price,qty:p.Quantity,note:p.OrderNumber,delivered:p.Delivered,size:p.Size} };
   }
 
-  window.CT={stores,locations,search,inventory,purchases,missing,preview,add,body:o=>form1252(preview(o)),version:"1.1 (2026-11-27, store and status checkpoints)"};
+  /* ---- drinking / removing bottles (v1.2) ----
+     Only when the owner says bottles were drunk. Flow: the bottle list for the wine
+     (editinventory.asp) -> CellarTracker's own "Drink or Remove" form (barcode.asp, shown
+     for the chosen bottles) -> submit that same form with the owner's details. */
+  const TYPES={drank:"1",gift:"2",donated:"10",broke:"7",family:"11",cooking:"13",friend:"12",sold:"4",missing:"9",restaurant:"3",tasting:"14",taste:"6",spoiled:"8",returned:"5"};
+  async function bottles(iWine){
+    const d=doc(await get("/editinventory.asp?iWine="+encodeURIComponent(iWine)));
+    const f=[...d.forms].find(x=>x.getAttribute("action")==="editinventory.asp"); if(!f) return [];
+    return [...f.querySelectorAll('input[name=iInventory]')].map(b=>{ const tr=b.closest("tr"); const td=tr?[...tr.querySelectorAll("td")].map(x=>x.textContent.trim()):[];
+      return {iInventory:b.value, row:td.join(" | "), pending:/pending|not yet delivered/i.test(td.join(" "))}; });
+  }
+  async function drinkForm(iWine,ids){
+    const body="iWine="+iWine+"&UISource=editinventory&Undelivered=True&Pending=False&"+ids.map(i=>"iInventory="+i).join("&");
+    const wait=Math.max(0,1200-(Date.now()-last)); if(wait) await sleep(wait); last=Date.now();
+    const r=await fetch("/barcode.asp",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
+    const d=doc(new TextDecoder("windows-1252").decode(await r.arrayBuffer()));
+    const f=[...d.forms].find(x=>x.getAttribute("action")==="barcode.asp"); if(!f) throw new Error("CellarTracker did not show the Drink or Remove form");
+    return f;
+  }
+  function drinkCheck(o){ const q=[];
+    if(!o||!o.iWine) q.push("iWine: which wine and vintage");
+    if(!o||!(+o.qty>=1)) q.push("qty: how many bottles were drunk");
+    if(!o||!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(o.date||"")) q.push("date: when (MM/DD/YYYY)");
+    if(!o||(o.type&&!TYPES[o.type])) q.push("type: one of "+Object.keys(TYPES).join(", "));
+    return q; }
+  async function drinkPreview(o){
+    const q=drinkCheck(o); if(q.length) throw new Error("Checkpoint not met — ask the owner first:\n- "+q.join("\n- "));
+    const bs=(await bottles(o.iWine)).filter(b=>!b.pending);
+    if(bs.length<+o.qty) throw new Error("Only "+bs.length+" delivered bottle(s) of this wine in CellarTracker; cannot drink "+o.qty);
+    const ids=(o.ids&&o.ids.length?o.ids:bs.slice(0,+o.qty).map(b=>b.iInventory));
+    return {iWine:String(o.iWine), ids, bottles:bs.filter(b=>ids.includes(b.iInventory)).map(b=>b.row), type:o.type||"drank", date:o.date, note:o.note||""};
+  }
+  async function drink(o){
+    const p=await drinkPreview(o);
+    const before=(await inventory()).filter(r=>r.iWine===p.iWine).reduce((s,r)=>s+(+r.Quantity||0),0);
+    const f=await drinkForm(p.iWine,p.ids);
+    const fd=[];
+    [...f.elements].forEach(e=>{ if(!e.name||e.disabled) return;
+      if(e.name==="ConsumptionType"){ if(e.value===TYPES[p.type]) fd.push([e.name,e.value]); return; }
+      if(e.name==="iInventory"){ return; }
+      if(e.name==="DrinkDate"){ fd.push([e.name,p.date]); return; }
+      if(e.name==="ConsumptionNote"){ fd.push([e.name,p.note]); return; }
+      if((e.type==="checkbox"||e.type==="radio")&&!e.checked) return;
+      if(e.type==="submit"||e.type==="button") return;
+      fd.push([e.name,e.value]); });
+    p.ids.forEach(i=>fd.push(["iInventory",String(i).padStart(10,"0")]));
+    const wait=Math.max(0,1200-(Date.now()-last)); if(wait) await sleep(wait); last=Date.now();
+    const r=await fetch("/barcode.asp",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.map(([k,v])=>enc(k)+"="+enc(v)).join("&")});
+    if(!r.ok&&r.status!==429) throw new Error("Drink failed: CellarTracker "+r.status);
+    await sleep(1500);
+    const after=(await inventory()).filter(r=>r.iWine===p.iWine).reduce((s,r)=>s+(+r.Quantity||0),0);
+    return {ok:before-after===p.ids.length, bottlesBefore:before, bottlesAfter:after, drank:p};
+  }
+  async function consumed(filter){ return tsv(await get("/xlquery.asp?Table=Consumed&Format=tab&Location=1")).filter(r=>match(r,filter)); }
+
+  window.CT={stores,locations,search,inventory,purchases,missing,preview,add,bottles,drinkPreview,drink,consumed,body:o=>form1252(preview(o)),version:"1.2 (2026-11-27, drink/remove added)"};
   return "CT helper loaded: "+Object.keys(window.CT).join(", ");
 })();

@@ -15,6 +15,7 @@ says what changed and why. This file says what the thing is and how to work on i
   - The owner can't edit that one, and its database wasn't readable.
   - Those imported pages are `build/original/*.html`. Everything since is layered on top of them.
 - **Database:** collection `wines`, shared by the Wines to Try list and the atlas stars.
+- **Database, My Cellar (CW-005):** collections `cellar` (one row per CellarTracker export row), `cellarMeta` (`sync`), `cellarLog` (bottles drunk) and `cellarRequests` (refresh requests from the page). Rules: `cellar`, `cellarMeta`, `cellarLog` read `view`, write `owner`; `cellarRequests` has no rule (default). Snapshot in `data/cellar-export.json`.
   - Fields: name, category, status (to-try/tried), researched, producer, appellation, grapes, priceUsd, myNote, source/atlasLink, …
   - It was empty on 2026-11-25.
   - It lives in the artifact, not in these files. Read and write it with the ArtifactData tool on the URL above.
@@ -54,6 +55,7 @@ The paths below are relative to the `wine-atlas/` folder. A full package's `file
 | `piedmont.html` | Piedmont page (v40), tab key `piedmont`, built by `build/piedmont/build.py` (called by `build_rel.py`) from the Jura page's code. Pipeline: `data.py <dem> <ov>` → `bmap.py <ov>` → `mkpage.py` → `mkhtml.py` → `build.py`; villages, crus and producers in `producers.py`, wine facts in `wineinfo.py`, styles and grapes in `appinfo.py`. No owner register in Italy: producers are winery dots tied to the villages of their crus. See C041. |
 | `nrhone.html`, `srhone.html` | Northern and Southern Rhône pages (v37; one page per region, was `rhone.html` v33), tab keys `nrhone`/`srhone`, both built by `build/rhone/build.py` (called by `build_rel.py`). Pipeline: `process.py` → `scores.py` → `data.py <dem> <ov> north|south` → `bmap.py <ov> north|south` → `build.py`; domaines in `domaines.py`, wine facts and top wines in `wineinfo.py`, styles and grapes in `appinfo.py`. See C034, C039. |
 | `rioja.html` | Rioja page (C042), tab key `rioja`, built by `build/rioja/build.py` (called by `build_rel.py`) from the Rhône page's code. Pipeline: `process.py <overture dir>` → `data.py <dem dir>` → `bmap.py <overture dir>` → `build.py`. Bodegas in `bodegas.py`, prices in `wineinfo.py`, grapes and styles by zone in `appinfo.py`, Viñedos Singulares in `raw/vs_2022.tsv`. No plots: Spain keeps vineyard owners private. |
+| `cellar.html` | My Cellar tab (CW-005), tab key `cellar`, just before Wines to Try: the owner's CellarTracker collection read from the artifact database (collections `cellar`, `cellarMeta`, `cellarLog`, `cellarRequests`). Source `tabs/cellar.src.html`, wrapped by `tabs/build.js`, copied to `build/original/cellar.html` by `full-build.sh`, added to the shell by `build_rel.py` (My Cellar block). Data snapshot and access rules: `data/cellar-export.json`; how to load it and when to contact CellarTracker: `handoff/notes/CW-005-my-cellar.md`. |
 | `build/oldworld/` | Old World sources: `geo.py <download dir>` (writes `ow_data.js` from INAO commune lists in `raw/`, commune outlines, the EU wine PDO inventory `EU_PDO.gpkg` and Natural Earth), `regions.js` (France pane text), `regions_es_it.js` (Spain/Italy), `page.html`, `page.js`. |
 | `build/bordeaux/` | Bordeaux sources. `chateaux.py` (regions, appellations, ~125 châteaux with classification and register-owner links), `process.py` (joins `raw/` into `raw/stage.pkl`), `data.py <demdir> <ovdir>` (writes `bdx_data.js`), `bmap.py <ovdir>` (writes `osm_bordeaux.js`), `vint_bdx.json` (Wine Spectator scores + own-words notes), `raw/` (register rows, cadastre geometry, INAO outlines, BRGM geology as fetched). |
 | `build/original/*.html` | The pages exactly as imported. Never edit them. They are the base layer. |
@@ -85,7 +87,7 @@ are asserted in `build_rel.py`, so a mismatch fails loudly:
    - Use `applyVB(v)` (and set `vbCur`) to move the map in tests. Setting the viewBox attribute directly skips the zoom classes and line widths.
 3. Publish with the Artifact tool, to the same URL:
    - `file_path` = `index.html`
-   - `files` = {`burgundy.html`, `chablis.html`, `wines.html`, `bordeaux.html`, `oldworld.html`, `jura.html`, `nrhone.html`, `srhone.html`, `loire.html`, `piedmont.html`, `rioja.html`} (files left out stay as published)
+   - `files` = {`burgundy.html`, `chablis.html`, `wines.html`, `bordeaux.html`, `oldworld.html`, `jura.html`, `nrhone.html`, `srhone.html`, `loire.html`, `piedmont.html`, `rioja.html`, `cellar.html`} (files left out stay as published)
    - Leave capabilities out so db and user carry over.
    - The Artifact tool only reads files under the working directory or scratchpad: copy the built pages there first.
    - Only the owner's account can update this URL. Anyone else must publish a new artifact and say so.

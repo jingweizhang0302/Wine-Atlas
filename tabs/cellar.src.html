@@ -1,0 +1,250 @@
+<title>My Cellar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#F6F4F5; --panel:#FFFFFF; --panel-2:#F0ECEE; --ink:#201A1D; --ink-2:#5B5156; --ink-3:#8A7F85;
+  --line:#E2DBDF; --line-2:#CFC5CA; --accent:#A8325A; --accent-soft:#F4E3E9; --ok:#2F6B4F; --warn:#8A5A12;
+  --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif; --font-data:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#181417; --panel:#211C1F; --panel-2:#2A2428; --ink:#F1ECEE; --ink-2:#BDB2B8; --ink-3:#8E8389;
+  --line:#352E32; --line-2:#4A4146; --accent:#E58AA8; --accent-soft:#3A2630; --ok:#7FC8A2; --warn:#E0B36A; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#181417; --panel:#211C1F; --panel-2:#2A2428; --ink:#F1ECEE; --ink-2:#BDB2B8; --ink-3:#8E8389;
+  --line:#352E32; --line-2:#4A4146; --accent:#E58AA8; --accent-soft:#3A2630; --ok:#7FC8A2; --warn:#E0B36A; color-scheme:dark }
+</style>
+<style>
+/* My Cellar: the owner's CellarTracker collection, copied into the atlas database. One card per
+   wine, its vintages as rows. Read-only here: the copy is refreshed from CellarTracker only when
+   the owner asks, adds bottles, or reports bottles drunk. */
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;
+  padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--font-display);font-size:30px;letter-spacing:-.02em;margin:0}
+.lede{color:var(--ink-2);margin:6px 0 0;max-width:64ch}
+.sync{font-size:12.5px;color:var(--ink-3);margin:6px 0 0}
+.req{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
+.req .btn{color:var(--accent);border-color:var(--accent)}
+.req .btn:disabled{opacity:.55;cursor:default}
+.req .st{font-size:12.5px;color:var(--ink-2)}
+.req .st.on{color:var(--warn);font-weight:500}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0;flex:1 1 96px}
+.stat .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.stat .v{font-family:var(--font-display);font-size:24px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-direction:column;gap:10px}
+input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:7px;padding:8px 10px;min-width:0;width:100%}
+.fsel{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.fsel label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;flex:1 1 130px;min-width:0}
+.fsel select{font-size:14px;text-transform:none;letter-spacing:0;font-weight:400}
+.btn{font:inherit;cursor:pointer;background:none;color:var(--ink-2);border:1px solid var(--line-2);border-radius:7px;padding:8px 14px;flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.count{font-size:13px;color:var(--ink-2);margin:0}
+.list{display:flex;flex-direction:column;gap:10px}
+.wine{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.wtop{display:flex;gap:12px;align-items:flex-start}
+.wtop .t{flex:1;min-width:0}
+.wtop h3{font-family:var(--font-display);font-size:17px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.wtop .sub{font-size:13px;color:var(--ink-2);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--ink-3)}
+.dot.red{background:#8E2A44}.dot.white{background:#D8B85A}.dot.rose{background:#E79AAE}.dot.sweet{background:#C98A2E}.dot.fort{background:#6B3A22}
+.big{font-family:var(--font-display);font-size:22px;font-weight:600;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.big small{display:block;font-family:var(--font-body);font-size:11px;font-weight:500;color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.vins{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.vin{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.vin:last-child{border-bottom:0}
+.vin.has2{border-bottom:0;padding-bottom:2px}
+.vin.sub2{padding-top:0;justify-content:space-between}
+.vin .y{font-family:var(--font-data);font-weight:500;min-width:44px}
+.vin .n{font-variant-numeric:tabular-nums;min-width:70px}
+.vin .m{color:var(--ink-2)}
+.vin .p{margin-left:auto;font-family:var(--font-data);font-size:12.5px;color:var(--ink-2)}
+.lk{font-size:12px;font-weight:500;color:var(--accent);text-decoration:none;border:1px solid var(--line-2);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.lk:hover{border-color:var(--accent)}
+.mk{font-family:var(--font-data);font-size:12.5px;color:var(--ink)}
+.mk.none{color:var(--ink-3);font-family:var(--font-body)}
+.mk small{color:var(--ink-3);font-family:var(--font-body);font-size:11.5px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--panel-2);color:var(--warn)}
+.empty{background:var(--panel);border:1px dashed var(--line-2);border-radius:12px;padding:22px;color:var(--ink-2);margin:0}
+.log h2{font-family:var(--font-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.log ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.log li{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13.5px}
+.log li .d{font-family:var(--font-data);font-size:12px;color:var(--ink-3);margin-right:8px}
+.foot{font-size:12.5px;color:var(--ink-3);margin:0;max-width:70ch}
+@media (max-width:560px){ .vin .p{margin-left:0;width:100%} .stat .v{font-size:20px} }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>My Cellar</h1>
+    <p class="lede">Your CellarTracker collection, kept here so it can be searched alongside the atlas. Each wine lists the vintages you hold.</p>
+    <p class="sync" id="sync">Loading…</p>
+    <div class="req" id="req" hidden><button class="btn" id="reqBtn" type="button">Request CellarTracker update</button><span class="st" id="reqSt" role="status"></span></div>
+  </header>
+  <div class="stats" id="stats" hidden></div>
+  <div class="filters" id="filters" hidden>
+    <label for="fq"><span class="sr">Search the cellar</span>
+      <input id="fq" type="search" placeholder="Search by wine, producer, vintage, appellation, region or grape" autocomplete="off"></label>
+    <div class="fsel" id="fsel"></div>
+  </div>
+  <p class="count" id="count" hidden></p>
+  <div class="list" id="list"></div>
+  <section class="log" id="log" hidden></section>
+  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a researched typical retail price for that vintage, with its source and date. Wine-Searcher links are searches and are not checked.</p>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const CL=()=>window.__cl||window.claude;
+  const el=(t,c,txt)=>{const e=document.createElement(t); if(c) e.className=c; if(txt!==undefined&&txt!==null) e.textContent=txt; return e;};
+  const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  let rows=[], meta=null, request=null, logs=[], ready=false, failed=false, db=null, owner=false, busy=false;
+  let flt={q:"",country:"",region:"",colour:"",status:"",sort:"bottles"};
+  try{ const f=JSON.parse(sessionStorage.getItem("cellar-flt")||"null"); if(f&&typeof f==="object") flt=Object.assign(flt,f); }catch(e){}
+  const save=()=>{ try{ sessionStorage.setItem("cellar-flt",JSON.stringify(flt)); }catch(e){} };
+  const n=r=>(+r.qty||0)+(+r.pending||0);
+  const vy=v=>(v==="1001"||!v)?"NV":v;
+  const colourOf=r=>{ const c=(r.color||"").toLowerCase(), cat=(r.category||"").toLowerCase();
+    if(/fortified/.test(cat)) return "Fortified"; if(/dessert|sweet/.test(cat)) return "Sweet";
+    if(/ros/.test(c)) return "Rosé"; if(/white/.test(c)) return "White"; if(/red/.test(c)) return "Red"; return c?r.color:"Other"; };
+  const dotCls={Red:"red",White:"white","Rosé":"rose",Sweet:"sweet",Fortified:"fort"};
+  /* Wine-Searcher search link built from the wine name and vintage (not fetched; Wine-Searcher blocks automated access) */
+  const wsUrl=r=>{ const words=norm(r.ws||r.wine).replace(/['\u2019]/g,"").replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).join("+");
+    return "https://www.wine-searcher.com/find/"+words+((+r.vintage>1500&&r.vintage!=="1001")?"/"+r.vintage:""); };
+  const money=x=>"$"+Math.round(x).toLocaleString("en-US");
+  const FACETS=[["country","Country",r=>r.country],["region","Region",r=>r.region],["colour","Colour",colourOf],["status","Status",r=>null]];
+
+  function filtered(){
+    const q=norm(flt.q).split(/\s+/).filter(Boolean);
+    return rows.filter(r=>{
+      if(flt.country&&r.country!==flt.country) return false;
+      if(flt.region&&r.region!==flt.region) return false;
+      if(flt.colour&&colourOf(r)!==flt.colour) return false;
+      if(flt.status==="cellar"&&!(+r.qty>0)) return false;
+      if(flt.status==="pending"&&!(+r.pending>0)) return false;
+      if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,r.location].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
+      return true; });
+  }
+  function buildFilters(){
+    const fsel=$("#fsel"); fsel.textContent="";
+    for(const [k,lab,fn] of FACETS){
+      const L=el("label"); L.append(lab); const s=el("select"); s.id="f-"+k;
+      let opts;
+      if(k==="status") opts=[["","All bottles"],["cellar","In my cellar"],["pending","Pending delivery"]];
+      else { const m={}; rows.forEach(r=>{ const v=fn(r); if(v) m[v]=(m[v]||0)+n(r); });
+        opts=[["","All"]].concat(Object.keys(m).sort((a,b)=>m[b]-m[a]||a.localeCompare(b)).map(v=>[v,v+" ("+m[v]+")"])); }
+      opts.forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; s.append(o); });
+      if(![...s.options].some(o=>o.value===flt[k])) flt[k]="";
+      s.value=flt[k]; s.addEventListener("change",()=>{ flt[k]=s.value; save(); render(); });
+      L.append(s); fsel.append(L);
+    }
+    const L=el("label"); L.append("Sort"); const s=el("select"); s.id="f-sort";
+    [["bottles","Most bottles"],["az","Wine A–Z"],["old","Oldest vintage first"],["new","Youngest vintage first"],["price","Price, high to low"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; s.append(o); });
+    s.value=flt.sort; s.addEventListener("change",()=>{ flt.sort=s.value; save(); render(); }); L.append(s); fsel.append(L);
+    const clr=el("button","btn","Clear"); clr.type="button";
+    clr.addEventListener("click",()=>{ flt={q:"",country:"",region:"",colour:"",status:"",sort:flt.sort}; $("#fq").value=""; save(); buildFilters(); render(); });
+    fsel.append(clr);
+  }
+  function stats(list){
+    const tot=list.reduce((s,r)=>s+n(r),0), inC=list.reduce((s,r)=>s+(+r.qty||0),0), pen=tot-inC;
+    const wines=new Set(list.map(r=>r.wine)).size, spent=list.reduce((s,r)=>s+n(r)*(+r.price||0),0);
+    const S=$("#stats"); S.textContent="";
+    [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",money(spent)]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); S.append(d); });
+    S.hidden=false;
+  }
+  function render(){
+    const sync=$("#sync");
+    if(!ready){ sync.textContent="Loading…"; return; }
+    if(failed){ sync.textContent="The cellar could not be loaded. Sign in to claude.ai to see it."; return; }
+    sync.textContent=meta&&meta.syncedAt?("Last updated from CellarTracker "+new Date(meta.syncedAt).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})+(meta.reason?" · "+meta.reason:"")):"Not yet updated from CellarTracker.";
+    const list=$("#list"); list.textContent="";
+    if(!rows.length){ $("#filters").hidden=true; $("#stats").hidden=true; $("#count").hidden=true; list.append(el("p","empty","No bottles yet. Ask Claude to update the cellar from CellarTracker.")); renderLog(); return; }
+    $("#filters").hidden=false; if(!$("#fsel").childElementCount) buildFilters();
+    const fr=filtered(); stats(fr);
+    const by={}; fr.forEach(r=>{ (by[r.wine]=by[r.wine]||[]).push(r); });
+    let groups=Object.entries(by).map(([w,rs])=>({w,rs:rs.sort((a,b)=>(+a.vintage||0)-(+b.vintage||0)),tot:rs.reduce((s,r)=>s+n(r),0),
+      minY:Math.min(...rs.map(r=>+r.vintage||9999)),maxY:Math.max(...rs.map(r=>(+r.vintage>1500?+r.vintage:0))),maxP:Math.max(...rs.map(r=>+r.price||0))}));
+    const cmp={bottles:(a,b)=>b.tot-a.tot||a.w.localeCompare(b.w),az:(a,b)=>a.w.localeCompare(b.w),old:(a,b)=>a.minY-b.minY||a.w.localeCompare(b.w),new:(a,b)=>b.maxY-a.maxY||a.w.localeCompare(b.w),price:(a,b)=>b.maxP-a.maxP||a.w.localeCompare(b.w)};
+    groups.sort(cmp[flt.sort]||cmp.bottles);
+    const c=$("#count"); c.hidden=false; c.textContent=groups.length+" wine"+(groups.length===1?"":"s")+(fr.length<rows.length?" match":"");
+    if(!groups.length){ list.append(el("p","empty","Nothing matches these filters.")); }
+    for(const g of groups){
+      const r0=g.rs[0], card=el("article","wine");
+      const top=el("div","wtop"), t=el("div","t"), h=el("h3"); const col=colourOf(r0);
+      const d=el("span","dot "+(dotCls[col]||"")); d.title=col; h.append(d,g.w);
+      t.append(h,el("div","sub",[r0.appellation,r0.region!==r0.appellation?r0.region:"",r0.country].filter(Boolean).join(" · ")+(r0.varietal?" — "+r0.varietal:"")));
+      const big=el("div","big",String(g.tot)); big.append(el("small",null,g.tot===1?"bottle":"bottles"));
+      top.append(t,big); card.append(top);
+      const v=el("div","vins");
+      for(const r of g.rs){
+        const row=el("div","vin has2"); row.append(el("span","y",vy(r.vintage)));
+        row.append(el("span","n",n(r)+(n(r)===1?" bottle":" bottles")+(r.size&&r.size!=="750ml"?" · "+r.size:"")));
+        if(+r.pending>0) row.append(el("span","tag",(+r.qty>0?r.pending+" pending":"Pending")));
+        if(+r.qty>0&&r.location) row.append(el("span","m",r.location+(r.bin?" · bin "+r.bin:"")));
+        if(r.begin||r.end) row.append(el("span","m","Drink "+(r.begin||"…")+"–"+(r.end||"…")));
+        const right=el("span","p");
+        right.append(el("span",null,+r.price>0?"Paid "+money(+r.price):"Paid —"));
+        row.append(right);
+        const mk=el("span","mk"+(+r.marketPrice>0?"":" none"));
+        if(+r.marketPrice>0){ mk.append("Market ~"+money(+r.marketPrice)+" "); mk.append(el("small",null,"("+[r.marketSource,r.marketDate].filter(Boolean).join(", ")+")")); }
+        else mk.textContent="Market price not researched yet";
+        const acts=el("span","acts");
+        if(r.iWine){ const a=el("a","lk","CellarTracker"); a.href="https://www.cellartracker.com/wine.asp?iWine="+encodeURIComponent(r.iWine); a.target="_blank"; a.rel="noopener noreferrer"; acts.append(a); }
+        const ws=el("a","lk","Wine-Searcher"); ws.href=wsUrl(r); ws.target="_blank"; ws.rel="noopener noreferrer"; acts.append(ws);
+        const row2=el("div","vin sub2"); row2.append(mk,acts);
+        v.append(row,row2);
+      }
+      card.append(v); list.append(card);
+    }
+    renderLog();
+  }
+  function renderLog(){
+    const L=$("#log"); L.textContent="";
+    if(!logs.length){ L.hidden=true; return; }
+    L.hidden=false; L.append(el("h2",null,"Recently drunk"));
+    const ul=el("ul");
+    logs.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,30).forEach(x=>{
+      const li=el("li"); li.append(el("span","d",x.date||""), (x.qty>1?x.qty+" × ":"")+[vy(x.vintage),x.wine].filter(Boolean).join(" ")+(x.how?" — "+x.how:"")+(x.note?" · "+x.note:""));
+      ul.append(li); });
+    L.append(ul);
+  }
+  $("#fq").value=flt.q;
+  $("#fq").addEventListener("input",e=>{ flt.q=e.target.value; save(); render(); });
+  render();
+  const timer=setTimeout(()=>{ if(!ready){ ready=true; failed=true; render(); } },10000);
+  /* the owner can ask for a refresh: the page records the request in the atlas database, and
+     Claude (who alone can reach CellarTracker, through the owner's signed-in tab) sees it next time */
+  const fmt=x=>new Date(x).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+  function renderReq(){
+    const box=$("#req"); if(!owner||!db){ box.hidden=true; return; } box.hidden=false;
+    const st=$("#reqSt"), b=$("#reqBtn");
+    const open=request&&request.requestedAt&&(!meta||!meta.syncedAt||new Date(request.requestedAt)>new Date(meta.syncedAt));
+    b.disabled=busy||!!open; b.textContent=open?"Update requested":"Request CellarTracker update";
+    st.classList.toggle("on",!!open);
+    if(reqErr){ st.classList.add("on"); st.textContent=reqErr; return; }
+    st.textContent=open?"Requested "+fmt(request.requestedAt)+". Ask Claude to run it — the page can't reach CellarTracker itself.":"Asks Claude to copy your latest bottles from CellarTracker.";
+  }
+  let reqErr="";
+  $("#reqBtn").addEventListener("click",async()=>{ if(!db||busy) return; busy=true; reqErr=""; renderReq(); $("#reqSt").textContent="Saving your request…";
+    const doc={requestedAt:new Date().toISOString(),status:"open"};
+    try{ await Promise.race([db.collection("cellarRequests").add(doc),new Promise((_,no)=>setTimeout(()=>no(new Error("timed out")),10000))]);
+      request=doc; }   /* show it at once; the live snapshot confirms it */
+    catch(e){ reqErr="Could not record the request ("+[e&&e.code,e&&e.message].filter(Boolean).join(": ")+"). Ask Claude in chat instead."; }
+    busy=false; renderReq(); });
+  (CL()&&CL().use?CL().use("user"):Promise.resolve(null)).then(u=>u&&u.isOwner?u.isOwner():false).then(v=>{ owner=!!v; renderReq(); }).catch(()=>{});
+  (CL()&&CL().use?CL().use("db"):Promise.resolve(null)).then(d=>{ db=d;
+    if(!db){ clearTimeout(timer); ready=true; failed=true; render(); return; }
+    db.collection("cellar").onSnapshot(s=>{ clearTimeout(timer); ready=true; failed=false;
+      rows=s.docs.map(x=>Object.assign({id:x.id},x.data()||{})).filter(r=>n(r)>0); $("#fsel").textContent=""; render(); },
+      ()=>{ clearTimeout(timer); ready=true; failed=true; render(); });
+    db.collection("cellarMeta").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="sync"); meta=d?d.data():null; render(); renderReq(); },()=>{});
+    db.collection("cellarRequests").onSnapshot(s=>{ let best=null; s.docs.forEach(x=>{ const d=x.data()||{}; if(d.requestedAt&&(!best||d.requestedAt>best.requestedAt)) best=d; }); if(best) request=best; renderReq(); },()=>{});
+    db.collection("cellarLog").onSnapshot(s=>{ logs=s.docs.map(x=>x.data()||{}); renderLog(); },()=>{});
+  }).catch(()=>{ clearTimeout(timer); ready=true; failed=true; render(); });
+})();
+</script>

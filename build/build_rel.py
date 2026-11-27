@@ -133,6 +133,17 @@ s=s.replace(nrj,'''  <button role="tab" id="t-rioja" aria-controls="f-rioja" dat
 for a_,b_ in [('wines:"wines.html"}','rioja:"rioja.html",wines:"wines.html"}'),('const TITLE={','const TITLE={rioja:"Rioja Atlas",')]:
     assert s.count(a_)==1,a_; s=s.replace(a_,b_)
 # end Rioja block
+# My Cellar block (CW-005): the owner's CellarTracker collection (artifact db collections cellar, cellarMeta,
+# cellarLog, cellarRequests) gets its own tab, just before Wines to Try (so after Rioja). The page is
+# tabs/cellar.src.html, wrapped by tabs/build.js and copied into build/original/ by full-build.sh.
+ncl='''  <button role="tab" id="t-wines" aria-controls="f-wines" data-tab="wines" aria-selected="false">Wines to Try</button>
+'''
+assert s.count(ncl)==1,'nav cellar'
+s=s.replace(ncl,'''  <button role="tab" id="t-cellar" aria-controls="f-cellar" data-tab="cellar" aria-selected="false">My Cellar</button>
+'''+ncl)
+for a_,b_ in [('wines:"wines.html"}','cellar:"cellar.html",wines:"wines.html"}'),('const TITLE={','const TITLE={cellar:"My Cellar",')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+# end My Cellar block
 open(OUT+'index.html','w').write(s); print('index',len(s))
 import subprocess
 subprocess.run([sys.executable,B+'bordeaux/build.py',OUT],check=True)
@@ -145,3 +156,4 @@ subprocess.run([sys.executable,B+'rioja/build.py',OUT],check=True)      # Rioja 
 
 import shutil
 shutil.copy(B+'original/wines.html',OUT+'wines.html')   # wines.html is published unchanged
+shutil.copy(B+'original/cellar.html',OUT+'cellar.html')   # My Cellar block: published unchanged
