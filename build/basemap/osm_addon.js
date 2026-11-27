@@ -157,11 +157,21 @@ self.onmessage=e=>{ const m=e.data;
     const t0=performance.now();
     if(cv.width!==W) cv.width=W; if(cv.height!==H) cv.height=H;
     cv.style.width=(w.R[2]*w.sc)+"px"; cv.style.height=(w.R[3]*w.sc)+"px";
-    const c=cv.getContext("2d"); c.setTransform(1,0,0,1,0,0);
+    const c=cv.getContext("2d"); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,W,H);
     src.forEach(p=>{ c.drawImage(p.src,0,p.y); try{ if(p.src.close) p.src.close(); }catch(e){} });
+    /* CC-003: keep the unlettered picture, so the town names can be lettered again when the
+       page's own labels move after the picture landed (Burgundy and Chablis place theirs later) */
+    let bare=BARE.get(cv); if(!bare){ bare=document.createElement("canvas"); BARE.set(cv,bare); }
+    if(bare.width!==W) bare.width=W; if(bare.height!==H) bare.height=H;
+    try{ const b=bare.getContext("2d"); b.setTransform(1,0,0,1,0,0); b.clearRect(0,0,W,H); b.drawImage(cv,0,0); }catch(e){}
+    WOF.set(cv,{w,W,H});
     labels(c,W,H,w);
     ST.present.push(performance.now()-t0);
   }
+  const BARE=new WeakMap(), WOF=new WeakMap();
+  /* letter the town names again on every picture on show (after the page labels changed) */
+  window.__osmReletter=function(){ [OVC].concat(BUF).forEach(cv=>{ const q=WOF.get(cv), bare=BARE.get(cv); if(!q||!bare) return;
+    const c=cv.getContext("2d"); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,q.W,q.H); c.drawImage(bare,0,0); labels(c,q.W,q.H,q.w); }); };
   function labels(c,W,H,w){
     const R=w.R, mz=w.mz, band=w.band, col=colours(), pad=6*mz;
     c.setTransform(W/R[2],0,0,H/R[3],-R[0]*W/R[2],-R[1]*H/R[3]);
