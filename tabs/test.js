@@ -1,0 +1,40 @@
+const {chromium}=require("playwright"),http=require("http"),fs=require("fs"),path=require("path");
+const dir=path.join(__dirname,"out");
+const srv=http.createServer((q,r)=>{ const f=path.join(dir,decodeURIComponent(q.url.split("?")[0].split("#")[0])==="/"?"index.html":decodeURIComponent(q.url.split("?")[0])); fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{"content-type":"text/html; charset=utf-8"}); r.end(d); }); }).listen(8765);
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1200,height:850}}); const errs=[];
+ p.on("pageerror",e=>errs.push(e.message)); p.on("frameattached",()=>{});
+ b.contexts()[0]; p.context().on("page",()=>{});
+ await p.addInitScript(()=>{ if(window!==window.top) return;
+   const store={}; const subs=[]; let n=0;
+   const snap=()=>({docs:Object.entries(store).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))}))});
+   const fire=()=>setTimeout(()=>subs.forEach(f=>f(snap())),10);
+   store["m1"]={name:"Tempier Bandol Rosé",category:"Rosé",status:"to-try",researched:false,order:1};
+   const db={collection:(c)=>({onSnapshot:(f)=>{subs.push(f);setTimeout(()=>f(snap()),20);return()=>{};},add:async d=>{const id="a"+(++n);store[id]=d;fire();return{id};}}),
+     doc:(p)=>{const id=p.split("/")[1];return{set:async d=>{store[id]=d;fire();},update:async d=>{Object.assign(store[id],d);fire();},delete:async()=>{delete store[id];fire();},get:async()=>({exists:!!store[id],data:()=>store[id]})};}};
+   window.__store=store;
+   window.claude={use:async k=>k==="db"?db:k==="user"?{canEdit:async()=>true,can:async()=>true}:null}; });
+ await p.goto("http://localhost:8765/"); await p.waitForTimeout(1500);
+ const fr=n=>p.frame({url:new RegExp(n+"\\.html")});
+ console.log("tab1", await p.$eval('[aria-selected="true"]',e=>e.textContent), await fr("wines").$$eval(".srctag",e=>e.map(x=>x.textContent)));
+ await p.click("#t-burgundy"); await p.waitForTimeout(2500);
+ const bf=fr("burgundy");
+ await bf.evaluate(()=>window.__openProducer("Domaine Georges Roumier")); await bf.waitForTimeout(400);
+ const n0=await bf.$$eval("#dwBody .wstar",e=>e.length); console.log("stars in drawer",n0);
+ await bf.click("#dwBody .wstar"); await p.waitForTimeout(500);
+ console.log("store",JSON.stringify(await p.evaluate(()=>Object.values(window.__store).map(d=>[d.name,d.category,d.source&&d.source.atlas]))));
+ console.log("starOn",await bf.$$eval("#dwBody .wstar.on",e=>e.length), await bf.$eval("#starN",e=>e.textContent));
+ await p.click("#t-wines"); await p.waitForTimeout(400);
+ const wf=fr("wines"); console.log("tags",await wf.$$eval(".srctag",e=>e.map(x=>x.textContent)));
+ await wf.click(".wine:has(.srctag.atl) .head"); await wf.waitForTimeout(200);
+ await wf.click("button.wslink"); await p.waitForTimeout(800);
+ console.log("after go", await p.$eval('[aria-selected="true"]',e=>e.textContent), await bf.$eval("#dwName",e=>e.textContent), await bf.$eval("#drawer",e=>e.classList.contains("open")));
+ // unstar
+ await bf.click("#dwBody .wstar.on"); await p.waitForTimeout(400);
+ console.log("after unstar", await p.evaluate(()=>Object.keys(window.__store).length));
+ await p.click("#t-chablis"); await p.waitForTimeout(2000);
+ console.log("chablis title", await fr("chablis").title());
+ // link from burgundy to chablis
+ await p.click("#t-burgundy"); await bf.evaluate(()=>{ const a=document.querySelector('a[href="#tab=chablis"]'); a.click(); }); await p.waitForTimeout(300);
+ console.log("link->", await p.$eval('[aria-selected="true"]',e=>e.textContent));
+ await p.setViewportSize({width:390,height:800}); await p.waitForTimeout(300); await p.screenshot({path:path.join(__dirname,"m.png")});
+ console.log("errs",errs); await b.close(); srv.close(); })();

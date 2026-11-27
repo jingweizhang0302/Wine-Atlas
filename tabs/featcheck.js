@@ -1,0 +1,10 @@
+const {chromium}=require("playwright"),http=require("http"),fs=require("fs"),path=require("path");
+const dir=process.env.OUTDIR;
+const srv=http.createServer((q,r)=>{ let u=decodeURIComponent(q.url.split("?")[0]); if(u==="/") u="/index.html"; fs.readFile(path.join(dir,u),(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{"content-type":"text/html"}); r.end(d); }); }).listen(8773);
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1300,height:900}}); const errs=[]; p.on("pageerror",e=>errs.push(e.message));
+ await p.goto("http://localhost:8773/#tab=burgundy&place=c~beaune~Les%20Gr%C3%A8ves"); await p.waitForTimeout(5000);
+ const f=p.frame({url:/burgundy\.html/});
+ console.log(await f.evaluate(()=>({canvas:document.querySelectorAll("canvas").length, info:(document.querySelector("#mapInfo")||{}).innerText?.slice(0,600)})));
+ await f.evaluate(()=>document.querySelector("#svgMap").scrollIntoView()); await p.waitForTimeout(800);
+ await p.screenshot({path:path.join(__dirname,"feat.png")});
+ console.log("errs",errs); await b.close(); srv.close(); })();

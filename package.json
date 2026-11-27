@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Wine Atlas build tools",
+  "dependencies": {
+    "acorn": "8.14.0"
+  }
+}

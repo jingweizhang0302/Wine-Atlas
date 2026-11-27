@@ -1,0 +1,17 @@
+const {chromium,devices}=require("playwright"),http=require("http"),fs=require("fs"),path=require("path");
+const dir=process.env.OUTDIR||path.join(__dirname,"out");
+const srv=http.createServer((q,r)=>{ let u=decodeURIComponent(q.url.split("?")[0]); if(u==="/") u="/index.html"; fs.readFile(path.join(dir,u),(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{"content-type":"text/html"}); r.end(u==="/index.html"?Buffer.concat([Buffer.from("<!doctype html><meta name=viewport content=\"width=device-width,initial-scale=1\">"),d]):d); }); }).listen(8771);
+(async()=>{ const b=await chromium.launch(); const c=await b.newContext({...devices["iPhone 13"]}); const p=await c.newPage(); const errs=[]; p.on("pageerror",e=>errs.push(e.message));
+ await p.goto("http://localhost:8771/#tab=burgundy"); await p.waitForTimeout(3000);
+ const bf=p.frame({url:/burgundy\.html/});
+ const H=()=>bf.$eval(".controls",e=>Math.round(e.getBoundingClientRect().height));
+ console.log("open",await H(), "vh", await bf.evaluate(()=>innerHeight));
+ await bf.click('[data-tier="1"]'); await bf.click("#ctog"); await p.waitForTimeout(200);
+ console.log("folded",await H(), await bf.$eval("#ctog",e=>e.textContent+" | "+e.getAttribute("aria-expanded")));
+ await bf.evaluate(()=>scrollTo(0,1500)); await p.waitForTimeout(300); await p.screenshot({path:path.join(__dirname,"fold-m.png")});
+ await bf.fill("#q","Roumier"); await p.waitForTimeout(500); console.log("folded+search",await H());
+ await p.reload(); await p.waitForTimeout(3000); const bf2=p.frame({url:/burgundy\.html/}); console.log("after reload folded?",await bf2.$eval(".controls",e=>e.classList.contains("folded")));
+ await bf2.click("#ctog"); console.log("reopened",await bf2.$eval(".controls",e=>Math.round(e.getBoundingClientRect().height)));
+ const d=await b.newPage({viewport:{width:1280,height:900}}); await d.goto("http://localhost:8771/#tab=burgundy"); await d.waitForTimeout(3000); const df=d.frame({url:/burgundy\.html/});
+ console.log("desktop toggle visible",await df.$eval("#ctog",e=>getComputedStyle(e).display));
+ console.log(errs); await b.close(); srv.close(); })();

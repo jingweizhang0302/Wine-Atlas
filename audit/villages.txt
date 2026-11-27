@@ -1,0 +1,227 @@
+
+## Marsannay [marsannay] (nuits) ha=227.01/0/0 pc=0 gc=0
+  GC(0): 
+  1er(14): Au Champ Salomon; Aux Genelières; Champs Perdrix; Clos du Jeu; En La Montagne; La Charme aux Prêtres; Le Clos; Le Clos du Roy; Les Boivin; Les Es Chezots; Les Favières; Les Grasses Têtes; Les Longeroies; Saint-Jacques
+  pn: proposed only — approved by INAO in June 2026 but not yet on labels
+  PRODUCERS(15): Domaine Sylvain Pataille [3]; Domaine Denis Mortet [3]; Domaine Bruno Clair [2]; Domaine Jean Fournier [2]; Domaine Trapet Père et Fils [2]; Domaine Joseph Roty [2]; Domaine René Bouvier [2]; Domaine Bart [1]; Domaine Charles Audoin [1]; Domaine Régis Bouvier [1]; Domaine Fougeray de Beauclair [1]; Domaine Collotte [1]; Domaine Huguenot [1]; Château de Marsannay [1]; Domaine Olivier Guyot [1]
+
+## Fixin [fixin] (nuits) ha=82.09/13.92/0 pc=6 gc=0
+  GC(0): 
+  1er(6): Clos de la Perrière; Clos du Chapitre; Clos Napoléon; Hervelets; Arvelets; Le Meix Bas
+  PRODUCERS(8): Domaine Berthaut-Gerbet [2]; Domaine Joliet [2]; Domaine Jérôme Galeyrand [2]; Domaine Pierre Gelin [1]; Domaine Bart [1]; Domaine Mongeard-Mugneret [1]; Domaine Guyard [1]; Domaine Huguenot [1]
+
+## Gevrey-Chambertin [gevrey-chambertin] (nuits) ha=331.41/78.24/85.53 pc=26 gc=9
+  GC(9): Chambertin; Chambertin Clos de Bèze; Charmes-Chambertin; Mazis-Chambertin; Latricières-Chambertin; Chapelle-Chambertin; Ruchottes-Chambertin; Griotte-Chambertin; Mazoyères-Chambertin
+  1er(26): Au Closeau; Aux Combottes; Bel Air; Champeaux; Champonnet; Cherbaudes; Clos des Varoilles; Clos du Chapitre; Clos Prieur; Clos Saint-Jacques; Combe au Moine; Craipillot; En Ergot; Estournelles-Saint-Jacques; Fonteny; Issarts; La Bossière; La Perrière; La Romanée; Lavaut Saint-Jacques; Les Cazetiers; Les Corbeaux; Les Goulots; Petite Chapelle; Petits Cazetiers; Poissenot
+  PRODUCERS(34): Domaine Armand Rousseau [4]; Domaine Denis Bachelet [4]; Domaine Claude Dugat [4]; Domaine Dugat-Py [4]; Domaine Fourrier [3]; Domaine Duroché [3]; Domaine Denis Mortet [3]; Domaine Trapet Père et Fils [3]; Domaine Sérafin Père et Fils [3]; Domaine Joseph Roty [3]; Domaine Bruno Clair [3]; Domaine Pierre Damoy [3]; Domaine Marc Roy [3]; Domaine Sylvie Esmonin [2]; Domaine Rossignol-Trapet [2]; Domaine Geantet-Pansiot [2]; Domaine Humbert Frères [2]; Domaine Heresztyn-Mazzini [2]; Domaine Drouhin-Laroze [2]; Domaine Faiveley [2]; Louis Jadot [2]; Domaine Louis Boillot [2]; Domaine Philippe Charlopin [2]; Domaine Alain Burguet [2]; Domaine Jérôme Galeyrand [2]; Domaine Jean-Michel Guillon & Fils [2]; Domaine Philippe Leclerc [2]; Domaine René Bouvier [2]; Domaine Henri Magnien [2]; Domaine Henri Rebourseau [2]; Domaine Tawse (ex-Maume) [2]; Domaine du Couvent (ex-Varoilles) [2]; Domaine Harmand-Geoffroy [1]; Domaine Tortochot [1]
+
+## Morey-Saint-Denis [morey-saint-denis] (nuits) ha=57.12/39.28/33.95 pc=20 gc=4
+  GC(4): Clos de la Roche; Clos de Tart; Clos des Lambrays; Clos Saint-Denis
+  1er(20): Aux Charmes; Aux Cheseaux; Clos Baulet; Clos des Ormes; Clos Sorbè; Côte Rotie; La Bussière; La Riotte; Le Village; Les Blanchards; Les Chaffots; Les Charrières; Les Chenevery; Les Faconnières; Les Genavrières; Les Gruenchers; Les Millandes; Les Ruchots; Les Sorbès; Monts Luisants
+  PRODUCERS(18): Domaine Dujac [4]; Clos de Tart [4]; Domaine Ponsot [3]; Domaine des Lambrays [3]; Domaine Perrot-Minot [3]; Domaine Hubert Lignier [3]; Domaine Robert Groffier Père & Fils [3]; Laurent Ponsot [3]; Domaine Arlaud [2]; Domaine Taupenot-Merme [2]; Domaine Castagnier [2]; Domaine Georges Lignier [2]; Domaine Michel Magnien [2]; Domaine Chantal Rémy [2]; Domaine Olivier Jouan [2]; Domaine Lignier-Michelot [1]; Domaine Stéphane Magnien [1]; Domaine Pierre Amiot et Fils [1]
+
+## Chambolle-Musigny [chambolle-musigny] (nuits) ha=96.8/55.43/26.56 pc=24 gc=2
+  GC(2): Bonnes-Mares; Musigny
+  1er(24): Les Charmes; Les Amoureuses; Les Sentiers; Les Feusselottes; Les Fuées; Les Cras; Les Baudes; Les Noirots; Les Chatelots; Les Gruenchers; Les Plantes; La Combe d'Orveau; Les Hauts-Doix; Aux Beaux Bruns; Les Combottes; Les Chabiots; Les Borniques; Les Groseilles; Les Lavrottes; Aux Echanges; Aux Combottes; Les Véroilles; Les Carrières; Derrière la Grange
+  PRODUCERS(16): Domaine Georges Roumier [4]; Domaine Jacques-Frédéric Mugnier [4]; Domaine Comte Georges de Vogüé [4]; Domaine Cécile Tremblay [3]; Domaine Ghislaine Barthod [3]; Domaine Robert Groffier Père & Fils [3]; Domaine Amiot-Servelle [2]; Domaine Bertheau [2]; Domaine Digioia-Royer [2]; Domaine Hervé Sigaut [2]; Domaine Louis Boillot [2]; Joseph Drouhin [2]; Domaine Laurent Roumier [2]; Domaine Christian Clerget [2]; Domaine Hudelot-Baillet [1]; Domaine Félettig [1]
+
+## Vougeot [vougeot] (nuits) ha=3.39/12.48/49.86 pc=4 gc=1
+  GC(1): Clos de Vougeot
+  1er(4): Le Clos Blanc; Clos de la Perrière; Les Cras; Les Petits Vougeots
+  PRODUCERS(15): Domaine Leroy [4]; Domaine Anne Gros [3]; Domaine Méo-Camuzet [3]; Domaine Eugénie [3]; Domaine Hudelot-Noëllat [3]; Domaine Jean Grivot [3]; Domaine Mugneret-Gibourg [3]; Château de la Tour [2]; Domaine de la Vougeraie [2]; Domaine Gros Frère et Sœur [2]; Domaine Jean-Jacques Confuron [2]; Domaine Mongeard-Mugneret [2]; Domaine Christian Clerget [2]; Domaine Henri Rebourseau [2]; Domaine Bertagna [1]
+
+## Vosne-Romanée & Flagey-Échezeaux [vosne-romanee] (nuits) ha=98.75/54.85/68.18 pc=14 gc=8
+  GC(8): Échezeaux; Romanée-Saint-Vivant; Grands Échezeaux; Richebourg; La Tâche; La Grande Rue; Romanée-Conti; La Romanée
+  1er(14): Au-dessus des Malconsorts; Aux Brulées; Aux Malconsorts; Aux Raignots; Clos des Réas; Cros Parantoux; En Orveaux; La Croix Rameau; Les Beaux Monts; Les Chaumes; Les Gaudichots; Les Petits Monts; Les Rouges; Les Suchots
+  PRODUCERS(34): Domaine de la Romanée-Conti [4]; Domaine Leroy [4]; Domaine du Comte Liger-Belair [4]; Domaine Emmanuel Rouget [4]; Domaine Sylvain Cathiard [4]; Domaine Bizot [4]; Domaine Arnoux-Lachaux [4]; Domaine Dujac [4]; Domaine Mugneret-Gibourg [3]; Domaine Jean Grivot [3]; Domaine Méo-Camuzet [3]; Domaine Anne Gros [3]; Domaine Georges Noëllat [3]; Domaine Cécile Tremblay [3]; Domaine Hudelot-Noëllat [3]; Domaine Eugénie [3]; Domaine Gérard Mugneret [3]; Domaine Bruno Clavelier [3]; Domaine Jean-Marc Millot [3]; Domaine Michel Gros [2]; Domaine Lamarche [2]; Domaine Confuron-Cotetidot [2]; Domaine Thibault Liger-Belair [2]; Domaine A.F. Gros [2]; Domaine Gros Frère et Sœur [2]; Domaine Mongeard-Mugneret [2]; Domaine Jean Tardy & Fils [2]; Domaine Forey Père & Fils [2]; Domaine Jacques Cacheux & Fils [2]; Domaine Michel Noëllat [2]; Domaine Coquard-Loison-Fleurot [2]; Domaine Fabrice Vigot [2]; Domaine Robert Sirugue [2]; Domaine Benoît Chevallier [2]
+
+## Nuits-Saint-Georges [nuits-saint-georges] (nuits) ha=160.37/145.96/0 pc=41 gc=0
+  GC(0): 
+  1er(41): Aux Argillas; Aux Boudots; Aux Bousselots; Aux Chaignots; Aux Champs Perdrix; Aux Cras; Aux Murgers; Aux Perdrix; Aux Thorey; Aux Vignerondes; Chaines Carteaux; Château Gris; Clos Arlot; Clos de la Maréchale; Clos des Argillières; Clos des Corvées; Clos des Corvées Pagets; Clos des Forêts Saint-Georges; Clos des Grandes Vignes; Clos des Porrets-Saint-Georges; Clos Saint-Marc; En la Perrière Noblot; La Richemone; Les Argillières; Les Cailles; Les Chaboeufs; Les Crots; Les Damodes; Les Didiers; Les Hauts Pruliers; Les Perrières; Les Porrets-Saint-Georges; Les Poulettes; Les Procès; Les Pruliers; Les Saints-Georges; Les Terres Blanches; Les Vallerots; Les Vaucrains; Roncière; Rue de Chaux
+  pn: the BIVB count is 46; several of these sit inside one another
+  PRODUCERS(22): Domaine Prieuré Roch [4]; Domaine Jacques-Frédéric Mugnier [4]; Domaine Robert Chevillon [2]; Domaine Henri Gouges [2]; Domaine de l'Arlot [2]; Domaine Lécheneaut [2]; Domaine Jean-Jacques Confuron [2]; Domaine Thibault Liger-Belair [2]; Domaine Michèle & Patrice Rion [2]; Domaine Faiveley [2]; Domaine Alain Michelot [2]; Domaine Jean Chauvenet [2]; Domaine des Perdrix [2]; Domaine David Duband [2]; Domaine Daniel Rion & Fils [2]; Domaine Bertrand & Axelle Machard de Gramont [2]; Domaine Chantal Lescure [2]; Domaine Chicotot [1]; Domaine Bertrand Ambroise [1]; Domaine Gille [1]; Domaine Philippe Gavignet [1]; Domaine Remoriquet [1]
+
+## Côte de Nuits-Villages [cote-de-nuits-villages] (nuits) ha=148.47/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(13): Domaine Denis Bachelet [4]; Domaine Camille Thiriet [2]; Domaine Jean-Marc Millot [2]; Domaine Jérôme Galeyrand [2]; Domaine Naudin-Ferrand [2]; Domaine Hoffmann-Jayer [2]; Domaine Gachot-Monot [1]; Domaine Jean Petitot [1]; Domaine Chopin & Fils [1]; Domaine Julien Cruchandeau [1]; Domaine Gille [1]; Domaine d'Ardhuy [1]; Domaine Désertaux-Ferrand [1]
+
+## Ladoix-Serrigny [ladoix] (beaune) ha=70.02/23.98/0 pc=11 gc=0
+  GC(0): 
+  1er(11): Basses Mourottes; Bois Roussot; En Naget; Hautes Mourottes; La Corvée; La Micaude; Le Clou d'Orge; Le Rognet et Corton; Les Buis; Les Grêchons et Foutrières; Les Joyeuses
+  PRODUCERS(9): Domaine Michel Mallard & Fils [2]; Domaine Prince Florent de Mérode [2]; Domaine Naudin-Ferrand [2]; Domaine Edmond Cornu & Fils [1]; Domaine Chevalier Père & Fils [1]; Domaine Capitain-Gagnerot [1]; Domaine Maratray-Dubreuil [1]; Domaine Nudant [1]; Domaine Gaston & Pierre Ravaut [1]
+
+## Aloxe-Corton [aloxe-corton] (beaune) ha=79.7/38.08/147.5 pc=14 gc=3
+  GC(3): Corton; Corton-Charlemagne; Charlemagne
+  1er(14): Les Valozières; Les Paulands; Les Maréchaudes; Clos des Maréchaudes; Les Chaillots; Les Fournières; Clos du Chapitre; Les Guérets; Les Vercots; La Maréchaude; Les Petites Lolières; Les Moutottes; La Coutière; La Toppe au Vert
+  PRODUCERS(18): Domaine de la Romanée-Conti [4]; Domaine Coche-Dury [4]; Domaine Leroy [4]; Bonneau du Martray [3]; Domaine Méo-Camuzet [3]; Domaine de Montille [3]; Domaine Follin-Arbelet [2]; Domaine Comte Senard [2]; Domaine Tollot-Beaut [2]; Domaine Chandon de Briailles [2]; Domaine Michel Mallard & Fils [2]; Domaine Faiveley [2]; Louis Latour [2]; Domaine Rapet Père & Fils [2]; Domaine d'Ardhuy [1]; Domaine Antonin Guyon [1]; Domaine Dubreuil-Fontaine [1]; Domaine Nudant [1]
+
+## Pernand-Vergelesses [pernand-vergelesses] (beaune) ha=73.62/61.7/0 pc=8 gc=0
+  GC(0): 
+  1er(8): Clos Berthet; Creux de la Net; En Caradeux; Ile des Vergelesses; Les Fichots; Sous Frétille; Vergelesses; Village de Pernand
+  PRODUCERS(10): Bonneau du Martray [3]; Domaine Rapet Père & Fils [2]; Domaine Chandon de Briailles [2]; Domaine Rollin Père & Fils [2]; Chanson Père & Fils [2]; Domaine Dubreuil-Fontaine [1]; Domaine Marius Delarche [1]; Domaine Denis Père & Fils [1]; Domaine Luc & Lise Pavelot [1]; Domaine Antonin Guyon [1]
+
+## Savigny-lès-Beaune [savigny-les-beaune] (beaune) ha=204.56/143.26/0 pc=22 gc=0
+  GC(0): 
+  1er(22): Aux Clous; Aux Fourneaux; Aux Gravains; Aux Guettes; Aux Serpentières; Basses Vergelesses; Bataillère; Champ Chevrey; La Dominode; Les Charnières; Les Hauts Jarrons; Les Hauts Marconnets; Les Jarrons; Les Lavières; Les Marconnets; Les Narbantons; Les Peuillets; Les Rouvrettes; Les Talmettes; Les Vergelesses; Petits Godeaux; Redrescul
+  PRODUCERS(13): Domaine Chandon de Briailles [2]; Domaine Simon Bize & Fils [2]; Domaine Jean-Marc & Hugues Pavelot [2]; Domaine Tollot-Beaut [2]; Domaine Bruno Clair [2]; Chanson Père & Fils [2]; Domaine Camus-Bruchon [1]; Domaine Michel & Joanna Ecard [1]; Domaine Pierre Guillemot [1]; Domaine Jean-Michel Giboulot [1]; Domaine Louis Chenu Père & Filles [1]; Domaine Jean-Jacques Girard [1]; Domaine Antonin Guyon [1]
+
+## Chorey-lès-Beaune [chorey-les-beaune] (beaune) ha=133.65/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(6): Domaine Tollot-Beaut [2]; Château de Chorey [1]; Domaine Maillard Père & Fils [1]; Domaine Arnoux Père & Fils [1]; Domaine Antonin Guyon [1]; Domaine Catherine & Claude Maréchal [1]
+
+## Beaune [beaune] (beaune) ha=96.63/315.07/0 pc=42 gc=0
+  GC(0): 
+  1er(42): A l'Ecu; Aux Coucherias; Aux Cras; Belissand; Blanches Fleurs; Champs Pimont; Clos de l'Ecu; Clos de la Feguine; Clos de la Mousse; Clos des Avaux; Clos des Ursules; Clos du Roi; Clos Saint-Landry; En Genêt; En l'Orme; La Mignotte; Le Bas des Teurons; Le Clos des Mouches; Les Aigrots; Les Avaux; Les Boucherottes; Les Bressandes; Les Cents Vignes; Les Chouacheux; Les Epenotes; Les Fèves; Les Grèves; Les Marconnets; Les Montrevenots; Les Perrières; Les Reversés; Les Sceaux; Les Seurey; Les Sizies; Les Teurons; Les Toussaints; Les Tuvilains; Les Vignes Franches; Montée Rouge; Pertuisots; Sur les Grèves; Sur les Grèves-Clos Sainte-Anne
+  PRODUCERS(19): Domaine de Montille [3]; Domaine Jacques Prieur [3]; Domaine Michel Lafarge [3]; Domaine des Croix [2]; Domaine Albert Morot [2]; Joseph Drouhin [2]; Bouchard Père & Fils [2]; Louis Jadot [2]; Chanson Père & Fils [2]; Louis Latour [2]; Albert Bichot [2]; Benjamin Leroux [2]; Camille Giroud [2]; Domaine de Bellene [2]; Domaine Rossignol-Trapet [2]; Domaine Tollot-Beaut [2]; Domaine Besancenot [1]; Château de Chorey [1]; Domaine Jean-Claude Rateau [1]
+
+## Pommard [pommard] (beaune) ha=205.25/116.44/0 pc=28 gc=0
+  GC(0): 
+  1er(28): Clos Blanc; Clos de la Commaraine; Clos de Verger; Clos des Epeneaux; Derrière Saint-Jean; En Largillière; La Chanière; La Platière; La Refène; Le Clos Micot; Le Village; Les Arvelets; Les Bertins; Les Boucherottes; Les Chanlins-Bas; Les Chaponnières; Les Charmots; Les Combes Dessus; Les Croix Noires; Les Fremiers; Les Grands Epenots; Les Jarolières; Les Petits Epenots; Les Pézerolles; Les Poutures; Les Rugiens Bas; Les Rugiens Hauts; Les Saussilles
+  PRODUCERS(21): Domaine du Comte Armand [3]; Domaine de Courcel [3]; Domaine de Montille [3]; Domaine Antoine Jobard [3]; Château de Pommard [3]; Domaine Launay-Horiot [3]; Domaine Michel Gaunoux [2]; Domaine Aleth Girardin [2]; Domaine Jean-Marc Boillot [2]; Domaine Lejeune [2]; Domaine Yvon Clerget [2]; Domaine Joseph Voillot [2]; Domaine A.F. Gros [2]; Domaine Fernand & Laurent Pillot [2]; Domaine Heitz-Lochardet [2]; Domaine Fanny Sabre [2]; Domaine Jean-Luc Joillot [2]; Domaine Parent [1]; Domaine Violot-Guillemard [1]; Domaine Rebourgeon-Mure [1]; Domaine Cyrot-Buthiau [1]
+
+## Volnay [volnay] (beaune) ha=74.02/132.68/0 pc=29 gc=0
+  GC(0): 
+  1er(29): Carelle sous la Chapelle; Champans; Clos de l'Audignac; Clos de la Barre; Clos de la Bousse-d'Or; Clos de la Cave des Ducs; Clos de la Chapelle; Clos de la Rougeotte; Clos des 60 Ouvrées; Clos des Chênes; Clos des Ducs; Clos du Château des Ducs; Clos du Verseuil; En Chevret; Frémiets; Frémiets – Clos de la Rougeotte; La Gigotte; Lassolle; Le Ronceret; Le Village; Les Angles; Les Brouillards; Les Caillerets; Les Lurets; Les Mitans; Pitures Dessus; Robardelle; Santenots; Taillepieds
+  PRODUCERS(19): Domaine Marquis d'Angerville [3]; Domaine Michel Lafarge [3]; Domaine des Comtes Lafon [3]; Domaine de Montille [3]; Domaine Jean-Marc & Thomas Bouley [3]; Domaine Henri Boillot [3]; Domaine de la Pousse d'Or [2]; Domaine Joseph Voillot [2]; Domaine Nicolas Rossignol [2]; Domaine Roblet-Monnot [2]; Bouchard Père & Fils [2]; Domaine Yvon Clerget [2]; Domaine Glantenay [2]; Domaine Bitouzet-Prieur [2]; Domaine Louis Boillot [2]; Benjamin Leroux [2]; Domaine Clos de la Chapelle [2]; Domaine Rossignol-Février [1]; Domaine Vincent Perrin [1]
+
+## Monthélie [monthelie] (beaune) ha=88.16/31.18/0 pc=15 gc=0
+  GC(0): 
+  1er(15): Clos des Toisières; La Taupine; Le Cas Rougeot; Le Château Gaillard; Le Clos Gauthey; Le Clou des Chênes; Le Meix Bataille; Le Village; Les Barbières; Les Champs Fulliots; Les Clous; Les Duresses; Les Riottes; Les Vignes Rondes; Sur la Velle
+  PRODUCERS(9): Domaine des Comtes Lafon [3]; Domaine Darviot-Perrin [2]; Domaine Paul Garaudet [1]; Domaine Changarnier [1]; Domaine Éric Boussey [1]; Domaine Annick Parent [1]; Château de Monthélie (Éric de Suremain) [1]; Domaine Monthelie-Douhairet-Porcheret [1]; Domaine Pascal Prunier-Bonheur [1]
+
+## Auxey-Duresses [auxey-duresses] (beaune) ha=102.81/31.8/0 pc=9 gc=0
+  GC(0): 
+  1er(9): Bas des Duresses; Climat du Val; Clos du Val; La Chapelle; Les Bréterins; Les Duresses; Les Ecussaux; Les Grands Champs; Reugne
+  pn: the BIVB area figure cites 11 climats; the published list names 9
+  PRODUCERS(10): Domaine d'Auvenay [4]; Domaine Jean-Marc Vincent [3]; Domaine du Comte Armand [2]; Domaine Michel Prunier & Fille [1]; Domaine Agnès Paquet [1]; Domaine Jean-Pierre Diconne [1]; Domaine Vincent Prunier [1]; Domaine Jessiaume [1]; Domaine Lafouge [1]; Domaine Pascal Prunier-Bonheur [1]
+
+## Saint-Romain [saint-romain] (beaune) ha=96.25/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(5): Domaine de Chassorney [3]; Domaine Alain Gras [2]; Domaine Christophe Buisson [1]; Domaine Henri & Gilles Buisson [1]; Domaine Thierry Guyot [1]
+
+## Meursault [meursault] (beaune) ha=297.08/96.97/0 pc=19 gc=0
+  GC(0): 
+  1er(19): Perrières; Clos des Perrières; Genevrières; Charmes; Le Porusot; Porusot; Les Bouchères; Les Caillerets; Les Cras; Les Gouttes d'Or; Les Plures; Les Ravelles; La Jeunellotte; La Pièce sous le Bois; Sous Blagny; Sous le Dos d'Ane; Blagny; Les Santenots Blancs; Les Santenots du Milieu
+  PRODUCERS(37): Domaine Coche-Dury [4]; Domaine des Comtes Lafon [4]; Domaine Roulot [4]; Domaine Arnaud Ente [4]; Domaine Antoine Jobard [3]; Domaine Boisson-Vadot · Pierre & Anne Boisson [3]; Domaine Bernard-Bonin [3]; Domaine Jacques Prieur [3]; Domaine Robert Ampeau [3]; Domaine Henri Boillot [3]; Domaine Pierre Morey [2]; Domaine Rémi Jobard [2]; Domaine François Mikulski [2]; Domaine Michel Bouzereau & Fils [2]; Domaine Patrick Javillier [2]; Domaine Henri Germain [2]; Domaine Jean-Philippe Fichet [2]; Domaine Buisson-Charles [2]; Domaine Ballot-Millot [2]; Domaine Latour-Giraud [2]; Domaine Matrot [2]; Bouchard Père & Fils [2]; Domaine Albert Grivault [2]; Vincent Girardin [2]; Domaine Pierre Girardin [2]; Domaine Génot-Boulanger [2]; Domaine Tessier [2]; Domaine Jobard-Morey [2]; Domaine Camille & Guillaume Boillot [2]; Château de Meursault [2]; Domaine Michelot [2]; Domaine Bitouzet-Prieur [2]; Domaine Fabien Coche [2]; Domaine Boyer-Martenot [2]; Domaine Vincent Latour [2]; Domaine Chavy-Chouet [2]; Domaine Xavier Monnot [2]
+
+## Blagny [blagny] (beaune) ha=0.66/4/0 pc=7 gc=0
+  GC(0): 
+  1er(7): La Jeunelotte; La Pièce sous le Bois; Sous le Dos d'Ane; Sous Blagny; Sous le Puits; La Garenne; Hameau de Blagny
+  PRODUCERS(5): Domaine Robert Ampeau [3]; Domaine Matrot [2]; Domaine Martelet de Cherisey [2]; Benjamin Leroux [2]; Domaine Lamy-Pillot [1]
+
+## Puligny-Montrachet [puligny-montrachet] (beaune) ha=119.33/88.65/30.23 pc=17 gc=4
+  GC(4): Bâtard-Montrachet; Montrachet; Chevalier-Montrachet; Bienvenues-Bâtard-Montrachet
+  1er(17): Champ Canet; Champ Gain; Clavaillon; Clos de la Garenne; Clos de la Mouchère; Hameau de Blagny; La Garenne; La Truffière; Le Cailleret; Les Chalumaux; Les Combettes; Les Demoiselles; Les Folatières; Les Perrières; Les Pucelles; Les Referts; Sous le Puits
+  PRODUCERS(22): Domaine Leflaive [4]; Domaine de la Romanée-Conti [4]; Domaine des Comtes Lafon [4]; Domaine Etienne Sauzet [3]; Domaine Benoît Ente [3]; Domaine Henri Boillot [3]; Domaine de Montille [3]; Domaine Thomas-Collardot [3]; Domaine Paul Pernot & Fils [2]; Domaine Jacques Carillon [2]; Domaine François Carillon [2]; Domaine Jean Chartron [2]; Joseph Drouhin [2]; Bouchard Père & Fils [2]; Louis Jadot [2]; Olivier Leflaive [2]; Domaine Jean-Marc Boillot [2]; Domaine Pernot-Belicard [2]; Domaine Chavy-Chouet [2]; Domaine Alain Chavy [1]; Domaine Jean-Louis Chavy [1]; Domaine Bzikot [1]
+
+## Chassagne-Montrachet [chassagne-montrachet] (beaune) ha=156.46/144.97/1.57 pc=55 gc=1
+  GC(1): Criots-Bâtard-Montrachet
+  1er(55): Abbaye de Morgeot; Blanchot Dessus; Bois de Chassagne; Bondues; Cailleret; Champ Jendreau; Chassagne; Chassagne Clos Saint-Jean; Clos Chareau; Clos Pitois; Clos Saint-Jean; Dent de Chien; En Cailleret; En Rémilly; En Virondot; Ez Crets; Ez Crottes; Francemont; Guerchère; La Boudriotte; La Cardeuse; La Chapelle; La Grande Borne; La Grande Montagne; La Maltroie; La Romanée; La Roquemaure; Les Baudines; Les Boirettes; Les Brussonnes; Les Champs Gain; Les Chaumées; Les Chaumes; Les Chenevottes; Les Combards; Les Commes; Les Embazées; Les Fairendes; Les Grandes Ruchottes; Les Grands Clos; Les Macherelles; Les Murées; Les Pasquelles; Les Petites Fairendes; Les Petits Clos; Les Places; Les Rebichets; Les Vergers; Morgeot; Petingeret; Tête du Clos; Tonton Marcel; Vide Bourse; Vigne Blanche; Vigne Derrière
+  PRODUCERS(29): Domaine Lamy-Caillat [4]; Domaine Ramonet [3]; Domaine Paul Pillot [3]; Domaine Bernard Moreau & Fils [3]; Domaine Michel Niellon [3]; Domaine Vincent Dancer [3]; Pierre-Yves Colin-Morey [3]; Domaine Benoît Moreau [3]; Domaine Joseph Colin [3]; Domaine Thomas Morey [3]; Château de la Maltroye [3]; Domaine Morey-Coffinet [3]; Domaine Heitz-Lochardet [3]; Domaine Jean-Noël Gagnard [2]; Domaine Fontaine-Gagnard [2]; Domaine Blain-Gagnard [2]; Domaine Bruno Colin [2]; Domaine Vincent & Sophie Morey [2]; Domaine Caroline Morey [2]; Domaine Darviot-Perrin [2]; Domaine Jean-Marc Pillot [2]; Domaine Fernand & Laurent Pillot [2]; Domaine Philippe Colin [2]; Domaine Marc Morey & Fils [2]; Domaine Guy Amiot & Fils [2]; Domaine Bachelet-Ramonet [2]; Domaine Coffinet-Duvernay [2]; Au Pied du Mont Chauve [2]; Domaine Lamy-Pillot [1]
+
+## Saint-Aubin [saint-aubin] (beaune) ha=35.33/127.48/0 pc=30 gc=0
+  GC(0): 
+  1er(30): Bas de Vermarain à l'Est; Derrière Chez Edouard; Derrière la Tour; Echaille; En Créot; En la Ranché; En Montceau; En Remilly; En Vollon à l'Est; Es Champs; La Chatenière; Le Bas de Gamay à l'Est; Le Charmois; Le Puits; Les Castets; Les Champlots; Les Combes; Les Combes au Sud; Les Cortons; Les Frionnes; Les Murgers des Dents de Chien; Les Perrières; Les Travers de Marinot; Marinot; Pitangeret; Sous Roche Dumay; Sur Gamay; Sur le Sentier du Clou; Vignes Moingeon; Village
+  PRODUCERS(14): Domaine Hubert Lamy [3]; Pierre-Yves Colin-Morey [3]; Domaine Jean-Claude Bachelet & Fils [3]; Domaine Joseph Colin [3]; Domaine Marc Colin & Fils [2]; Domaine Bachelet-Monnot [2]; Domaine Françoise & Denis Clair [2]; Domaine Philippe Colin [2]; Au Pied du Mont Chauve [2]; Domaine Derain [2]; Domaine Larue [1]; Domaine Henri Prudhon & Fils [1]; Domaine Gérard Thomas [1]; Domaine Sylvain Langoureau [1]
+
+## Santenay [santenay] (beaune) ha=199.29/130.02/0 pc=12 gc=0
+  GC(0): 
+  1er(12): Beauregard; Beaurepaire; Clos de Tavannes; Clos des Mouches; Clos Faubard; Clos Rousseau; Grand Clos Rousseau; La Comme; La Maladière; Les Gravières; Les Gravières-Clos de Tavannes; Passetemps
+  PRODUCERS(12): Domaine Jean-Marc Vincent [3]; Domaine Françoise & Denis Clair [2]; Domaine de la Pousse d'Or [2]; Domaine David Moreau [2]; Vincent Girardin [2]; Domaine Lucien Muzard & Fils [1]; Domaine Roger Belland [1]; Domaine Bachey-Legros [1]; Domaine Jessiaume [1]; Domaine Justin Girardin [1]; Château de la Crée [1]; Domaine Antoine Olivier [1]
+
+## Maranges [maranges] (beaune) ha=78.32/92.5/0 pc=7 gc=0
+  GC(0): 
+  1er(7): Clos de la Boutière; Clos de la Fussière; La Fussière; Le Clos des Loyères; Le Clos des Rois; Le Croix Moines; Les Clos Roussots
+  PRODUCERS(8): Domaine Bachelet-Monnot [2]; Domaine Chevrot & Fils [1]; Domaine Contat-Grangé [1]; Domaine Jean-Claude Regnaudot [1]; Domaine Charleux [1]; Domaine Nicolas Perrault [1]; Domaine des Rouges-Queues [1]; Domaine Edmond Monnot & Fils [1]
+
+## Côte de Beaune [cote-de-beaune] (beaune) ha=34.53/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(0): 
+
+## Côte de Beaune-Villages [cote-de-beaune-villages] (beaune) ha=2.91/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(0): 
+
+## Petit Chablis [petit-chablis] (chablis) ha=782.71/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(6): Domaine Gilbert Picq & Fils [1]; Domaine Daniel Dampt & Fils [1]; Jean-Marc Brocard [1]; Domaine Isabelle & Denis Pommier [1]; Domaine Roland Lavantureux [1]; La Chablisienne [1]
+
+## Chablis [chablis] (chablis) ha=4032.89/0/102.92 pc=40 gc=7
+  GC(7): Blanchot; Bougros; Grenouilles; Les Clos; Les Preuses; Valmur; Vaudésir
+  1er(40): Montée de Tonnerre; Chapelot; Pied d'Aloup; Côte de Bréchain; Fourchaume; Vaupulent; Côte de Fontenay; L'Homme Mort; Vaulorent; Mont de Milieu; Vaucoupin; Les Fourneaux; Morein; Côte des Prés-Girots; Côte de Vaubarousse; Berdiot; Montmains; Forêts; Butteaux; Vaillons; Châtains; Séchet; Beugnons; Les Lys; Mélinots; Roncières; Les Épinottes; Côte de Léchet; Beauroy; Troesmes; Côte de Savant; Vau Ligneau; Vau de Vey; Vaux Ragons; Vosgros; Vaugiraut; Les Beauregards; Côte de Cuissy; Chaume de Talvat; Côte de Jouan
+  pn: number 40, under 17 flag-bearer names that the smaller climats beside them may borrow. Only the 16 with boundary data are drawn on the map
+  PRODUCERS(41): Domaine Raveneau [4]; Domaine Vincent Dauvissat [4]; Domaine Moreau-Naudet [3]; Domaine Pattes Loup [3]; Samuel Billaud [3]; Domaine Laurent Tribut [3]; Domaine Alice & Olivier De Moor [3]; Domaine Eleni & Edouard Vocoret [3]; Domaine William Fèvre [2]; Domaine Louis Michel & Fils [2]; Domaine Jean-Paul & Benoît Droin [2]; Domaine Christian Moreau Père & Fils [2]; Domaine Billaud-Simon [2]; Domaine Jean-Claude Bessin [2]; Patrick Piuze [2]; Domaine Long-Depaquit [2]; Domaine Laroche [2]; Domaine Gérard Duplessis [2]; Château de Béru [2]; Domaine Pinson Frères [2]; Domaine Daniel-Étienne Defaix [2]; Domaine Jean Dauvissat Père & Fils [2]; Joseph Drouhin [2]; Domaine Gilbert Picq & Fils [1]; Domaine Daniel Dampt & Fils [1]; Domaine Jean Collet & Fils [1]; La Chablisienne [1]; Jean-Marc Brocard [1]; Domaine Bernard Defaix [1]; Domaine Servin [1]; Domaine Isabelle & Denis Pommier [1]; Domaine Roland Lavantureux [1]; Domaine Oudin [1]; Domaine Vocoret & Fils [1]; Domaine Louis Moreau [1]; Domaine Nathalie & Gilles Fèvre [1]; Domaine Garnier & Fils [1]; Domaine des Malandes [1]; Domaine Sébastien Dampt [1]; Domaine Corinne & Jean-Pierre Grossot [1]; Domaine Jean Durup Père & Fils [1]
+
+## Irancy [irancy] (chablis) ha=164.18/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(5): Domaine Thierry Richoux [2]; Domaine Stéphanie Colinot [2]; Domaine Goisot [2]; Domaine Benoît Cantin [1]; Domaine Bersan [1]
+
+## Saint-Bris [saint-bris] (chablis) ha=133.17/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(4): Domaine Alice & Olivier De Moor [3]; Domaine Goisot [2]; Clotilde Davenne [1]; Domaine Bersan [1]
+
+## Bouzeron [bouzeron] (chalonnaise) ha=47.05/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(3): Domaine de Villaine [2]; Domaine Paul & Marie Jacqueson [2]; Domaine Chanzy [1]
+
+## Rully [rully] (chalonnaise) ha=357.03/0/0 pc=23 gc=0
+  GC(0): 
+  1er(23): Agneux; Champs Cloux; Chapitre; Clos du Chaigne; Clos Saint-Jacques; Grésigny; La Bressande; La Fosse; La Pucelle; La Renarde; Le Meix Cadot; Le Meix Caillet; Les Cloux; Les Pierres; Margotés; Marissou; Molesme; Montpalais; Pillot; Préaux; Rabourcé; Raclot; Vauvry
+  PRODUCERS(10): Domaine Vincent Dureuil-Janthial [3]; Domaine Paul & Marie Jacqueson [2]; Domaine Jean-Baptiste Ponsot [2]; Domaine de Villaine [2]; Domaine Briday [1]; Domaine Belleville [1]; Domaine Claudie Jobard [1]; Domaine de la Folie [1]; Domaine Ninot [1]; Domaine Jaeger-Defaix [1]
+
+## Mercurey [mercurey] (chalonnaise) ha=646.09/0/0 pc=32 gc=0
+  GC(0): 
+  1er(32): Clos de Paradis; Clos des Barraults; Clos des Grands Voyens; Clos des Montaigus; Clos des Myglands; Clos du Château de Montaigu; Clos Marcilly; Clos Tonnerre; Clos Voyens; En Sazenay; Grand Clos Fortoul; La Bondue; La Cailloute; La Chassière; La Levrière; La Mission; Le Clos du Roy; Le Clos l'Évêque; Les Byots; Les Champs Martin; Les Combins; Les Crêts; Les Croichots; Les Fourneaux; Les Griffères; Les Naugues; Les Puillets; Les Ruelles; Les Saumonts; Les Vasées; Les Velley; Les Vignes de Maillonges
+  PRODUCERS(13): Domaine Bruno Lorenzon [3]; Domaine Theulot-Juillot [2]; Domaine François Raquillet [2]; Domaine Michel Juillot [2]; Domaine de Suremain [2]; Château de Chamirey [2]; Domaine Faiveley [2]; Domaine Philippe Garrey [2]; Domaine du Meix Foulot [1]; Domaine Tupinier-Bautista [1]; Domaine Jeannin-Naltet [1]; Domaine Vincent & Jean-Pierre Charton [1]; Domaine Ninot [1]
+
+## Givry [givry] (chalonnaise) ha=268.98/0/0 pc=38 gc=0
+  GC(0): 
+  1er(38): A Vigne Rouge; Champ Nalot; Clos Charlé; Clos de la Baraude; Clos du Cellier aux Moines; Clos du Cras Long; Clos Jus; Clos Marceaux; Clos Marole; Clos Saint-Paul; Clos Saint-Pierre; Clos Salomon; Crausot; Crémillons; En Choué; En Cras Long; En Veau; La Brûlée; La Grande Berge; La Matrosse; La Petite Berge; La Plante; Le Champ Lalot; Le Médenchot; Le Paradis; Le Petit Prétan; Le Pied du Clou; Le Vernoy; Le Vigron; Les Bois Chevaux; Les Bois Gautiers; Les Combes; Les Galaffres; Les Grandes Vignes; Les Grands Prétans; Petit Marole; Pied de Chaume; Servoisine
+  pn: number 38 since the list was last extended
+  PRODUCERS(13): Domaine Joblot [3]; Domaine François Lumpp [3]; Domaine du Cellier aux Moines [2]; Domaine Vincent Lumpp [2]; Domaine Ragot [2]; Domaine du Clos Salomon [2]; Domaine Michel Sarrazin [1]; Domaine Baron Thénard [1]; Domaine Chofflet [1]; Domaine de la Ferté [1]; Domaine Danjean-Berthoux [1]; Domaine Laurent Mouton [1]; Domaine Besson (Givry) [1]
+
+## Montagny [montagny] (chalonnaise) ha=310.73/0/0 pc=49 gc=0
+  GC(0): 
+  1er(49): Champ Toizeau; Chazelle; Cornevent; Creux de Beaux Champs; L'Épaule; La Condemine du Vieux Château; La Grande Pièce; La Moullière; Le Clos Chaudron; Le Cloux; Le Clouzot; Le Vieux Château; Les Bassets; Les Beaux Champs; Les Bonneveaux; Les Bordes; Les Bouchots; Les Burnins; Les Chaniots; Les Charmelottes; Les Coères; Les Combes; Les Coudrettes; Les Craboulettes; Les Garchères; Les Gouresses; Les Jardins; Les Las; Les Macles; Les Maroques; Les Paquiers; Les Perrières; Les Pidances; Les Platières; Les Resses; Les Treuffères; Les Vignes Derrière; Les Vignes des Prés; Les Vignes Longues; Mont Laurent; Montcuchot; Montorge; Saint-Morille; Saint-Ytages; Sous les Feilles; Vigne du Soleil; Vignes Couland; Vignes Saint-Pierre; Vignes sur le Cloux
+  pn: are unusually numerous for the size of the appellation
+  PRODUCERS(7): Domaine Stéphane Aladame [2]; Domaine Feuillat-Juillot [2]; Domaine Laurent Cognard [2]; Domaine Maxime Cottenceau [2]; Domaine Berthenet [1]; Château de la Saule [1]; Vignerons de Buxy (Millebuis) [1]
+
+## Mâcon-Villages [macon-villages] (maconnais) ha=1828.72/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(12): Domaine Guffens-Heynen [4]; Les Héritiers du Comte Lafon [2]; Domaine Jean Rijckaert [2]; Domaine Leflaive [2]; Clos des Vignes du Maynes [2]; Domaine Olivier Merlin [2]; Domaine La Soufrandière (Bret Brothers) [2]; Domaine Frantz Chagnoleau [2]; Verget [1]; Domaine Guillot-Broux [1]; Domaine Nicolas Maillet [1]; Domaine Jean Manciat [1]
+
+## Pouilly-Fuissé [pouilly-fuisse] (maconnais) ha=757.2/0/0 pc=22 gc=0
+  GC(0): 
+  1er(22): Aux Quarts; Le Clos de Monsieur Noly; Le Clos Reyssier; Les Chevrières; Le Clos; Les Brulés; Les Ménétrières; Les Perrières; Les Reisses; Les Vignes Blanches; Vers Cras; Au Vignerais; Aux Bouthières; Aux Chailloux; En Servy; La Frérie; Le Clos de Solutré; Pouilly; En France; La Maréchaude; Les Crays; Sur la Roche
+  pn: date from the 2020 vintage and are not drawn — the boundary data predates them. The commune is given beside each
+  PRODUCERS(21): Domaine Guffens-Heynen [4]; Domaine Daniel & Julien Barraud [3]; Domaine J.A. Ferret [3]; Domaine Robert-Denogent [3]; Château des Rontets [3]; Domaine Valette [3]; Domaine Jules Desjourneys [3]; Château des Quarts [3]; Domaine Olivier Merlin [2]; Château de Beauregard [2]; Château-Fuissé [2]; Domaine Saumaize-Michelin [2]; Domaine Cordier Père & Fils [2]; Domaine Eric Forest [2]; Domaine Thibert Père & Fils [2]; Domaine Frantz Chagnoleau [2]; Domaine Leflaive [2]; Roc des Boutires [2]; Domaine La Soufrandière (Bret Brothers) [2]; Verget [1]; Domaine Michel Rey [1]
+
+## Saint-Véran [saint-veran] (maconnais) ha=679.71/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(12): Domaine Olivier Merlin [2]; Domaine Daniel & Julien Barraud [2]; Domaine Saumaize-Michelin [2]; Domaine Frantz Chagnoleau [2]; Domaine Thibert Père & Fils [2]; Domaine Cordier Père & Fils [2]; Domaine Corsin [1]; Domaine Roger Lassarat [1]; Verget [1]; Domaine des Deux Roches [1]; Domaine de la Croix Senaillet [1]; Domaine Michel Rey [1]
+
+## Viré-Clessé [vire-clesse] (maconnais) ha=390.57/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(8): Domaine de la Bongran [3]; Domaine André Bonhomme [2]; Domaine Jean Rijckaert [2]; Domaine Guillemot-Michel [2]; Domaine de Roally [2]; Les Héritiers du Comte Lafon [2]; Domaine Sainte Barbe (Jean-Marie Chaland) [1]; Domaine des Gandines [1]
+
+## Pouilly-Loché [pouilly-loche] (maconnais) ha=32.14/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(3): Domaine La Soufrandière (Bret Brothers) [3]; Domaine du Clos des Rocs [2]; Domaine Céline & Laurent Tripoz [1]
+
+## Pouilly-Vinzelles [pouilly-vinzelles] (maconnais) ha=52.12/0/0 pc=0 gc=0
+  GC(0): 
+  1er(0): 
+  PRODUCERS(3): Domaine La Soufrandière (Bret Brothers) [3]; Domaine Thibert Père & Fils [2]; Château de Vinzelles [1]

@@ -1,0 +1,22 @@
+const {chromium}=require("playwright"),http=require("http"),fs=require("fs"),path=require("path");
+const dir=path.join(__dirname,"out");
+const srv=http.createServer((q,r)=>{ let u=decodeURIComponent(q.url.split("?")[0]); if(u==="/") u="/index.html"; fs.readFile(path.join(dir,u),(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{"content-type":"text/html; charset=utf-8"}); r.end(d); }); }).listen(8766);
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1200,height:850}}); const errs=[];
+ p.on("console",m=>{ if(m.type()==="error") errs.push(m.text()); });
+ await p.addInitScript(()=>{ if(window!==window.top) return; const store={}; const subs=[];
+   const snap=()=>({docs:Object.entries(store).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))}))}); const fire=()=>setTimeout(()=>subs.forEach(f=>f(snap())),10);
+   store["m2"]={name:"Roumier Musigny",category:"Red",status:"to-try",researched:true,order:2,starred:true,atlasLink:{atlas:"Burgundy Atlas",tab:"burgundy",producer:"Domaine Georges Roumier",wine:"Musigny"}};
+   const db={collection:()=>({onSnapshot:f=>{subs.push(f);setTimeout(()=>f(snap()),20);return()=>{};},add:async d=>{store["x"]=d;fire();return{id:"x"};}}),
+     doc:p=>{const id=p.split("/")[1];return{set:async d=>{store[id]=d;fire();},update:async d=>{Object.assign(store[id],d);fire();},delete:async()=>{delete store[id];fire();}};}};
+   window.__store=store; window.claude={use:async k=>k==="db"?db:k==="user"?{canEdit:async()=>true,can:async()=>true}:null}; });
+ await p.goto("http://localhost:8766/#tab=burgundy"); await p.waitForTimeout(2500);
+ const bf=p.frame({url:/burgundy\.html/});
+ await bf.evaluate(()=>window.__openProducer("Domaine Georges Roumier")); await bf.waitForTimeout(400);
+ console.log("on",await bf.$$eval("#dwBody .wstar.on",e=>e.map(x=>x.dataset.sw)));
+ await bf.click("#dwBody .wstar.on"); await p.waitForTimeout(300);
+ console.log("after unstar",JSON.stringify(await p.evaluate(()=>Object.values(window.__store).map(d=>[d.name,d.starred]))));
+ await bf.click("#dwBody .wstar"); await p.waitForTimeout(300);
+ console.log("restar",JSON.stringify(await p.evaluate(()=>Object.entries(window.__store).map(([k,d])=>[k,d.starred]))));
+ await p.click("#t-wines"); await p.waitForTimeout(500);
+ console.log("tags",await p.frame({url:/wines\.html/}).$$eval(".srctag",e=>e.map(x=>x.textContent)));
+ console.log("errs",errs); await b.close(); srv.close(); })();

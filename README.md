@@ -26,11 +26,33 @@ primer ("How to update the artifact").
 ## Working on it
 
 1. Branch from `main`.
-2. Change `build/` (never `build/original/`, the imported base layer).
+2. Change `build/` (never `build/original/`, the imported base layer — except the four pages `full-build.sh` regenerates).
 3. Build, run the feedback check, fix failures.
 4. Append a `## Cnnn` entry to `handoff/CHANGELOG.md` (asked / changed / why / files /
    limits / published).
 5. Open a pull request. Publish the artifact from the merged `main`.
+
+## The Burgundy and Chablis pipeline
+
+`build/original/burgundy.html`, `chablis.html`, `index.html` and `wines.html` are not only
+imported: the Cowork copy regenerates them from the original atlas source.
+
+- `audit/` — apply steps `audit/apply.js … apply46.js` patch `audit/atlas.v28.html`.
+- `split/` — makes the Burgundy and Chablis pages and checks them (`split/hak.js` needs Playwright + Chromium).
+- `tabs/build.js` — wraps them as tab pages.
+- `prod/`, `ej/simp.txt`, `vendor/polygon-clipping/` — data read by the apply steps.
+- `cellartracker/cellartracker-helper.js` — helper run inside a signed-in CellarTracker tab (see its header).
+
+```sh
+npm install                          # acorn, used by split/
+bash full-build.sh                   # apply steps + split + tabs -> build/original/, then build/build_rel.py
+```
+
+## Two Claude sessions share this repository
+
+- Never commit straight to `main`: work on your own branch (`cowork/…` or `code/…`), merge `main` into it, open a pull request.
+- Change log IDs carry a session prefix for new work (`CW-` Cowork, `CC-` Claude Code) so numbers don't collide.
+- Nothing personal goes in: no email addresses, account names or passwords. Never fetch or scrape wine-searcher.com.
 
 ## What is not in the repo
 

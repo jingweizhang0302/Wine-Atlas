@@ -1,0 +1,68 @@
+<title>Wine Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap">
+<style>
+/* One artifact, three views: the Wines to Try list and the two atlases. Each view is its own page
+   in a frame that stays loaded, so switching back finds it as it was; the frames borrow this page's
+   runtime, so the atlases' stars and the list share one database. */
+:root{--bg:#F6F4F5;--bar:#FFFFFF;--ink:#201A1D;--ink-2:#5B5156;--ink-3:#8A7F85;--line:#E2DBDF;--accent:#A8325A;--accent-soft:#F4E3E9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#181417;--bar:#211C1F;--ink:#F1ECEE;--ink-2:#BDB2B8;--ink-3:#8E8389;--line:#352E32;--accent:#E58AA8;--accent-soft:#3A2630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#181417;--bar:#211C1F;--ink:#F1ECEE;--ink-2:#BDB2B8;--ink-3:#8E8389;--line:#352E32;--accent:#E58AA8;--accent-soft:#3A2630;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+nav{flex:none;display:flex;gap:4px;align-items:flex-end;background:var(--bar);border-bottom:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav .brand{font-weight:600;font-size:13px;color:var(--ink-3);margin-right:10px;padding-bottom:9px;white-space:nowrap}
+nav button{flex:none;border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--ink-2);padding:8px 14px 9px;border-radius:9px 9px 0 0;cursor:pointer;border-bottom:2px solid transparent}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+main{flex:1;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+iframe[hidden]{display:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-3);font-size:14px}
+@media (max-width:420px){nav .brand{display:none}nav button{padding:8px 11px 9px}}
+</style>
+<nav role="tablist" aria-label="Views">
+  <span class="brand">Wine Atlas</span>
+  <button role="tab" id="t-burgundy" aria-controls="f-burgundy" data-tab="burgundy" aria-selected="false">Burgundy</button>
+  <button role="tab" id="t-chablis" aria-controls="f-chablis" data-tab="chablis" aria-selected="false">Chablis</button>
+  <button role="tab" id="t-wines" aria-controls="f-wines" data-tab="wines" aria-selected="false">Wines to Try</button>
+</nav>
+<main id="main"><div class="loading" id="loading">Loading…</div></main>
+<script>
+(function(){
+  const PAGES={burgundy:"burgundy.html",chablis:"chablis.html",wines:"wines.html"};
+  const TITLE={wines:"Wines to Try",burgundy:"Burgundy Atlas",chablis:"Chablis Atlas"};
+  const main=document.getElementById("main"), frames={}; let cur=null;
+  function frame(tab){
+    if(frames[tab]) return frames[tab];
+    const f=document.createElement("iframe"); f.id="f-"+tab; f.title=TITLE[tab]; f.src=PAGES[tab];
+    f.setAttribute("role","tabpanel"); f.setAttribute("aria-labelledby","t-"+tab);
+    f.addEventListener("load",()=>{ const l=document.getElementById("loading"); if(l&&tab===cur) l.remove(); },{once:true});
+    main.appendChild(f); frames[tab]=f; return f;
+  }
+  function show(tab,focus){
+    if(!PAGES[tab]) tab="burgundy"; cur=tab;
+    const f=frame(tab);
+    Object.keys(frames).forEach(k=>frames[k].hidden=k!==tab);
+    document.querySelectorAll("nav [data-tab]").forEach(b=>{ const on=b.dataset.tab===tab; b.setAttribute("aria-selected",String(on)); b.tabIndex=on?0:-1; });
+    try{ localStorage.setItem("wine-atlas-tab",tab); }catch(e){}
+    try{ history.replaceState(null,"","#tab="+tab); }catch(e){}
+    if(focus) document.getElementById("t-"+tab).focus();
+    return f;
+  }
+  document.querySelector("nav").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b) show(b.dataset.tab); });
+  document.querySelector("nav").addEventListener("keydown",e=>{ if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return;
+    const ks=Object.keys(PAGES), i=ks.indexOf(cur); show(ks[(i+(e.key==="ArrowRight"?1:ks.length-1))%ks.length],true); e.preventDefault(); });
+  /* called by the pages in the frames */
+  window.__showTab=t=>show(t);
+  window.__goAtlas=(tab,producer)=>{ const f=show(tab);
+    const go=()=>{ try{ if(f.contentWindow.__openProducer){ f.contentWindow.__openProducer(producer); return true; } }catch(e){} return false; };
+    if(!go()){ let n=0; const t=setInterval(()=>{ if(go()||++n>100) clearInterval(t); },150); } };
+  window.addEventListener("hashchange",()=>{ const t=(location.hash.match(/tab=(\w+)/)||[])[1]; if(t&&t!==cur) show(t); });
+  let start=(location.hash.match(/tab=(\w+)/)||[])[1];
+  if(!start){ try{ start=localStorage.getItem("wine-atlas-tab"); }catch(e){} }
+  show(start||"burgundy");
+})();
+</script>
