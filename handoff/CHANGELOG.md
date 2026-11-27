@@ -835,3 +835,16 @@ the `## C` headings.
 - **Files:** `tabs/cellar.src.html`, `build/original/cellar.html`, `handoff/CHANGELOG.md`, `handoff/notes/CW-006-cellar-vintage-filter.md` (new).
 - **Limits:** no feedback-check rule for the filter yet.
 - **Published:** 8eZ1U8 version 1795821220-8ab5 by the Cowork atlas session (27 Nov). This branch rebuilds the live `cellar.html` byte for byte.
+
+## CC-005 · 2026-11-27 · 8FxjUAy9 republished: checker fixes, then My Cellar from main
+- **Asked:** "yes" (republish the atlas with CC-003/CC-004), then "after the atlas is republished, git pull the latest and implement the changes here locally and republish". On the cellar data the owner chose "Load it, readable by link viewers" (prices paid and storage locations included).
+- **Changed:**
+  - Versions 45 and 46 (two publishes, under the 64 MB limit): the ten region pages built from `main` at fda4fd0 (CC-003 labels + CC-004 Rioja scores). index.html and wines.html were left as they were (identical apart from the publish skeleton).
+  - Version 47: `main` at 854e343 (CW-005 My Cellar, CW-006 vintage filter). Published `index.html` (adds the My Cellar tab), `cellar.html` (new), and `burgundy.html`, `chablis.html`, `wines.html` (frame-write shim). The `db` capability now carries the cellar rules from `data/cellar-export.json` (`cellar`, `cellarMeta`, `cellarLog`: read `view`, write `owner`; `cellarRequests` default). `user` kept.
+  - Database: wrote the 148 documents of `data/cellar-export.json` (146 `cellar` rows, `cellarMeta/sync`, one done `cellarRequests` row) with the same ids. The collections were empty before, so nothing was overwritten. `wines` was not touched.
+  - Project folder synced to `main` 854e343.
+- **Why / context:** publish from merged `main` (README). No conflict between this copy's CC-003/CC-004 and the Cowork copy's CW-005/CW-006: they touch different files, and every page not named above built byte for byte the same.
+- **Tests:** every published file's sha256 matched the build. `check_feedback.js` on all 11 tabs at fda4fd0 passed, as did burgundy, chablis, cellar and wines at 854e343. Reading `cellarMeta/sync` at view level works.
+- **Files:** `handoff/CHANGELOG.md`, `handoff/notes/2026-11-27-republish-v47.md`.
+- **Limits:** the cellar data is the 27 Nov 23:30 UTC snapshot. The two artifacts' databases do not sync, so a later refresh on 8eZ1U8 doesn't show here (see CW-005's note, step 6). Anyone signed in with the link can read prices paid and storage locations (owner's choice). A write test at a lower level was not run.
+- **Published:** 8FxjUAy9 Versions 45, 46 and 47 (27 Nov 2026, about 23:25–23:30 UTC).
