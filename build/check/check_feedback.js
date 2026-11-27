@@ -53,7 +53,12 @@ const CANVAS_HOOK=`(()=>{ const P=CanvasRenderingContext2D.prototype, f=P.fillTe
     const px=(m.a*x+m.c*y+m.e)*sx, py=(m.b*x+m.d*y+m.f)*sy, k=Math.hypot(m.a,m.b)*sx;
     const al=this.textAlign, x0=al==='center'?px-w*k/2:(al==='right'||al==='end')?px-w*k:px;
     window.__cvText.push({t:String(t),cv,x0,y0:py-fs*k*0.8,x1:x0+w*k,y1:py+fs*k*0.2,size:fs*k,at:performance.now()}); }catch(e){}
-    return f.apply(this,arguments); }; })();`;
+    return f.apply(this,arguments); };
+  /* a clear of the whole canvas wipes what was lettered on it (CC-002: the base map letters its
+     town names again when the page labels move), so those words are no longer on screen */
+  const cr=P.clearRect; P.clearRect=function(x,y,w,h){ try{ const m=this.getTransform(), cv=this.canvas;
+    if(m.a===1&&m.d===1&&!m.b&&!m.c&&!m.e&&!m.f&&x<=0&&y<=0&&x+w>=cv.width&&y+h>=cv.height) window.__cvText=window.__cvText.filter(e=>e.cv!==cv); }catch(e){}
+    return cr.apply(this,arguments); }; })();`;
 
 async function openTab(ctx,tab,hash){
   const p=await ctx.newPage(); const errs=[];
