@@ -43,6 +43,16 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .count{font-size:13px;color:var(--ink-2);margin:0}
+.vfilt{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.vhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.vhead .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.vrange{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2)}
+.vrange input{width:84px;padding:6px 8px;font-size:14px}
+.vhint{font-size:12px;color:var(--ink-3)}
+.vchips{display:flex;flex-wrap:wrap;gap:5px;max-height:96px;overflow:auto}
+.vchip{font:inherit;font-size:12.5px;background:var(--bg);border:1px solid var(--line-2);color:var(--ink-2);border-radius:999px;padding:2px 9px;cursor:pointer;font-variant-numeric:tabular-nums}
+.vchip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.vchip small{color:var(--ink-3);font-weight:400}
 .list{display:flex;flex-direction:column;gap:10px}
 .wine{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .wtop{display:flex;gap:12px;align-items:flex-start}
@@ -90,6 +100,13 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     <label for="fq"><span class="sr">Search the cellar</span>
       <input id="fq" type="search" placeholder="Search by wine, producer, vintage, appellation, region or grape" autocomplete="off"></label>
     <div class="fsel" id="fsel"></div>
+    <div class="vfilt" id="vfilt" role="group" aria-label="Vintage">
+      <div class="vhead"><span class="lab">Vintage</span>
+        <span class="vrange"><label class="sr" for="vfrom">From year</label><input id="vfrom" type="number" inputmode="numeric" placeholder="From" min="1900" max="2100">
+        <span aria-hidden="true">–</span><label class="sr" for="vto">To year</label><input id="vto" type="number" inputmode="numeric" placeholder="To" min="1900" max="2100"></span>
+        <span class="vhint" id="vhint">Pick years, enter a range, or both</span></div>
+      <div class="vchips" id="vchips"></div>
+    </div>
   </div>
   <p class="count" id="count" hidden></p>
   <div class="list" id="list"></div>
@@ -104,8 +121,9 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   const el=(t,c,txt)=>{const e=document.createElement(t); if(c) e.className=c; if(txt!==undefined&&txt!==null) e.textContent=txt; return e;};
   const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
   let rows=[], meta=null, request=null, logs=[], ready=false, failed=false, db=null, owner=false, busy=false;
-  let flt={q:"",country:"",region:"",colour:"",status:"",sort:"bottles"};
+  let flt={q:"",country:"",region:"",colour:"",status:"",sort:"bottles",years:[],vfrom:"",vto:""};
   try{ const f=JSON.parse(sessionStorage.getItem("cellar-flt")||"null"); if(f&&typeof f==="object") flt=Object.assign(flt,f); }catch(e){}
+  if(!Array.isArray(flt.years)) flt.years=[];
   const save=()=>{ try{ sessionStorage.setItem("cellar-flt",JSON.stringify(flt)); }catch(e){} };
   const n=r=>(+r.qty||0)+(+r.pending||0);
   const vy=v=>(v==="1001"||!v)?"NV":v;
@@ -119,6 +137,31 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   const money=x=>"$"+Math.round(x).toLocaleString("en-US");
   const FACETS=[["country","Country",r=>r.country],["region","Region",r=>r.region],["colour","Colour",colourOf],["status","Status",r=>null]];
 
+  /* vintage: picked years and a from–to range; a bottle shows if it matches either (NV is a year chip of its own) */
+  const yr=r=>vy(r.vintage);
+  function vintageOk(r){
+    const picks=flt.years||[], f=parseInt(flt.vfrom,10), to=parseInt(flt.vto,10), hasR=!isNaN(f)||!isNaN(to);
+    if(!picks.length&&!hasR) return true;
+    const y=yr(r); if(picks.indexOf(y)>=0) return true;
+    if(hasR&&y!=="NV"){ const n=+y, lo=isNaN(f)?-Infinity:f, hi=isNaN(to)?Infinity:to; if(n>=Math.min(lo,hi)&&n<=Math.max(lo,hi)) return true; }
+    return false; }
+  function buildVintage(){
+    const m={}; rows.forEach(r=>{ const y=yr(r); m[y]=(m[y]||0)+n(r); });
+    flt.years=(flt.years||[]).filter(y=>m[y]);
+    const box=$("#vchips"); box.textContent="";
+    Object.keys(m).sort((a,b)=>a==="NV"?1:b==="NV"?-1:+a-+b).forEach(y=>{
+      const b=el("button","vchip"); b.type="button"; b.append(y+" "); b.append(el("small",null,String(m[y])));
+      b.setAttribute("aria-pressed",String(flt.years.indexOf(y)>=0)); b.title=m[y]+(m[y]===1?" bottle":" bottles");
+      b.addEventListener("click",()=>{ const i=flt.years.indexOf(y); if(i>=0) flt.years.splice(i,1); else flt.years.push(y);
+        b.setAttribute("aria-pressed",String(i<0)); save(); vhint(); render(); });
+      box.append(b); });
+    $("#vfrom").value=flt.vfrom||""; $("#vto").value=flt.vto||""; vhint();
+  }
+  function vhint(){ const k=(flt.years||[]).length, f=flt.vfrom, to=flt.vto, parts=[];
+    if(k) parts.push(k+(k===1?" year":" years")+" picked");
+    if(f||to) parts.push("range "+(f||"…")+"–"+(to||"…"));
+    $("#vhint").textContent=parts.length?parts.join(" + ")+(parts.length>1?" (either matches)":""):"Pick years, enter a range, or both"; }
+  ["vfrom","vto"].forEach(id=>$("#"+id).addEventListener("input",e=>{ flt[id]=e.target.value.trim(); save(); vhint(); render(); }));
   function filtered(){
     const q=norm(flt.q).split(/\s+/).filter(Boolean);
     return rows.filter(r=>{
@@ -127,6 +170,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       if(flt.colour&&colourOf(r)!==flt.colour) return false;
       if(flt.status==="cellar"&&!(+r.qty>0)) return false;
       if(flt.status==="pending"&&!(+r.pending>0)) return false;
+      if(!vintageOk(r)) return false;
       if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,r.location].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
       return true; });
   }
@@ -147,8 +191,9 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     [["bottles","Most bottles"],["az","Wine A–Z"],["old","Oldest vintage first"],["new","Youngest vintage first"],["price","Price, high to low"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; s.append(o); });
     s.value=flt.sort; s.addEventListener("change",()=>{ flt.sort=s.value; save(); render(); }); L.append(s); fsel.append(L);
     const clr=el("button","btn","Clear"); clr.type="button";
-    clr.addEventListener("click",()=>{ flt={q:"",country:"",region:"",colour:"",status:"",sort:flt.sort}; $("#fq").value=""; save(); buildFilters(); render(); });
+    clr.addEventListener("click",()=>{ flt={q:"",country:"",region:"",colour:"",status:"",sort:flt.sort,years:[],vfrom:"",vto:""}; $("#fq").value=""; save(); buildFilters(); render(); });
     fsel.append(clr);
+    buildVintage();
   }
   function stats(list){
     const tot=list.reduce((s,r)=>s+n(r),0), inC=list.reduce((s,r)=>s+(+r.qty||0),0), pen=tot-inC;

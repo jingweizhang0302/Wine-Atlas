@@ -827,3 +827,11 @@ the `## C` headings.
 - **Files:** `tabs/cellar.src.html` (new), `tabs/build.js`, `full-build.sh`, `build/build_rel.py`, `build/original/{burgundy,chablis,wines,cellar}.html`, `cellartracker/cellartracker-helper.js`, `data/cellar-export.json` (new), `handoff/PRIMER.md`, `handoff/SOURCES.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-005-my-cellar.md` (new).
 - **Limits:** `CT.drink` has not been run live. The data file is a snapshot; the two artifacts' databases do not sync. The other copy needs the cellar access rules in its `db` capability before publishing (see the note).
 - **Published:** 8eZ1U8 versions 102–107 by the Cowork atlas session (27 Nov). This branch rebuilds the live pages byte for byte: cellar, burgundy, chablis and wines identical; index.html differs only by the publish skeleton; all other pages unchanged from `main` fda4fd0.
+
+## CW-006 · 2026-11-27 · My Cellar: filter by vintage
+- **Asked:** the owner wanted to filter the cellar by vintage: pick years, a from–to range, or both.
+- **Changed:** a Vintage filter on the My Cellar tab: a chip per vintage with its bottle count (NV last), From and To year boxes, and a line saying what is active. A bottle shows if it matches a picked year or the range. "Clear" resets it; it is saved with the other filters in the viewer's browser.
+- **Why / context:** to see parts of the cellar by year (e.g. 2015–2019, or 1993 and 1998) without scrolling the whole list. Plain-English handoff: `handoff/notes/CW-006-cellar-vintage-filter.md`.
+- **Files:** `tabs/cellar.src.html`, `build/original/cellar.html`, `handoff/CHANGELOG.md`, `handoff/notes/CW-006-cellar-vintage-filter.md` (new).
+- **Limits:** no feedback-check rule for the filter yet.
+- **Published:** 8eZ1U8 version 1795821220-8ab5 by the Cowork atlas session (27 Nov). This branch rebuilds the live `cellar.html` byte for byte.
