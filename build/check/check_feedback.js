@@ -546,6 +546,51 @@ async function checkCellar(browser,t,fr){
       if(v.cv&&(v.cv.cards!==wines||v.cv.prod)) f27.push(`cv: ${v.cv.cards} cards for ${wines} wines`);
       if(v.saved!=='pcv') f27.push('the chosen view is not remembered');
       put(t.key,'F27',!f27.length,f27.join('; ')||`three views; pcv ${prods} producers / ${wines} cuvée sections, pvc ${v.pvc.gy} vintage sections, cv ${wines} wine cards; all ${N} rows keep vintage button, market price and score line in each`); }
+    /* F30 (CC-015): every level above the rows folds, in every view; the rows never do */
+    { const z=await o.fr.evaluate(async()=>{ const W=()=>new Promise(r=>setTimeout(r,120)), out={};
+        const vis=()=>[...document.querySelectorAll('.vin.sub2')].filter(x=>x.offsetParent).length;
+        for(const k of ['pcv','pvc','cv']){ const vb=document.querySelector('#viewbar [data-view="'+k+'"]'); if(!vb) continue; vb.click(); await W();
+          document.getElementById('fexp')?.click(); await W();
+          const sel=k==='cv'?'#list > .wine':'#list > .wine.prod', sec=k==='pcv'?'.grp.gc':k==='pvc'?'.grp.gy':null;
+          const o={top:document.querySelectorAll(sel).length, topF:document.querySelectorAll(sel+' > .wtop .fold').length,
+            sec:sec?document.querySelectorAll(sec).length:0, secF:sec?document.querySelectorAll(sec+' > .ghd .fold').length:0,
+            rowF:document.querySelectorAll('.vin .fold, .vins > .fold').length, all:vis()};
+          if(sec){ const s0=document.querySelector(sec), n0=s0.querySelectorAll('.vin.sub2').length; s0.querySelector('.ghd .fold').click(); await W();
+            o.secHid=vis()===o.all-n0&&s0.querySelector('.ghd .fold').getAttribute('aria-expanded')==='false'; s0.querySelector('.ghd .fold').click(); await W(); o.secBack=vis()===o.all; }
+          const c0=document.querySelector(sel), m0=c0.querySelectorAll('.vin.sub2').length; c0.querySelector('.wtop .fold').click(); await W();
+          o.topHid=vis()===o.all-m0; vb.click(); await W(); o.kept=document.querySelector(sel).classList.contains('closed');
+          document.getElementById('fcol')?.click(); await W(); o.colAll=vis()===0; document.getElementById('fexp')?.click(); await W(); o.expAll=vis()===o.all;
+          out[k]=o; }
+        return out; });
+      const f30=[];
+      for(const k of ['pcv','pvc','cv']){ const x=z[k]; if(!x){ f30.push(k+': view missing'); continue; }
+        if(x.topF!==x.top) f30.push(`${k}: ${x.top-x.topF} of ${x.top} cards cannot fold`);
+        if(k!=='cv'&&x.secF!==x.sec) f30.push(`${k}: ${x.sec-x.secF} of ${x.sec} sections cannot fold`);
+        if(x.rowF) f30.push(`${k}: ${x.rowF} rows (the lowest level) have a fold button`);
+        if(k!=='cv'&&(!x.secHid||!x.secBack)) f30.push(k+': folding a section did not hide and then show its rows');
+        if(!x.topHid) f30.push(k+': folding a card did not hide its rows');
+        if(!x.kept) f30.push(k+': a folded card did not stay folded after a re-render');
+        if(!x.colAll||!x.expAll) f30.push(k+': Collapse all / Expand all did not work'); }
+      put(t.key,'F30',!f30.length,f30.join('; ')||`pcv ${z.pcv.top} producers + ${z.pcv.sec} cuvées fold, pvc ${z.pvc.top} producers + ${z.pvc.sec} vintages fold, cv ${z.cv.top} wines fold; rows never fold; Expand/Collapse all and remembered folds work`); }
+    /* F31 (CC-016): CT / WS links, short, pinned at the right of the market line, never wrapping */
+    { const chk=()=>o.fr.evaluate(()=>{ document.getElementById('fexp')?.click();
+        const rows=[...document.querySelectorAll('.vin.sub2')].filter(x=>x.offsetParent), out={rows:rows.length,txt:new Set(),wrap:0,gaps:new Set(),names:0,chipLike:0};
+        rows.forEach(x=>{ const a=x.querySelector('.acts'), m=x.querySelector('.mk'); if(!a||!m){ out.wrap++; return; }
+          const ar=a.getBoundingClientRect(), mr=m.getBoundingClientRect(), xr=x.getBoundingClientRect();
+          if(ar.top>mr.top+4) out.wrap++; out.gaps.add(Math.round(xr.right-ar.right));
+          const ls=[...a.querySelectorAll('a.lk')]; out.txt.add(ls.map(l=>l.textContent.replace(/[^A-Z]/g,'')).join('+'));
+          if(ls.every(l=>/CellarTracker|Wine-Searcher/.test(l.title+(l.getAttribute('aria-label')||'')))) out.names++;
+          if(ls.some(l=>l.closest('.crbtn')||l.classList.contains('sc'))) out.chipLike++; });
+        return {rows:out.rows,txt:[...out.txt],wrap:out.wrap,gaps:[...out.gaps],names:out.names,chipLike:out.chipLike}; });
+      const f31=[], wide=await chk(); await o.p.setViewportSize({width:390,height:844}); await sleep(300); const ph=await chk(); await o.p.setViewportSize({width:1100,height:900}); await sleep(200);
+      for(const [w,x] of [['desktop',wide],['phone',ph]]){
+        if(!x.rows) { f31.push(w+': no rows'); continue; }
+        if(x.txt.some(t=>t!=='CT+WS'&&t!=='WS')) f31.push(`${w}: link labels are ${x.txt.join(', ')} (want CT and WS)`);
+        if(x.wrap) f31.push(`${w}: on ${x.wrap} of ${x.rows} rows the links wrap below the market line`);
+        if(x.gaps.length>1) f31.push(`${w}: links sit at ${x.gaps.length} different distances from the row edge`);
+        if(x.names<x.rows) f31.push(`${w}: ${x.rows-x.names} rows have links without the full name as title/label`);
+        if(x.chipLike) f31.push(`${w}: links styled as score chips`); }
+      put(t.key,'F31',!f31.length,f31.join('; ')||`CT and WS on all ${wide.rows} rows, at the right end of the market line, no wrapping at 1100 or 390 px`); }
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }
@@ -568,6 +613,7 @@ function checkCellarMarket(t){
   let html=''; try{ html=fs.readFileSync(path.join(ATLAS,t.file),'utf8'); }catch(e){}
   if(html.includes('/*@CELLAR_MARKET@*/null')||!/const MARKET=\{/.test(html)) f.push(t.file+' does not bundle the market prices (rebuild with tabs/build.js)');
   if(!html.includes('"Market value"')||!html.includes('Market ~')) f.push(t.file+' does not show Market beside Paid and a Market value total');
+  put(t.key,'F28',/kmoney\(spent\)/.test(html)&&/kmoney\(mv\)/.test(html)&&/\(x\/1000\)\.toFixed\(1\)\+"K"/.test(html),'Paid and Market value tiles in $K with one decimal');
   put(t.key,'F25',!f.length,f.slice(0,6).join('; ')||`${priced} rows priced, ${none} marked no market data`);
 }
 function checkStatic(t,fam){
