@@ -1012,3 +1012,12 @@ the `## C` headings.
 - **Tests:** `node build/check/check_feedback.js cellar wines`: all pass (cellar 11 of 11).
 - **Files:** `tabs/cellar-blends.json`, `build/original/cellar.html`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md`.
 - **Published:** 8FxjUAy9 version 63 (28 Nov 2026), built from main 83d7460 plus this change: `cellar.html` (sha256 66ed0fe0cb20…) and, because main's CW-007 was merged but not yet live, `burgundy.html`, `chablis.html`, `wines.html` from main. Every other page is left as published.
+
+## CC-020 · 2026-11-28 · GitHub Pages deployment workflow
+
+- **Asked:** "permanently hosted url via github pages"
+- **Changed:** added `.github/workflows/pages.yml` to build all 13 pages into `_site/` with `python3 -I build/build_rel.py _site` (plus `.nojekyll`) and deploy them to GitHub Pages on every push to `main` or manual dispatch (`workflow_dispatch`).
+- **Why / context:** keeps built HTML out of git history while publishing a permanently hosted static copy at `https://jingweizhang0302.github.io/Wine-Atlas/`. All inter-page links and iframe paths are relative, so the site works under the `/Wine-Atlas/` subpath without code changes.
+- **Files:** `.github/workflows/pages.yml`, `handoff/CHANGELOG.md`.
+- **Limits:** requires GitHub Pages to be enabled in repository Settings → Pages with Source set to "GitHub Actions". Outside `claude.ai`, My Cellar renders from its embedded saved snapshot (`CW-007`), and Wines to Try / live database sync are unavailable without the artifact database runtime.
+- **Published:** pending merge and GitHub Pages activation.
