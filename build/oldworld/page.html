@@ -72,7 +72,13 @@ header p{margin:0;color:var(--ink-2);font-size:13.5px}
 .chip i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
 .chip:hover{color:var(--ink);background:var(--panel-2)}
 .chip[aria-pressed="true"]{color:var(--ink);background:var(--panel-2);border-left-color:var(--ink);font-weight:600}
-.chip .tb{margin-left:auto;font-size:10px;color:var(--accent-ink);font-weight:600;letter-spacing:.04em}
+.grp-h{padding:12px 14px 2px;font:600 10.5px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.grp-h+.cty-sec .cty-h{padding-top:6px}
+.cty-sec li.has-tab{display:flex;align-items:center}
+.cty-sec li.has-tab .chip{flex:1;min-width:0}
+.tb{flex:none;margin:0 8px 0 2px;border:1px solid var(--line-2);background:var(--panel);border-radius:6px;padding:2px 7px;font:600 10px var(--font-body);letter-spacing:.04em;color:var(--accent-ink);cursor:pointer;white-space:nowrap}
+.tb:hover{background:var(--panel-2);border-color:var(--accent-ink)}
+.tb:focus-visible{outline:2px solid var(--accent-ink);outline-offset:1px}
 .nv-open{position:absolute;left:12px;top:12px;z-index:3;display:none;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);border-radius:9px;padding:6px 11px;font:600 13px var(--font-body);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .nv-open:hover{background:var(--panel-2)}
 .body.nv-closed #rnav{margin-left:-237px}

@@ -118,22 +118,34 @@ const chips=document.getElementById("rlist"), body=document.getElementById("body
 const CHIP_FR=["champagne","alsace","lorraine","chablis","burgundy","beaujolais","jura","savoie","bugey","rhone_n","rhone","loire","auvergne","bordeaux","southwest","languedoc","provence","corsica"];
 const CHIP=CHIP_FR.concat(Object.keys(R).filter(k=>R[k].cc==="es"),Object.keys(R).filter(k=>R[k].cc==="it"));
 const CNAME={fr:"France",es:"Spain",it:"Italy"};
+const TABNAME={burgundy:"Burgundy",chablis:"Chablis",bordeaux:"Bordeaux",rhone:"Rhône",nrhone:"Northern Rhône",srhone:"Southern Rhône",loire:"Loire Valley",jura:"Jura",piedmont:"Piedmont",rioja:"Rioja"};
 const PHONE=()=>matchMedia("(max-width:820px)").matches;
 const store={ get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
-const shut=store.get("ow-nav-collapsed",{});   /* which countries the viewer has folded */
+const shut=store.get("ow-nav-collapsed2",{});   /* which sections the viewer has folded, by group:country */
 const secH={};
-function setOpen(c,open){ const h=secH[c]; h.setAttribute("aria-expanded",String(open)); shut[c]=!open; store.set("ow-nav-collapsed",shut); }
-["fr","es","it"].forEach(c=>{ const keys=CHIP.filter(k=>CC(k)===c);
-  const sec=document.createElement("section"); sec.className="cty-sec"; sec.dataset.c=c;
-  const h=document.createElement("button"); h.className="cty-h"; h.dataset.c=c; h.setAttribute("aria-expanded",String(!shut[c])); h.setAttribute("aria-controls","rl-"+c);
+/* CC-014: the pane has two groups, regions with their own tab first, then the regions on this map only,
+   each grouped by country. In the first group the name zooms to the region and opens its overview here,
+   and the TAB button beside it goes straight to the region's tab (the top bar no longer has region tabs). */
+const GRP=k=>hasTab(k)?"tab":"map";
+const GNAME={tab:"With their own tab",map:"On this map only"};
+function setOpen(id,open){ const h=secH[id]; h.setAttribute("aria-expanded",String(open)); shut[id]=!open; store.set("ow-nav-collapsed2",shut); }
+["tab","map"].forEach(g=>{ const gk=CHIP.filter(k=>GRP(k)===g); if(!gk.length) return;
+  const gh=document.createElement("div"); gh.className="grp-h"; gh.dataset.g=g; gh.textContent=GNAME[g]; chips.appendChild(gh);
+  ["fr","es","it"].forEach(c=>{ const keys=gk.filter(k=>CC(k)===c); if(!keys.length) return; const id=g+":"+c;
+  const sec=document.createElement("section"); sec.className="cty-sec"; sec.dataset.c=c; sec.dataset.g=g;
+  const h=document.createElement("button"); h.className="cty-h"; h.dataset.c=c; h.dataset.g=g; h.setAttribute("aria-expanded",String(!shut[id])); h.setAttribute("aria-controls","rl-"+g+"-"+c);
   h.innerHTML='<span class="chev" aria-hidden="true">▾</span>'+CNAME[c]+'<span class="n">'+keys.length+'</span>';
   /* opening a country also shows it on the map; closing it just folds the list */
-  h.onclick=()=>{ const open=h.getAttribute("aria-expanded")!=="true"; setOpen(c,open); if(open){ select(null); flyTo(G.base.boxes[c]); } };
-  const ul=document.createElement("ul"); ul.id="rl-"+c;
+  h.onclick=()=>{ const open=h.getAttribute("aria-expanded")!=="true"; setOpen(id,open); if(open){ select(null); flyTo(G.base.boxes[c]); } };
+  const ul=document.createElement("ul"); ul.id="rl-"+g+"-"+c;
   keys.forEach(k=>{ const f=R[k], li=document.createElement("li"), b=document.createElement("button"); b.className="chip"; b.dataset.k=k; b.setAttribute("aria-pressed","false");
-    b.innerHTML='<i style="background:'+f.col+'"></i><span>'+f.name+'</span>'+(hasTab(k)?'<span class="tb">TAB</span>':'');
-    b.onclick=()=>{ select(sel===k?null:k,true); if(PHONE()) navShow(false); }; li.appendChild(b); ul.appendChild(li); });
-  sec.append(h,ul); chips.appendChild(sec); secH[c]=h; });
+    b.innerHTML='<i style="background:'+f.col+'"></i><span>'+f.name+'</span>';
+    b.onclick=()=>{ select(sel===k?null:k,true); if(PHONE()) navShow(false); }; li.appendChild(b);
+    if(g==="tab"){ const t=document.createElement("button"); t.className="tb"; t.dataset.open=k; t.textContent="TAB ↗";
+      t.title="Open the "+(TABNAME[f.tab]||f.name)+" tab"; t.setAttribute("aria-label",t.title);
+      t.onclick=e=>{ e.stopPropagation(); openTab(k); }; li.appendChild(t); li.className="has-tab"; }
+    ul.appendChild(li); });
+  sec.append(h,ul); chips.appendChild(sec); secH[id]=h; }); });
 document.getElementById("nvall").onclick=()=>{ select(null); flyTo(HOME); };
 /* the whole pane can be hidden too; on phones it starts hidden and slides over the map */
 function navShow(on){ body.classList.toggle("nv-closed",!on); if(!PHONE()) store.set("ow-nav-hidden",!on);
@@ -143,11 +155,12 @@ document.getElementById("nvx").onclick=()=>navShow(false);
 document.getElementById("nvopen").onclick=()=>navShow(true);
 document.getElementById("nvscrim").onclick=()=>navShow(false);
 /* links to other tabs */
-function tabExists(t){ try{ return !!window.parent.document.querySelector('nav [data-tab="'+t+'"]'); }catch(e){ return false; } }
+/* CC-014: region tabs have no top-bar button any more, so ask the shell which tabs exist (__hasTab);
+   the nav-button test is kept for a shell without it (the checker's stand-in shell) */
+function tabExists(t){ try{ const P=window.parent; if(typeof P.__hasTab==="function") return !!P.__hasTab(t); return !!P.document.querySelector('nav [data-tab="'+t+'"]'); }catch(e){ return false; } }
 function openTab(k){ const f=R[k], P=window.parent;
   try{ if(f.place&&P.__goPlace){ P.__goPlace(f.tab,f.place[0],f.place[1],f.place[2]); return; } if(P.__showTab){ P.__showTab(f.tab); return; } }catch(e){}
   location.href=f.tab+".html"; }
-const TABNAME={burgundy:"Burgundy",chablis:"Chablis",bordeaux:"Bordeaux",rhone:"Rhône",loire:"Loire Valley",jura:"Jura"};
 /* grape colour for the "Main grapes" chips, by the wine it makes in that region: white, red, or both.
    Grey and pink-skinned grapes (Pinot Gris, Gewürztraminer) make white wine, so they count as white. */
 const RED=new Set("Aglianico|Barbera|Bobal|Cabernet Franc|Cabernet Sauvignon|Callet|Cannonau|Carignan|Carignano|Cariñena|Cariñena (Samsó)|Cesanese|Cinsault|Corvina|Croatina (Bonarda)|Dolcetto|Fer Servadou|Frappato|Fumin|Gaglioppo|Gamay|Garnacha|Garnacha Tintorera|Graciano|Grenache|Hondarrabi Beltza|Lacrima|Lagrein|Lambrusco|Listán Negro|Magliocco|Malbec (Côt)|Manto Negro|Mazuelo|Mencía|Merlot|Monastrell|Mondeuse|Monica|Montepulciano|Mourvèdre|Nebbiolo|Nebbiolo (Chiavennasca)|Nebbiolo (Picotendro)|Negramoll|Negroamaro|Nerello Mascalese|Nero d'Avola|Nero di Troia|Nielluccio|Négrette|Petit Rouge|Petit Verdot|Piedirosso|Pinot Meunier|Pinot Nero|Pinot Noir|Poulsard|Primitivo|Refosco|Rondinella|Rossese|Sagrantino|Sangiovese|Schiava|Sciaccarellu|Syrah|Tannat|Tempranillo|Tempranillo (Cencibel)|Tempranillo (Ull de Llebre)|Teroldego|Tibouren|Tintilia|Trousseau".split("|"));
@@ -157,7 +170,7 @@ const BOTH_IN={champagne:["Pinot Noir","Pinot Meunier"],alsace:["Pinot Noir"],ju
 const gcol=(g,k)=>(BOTH_IN[k]||[]).includes(g)?"b":RED.has(g)?"r":"w";
 const GLEG='<div class="gleg"><span><i class="gd w"></i>White</span><span><i class="gd r"></i>Red</span><span><i class="gd b"></i>Both white and red wine here</span></div>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function emptyPane(){ pbody.innerHTML='<div class="empty"><h2>The Old World</h2><p>The wine regions of France, Spain and Italy. Click a region on the map, or pick one from the list on the left, to see its grapes, styles and best-known appellations. Open a country in the list to zoom to it, or fold it away.</p><p>Regions marked <b style="color:var(--accent-ink)">TAB</b> have their own detailed atlas tab:</p><ul>'+
+function emptyPane(){ pbody.innerHTML='<div class="empty"><h2>The Old World</h2><p>The wine regions of France, Spain and Italy. Click a region on the map, or pick one from the list on the left, to see its grapes, styles and best-known appellations. Open a country in the list to zoom to it, or fold it away.</p><p>The regions with their own detailed atlas tab are listed first in the pane on the left; press <b style="color:var(--accent-ink)">TAB ↗</b> beside one to open its tab, or its name to see it here:</p><ul>'+
   CHIP.filter(hasTab).map(k=>'<li>'+esc(R[k].name)+'</li>').join("")+'</ul><p>Burgundy is shown in two parts, as in the atlas: Chablis on its own, and the rest of Burgundy.</p></div>'; }
 function render(k){ const f=R[k];
   let go="";
@@ -180,7 +193,7 @@ function select(k,fly){
   Object.keys(paths).forEach(q=>paths[q].classList.toggle("sel",q===sel));
   chips.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===sel)));
   if(sel){ gReg.appendChild(paths[sel]); render(sel); pane.classList.add("open"); pane.scrollTop=0;
-    { const c=chips.querySelector('[data-k="'+sel+'"]'), cc=CC(sel); if(secH[cc]&&secH[cc].getAttribute("aria-expanded")!=="true") setOpen(cc,true);
+    { const c=chips.querySelector('[data-k="'+sel+'"]'), cc=GRP(sel)+":"+CC(sel); if(secH[cc]&&secH[cc].getAttribute("aria-expanded")!=="true") setOpen(cc,true);
       if(c){ const r=c.getBoundingClientRect(), q=chips.getBoundingClientRect(); if(r.top<q.top+40||r.bottom>q.bottom) chips.scrollTo({top:chips.scrollTop+r.top-q.top-q.height/2+r.height/2,behavior:"smooth"}); } }
     if(fly){ const [x,y,w,h]=bboxOf(sel), m=Math.max(w,h)*0.6+40;
       /* on a phone the pane covers the lower part of the map: fit the region into the part left visible */
