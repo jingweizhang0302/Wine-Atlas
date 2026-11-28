@@ -50,12 +50,15 @@
     const dot=el("span","gx-dot"); info.append(dot);
     const label=el("span"); info.append(label);
     row.append(info,acts); box.append(row);
+    /* My Cellar copy to the same Gist (CW-010) */
+    const c=s.cellar||{}, cTxt={synced:"My Cellar copied to the Gist ("+c.rows+" rows)",pushing:"Copying My Cellar to the Gist…",waiting:"",starting:""}[c.status];
+    const cel=()=>{ if(cTxt) info.append(el("span",null,"· "+cTxt)); if(c.status==="error") box.append(el("p","gx-err","My Cellar copy: "+c.error)); };
     const link=()=>{ if(s.gistUrl){ const a=el("a","gx-link","Open Gist"); a.href=s.gistUrl; a.target="_blank"; a.rel="noopener noreferrer"; info.append(a); } };
 
     if(s.status==="synced"){
       dot.classList.add("ok");
       label.textContent="GitHub Gist: in sync ("+s.count+" wines"+(s.lastSync?", "+ago(s.lastSync):"")+")";
-      link(); acts.append(btn("Check GitHub",()=>G.check()));
+      link(); cel(); acts.append(btn("Check GitHub",()=>G.check()));
     } else if(s.status==="checking"||s.status==="pushing"||s.status==="pulling"){
       dot.classList.add("busy");
       label.textContent={checking:"Checking the GitHub Gist…",pushing:"Writing the atlas list to the GitHub Gist…",pulling:"Bringing the GitHub list into the atlas…"}[s.status];

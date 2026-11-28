@@ -64,14 +64,7 @@ if(cel.includes(BMARK)&&fs.existsSync("tabs/cellar-blends.json")){
 /* researched market prices (CC-007): data/cellar-market.json replaces the MARKET placeholder */
 const MKT=fs.existsSync("data/cellar-market.json")?JSON.stringify(JSON.parse(fs.readFileSync("data/cellar-market.json","utf8"))).replace(/</g,"\\u003c"):"null";
 cel=cel.replace("/*@CELLAR_MARKET@*/null",()=>MKT);
-/* saved copy of the cellar (CW-007): data/cellar-export.json replaces the SNAP placeholder, so visitors
-   who are signed out (or read nothing from the database) still see the whole cellar. Refresh that file
-   whenever the cellar is refreshed from CellarTracker. */
-if(fs.existsSync("data/cellar-export.json")){
-  const X=JSON.parse(fs.readFileSync("data/cellar-export.json","utf8")).collections||{};
-  const one=(k,id)=>((X[k]||[]).find(d=>d.id===id)||{}).data||{};
-  const SN={rows:(X.cellar||[]).map(d=>Object.assign({},d.data,{id:d.id})),meta:one("cellarMeta","sync"),logs:(X.cellarLog||[]).map(d=>Object.assign({},d.data,{id:d.id}))};
-  cel=cel.replace("/*@CELLAR_SNAP@*/null",()=>JSON.stringify(SN).replace(/</g,"\\u003c")); }
+/* CW-010: no saved copy of the cellar is baked in any more (was CW-007); it comes from the live database or the Gist */
 fs.writeFileSync(path.join(OUT,"cellar.html"),doc(cel));
 if(!ONLY_CELLAR) fs.copyFileSync("tabs/shell.html",path.join(OUT,"index.html"));
 console.log("built", fs.readdirSync(OUT).map(f=>f+" "+Math.round(fs.statSync(path.join(OUT,f)).size/1024)+"k").join(", "));

@@ -1053,3 +1053,15 @@ the `## C` headings.
 - **Files:** `tabs/wines.src.html`, `build/original/wines.html`, `handoff/CHANGELOG.md`, `handoff/notes/CW-009-wines-readable-buttons.md` (new).
 - **Limits:** no checker rule for contrast.
 - **Published:** 8eZ1U8 version 1795890229-8220 (wines.html only).
+
+## CW-010 · 2026-11-28 · My Cellar kept in the private Gist like Wines to Try; baked copy removed
+- **Asked:** "can you build the my cellar into a similar data structure as wines to try as opposed to a snapshot?" The owner then picked "Gist, no baked copy".
+- **Changed:**
+  - `build/gist_sync.js`: when the owner has the atlas open on claude.ai, it watches `cellar`, `cellarMeta` and `cellarLog` and writes them to the Gist file `wine-atlas-cellar.json` (`{cellar:{id:data}, cellarMeta:{...}, cellarLog:{...}}`, pretty-printed, keys sorted) about 1.5 s after any change, only when it differs from the Gist. One way: the atlas database is the cellar's only source. It never writes an empty cellar.
+  - `build/wines_gist_sync.js`: the owner's bar adds "· My Cellar copied to the Gist (N rows)", or the error.
+  - `build/gist_db.js` (GitHub Pages copy): reads `wine-atlas-cellar.json` with the wines file and serves the three cellar collections read-only; not connected → `not_granted`. Writes still touch only the wines file.
+  - `tabs/cellar.src.html`, `tabs/build.js`: the CW-007 `SNAP` saved copy is gone. With no data the page says why: on GitHub "Connect your private Gist (on the Wines to Try tab) to see the cellar here.", on claude.ai signed out "Sign in to claude.ai to see the cellar." `cellar.html` 422,910 → 362,256 bytes.
+- **Why / context:** the owner wanted the cellar to live as data, not a copy frozen into the page, and the GitHub site to show it. Plain-English handoff: `handoff/notes/CW-010-cellar-gist.md`.
+- **Files:** `build/gist_sync.js`, `build/wines_gist_sync.js`, `build/gist_db.js`, `build/check/gisttest.js`, `tabs/cellar.src.html`, `tabs/build.js`, `build/original/cellar.html`, `handoff/PRIMER.md`, `handoff/SOURCES.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-010-cellar-gist.md` (new).
+- **Limits:** the Gist copy updates only while the owner has the atlas open on claude.ai; GitHub-side cellar edits are not possible (read-only). Visitors to the public claude.ai link who are not signed in no longer see the cellar (owner's choice).
+- **Published:** 8eZ1U8 version 1795898962-9f46 (index.html, wines.html, cellar.html).
