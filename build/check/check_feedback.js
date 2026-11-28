@@ -33,6 +33,8 @@ const objOf=name=>{ const m=index.match(new RegExp('const '+name+'=\\{([^}]*)\\}
   if(m) m[1].replace(/([a-z_]+):"([^"]*)"/g,(_,k,v)=>{ o[k]=v; }); return o; };
 const PAGES=objOf('PAGES'), TITLE=objOf('TITLE');
 const NAV=[...index.matchAll(/data-tab="([a-z_]+)"/g)].map(m=>m[1]);
+/* CC-014: the tabs that keep a top-bar button (TOP in build_rel.py); every other tab is reached from the Old World pane */
+const TOPBAR=(()=>{ const m=index.match(/const TOP=(\[[^\]]*\])/); try{ return m?JSON.parse(m[1]):NAV; }catch(e){ return NAV; } })();
 const tabs=Object.keys(PAGES).map(k=>({key:k,file:PAGES[k],inShell:true}));
 fs.readdirSync(ATLAS).filter(f=>f.endsWith('.html')&&f!=='index.html'&&!Object.values(PAGES).includes(f)&&!(RULES.RETIRED||{})[f])
   .forEach(f=>tabs.push({key:f.replace(/\.html$/,''),file:f,inShell:false}));
@@ -397,6 +399,38 @@ async function checkOverview(t,p,fr){
       if(w<820&&!s1.closed){ await fr.locator('#nvx').click({timeout:3000}).catch(()=>{}); await p.waitForTimeout(300); } }
     await p.setViewportSize(vs); await p.waitForTimeout(250);
     put(t.key,'F22',!bad.length,bad.join('; ')||'Regions button opens the pane and the hide button closes it, at desktop and phone widths'); }
+  /* F29 (CC-014): three top tabs; every other tab is reached from the pane's "own tab" group */
+  { const bad=[], want=['oldworld','cellar','wines'];
+    if(JSON.stringify(NAV)!==JSON.stringify(want)) bad.push('top bar is ['+NAV.join(', ')+'], want ['+want.join(', ')+']');
+    const q=await fr.evaluate(()=>{ const R=window.FRR, L=document.getElementById("rlist"); if(!L) return {err:'no #rlist'};
+      const kids=[...L.children], o={groups:kids.filter(e=>e.classList.contains("grp-h")).map(e=>e.dataset.g), bad:[]};
+      let g=null; kids.forEach(e=>{ if(e.classList.contains("grp-h")) g=e.dataset.g; else if(e.classList.contains("cty-sec")){ if(e.dataset.g!==g) o.bad.push('section '+e.dataset.c+' sits under the wrong group');
+        e.querySelectorAll(".chip[data-k]").forEach(c=>{ const k=c.dataset.k, tb=c.parentElement.querySelector(".tb[data-open]");
+          if(g==="tab"&&!tb) o.bad.push(R[k].name+' has no TAB button'); if(g==="map"&&tb) o.bad.push(R[k].name+' is map-only but has a TAB button'); }); } });
+      o.tabbed=[...L.querySelectorAll('.cty-sec[data-g="tab"] .tb[data-open]')].map(b=>({k:b.dataset.open,tab:R[b.dataset.open].tab}));
+      return o; });
+    if(q.err) bad.push(q.err);
+    else { if(q.groups.join()!=='tab,map') bad.push('groups are ['+q.groups.join(', ')+'], want own-tab first, then map-only');
+      bad.push(...q.bad);
+      const reach=new Set(q.tabbed.map(x=>x.tab)); Object.keys(PAGES).filter(k=>!want.includes(k)).forEach(k=>{ if(!reach.has(k)) bad.push('tab '+k+' is not reachable from the Old World pane'); });
+      /* the name selects the region here; the TAB button opens the tab */
+      const one=q.tabbed[0];
+      /* F21/F22 above may leave the pane hidden or a section folded: show them first */
+      await fr.evaluate(()=>{ const b=document.getElementById("body"); if(b.classList.contains("nv-closed")) document.getElementById("nvopen").click();
+        document.querySelectorAll('#rlist .cty-h[data-g="tab"][aria-expanded="false"]').forEach(h=>h.click()); }); await p.waitForTimeout(500);
+      if(one){ await fr.locator('#rlist .cty-sec[data-g="tab"] .chip[data-k="'+one.k+'"]').click({timeout:3000}).catch(()=>bad.push('name not clickable'));
+        await p.waitForTimeout(500);
+        const s1=await fr.evaluate(k=>({pane:document.getElementById("pane").classList.contains("open"),h:(document.querySelector("#pane h2")||{}).textContent,want:window.FRR[k].name}),one.k);
+        if(!s1.pane||s1.h!==s1.want) bad.push('clicking the name '+s1.want+' does not open its overview pane');
+        if(!/tab=oldworld/.test(await p.evaluate(()=>location.hash))) bad.push('clicking a name left the Old World tab');
+        if(t.inShell){ await fr.locator('#rlist .tb[data-open="'+one.k+'"]').click({timeout:3000}).catch(()=>bad.push('TAB button not clickable'));
+          await p.waitForTimeout(1500);
+          const s2=await p.evaluate(tab=>{ const f=document.getElementById("f-"+tab), cr=document.getElementById("crumb");
+            return {hash:location.hash, shown:!!f&&!f.hidden, sel:(document.querySelector('nav [aria-selected="true"]')||{}).dataset, crumb:cr&&!cr.hidden?cr.textContent:''}; },one.tab);
+          if(!new RegExp('tab='+one.tab+'\\b').test(s2.hash)||!s2.shown) bad.push('TAB button for '+one.k+' does not open the '+one.tab+' tab');
+          else if(!s2.sel||s2.sel.tab!=='oldworld'||!s2.crumb) bad.push('on the '+one.tab+' tab the top bar does not show Old World › region');
+          await p.evaluate(()=>document.getElementById("t-oldworld").click()); await p.waitForTimeout(400); } } }
+    put(t.key,'F29',!bad.length,bad.slice(0,6).join('; ')||`top bar ${NAV.join(', ')}; pane groups own-tab (${q.tabbed.length} regions, every other tab reachable) then map-only; name opens the overview, TAB opens the tab`); }
   put(t.key,'F11',r.border,r.border?'national borders drawn (#borders)':'no national border line (#borders) drawn');
   const tabsHere=Object.keys(PAGES).filter(k=>k!=='oldworld'&&k!=='wines'&&k!=='cellar');   /* list tabs are not regions */
   const notLinked=tabsHere.filter(k=>!r.links[k]), dead=Object.keys(r.links).filter(k=>!PAGES[k]);
@@ -539,7 +573,7 @@ function checkCellarMarket(t){
 function checkStatic(t,fam){
   const f=[];
   if(!t.inShell) f.push('not in index.html PAGES (add the tab in build_rel.py)');
-  else { if(!NAV.includes(t.key)) f.push('no nav button'); if(!TITLE[t.key]) f.push('no TITLE entry'); }
+  else { if(TOPBAR.includes(t.key)&&!NAV.includes(t.key)) f.push('no nav button'); if(!TOPBAR.includes(t.key)&&NAV.includes(t.key)) f.push('has a top-bar button but is not in TOP (CC-014: only Old World, My Cellar and Wines to Try)'); if(!TITLE[t.key]) f.push('no TITLE entry'); }
   if(t.key!=='index'&&!PRIMER.includes(t.file)) f.push(`${t.file} is not in PRIMER.md's publish list`);
   if(fam==='region'&&!BUILD_REL.includes(t.key)) f.push(`build_rel.py does not build or register ${t.key}`);
   put(t.key,'F19',!f.length,f.join('; ')||'in the shell, the publish list and the build');

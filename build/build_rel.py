@@ -144,6 +144,34 @@ s=s.replace(ncl,'''  <button role="tab" id="t-cellar" aria-controls="f-cellar" d
 for a_,b_ in [('wines:"wines.html"}','cellar:"cellar.html",wines:"wines.html"}'),('const TITLE={','const TITLE={cellar:"My Cellar",')]:
     assert s.count(a_)==1,a_; s=s.replace(a_,b_)
 # end My Cellar block
+# Top-bar block (CC-014): the owner asked (28 Nov) for only three top tabs, Old World, My Cellar and
+# Wines to Try. The region tabs stay in PAGES, so links, saved tabs and the Old World region pane still
+# open them, but they lose their top-bar buttons. While a region tab is open, the Old World button stays
+# selected and names the region ("Old World › Burgundy"); clicking it goes back to the map.
+TOP=['oldworld','cellar','wines']   # the top bar, in this order; add a key here to give a future tab a button
+for k in re.findall(r'<button role="tab" id="t-(\w+)"',s):
+    if k in TOP: continue
+    s,n=re.subn(r'  <button role="tab" id="t-%s" [^\n]*</button>\n'%k,'',s); assert n==1,'top '+k
+order=re.findall(r'<button role="tab" id="t-(\w+)"',s); assert order==TOP,('top order',order)
+for a_,b_ in [
+  ('data-tab="oldworld" aria-selected="false">Old World</button>',
+   'data-tab="oldworld" aria-selected="false">Old World<span class="crumb" id="crumb" hidden></span></button>'),
+  ('nav button:focus-visible{',
+   'nav .crumb{font-weight:500;color:var(--ink-2);margin-left:6px}\nnav .crumb::before{content:"› ";color:var(--ink-3)}\nnav button:focus-visible{'),
+  ('  const main=document.getElementById("main"), frames={}; let cur=null;',
+   '  const TOP='+json.dumps(TOP)+';\n  /* every tab with a page counts as a tab, top-bar button or not (the Old World pane asks here) */\n'
+   '  window.__hasTab=t=>!!PAGES[t];\n  const main=document.getElementById("main"), frames={}; let cur=null;'),
+  ('    document.querySelectorAll("nav [data-tab]").forEach(b=>{ const on=b.dataset.tab===tab;',
+   '    const top=TOP.includes(tab)?tab:"oldworld", cr=document.getElementById("crumb");\n'
+   '    if(cr){ cr.hidden=top===tab; cr.textContent=top===tab?"":(TITLE[tab]||tab).replace(/ Atlas$/,""); }\n'
+   '    document.querySelectorAll("nav [data-tab]").forEach(b=>{ const on=b.dataset.tab===top;'),
+  ('    if(focus) document.getElementById("t-"+tab).focus();','    if(focus) document.getElementById("t-"+top).focus();'),
+  ('const ks=Object.keys(PAGES), i=ks.indexOf(cur);','const ks=TOP, i=Math.max(0,ks.indexOf(TOP.includes(cur)?cur:"oldworld"));'),
+  ('if(!PAGES[tab]) tab="burgundy"; cur=tab;','if(!PAGES[tab]) tab="oldworld"; cur=tab;'),
+  ('f.setAttribute("aria-labelledby","t-"+tab);','f.setAttribute("aria-labelledby","t-"+(TOP.includes(tab)?tab:"oldworld"));'),
+  ('  { const f=show(start||"burgundy");','  { const f=show(start||"oldworld");')]:
+    assert s.count(a_)==1,('top',a_); s=s.replace(a_,b_)
+# end Top-bar block
 open(OUT+'index.html','w').write(s); print('index',len(s))
 import subprocess
 subprocess.run([sys.executable,B+'bordeaux/build.py',OUT],check=True)
