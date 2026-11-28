@@ -534,6 +534,7 @@ function checkCellarMarket(t){
   let html=''; try{ html=fs.readFileSync(path.join(ATLAS,t.file),'utf8'); }catch(e){}
   if(html.includes('/*@CELLAR_MARKET@*/null')||!/const MARKET=\{/.test(html)) f.push(t.file+' does not bundle the market prices (rebuild with tabs/build.js)');
   if(!html.includes('"Market value"')||!html.includes('Market ~')) f.push(t.file+' does not show Market beside Paid and a Market value total');
+  put(t.key,'F28',/kmoney\(spent\)/.test(html)&&/kmoney\(mv\)/.test(html)&&/\(x\/1000\)\.toFixed\(1\)\+"K"/.test(html),'Paid and Market value tiles in $K with one decimal');
   put(t.key,'F25',!f.length,f.slice(0,6).join('; ')||`${priced} rows priced, ${none} marked no market data`);
 }
 function checkStatic(t,fam){
