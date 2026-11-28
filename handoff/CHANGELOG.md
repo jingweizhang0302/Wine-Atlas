@@ -1054,12 +1054,34 @@ the `## C` headings.
 - **Limits:** no checker rule for contrast.
 - **Published:** 8eZ1U8 version 1795890229-8220 (wines.html only).
 
+## CW-010 · 2026-11-28 · My Cellar kept in the private Gist like Wines to Try; baked copy removed
+- **Asked:** "can you build the my cellar into a similar data structure as wines to try as opposed to a snapshot?" The owner then picked "Gist, no baked copy".
+- **Changed:**
+  - `build/gist_sync.js`: when the owner has the atlas open on claude.ai, it watches `cellar`, `cellarMeta` and `cellarLog` and writes them to the Gist file `wine-atlas-cellar.json` (`{cellar:{id:data}, cellarMeta:{...}, cellarLog:{...}}`, pretty-printed, keys sorted) about 1.5 s after any change, only when it differs from the Gist. One way: the atlas database is the cellar's only source. It never writes an empty cellar.
+  - `build/wines_gist_sync.js`: the owner's bar adds "· My Cellar copied to the Gist (N rows)", or the error.
+  - `build/gist_db.js` (GitHub Pages copy): reads `wine-atlas-cellar.json` with the wines file and serves the three cellar collections read-only; not connected → `not_granted`. Writes still touch only the wines file.
+  - `tabs/cellar.src.html`, `tabs/build.js`: the CW-007 `SNAP` saved copy is gone. With no data the page says why: on GitHub "Connect your private Gist (on the Wines to Try tab) to see the cellar here.", on claude.ai signed out "Sign in to claude.ai to see the cellar." `cellar.html` 422,910 → 362,256 bytes.
+- **Why / context:** the owner wanted the cellar to live as data, not a copy frozen into the page, and the GitHub site to show it. Plain-English handoff: `handoff/notes/CW-010-cellar-gist.md`.
+- **Files:** `build/gist_sync.js`, `build/wines_gist_sync.js`, `build/gist_db.js`, `build/check/gisttest.js`, `tabs/cellar.src.html`, `tabs/build.js`, `build/original/cellar.html`, `handoff/PRIMER.md`, `handoff/SOURCES.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-010-cellar-gist.md` (new).
+- **Limits:** the Gist copy updates only while the owner has the atlas open on claude.ai; GitHub-side cellar edits are not possible (read-only). Visitors to the public claude.ai link who are not signed in no longer see the cellar (owner's choice).
+- **Published:** 8eZ1U8 version 1795898962-9f46 (index.html, wines.html, cellar.html).
+
+## CW-011 · 2026-11-28 · My Cellar: note on where the list comes from and when it was read
+- **Asked:** "On the my cellar page, also include a note on that it's pulling from the gist and when it was pulled"
+- **Changed:** a second small line under "Last updated from CellarTracker" (`#src`):
+  - GitHub Pages: "Pulled from your private GitHub Gist (wine-atlas-cellar.json) · <date, time>", the time this browser last read the Gist (`build/gist_db.js`: `cellarPulledAt`, kept in localStorage `wine-atlas-cellar-pulled-at` with the cached cellar; new `__gistDb.cellarInfo()` and `__gistDb.onCellar()`).
+  - claude.ai, owner: "Live from the atlas database · copied to your private GitHub Gist <date, time>" (`build/gist_sync.js`: `S.cellar.at`, set whenever the Gist copy is confirmed equal or written). Other viewers: "Live from the atlas database". Hidden when the cellar cannot be shown.
+- **Why / context:** the owner wanted the page to say the cellar comes from the Gist and when it was pulled.
+- **Files:** `tabs/cellar.src.html`, `build/original/cellar.html`, `build/gist_db.js`, `build/gist_sync.js`, `build/check/gisttest.js` (30 checks), `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-011-cellar-source-note.md` (new).
+- **Limits:** the GitHub time is when the page read the Gist (on load, connect, or refocus after 30 s), not when the atlas last wrote it.
+- **Published:** 8eZ1U8 version 1795900317-8dad (index.html, cellar.html).
+
 ## CC-022 · 2026-11-28 · Full-repo bug fixes, dark-theme contrast, sync race protection & repo hygiene
 
 - **Asked:** "Review the full repo, check for additional bugs, look for areas for optimization, refactor where needed, propose all changes and build a regression testing plan"
 - **Changed:**
   - `build/gist_sync.js`, `build/gist_db.js` (B1, B4): snapshot `local` before `writeRemote()` and re-check dirty state after `busy` clears so concurrent edits during an in-flight `update_gist` never get skipped or misclassified as `"github-newer"`; use `db.doc("wines/" + id)` with fallback, ignore `s.metadata.fromCache` snapshots, clear cached `gistId` on write `tool_error`, paginate `/gists` up to 5 pages in `gist_db.js`, expose `collection("wines").doc(id)`, add `visibilitychange` auto-pull, and remove duplicate post-save `emitDocs`.
-  - `tabs/cellar.src.html` (B2, B6, B10): preserve `SNAP.meta` and `SNAP.logs` when empty `cellarMeta` / `cellarLog` snapshots fire on GitHub Pages or signed-out views (preventing `"Last updated from CellarTracker…"` from being overwritten and eliminating 3 redundant initial DOM rebuilds); add `--bad` dark-mode token and use `var(--ok)` / `var(--bad)` on `.mk .dl` for WCAG AA dark-mode contrast; guard external `a.href` links with `https?://` check.
+  - `tabs/cellar.src.html` (B6): add `--bad` dark-mode token and use `var(--ok)` / `var(--bad)` on `.mk .dl` for WCAG AA dark-mode contrast; guard external `a.href` links with `https?://` check. (B2/B10, which kept the baked `SNAP` copy's meta and log, were dropped when merging `main`: CW-010 removed that copy, so the page reads only the live database or the Gist.)
   - `tabs/wines.src.html` (B6): scope dark primary text to `.btn:not(.ghost)` so `.btn.ghost:hover` and `.btn.ghost:focus-visible` turn `--accent` pink in both `prefers-color-scheme: dark` and `data-theme="dark"`, with `--panel` fill inside `.mine`.
   - `tabs/build.js`, `tabs/shell.html`, `build/basemap/osm_addon.js`, `build/build_rel.py` (B3, B7, B8): unsubscribe parent `db` `onSnapshot` listeners on child `pagehide`, revoke Worker Blob URLs and terminate `OffscreenCanvas` workers on `pagehide` when region tabs close, clear `#loading` reliably across fast tab switches, add `role="presentation"` / `tabIndex = -1` on dynamic `.dtab` wrappers, and add fail-loudly assertions to `build_rel.py`.
   - `build/{bordeaux,jura,loire,rhone,piedmont,rioja}/page.js`, `build/loire/build.py`, `build/loire/mkpage.py` (B5, B6, B8): preserve active appellation `ctxApp(S.sel)` in `placeNow()` (and restore it in `__openPlace` on Piedmont/Rioja), use dark-aware `PALD` swatches in `legend()` + `reTheme()`, and stop `loire/build.py` from mutating tracked files on read-only builds.
@@ -1067,5 +1089,5 @@ the `## C` headings.
   - Repo hygiene (O2, B10): remove 10.86 MB of unused pre-v36 / scratch / `.bak` files (`osm_rhone.js`, `rh_data.js`, `split/mut/*`, `*.bak`, obsolete `build/build.py` & `build/basemap/build.py`), ignore `/_site/`, and update `README.md` / `PRIMER.md`.
 - **Why / context:** Phase 1 of the approved full-repository audit and regression plan (`CC-022`–`CC-025`).
 - **Files:** `build/gist_sync.js`, `build/gist_db.js`, `tabs/cellar.src.html`, `tabs/wines.src.html`, `tabs/shell.html`, `tabs/build.js`, `build/original/{index,burgundy,chablis,wines,cellar}.html`, `build/basemap/osm_addon.js`, `build/build_rel.py`, `build/{bordeaux,jura,loire,rhone,piedmont,rioja}/page.js`, `build/loire/{build,mkpage}.py`, `cellartracker/cellartracker-helper.js`, `.gitignore`, `README.md`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, plus 12 removed dead files.
-- **Limits:** automated regression checks for these fixes land in `CC-023` (PR 2).
+- **Limits:** automated regression checks for these fixes land in `CC-023` (PR 2). Merged with `main` after CW-010/CW-011: the cellar page keeps their live-only design, and `build/gist_sync.js` runs both `scheduleIfDirty()` and `cellarSync()` when a check ends; the cached-snapshot guard also covers the cellar collections.
 - **Published:** deploys to GitHub Pages on merge to `main`.

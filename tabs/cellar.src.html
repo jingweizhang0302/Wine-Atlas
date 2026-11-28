@@ -25,6 +25,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-siz
 h1{font-family:var(--font-display);font-size:30px;letter-spacing:-.02em;margin:0}
 .lede{color:var(--ink-2);margin:6px 0 0;max-width:64ch}
 .sync{font-size:12.5px;color:var(--ink-3);margin:6px 0 0}
+.sync.src{margin-top:2px}
 .req{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
 .req .btn{color:var(--accent);border-color:var(--accent)}
 .req .btn:disabled{opacity:.55;cursor:default}
@@ -200,6 +201,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     <h1>My Cellar</h1>
     <p class="lede">Your CellarTracker collection, kept here so it can be searched alongside the atlas. Pick how the list is grouped: by producer, then each cuvée with its vintages; by producer, then each vintage with the cuvées you hold from it; or one card per wine with its vintages.</p>
     <p class="sync" id="sync">Loading…</p>
+    <p class="sync src" id="src" hidden></p>
     <div class="req" id="req" hidden><button class="btn" id="reqBtn" type="button">Request CellarTracker update</button><span class="st" id="reqSt" role="status"></span></div>
   </header>
   <div class="stats" id="stats" hidden></div>
@@ -486,7 +488,11 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   function render(){
     const sync=$("#sync");
     if(!ready){ sync.textContent="Loading…"; return; }
-    if(failed){ sync.textContent="The cellar could not be loaded. Sign in to claude.ai to see it."; return; }
+    if(failed){ $("#list").textContent=""; ["filters","viewbar","stats","count","src"].forEach(k=>{ const e=$("#"+k); if(e) e.hidden=true; });
+      sync.textContent=onGitHub()?"Connect your private Gist (on the Wines to Try tab) to see the cellar here."
+        :failWhy==="nodb"?"Sign in to claude.ai to see the cellar."
+        :"The cellar could not be loaded. Try again in a moment, or sign in to claude.ai."; return; }
+    renderSrc();
     sync.textContent=meta&&meta.syncedAt?("Last updated from CellarTracker "+new Date(meta.syncedAt).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})+(meta.reason?" · "+meta.reason:"")):"Not yet updated from CellarTracker.";
     const list=$("#list"); list.textContent="";
     if(!rows.length){ $("#filters").hidden=true; $("#viewbar").hidden=true; $("#stats").hidden=true; $("#count").hidden=true; list.append(el("p","empty","No bottles yet. Ask Claude to update the cellar from CellarTracker.")); renderLog(); return; }
@@ -564,17 +570,34 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   }
   $("#fq").value=flt.q;
   $("#fq").addEventListener("input",e=>{ flt.q=e.target.value; save(); render(); });
-  const SNAP=/*@CELLAR_SNAP@*/null;
-  let usingSnap=false;
-  function useSnap(){
-    if(!SNAP||!SNAP.rows||!SNAP.rows.length){ usingSnap=false; ready=true; failed=true; render(); return; }
-    if(usingSnap&&ready&&!failed) return;
-    usingSnap=true;
-    rows=SNAP.rows.filter(r=>n(r)>0); meta=Object.assign({},SNAP.meta||{}); logs=SNAP.logs||[];
-    ready=true; failed=false; $("#fsel").textContent=""; render();
+  render();
+  /* the cellar comes only from a live source (CW-010): the atlas database on claude.ai, or, on the
+     GitHub Pages copy, the private Gist once it is connected (build/gist_db.js). No copy is baked in. */
+  const onGitHub=()=>{ try{ return !!(window.parent!==window&&window.parent.__gistDb); }catch(e){ return false; } };
+  /* CW-011: say where the list comes from and when it was read */
+  const fmtAt=x=>new Date(x).toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+  function renderSrc(){
+    const p=$("#src"); if(!p) return;
+    let t="";
+    try{
+      if(onGitHub()){
+        const i=window.parent.__gistDb.cellarInfo?window.parent.__gistDb.cellarInfo():null;
+        if(i) t="Pulled from your private GitHub Gist ("+i.file+")"+(i.pulledAt?" · "+fmtAt(i.pulledAt):"");
+      } else if(ready&&!failed){
+        const g=window.parent!==window&&window.parent.__winesGist?window.parent.__winesGist.getState().cellar:null;
+        t="Live from the atlas database"+(g&&g.status==="synced"&&g.at?" · copied to your private GitHub Gist "+fmtAt(g.at):"");
+      }
+    }catch(e){}
+    p.textContent=t; p.hidden=!t;
   }
-  useSnap();   /* show the saved copy at once; the live database replaces it when it answers (signed-out visitors wait 10 s for nothing otherwise) */
-  if(!ready) render();
+  try{
+    const P=window.parent!==window?window.parent:null;
+    if(P&&P.__gistDb&&P.__gistDb.onCellar) P.__gistDb.onCellar(renderSrc);
+    if(P&&P.__winesGist) P.__winesGist.onState(()=>renderSrc());
+  }catch(e){}
+  let failWhy="";
+  function fail(why){ clearTimeout(timer); ready=true; failed=true; failWhy=why||""; render(); }
+  const timer=setTimeout(()=>{ if(!ready) fail("timeout"); },10000);
   /* the owner can ask for a refresh: the page records the request in the atlas database, and
      Claude (who alone can reach CellarTracker, through the owner's signed-in tab) sees it next time */
   const fmt=x=>new Date(x).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -596,15 +619,13 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     busy=false; renderReq(); });
   (CL()&&CL().use?CL().use("user"):Promise.resolve(null)).then(u=>u&&u.isOwner?u.isOwner():false).then(v=>{ owner=!!v; renderReq(); }).catch(()=>{});
   (CL()&&CL().use?CL().use("db"):Promise.resolve(null)).then(d=>{ db=d;
-    if(!db){ useSnap(); return; }
-    db.collection("cellar").onSnapshot(s=>{
-      if(!s.docs.length&&SNAP&&SNAP.rows&&SNAP.rows.length){ useSnap(); return; }   /* this viewer reads nothing: show the saved copy */
-      usingSnap=false; ready=true; failed=false;
+    if(!db){ fail("nodb"); return; }
+    db.collection("cellar").onSnapshot(s=>{ clearTimeout(timer); ready=true; failed=false;
       rows=s.docs.map(x=>Object.assign({id:x.id},x.data()||{})).filter(r=>n(r)>0); $("#fsel").textContent=""; render(); },
-      ()=>{ useSnap(); });
-    db.collection("cellarMeta").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="sync"); if(!d&&usingSnap) return; meta=d?d.data():null; render(); renderReq(); },()=>{});
+      e=>fail(e&&e.code));
+    db.collection("cellarMeta").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="sync"); meta=d?d.data():null; render(); renderReq(); },()=>{});
     db.collection("cellarRequests").onSnapshot(s=>{ let best=null; s.docs.forEach(x=>{ const d=x.data()||{}; if(d.requestedAt&&(!best||d.requestedAt>best.requestedAt)) best=d; }); if(best) request=best; renderReq(); },()=>{});
-    db.collection("cellarLog").onSnapshot(s=>{ if(!s.docs.length&&usingSnap) return; logs=s.docs.map(x=>x.data()||{}); renderLog(); },()=>{});
-  }).catch(()=>{ useSnap(); });
+    db.collection("cellarLog").onSnapshot(s=>{ logs=s.docs.map(x=>x.data()||{}); renderLog(); },()=>{});
+  }).catch(()=>fail("nodb"));
 })();
 </script>

@@ -9,6 +9,10 @@
    - when only GitHub changed, or both changed, it does nothing on its own and offers a choice
      (bring GitHub's list into the atlas, or send the atlas list to GitHub) through
      window.__winesGist, which the Wines to Try page shows (build/wines_gist_sync.js).
+   My Cellar (CW-010): the atlas's cellar, cellarMeta and cellarLog collections are copied one way into
+   a second file of the same Gist, wine-atlas-cellar.json ({cellar:{id:data}, cellarMeta:{...},
+   cellarLog:{...}}), whenever they differ from it. The atlas is the cellar's only source (Claude
+   refreshes it from CellarTracker); the GitHub Pages copy only reads it.
    The Gist id is found at run time with list_gists, never written in this file (the atlas link is
    shared, and a private Gist is readable by anyone who has its address). */
 (function(){
@@ -16,6 +20,7 @@
   if(!window.claude || typeof window.claude.use!=="function") return;
 
   const SERVER="GitHub Gists", FILE="wine-atlas-wines.json", COLL="wines";
+  const CFILE="wine-atlas-cellar.json", CCOLS=["cellar","cellarMeta","cellarLog"];
   const K_ID="atlas-wines-gist-id", K_BASE="atlas-wines-gist-base", K_AT="atlas-wines-gist-at";
   const ls={get(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } },
             set(k,v){ try{ if(v) localStorage.setItem(k,v); else localStorage.removeItem(k); }catch(e){} }};
@@ -24,13 +29,16 @@
   const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
   const same=(a,b)=>canon(a)===canon(b);
 
-  const S={status:"starting",error:"",errorCode:"",lastSync:ls.get(K_AT)||null,gistUrl:"",diff:null,count:0};
+  const S={status:"starting",error:"",errorCode:"",lastSync:ls.get(K_AT)||null,gistUrl:"",diff:null,count:0,
+    cellar:{status:"starting",rows:0,error:""}};
   const subs=new Set();
   const emit=()=>{ const s=JSON.parse(JSON.stringify(S)); subs.forEach(f=>{ try{ f(s); }catch(e){} }); };
   const set=o=>{ Object.assign(S,o); emit(); };
 
   let db=null, mcp=null, local=null, remote=null, gistId=ls.get(K_ID), base=ls.get(K_BASE)||null;
   let timer=null, busy=false;
+  const cel={cellar:null,cellarMeta:null,cellarLog:null};   /* atlas cellar collections, null until first snapshot */
+  let celRemote=undefined, celTimer=null, celBusy=false;    /* canon of the Gist's cellar file; undefined = not read yet */
 
   function diffOf(a,b){            /* what b has that a lacks, and so on, by wine id */
     const add=[],remove=[],change=[]; const nm=(m,id)=>(m[id]&&m[id].name)||id;
@@ -64,6 +72,8 @@
     const f=g&&g.files&&g.files[FILE];
     if(!f||typeof f.content!=="string"||f.truncated){ const e=new Error("Could not read "+FILE+" from the Gist."); e.code="tool_error"; throw e; }
     S.gistUrl=g.html_url&&/^https:\/\//.test(g.html_url)?g.html_url:"";
+    const cf=g.files[CFILE];
+    try{ celRemote=cf&&typeof cf.content==="string"&&!cf.truncated?canon(JSON.parse(cf.content||"{}")):null; }catch(e){ celRemote=null; }
     const m=JSON.parse(f.content||"{}");
     return m&&typeof m==="object"&&!Array.isArray(m)?m:{};
   }
@@ -82,6 +92,27 @@
     set({status:"synced",error:"",errorCode:"",diff:null,count:Object.keys(local||map).length});
   }
 
+  /* My Cellar: one way, atlas → Gist */
+  const celReady=()=>CCOLS.every(k=>cel[k]!==null);
+  const setCel=o=>{ Object.assign(S.cellar,o); emit(); };
+  async function cellarSync(){
+    if(celBusy||!celReady()||!mcp) return;
+    const val={cellar:cel.cellar,cellarMeta:cel.cellarMeta,cellarLog:cel.cellarLog}, c=canon(val);
+    S.cellar.rows=Object.keys(cel.cellar).length;
+    if(celRemote===undefined){ setCel({status:"waiting"}); return; }      /* the Gist is read by check() first */
+    if(c===celRemote){ setCel({status:"synced",error:"",at:new Date().toISOString()}); return; }
+    if(!Object.keys(cel.cellar).length){ setCel({status:"synced",error:""}); return; }   /* never blank the Gist from an empty view */
+    celBusy=true; setCel({status:"pushing"});
+    try{
+      const id=await findGist(); if(!id){ const e=new Error("No Gist to write to."); e.code="no_gist"; throw e; }
+      await call("update_gist",{gist_id:id,filename:CFILE,content:JSON.stringify(val,null,2)});
+      celRemote=c; setCel({status:"synced",error:"",at:new Date().toISOString()});
+    }catch(e){ setCel({status:"error",error:(e&&e.message)||String(e)}); }
+    celBusy=false;
+    if(celReady()&&canon({cellar:cel.cellar,cellarMeta:cel.cellarMeta,cellarLog:cel.cellarLog})!==celRemote&&S.cellar.status==="synced") cellarSync();
+  }
+  function onCellar(k,map){ cel[k]=map; clearTimeout(celTimer); celTimer=setTimeout(cellarSync,1500); }
+
   /* compare atlas (local), GitHub (remote) and the last synced list (base) */
   async function check(){
     if(busy||!local) return; busy=true; clearTimeout(timer); set({status:"checking"});
@@ -93,7 +124,7 @@
       else if(base&&L===base){ set({status:"github-newer",diff:diffOf(local,remote)}); } /* only GitHub changed */
       else set({status:"differs",diff:diffOf(local,remote)});                             /* both changed, or never synced here */
     }catch(e){ fail(e,"Checking the Gist"); }
-    finally{ busy=false; scheduleIfDirty(); }
+    finally{ busy=false; scheduleIfDirty(); cellarSync(); }
   }
   function onLocal(map){
     local=map; S.count=Object.keys(map).length;
@@ -144,6 +175,10 @@
         if(s&&s.metadata&&s.metadata.fromCache) return;
         const m={}; s.docs.forEach(d=>{ m[d.id]=d.data()||{}; }); onLocal(m);
       }, e=>fail(e,"Reading the atlas list"));
+      CCOLS.forEach(k=>db.collection(k).onSnapshot(s=>{
+        if(s&&s.metadata&&s.metadata.fromCache) return;
+        const m={}; s.docs.forEach(d=>{ m[d.id]=d.data()||{}; }); onCellar(k,m);
+      }, e=>setCel({status:"error",error:"Reading "+k+": "+((e&&e.message)||e)})));
     }catch(e){ fail(e,"Starting the Gist sync"); }
   })();
 })();

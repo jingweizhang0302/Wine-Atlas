@@ -12,6 +12,12 @@
   const K_ID  = "wine-atlas-gist-id";
   const K_CACHE = "wine-atlas-wines-cache";
   const K_LOGIN = "wine-atlas-gist-login";
+  /* My Cellar (CW-010): read-only copy of the atlas's cellar collections, in a second file of the same
+     Gist, written from claude.ai by build/gist_sync.js. Shown only once the Gist is connected. */
+  const CELLAR_FILE = "wine-atlas-cellar.json";
+  const CELLAR_COLS = ["cellar", "cellarMeta", "cellarLog"];
+  const K_CCACHE = "wine-atlas-cellar-cache";
+  const K_CAT = "wine-atlas-cellar-pulled-at";   /* when the cached cellar was last read from the Gist */
 
   const clone = x => JSON.parse(JSON.stringify(x));
   const lsGet = k => { try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
@@ -21,6 +27,10 @@
   let gistId = lsGet(K_ID).trim();
   let login = lsGet(K_LOGIN).trim();
   let docs = {};
+  let cellar = {};
+  try{ const cc = JSON.parse(lsGet(K_CCACHE) || "null"); if(cc && typeof cc === "object" && !Array.isArray(cc)) cellar = cc; }catch(e){}
+  const cellarListeners = new Set();
+  let cellarPulledAt = +(lsGet(K_CAT) || 0) || 0;
   try{
     const cached = JSON.parse(lsGet(K_CACHE) || "null");
     if(cached && typeof cached === "object" && !Array.isArray(cached) && Object.keys(cached).length) docs = cached;
@@ -109,6 +119,24 @@
     return parsed;
   }
 
+  async function readCellar(g){
+    const f = g && g.files && g.files[CELLAR_FILE];
+    if(!f) return {};
+    let raw = f.content || "";
+    if(f.truncated && f.raw_url){
+      const r = await fetch(f.raw_url, { cache: "no-store" });
+      if(!r.ok) throw new Error("Could not read truncated cellar file (" + r.status + ")");
+      raw = await r.text();
+    }
+    const parsed = JSON.parse(raw || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  }
+
+  function emitCellar(){
+    try{ lsSet(K_CCACHE, isConnected() ? JSON.stringify(cellar) : ""); lsSet(K_CAT, isConnected() && cellarPulledAt ? String(cellarPulledAt) : ""); }catch(e){}
+    cellarListeners.forEach(l => { try{ l(); }catch(e){} });
+  }
+
   async function patchGist(map){
     const body = JSON.stringify({
       description: GIST_DESC,
@@ -131,10 +159,12 @@
       } else {
         docs = remote;
       }
-      lastPullAt = Date.now();
+      cellar = await readCellar(g);
+      lastPullAt = cellarPulledAt = Date.now();
       lastSync = new Date().toISOString();
       status = "connected"; lastError = "";
       emitDocs();
+      emitCellar();
     }catch(e){
       status = "error";
       lastError = e && e.message ? e.message : "Could not load private Gist.";
@@ -221,6 +251,8 @@
         await patchGist(loaded);
       }
       docs = loaded;
+      cellar = await readCellar(target);
+      cellarPulledAt = Date.now();
       lsSet(K_TOK, token);
       lsSet(K_ID, gistId);
       lsSet(K_LOGIN, login);
@@ -228,6 +260,7 @@
       lastSync = new Date().toISOString();
       status = "connected"; lastError = "";
       emitDocs();
+      emitCellar();
       return getState();
     }catch(e){
       token = prevTok; gistId = prevId; login = prevLogin;
@@ -242,8 +275,10 @@
     token = ""; gistId = ""; login = "";
     lsSet(K_TOK, ""); lsSet(K_ID, ""); lsSet(K_LOGIN, ""); lsSet(K_CACHE, "");
     docs = clone(SEED);
+    cellar = {}; cellarPulledAt = 0; lsSet(K_CCACHE, ""); lsSet(K_CAT, "");
     status = "disconnected"; lastSync = null; lastError = "";
     emitDocs();
+    emitCellar();
   }
 
   function newId(){
@@ -252,6 +287,20 @@
 
   const dbApi = {
     collection(name){
+      if(CELLAR_COLS.includes(name)){
+        /* read-only; refused until the Gist is connected, so the page can say how to see the cellar */
+        return {
+          onSnapshot(ok, bad){
+            const l = () => {
+              if(!isConnected()){ const err = new Error("Connect your private Gist to see the cellar."); err.code = "not_granted"; try{ bad && bad(err); }catch(e){} return; }
+              try{ ok(makeSnap(cellar[name] || {})); }catch(e){}
+            };
+            cellarListeners.add(l); setTimeout(l, 0);
+            return () => cellarListeners.delete(l);
+          },
+          add(){ const err = new Error("The cellar is read-only outside claude.ai"); err.code = "not_granted"; return Promise.reject(err); }
+        };
+      }
       if(name !== "wines"){
         return {
           onSnapshot(ok){ setTimeout(() => { try{ ok({ docs: [] }); }catch(e){} }, 0); return () => {}; },
@@ -308,6 +357,9 @@
     onState(fn){ stateListeners.add(fn); try{ fn(getState()); }catch(e){} return () => stateListeners.delete(fn); },
     connect,
     sync: pull,
+    /* CW-011: where My Cellar came from and when it was read, for the note on the cellar page */
+    cellarInfo(){ return { file: CELLAR_FILE, pulledAt: cellarPulledAt ? new Date(cellarPulledAt).toISOString() : "", rows: Object.keys(cellar.cellar || {}).length }; },
+    onCellar(fn){ cellarListeners.add(fn); return () => cellarListeners.delete(fn); },
     disconnect
   };
 
