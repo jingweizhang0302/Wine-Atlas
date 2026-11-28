@@ -125,7 +125,8 @@
     const wait=Math.max(0,1200-(Date.now()-last)); if(wait) await sleep(wait); last=Date.now();
     const r=await fetch("/purchase.asp",{method:"POST",credentials:"same-origin",
       headers:{"Content-Type":"application/x-www-form-urlencoded"},body:form1252(f)});
-    if(!r.ok&&r.status!==429) throw new Error("Add failed: CellarTracker "+r.status);
+    if(r.status===429) throw new Error("Add rate-limited (HTTP 429) by CellarTracker; check CT.inventory() before retrying so bottles are not added twice.");
+    if(!r.ok) throw new Error("Add failed: CellarTracker "+r.status);
     await sleep(1500);
     const rows=(await inventory()).filter(r=>r.iWine===f.iWine);
     const after=rows.reduce((s,r)=>s+(+r.Quantity||0)+(+r.Pending||0),0);
@@ -146,24 +147,28 @@
       return {iInventory:b.value, row:td.join(" | "), pending:/pending|not yet delivered/i.test(td.join(" "))}; });
   }
   async function drinkForm(iWine,ids){
-    const body="iWine="+iWine+"&UISource=editinventory&Undelivered=True&Pending=False&"+ids.map(i=>"iInventory="+i).join("&");
+    const body="iWine="+encodeURIComponent(iWine)+"&UISource=editinventory&Undelivered=True&Pending=False&"+ids.map(i=>"iInventory="+encodeURIComponent(i)).join("&");
     const wait=Math.max(0,1200-(Date.now()-last)); if(wait) await sleep(wait); last=Date.now();
     const r=await fetch("/barcode.asp",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
+    if(r.status===429) throw new Error("CellarTracker answered 429 (rate limit) opening Drink or Remove form; wait a few seconds and retry.");
+    if(!r.ok) throw new Error("Drink form failed: CellarTracker "+r.status);
     const d=doc(new TextDecoder("windows-1252").decode(await r.arrayBuffer()));
     const f=[...d.forms].find(x=>x.getAttribute("action")==="barcode.asp"); if(!f) throw new Error("CellarTracker did not show the Drink or Remove form");
     return f;
   }
   function drinkCheck(o){ const q=[];
     if(!o||!o.iWine) q.push("iWine: which wine and vintage");
-    if(!o||!(+o.qty>=1)) q.push("qty: how many bottles were drunk");
+    if(!o||!Number.isInteger(+o.qty)||+o.qty<1) q.push("qty: whole number of bottles drunk (>= 1)");
     if(!o||!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(o.date||"")) q.push("date: when (MM/DD/YYYY)");
     if(!o||(o.type&&!TYPES[o.type])) q.push("type: one of "+Object.keys(TYPES).join(", "));
     return q; }
   async function drinkPreview(o){
     const q=drinkCheck(o); if(q.length) throw new Error("Checkpoint not met — ask the owner first:\n- "+q.join("\n- "));
-    const bs=(await bottles(o.iWine)).filter(b=>!b.pending);
+    const bs=(await bottles(o.iWine)).filter(b=>!b.pending), valid=new Set(bs.map(b=>String(b.iInventory)));
     if(bs.length<+o.qty) throw new Error("Only "+bs.length+" delivered bottle(s) of this wine in CellarTracker; cannot drink "+o.qty);
-    const ids=(o.ids&&o.ids.length?o.ids:bs.slice(0,+o.qty).map(b=>b.iInventory));
+    const ids=(o.ids&&o.ids.length?o.ids.map(String):bs.slice(0,+o.qty).map(b=>b.iInventory));
+    const bad=ids.filter(id=>!valid.has(id));
+    if(bad.length) throw new Error("Bottle id(s) not among delivered bottles for iWine "+o.iWine+": "+bad.join(", "));
     return {iWine:String(o.iWine), ids, bottles:bs.filter(b=>ids.includes(b.iInventory)).map(b=>b.row), type:o.type||"drank", date:o.date, note:o.note||""};
   }
   async function drink(o){
@@ -182,7 +187,8 @@
     p.ids.forEach(i=>fd.push(["iInventory",String(i).padStart(10,"0")]));
     const wait=Math.max(0,1200-(Date.now()-last)); if(wait) await sleep(wait); last=Date.now();
     const r=await fetch("/barcode.asp",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:fd.map(([k,v])=>enc(k)+"="+enc(v)).join("&")});
-    if(!r.ok&&r.status!==429) throw new Error("Drink failed: CellarTracker "+r.status);
+    if(r.status===429) throw new Error("Drink rate-limited (HTTP 429) by CellarTracker; check CT.inventory() before retrying so bottles are not removed twice.");
+    if(!r.ok) throw new Error("Drink failed: CellarTracker "+r.status);
     await sleep(1500);
     const after=(await inventory()).filter(r=>r.iWine===p.iWine).reduce((s,r)=>s+(+r.Quantity||0),0);
     return {ok:before-after===p.ids.length, bottlesBefore:before, bottlesAfter:after, drank:p};

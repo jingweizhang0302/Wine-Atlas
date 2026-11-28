@@ -363,8 +363,8 @@ $("#regChips").addEventListener("click",e=>{ const b=e.target.closest("[data-reg
 function buildAppChips(){ const el=$("#appChips"); const list=APPS.map((a,i)=>[a,i]).filter(([a])=>S.reg===null||a.r===S.reg);
   el.innerHTML=list.map(([a,i])=>{ const ha=APPHA[i]; return `<button class="chip" type="button" data-app="${i}" aria-pressed="${S.app===i}">${H(a.n)}${ha?`<span class="ha">${fmt(ha)} ha</span>`:""}</button>`; }).join(""); }
 $("#appChips").addEventListener("click",e=>{ const b=e.target.closest("[data-app]"); if(!b) return; const ai=+b.dataset.app; if(S.app===ai&&S.sel===null) openReg(APPS[ai].r,true); else openApp(ai,true); });
-function legend(){ const el=$("#mapLeg");
-  el.innerHTML=`<li><span class="swatch" style="background:${PAL[0]};border-radius:50%"></span><span class="swatch" style="background:${PAL[1]};border-radius:50%"></span>A producer's winery (one colour each)</li><li><span class="swatch" style="background:var(--vine)"></span>Vineyard (OpenStreetMap), owner not public</li><li><span class="swatch" style="background:var(--aoc);outline:1px solid var(--aoc-line)"></span>Village or appellation area</li>`; }
+function legend(){ const el=$("#mapLeg"), P=dark()?PALD:PAL;
+  el.innerHTML=`<li><span class="swatch" style="background:${P[0]};border-radius:50%"></span><span class="swatch" style="background:${P[1]};border-radius:50%"></span>A producer's winery (one colour each)</li><li><span class="swatch" style="background:var(--vine)"></span>Vineyard (OpenStreetMap), owner not public</li><li><span class="swatch" style="background:var(--aoc);outline:1px solid var(--aoc-line)"></span>Village or appellation area</li>`; }
 /* ---------- critics' scores: Wine Enthusiast's reviews of each producer's top wine (raw/we_scores.json) ---------- */
 function critSection(){ const rows=CH.map((c,i)=>[c,i]).filter(([c])=>c.w&&c.w.sc&&c.w.sc.length).sort((p,q)=>q[0].w.sc.length-p[0].w.sc.length);
   if(!rows.length){ $("#vintBody").innerHTML=`<p class="note">No published scores.</p>`; return; }
@@ -410,15 +410,15 @@ $("#results").addEventListener("click",e=>{ const b=e.target.closest("[data-hit]
     try{ if(x[0]==="d"){ if(p&&p.__goAtlas) p.__goAtlas(A.tab,x[2]); } else if(p&&p.__goPlace) p.__goPlace(A.tab,x[0],x[1],x[2]); }catch(err){} } });
 /* ---------- links: #tab=piedmont&place=ch~b-monforte~Giacomo Conterno ---------- */
 function par(){ try{ return window.parent!==window?window.parent:null; }catch(e){ return null; } }
-function placeNow(){ if(S.sel!==null) return ["ch",APPS[CH[S.sel].a].k,CH[S.sel].n]; if(S.app!==null) return ["ap",APPS[S.app].k,APPS[S.app].n]; if(S.reg) return ["rg",S.reg,REG[REGI[S.reg]][1]]; return null; }
+function placeNow(){ if(S.sel!==null){ const ai=typeof ctxApp==="function"?ctxApp(S.sel):CH[S.sel].a; return ["ch",APPS[ai].k,CH[S.sel].n]; } if(S.app!==null) return ["ap",APPS[S.app].k,APPS[S.app].n]; if(S.reg) return ["rg",S.reg,REG[REGI[S.reg]][1]]; return null; }
 function sync(){ const p=par(); try{ if(p&&p.__setPlace) p.__setPlace(TAB,placeNow()); }catch(e){} }
 window.__openPlace=(kind,slug,name)=>{
-  if(kind==="ch"){ const i=CH.findIndex(c=>c.n===name)>=0?CH.findIndex(c=>c.n===name):CH.findIndex(c=>F(c.n)===F(name)); if(i<0) return false; pin(i,true); return true; }
+  if(kind==="ch"){ const i=CH.findIndex(c=>c.n===name)>=0?CH.findIndex(c=>c.n===name):CH.findIndex(c=>F(c.n)===F(name)); if(i<0) return false; const ai=APPS.findIndex(a=>a.k===slug); pin(i,true,ai>=0?ai:null); return true; }
   if(kind==="ap"){ const i=APPS.findIndex(a=>a.k===slug); if(i<0) return false; openApp(i,true); return true; }
   if(kind==="rg"&&REGI[slug]!=null){ openReg(slug,true); return true; }
   return false; };
 /* ---------- theme ---------- */
-const reTheme=()=>{ paintOwners(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); if($("#cdrawer").classList.contains("open")) $("#dwBody").innerHTML=mapInfo.innerHTML; };
+const reTheme=()=>{ paintOwners(); legend(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); if($("#cdrawer").classList.contains("open")) $("#dwBody").innerHTML=mapInfo.innerHTML; };
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",reTheme); }catch(e){}
 try{ new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
 /* ---------- start ---------- */

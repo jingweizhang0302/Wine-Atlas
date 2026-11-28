@@ -130,6 +130,8 @@ self.onmessage=e=>{ const m=e.data;
           const j=job; job=null; j.cb(j.parts); pump(); } };
       wk.onerror=()=>fallback();
       wk.postMessage({t:"init",L:OSMB.L}); workers.push(wk); }
+    try{ URL.revokeObjectURL(u); }catch(e){}
+    window.addEventListener("pagehide",()=>{ try{ workers.forEach(w=>w.terminate()); workers=[]; }catch(e){} });
   }catch(e){ startLocal(); }
   function fallback(){ if(core) return; try{ workers.forEach(w=>w.terminate()); }catch(e){} job=null; queued=null; startLocal(); refresh(true); }
   /* one picture in the works at a time; a newer request replaces one still waiting */

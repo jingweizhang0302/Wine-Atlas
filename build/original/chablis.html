@@ -10,11 +10,14 @@
   /* data handed to the parent's runtime must be plain JSON objects of the PARENT page: objects made in
      this frame are refused ("arguments must be plain JSON data"), so db calls are wrapped to rebuild
      their object arguments with the parent's JSON before passing them on */
-  let CW=null;
+  let CW=null; const unsubs=[];
+  window.addEventListener("pagehide",()=>{ while(unsubs.length){ try{ unsubs.pop()(); }catch(e){} } });
   const wrapCl=pc=>{ const P=window.parent;
     const conv=x=>(x&&typeof x==="object")?P.JSON.parse(JSON.stringify(x)):x;
     const wrap=r=>new Proxy({},{get(_,k){ const v=r[k]; if(typeof v!=="function") return v;
-      return (...a)=>{ const out=v.apply(r,a.map(conv)); return (out&&typeof out==="object"&&typeof out.then!=="function")?wrap(out):out; }; }});
+      return (...a)=>{
+        if(k==="onSnapshot"){ const u=v.apply(r,a); if(typeof u==="function") unsubs.push(u); return u; }
+        const out=v.apply(r,a.map(conv)); return (out&&typeof out==="object"&&typeof out.then!=="function")?wrap(out):out; }; }});
     const memo={};
     return {use(n){ if(!memo[n]) memo[n]=Promise.resolve(pc.use(n)).then(ns=>n==="db"&&ns?wrap(ns):ns); return memo[n]; }}; };
   try{ Object.defineProperty(window,"__cl",{get(){ try{ const pc=window.parent!==window&&window.parent.claude; if(!pc) return null; if(!CW) CW=wrapCl(pc); return CW; }catch(e){ return null; } }}); }catch(e){}

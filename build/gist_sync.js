@@ -80,12 +80,16 @@
   async function writeRemote(map){
     const id=await findGist();
     if(!id){ const e=new Error("No Gist to write to."); e.code="no_gist"; throw e; }
-    await call("update_gist",{gist_id:id,filename:FILE,content:JSON.stringify(map,null,2)});
+    try{ await call("update_gist",{gist_id:id,filename:FILE,content:JSON.stringify(map,null,2)}); }
+    catch(e){ if(e&&e.code==="tool_error"){ gistId=""; ls.set(K_ID,""); } throw e; }
+  }
+  function scheduleIfDirty(){
+    if(S.status==="synced"&&base&&local&&canon(local)!==base){ clearTimeout(timer); timer=setTimeout(check,1500); }
   }
   function markSynced(map){
     base=canon(map); ls.set(K_BASE,base);
     S.lastSync=new Date().toISOString(); ls.set(K_AT,S.lastSync);
-    set({status:"synced",error:"",errorCode:"",diff:null,count:Object.keys(map).length});
+    set({status:"synced",error:"",errorCode:"",diff:null,count:Object.keys(local||map).length});
   }
 
   /* My Cellar: one way, atlas → Gist */
@@ -111,42 +115,45 @@
 
   /* compare atlas (local), GitHub (remote) and the last synced list (base) */
   async function check(){
-    if(busy||!local) return; busy=true; set({status:"checking"});
+    if(busy||!local) return; busy=true; clearTimeout(timer); set({status:"checking"});
     try{
       remote=await readRemote();
-      const L=canon(local), R=canon(remote);
-      if(L===R){ markSynced(local); }
-      else if(base&&R===base){ await writeRemote(local); markSynced(local); }          /* only the atlas changed */
+      const snap=JSON.parse(JSON.stringify(local)), L=canon(snap), R=canon(remote);
+      if(L===R){ markSynced(snap); }
+      else if(base&&R===base){ await writeRemote(snap); remote=snap; markSynced(snap); } /* only the atlas changed */
       else if(base&&L===base){ set({status:"github-newer",diff:diffOf(local,remote)}); } /* only GitHub changed */
       else set({status:"differs",diff:diffOf(local,remote)});                             /* both changed, or never synced here */
     }catch(e){ fail(e,"Checking the Gist"); }
-    busy=false;
-    cellarSync();
+    finally{ busy=false; scheduleIfDirty(); cellarSync(); }
   }
   function onLocal(map){
     local=map; S.count=Object.keys(map).length;
     if(S.status==="starting"){ check(); return; }
-    if(S.status==="synced"&&base&&canon(map)!==base){ clearTimeout(timer); timer=setTimeout(check,1500); }   /* check() pushes if GitHub is unchanged */
+    if(S.status==="synced"&&base&&canon(map)!==base){ scheduleIfDirty(); }                /* check() pushes if GitHub is unchanged */
     else if(S.status==="github-newer"||S.status==="differs") set({diff:remote?diffOf(local,remote):S.diff});
     else emit();
   }
 
   /* the two choices offered when the lists differ */
   async function useAtlas(){
-    if(busy||!local) return; busy=true; set({status:"pushing"});
-    try{ await writeRemote(local); remote=JSON.parse(JSON.stringify(local)); markSynced(local); }
-    catch(e){ fail(e,"Writing the atlas list to the Gist"); }
-    busy=false;
+    if(busy||!local) return; busy=true; clearTimeout(timer); set({status:"pushing"});
+    try{
+      const snap=JSON.parse(JSON.stringify(local));
+      await writeRemote(snap); remote=snap; markSynced(snap);
+    }catch(e){ fail(e,"Writing the atlas list to the Gist"); }
+    finally{ busy=false; scheduleIfDirty(); }
   }
   async function useGitHub(){
-    if(busy||!local) return; busy=true; set({status:"pulling"});
+    if(busy||!local) return; busy=true; clearTimeout(timer); set({status:"pulling"});
     try{
       const r=await readRemote(), col=db.collection(COLL);
-      for(const id of Object.keys(r)) if(!(id in local)||!same(local[id],r[id])) await col.doc(id).set(JSON.parse(JSON.stringify(r[id])));
-      for(const id of Object.keys(local)) if(!(id in r)) await col.doc(id).delete();
+      const docRef=id=>typeof db.doc==="function"?db.doc(COLL+"/"+id):col.doc(id);
+      for(const id of Object.keys(r)) if(!(id in local)||!same(local[id],r[id])) await docRef(id).set(JSON.parse(JSON.stringify(r[id])));
+      for(const id of Object.keys(local)) if(!(id in r)) await docRef(id).delete();
+      local=JSON.parse(JSON.stringify(r)); S.count=Object.keys(local).length;
       remote=r; markSynced(r);
     }catch(e){ fail(e,"Bringing the GitHub list into the atlas"); }
-    busy=false;
+    finally{ busy=false; scheduleIfDirty(); }
   }
 
   window.__winesGist={
@@ -164,10 +171,14 @@
       if(!mcp){ set({status:"unavailable",errorCode:"not_granted"}); return; }
       db=await window.claude.use("db");
       if(!db){ set({status:"unavailable",errorCode:"no_db"}); return; }
-      db.collection(COLL).onSnapshot(s=>{ const m={}; s.docs.forEach(d=>{ m[d.id]=d.data()||{}; }); onLocal(m); },
-        e=>fail(e,"Reading the atlas list"));
-      CCOLS.forEach(k=>db.collection(k).onSnapshot(s=>{ const m={}; s.docs.forEach(d=>{ m[d.id]=d.data()||{}; }); onCellar(k,m); },
-        e=>setCel({status:"error",error:"Reading "+k+": "+((e&&e.message)||e)})));
+      db.collection(COLL).onSnapshot(s=>{
+        if(s&&s.metadata&&s.metadata.fromCache) return;
+        const m={}; s.docs.forEach(d=>{ m[d.id]=d.data()||{}; }); onLocal(m);
+      }, e=>fail(e,"Reading the atlas list"));
+      CCOLS.forEach(k=>db.collection(k).onSnapshot(s=>{
+        if(s&&s.metadata&&s.metadata.fromCache) return;
+        const m={}; s.docs.forEach(d=>{ m[d.id]=d.data()||{}; }); onCellar(k,m);
+      }, e=>setCel({status:"error",error:"Reading "+k+": "+((e&&e.message)||e)})));
     }catch(e){ fail(e,"Starting the Gist sync"); }
   })();
 })();

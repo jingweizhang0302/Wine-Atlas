@@ -69,7 +69,6 @@ The paths below are relative to the `wine-atlas/` folder. A full package's `file
 | `build/idx_*.json` | Cross-atlas search index. |
 | `build/basemap/osm_*.js` | Base map data, `OSMB`. |
 | `build/*.py`, `build/basemap/*.py` | Scripts that made the data files. They need raw downloads that are not kept: Overture parquet is about 460 MB and the DEM about 130 MB. See "Data sources". |
-| `build/build.py`, `build/basemap/build.py` | Older copies of the build with a hard-coded scratch path. Use `build_rel.py` instead. |
 | `build/registry/p3.txt`, `namesg.json` | Raw registry extract (parcels and owner names) that `regclip*.py` / `regpack.py` turn into `reg_*.js`. |
 | `build/*.js` (audit, auditreg, dumprf, shotzoom, strips, ov), `build/basemap/perf.js`, `regsync.js` | Playwright checks: outline audit, screenshots, frame-rate test, zoom-sync test. Serve the folder with `python3 -m http.server 8765` first. |
 | `build/gist_sync.js`, `build/wines_gist_sync.js` | Wines to Try ⇄ private Gist sync inside claude.ai (CW-008): the engine in the tab shell (injected into index.html by `build_rel.py`, after `gist_db.js`), and the owner's sync bar on the Wines to Try page (injected into wines.html). Test: `node build/check/gisttest.js <builddir>` (mock db, user and connector). See `handoff/notes/CW-008-wines-gist-sync.md`. |

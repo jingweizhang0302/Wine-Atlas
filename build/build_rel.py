@@ -172,9 +172,9 @@ for a_,b_ in [
    '  const tname=t=>(TITLE[t]||t).replace(/ Atlas$/,"");\n'
    '  /* CC-018: a region tab gets a top-bar tab with a close button while it is open */\n'
    '  function addTab(t){ if(TOP.includes(t)||document.getElementById("t-"+t)) return;\n'
-   '    const w=document.createElement("span"); w.className="dtab"; w.id="d-"+t;\n'
+   '    const w=document.createElement("span"); w.className="dtab"; w.id="d-"+t; w.setAttribute("role","presentation");\n'
    '    const b=document.createElement("button"); b.setAttribute("role","tab"); b.id="t-"+t; b.dataset.tab=t; b.setAttribute("aria-controls","f-"+t); b.textContent=tname(t);\n'
-   '    const x=document.createElement("button"); x.className="tx"; x.dataset.close=t; x.textContent="×"; x.title="Close the "+tname(t)+" tab"; x.setAttribute("aria-label",x.title);\n'
+   '    const x=document.createElement("button"); x.className="tx"; x.tabIndex=-1; x.dataset.close=t; x.textContent="×"; x.title="Close the "+tname(t)+" tab"; x.setAttribute("aria-label",x.title);\n'
    '    w.append(b,x); NAV.insertBefore(w,document.getElementById("t-cellar")); }   /* opened tabs sit between Old World and My Cellar, newest last */\n'
    '  function closeTab(t){ const w=document.getElementById("d-"+t); if(!w) return; w.remove();\n'
    '    if(frames[t]){ frames[t].remove(); delete frames[t]; }\n'
@@ -199,12 +199,16 @@ seed_json=json.dumps(json.load(open(R+'tabs/seed.json')),ensure_ascii=False,sepa
 gist_js=open(B+'gist_db.js').read()
 assert '/*@WINES_SEED@*/{}' in gist_js, 'gist seed marker'
 gist_js=gist_js.replace('/*@WINES_SEED@*/{}',seed_json,1)
+assert '</script' not in gist_js.lower(), 'gist_db script tag'
 assert s.count('<script>')==1, 'index script tag'
 s=s.replace('<script>','<script>\n'+gist_js+'\n</script>\n<script>',1)
 # end Private Gist DB block
 # Gist sync inside claude.ai (CW-008): the shell keeps the artifact's `wines` collection and the same
 # private Gist the same, for the owner, through the "GitHub Gists" connector (capability mcp).
-s=s.replace('</script>\n<script>','</script>\n<script>\n'+open(B+'gist_sync.js').read()+'\n</script>\n<script>',1)
+gist_sync_js=open(B+'gist_sync.js').read()
+assert '</script' not in gist_sync_js.lower(), 'gist_sync script tag'
+assert s.count('</script>\n<script>')==1, 'gist_sync anchor'
+s=s.replace('</script>\n<script>','</script>\n<script>\n'+gist_sync_js+'\n</script>\n<script>',1)
 # end Gist sync block
 open(OUT+'index.html','w').write(s); print('index',len(s))
 import subprocess
@@ -220,8 +224,11 @@ import shutil
 # Wines to Try (CC-021): append the Private Gist sync UI (no-op inside claude.ai)
 ws=open(B+'original/wines.html').read()
 wi=ws.rfind('</body>'); assert wi>0, 'wines body'
-ws=ws[:wi]+'<script>\n'+open(B+'wines_gist.js').read()+'\n</script>\n'+ws[wi:]
-wi=ws.rfind('</body>'); ws=ws[:wi]+'<script>\n'+open(B+'wines_gist_sync.js').read()+'\n</script>\n'+ws[wi:]   # CW-008: sync bar inside claude.ai
+wines_gist_js=open(B+'wines_gist.js').read(); assert '</script' not in wines_gist_js.lower()
+ws=ws[:wi]+'<script>\n'+wines_gist_js+'\n</script>\n'+ws[wi:]
+wi=ws.rfind('</body>'); assert wi>0, 'wines body 2'
+wines_sync_js=open(B+'wines_gist_sync.js').read(); assert '</script' not in wines_sync_js.lower()
+ws=ws[:wi]+'<script>\n'+wines_sync_js+'\n</script>\n'+ws[wi:]   # CW-008: sync bar inside claude.ai
 open(OUT+'wines.html','w').write(ws); print('wines',len(ws))
 shutil.copy(B+'original/cellar.html',OUT+'cellar.html')   # My Cellar block: published unchanged
 

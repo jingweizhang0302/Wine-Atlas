@@ -426,10 +426,10 @@ $("#results").addEventListener("click",e=>{ const b=e.target.closest("[data-hit]
     try{ if(x[0]==="d"){ if(p&&p.__goAtlas) p.__goAtlas(A.tab,x[2]); } else if(p&&p.__goPlace) p.__goPlace(A.tab,x[0],x[1],x[2]); }catch(err){} } });
 /* ---------- links: #tab=rioja&place=rg~alavesa~Rioja Alavesa, ap~haro~Haro, ch~haro~Bodegas Muga ---------- */
 function par(){ try{ return window.parent!==window?window.parent:null; }catch(e){ return null; } }
-function placeNow(){ if(S.sel!==null) return ["ch",APPS[CH[S.sel].a].k,CH[S.sel].n]; if(S.app!==null) return ["ap",APPS[S.app].k,APPS[S.app].n]; return null; }
+function placeNow(){ if(S.sel!==null){ const ai=S.app!==null&&(CH[S.sel].apps||[]).some(x=>x[0]===S.app)?S.app:CH[S.sel].a; return ["ch",APPS[ai].k,CH[S.sel].n]; } if(S.app!==null) return ["ap",APPS[S.app].k,APPS[S.app].n]; if(S.reg&&REGI[S.reg]!=null) return ["rg",S.reg,REG[REGI[S.reg]][1]]; return null; }
 function sync(){ const p=par(); try{ if(p&&p.__setPlace) p.__setPlace(TAB,placeNow()); }catch(e){} }
 window.__openPlace=(kind,slug,name)=>{
-  if(kind==="ch"){ const i=CH.findIndex(c=>c.n===name)>=0?CH.findIndex(c=>c.n===name):CH.findIndex(c=>F(c.n)===F(name)); if(i<0) return false; pin(i,true); return true; }
+  if(kind==="ch"){ const i=CH.findIndex(c=>c.n===name)>=0?CH.findIndex(c=>c.n===name):CH.findIndex(c=>F(c.n)===F(name)); if(i<0) return false; const ai=APPS.findIndex(a=>a.k===slug); if(ai>=0&&(CH[i].apps||[]).some(x=>x[0]===ai)) S.app=ai; pin(i,true); return true; }
   if(kind==="ap"){ const i=APPS.findIndex(a=>a.k===slug); if(i<0) return false; openApp(i,true); return true; }
   if(kind==="rg"&&REGI[slug]!=null){ openReg(slug,true); return true; }
   return false; };

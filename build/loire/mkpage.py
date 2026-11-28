@@ -111,7 +111,7 @@ J+=[
 ("""  h+=`<p class="note">From the BRGM 1:50,000 geological map: good for the broad terrace or rock under a plot, too coarse for features a few dozen metres across.</p>`;""",
  """  h+=`<p class="note">From the BRGM 1:50,000 geological map: good for the broad rock under a plot, too coarse for features a few dozen metres across.</p>`; }
   if(c.sn) h+=`<p class="note"><b>Known for.</b> ${H(c.sn)}</p>`;"""),
-('<li><span class="swatch" style="background:${PAL[0]}"></span><span class="swatch" style="background:${PAL[1]}"></span><span class="swatch" style="background:${PAL[2]}"></span>A château\'s vines (one colour each)</li>','<li><span class="swatch" style="background:${PAL[0]}"></span><span class="swatch" style="background:${PAL[1]}"></span><span class="swatch" style="background:${PAL[2]}"></span>A domaine\'s company-held vines (one colour each)</li>'),
+('<li><span class="swatch" style="background:${P[0]}"></span><span class="swatch" style="background:${P[1]}"></span><span class="swatch" style="background:${P[2]}"></span>A château\'s vines (one colour each)</li>','<li><span class="swatch" style="background:${P[0]}"></span><span class="swatch" style="background:${P[1]}"></span><span class="swatch" style="background:${P[2]}"></span>A domaine\'s company-held vines (one colour each)</li>'),
 ]
 a=js.index('const BANKS=['); b=js.index('function vintSection(){')
 J.append((js[a:b],"""const BANKS=B.vgroups, VGN={}; BANKS.forEach(([k,n])=>VGN[k]=n);
