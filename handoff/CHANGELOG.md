@@ -1091,3 +1091,12 @@ the `## C` headings.
 - **Files:** `build/gist_sync.js`, `build/gist_db.js`, `tabs/cellar.src.html`, `tabs/wines.src.html`, `tabs/shell.html`, `tabs/build.js`, `build/original/{index,burgundy,chablis,wines,cellar}.html`, `build/basemap/osm_addon.js`, `build/build_rel.py`, `build/{bordeaux,jura,loire,rhone,piedmont,rioja}/page.js`, `build/loire/{build,mkpage}.py`, `cellartracker/cellartracker-helper.js`, `.gitignore`, `README.md`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, plus 12 removed dead files.
 - **Limits:** automated regression checks for these fixes land in `CC-023` (PR 2). Merged with `main` after CW-010/CW-011: the cellar page keeps their live-only design, and `build/gist_sync.js` runs both `scheduleIfDirty()` and `cellarSync()` when a check ends; the cached-snapshot guard also covers the cellar collections.
 - **Published:** deploys to GitHub Pages on merge to `main`.
+
+## CW-012 · 2026-11-28 · GitHub Pages: the shell page fits phones
+- **Asked:** "When opening the website, the page doesn't adjust to mobile like the artifact does. Please make it so that it adjusts."
+- **Changed:** `.github/workflows/pages.yml` gets a step after the build that wraps `_site/index.html` in `<!doctype html>` and a head with `<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">` (only if it has no doctype yet).
+- **Why / context:** `build_rel.py` writes the shell page as page content starting at `<title>`, the form claude.ai's artifact publish expects (it adds its own skeleton). GitHub Pages serves the file as is, so phones laid it out at 980 px in quirks mode and shrank everything. The 12 tab pages already carry a doctype and viewport (`tabs/build.js` and the region builds). The build output is left unwrapped so artifact publishing is unchanged.
+- **Files:** `.github/workflows/pages.yml`, `handoff/CHANGELOG.md`, `handoff/notes/CW-012-pages-mobile-viewport.md` (new).
+- **Checked:** the shell page wrapped this way, in Playwright's iPhone 13 profile: viewport 980 px / BackCompat before, 390 px / CSS1Compat after.
+- **Limits:** takes effect on the next Pages deploy after merge. Not checked on the live Pages site yet.
+
