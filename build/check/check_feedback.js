@@ -538,6 +538,25 @@ async function checkCellar(browser,t,fr){
         if(!x.kept) f30.push(k+': a folded card did not stay folded after a re-render');
         if(!x.colAll||!x.expAll) f30.push(k+': Collapse all / Expand all did not work'); }
       put(t.key,'F30',!f30.length,f30.join('; ')||`pcv ${z.pcv.top} producers + ${z.pcv.sec} cuvées fold, pvc ${z.pvc.top} producers + ${z.pvc.sec} vintages fold, cv ${z.cv.top} wines fold; rows never fold; Expand/Collapse all and remembered folds work`); }
+    /* F31 (CC-016): CT / WS links, short, pinned at the right of the market line, never wrapping */
+    { const chk=()=>o.fr.evaluate(()=>{ document.getElementById('fexp')?.click();
+        const rows=[...document.querySelectorAll('.vin.sub2')].filter(x=>x.offsetParent), out={rows:rows.length,txt:new Set(),wrap:0,gaps:new Set(),names:0,chipLike:0};
+        rows.forEach(x=>{ const a=x.querySelector('.acts'), m=x.querySelector('.mk'); if(!a||!m){ out.wrap++; return; }
+          const ar=a.getBoundingClientRect(), mr=m.getBoundingClientRect(), xr=x.getBoundingClientRect();
+          if(ar.top>mr.top+4) out.wrap++; out.gaps.add(Math.round(xr.right-ar.right));
+          const ls=[...a.querySelectorAll('a.lk')]; out.txt.add(ls.map(l=>l.textContent.replace(/[^A-Z]/g,'')).join('+'));
+          if(ls.every(l=>/CellarTracker|Wine-Searcher/.test(l.title+(l.getAttribute('aria-label')||'')))) out.names++;
+          if(ls.some(l=>l.closest('.crbtn')||l.classList.contains('sc'))) out.chipLike++; });
+        return {rows:out.rows,txt:[...out.txt],wrap:out.wrap,gaps:[...out.gaps],names:out.names,chipLike:out.chipLike}; });
+      const f31=[], wide=await chk(); await o.p.setViewportSize({width:390,height:844}); await sleep(300); const ph=await chk(); await o.p.setViewportSize({width:1100,height:900}); await sleep(200);
+      for(const [w,x] of [['desktop',wide],['phone',ph]]){
+        if(!x.rows) { f31.push(w+': no rows'); continue; }
+        if(x.txt.some(t=>t!=='CT+WS'&&t!=='WS')) f31.push(`${w}: link labels are ${x.txt.join(', ')} (want CT and WS)`);
+        if(x.wrap) f31.push(`${w}: on ${x.wrap} of ${x.rows} rows the links wrap below the market line`);
+        if(x.gaps.length>1) f31.push(`${w}: links sit at ${x.gaps.length} different distances from the row edge`);
+        if(x.names<x.rows) f31.push(`${w}: ${x.rows-x.names} rows have links without the full name as title/label`);
+        if(x.chipLike) f31.push(`${w}: links styled as score chips`); }
+      put(t.key,'F31',!f31.length,f31.join('; ')||`CT and WS on all ${wide.rows} rows, at the right end of the market line, no wrapping at 1100 or 390 px`); }
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }

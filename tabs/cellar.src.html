@@ -67,7 +67,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .vin{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .vin:last-child{border-bottom:0}
 .vin.has2{border-bottom:0;padding-bottom:2px}
-.vin.sub2{padding-top:0;justify-content:space-between}
+.vin.sub2{padding-top:0;justify-content:space-between;flex-wrap:nowrap;align-items:flex-start}
+.vin.sub2 .mk{flex:1 1 auto;min-width:0}
 .vin .y{font-family:var(--font-data);font-weight:500;min-width:44px}
 .vin .n{font-variant-numeric:tabular-nums;min-width:70px}
 .vin .m{color:var(--ink-2)}
@@ -78,7 +79,9 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .mk.none{color:var(--ink-3);font-family:var(--font-body)}
 .mk small{color:var(--ink-3);font-family:var(--font-body);font-size:11.5px}
 .mk .dl{font-size:11.5px;font-family:var(--font-body)}.mk .dl.up{color:#2E7D4F}.mk .dl.dn{color:#A33A3A}
-.acts{display:flex;gap:6px;flex-wrap:wrap}
+/* CT / WS links (CC-016): short, always at the right end of the market line, never wrapping below it */
+.acts{display:flex;gap:6px;flex-wrap:nowrap;flex:none;margin-left:auto}
+.lk .xa{font-size:10px;margin-left:2px;opacity:.75}
 .tag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--panel-2);color:var(--warn)}
 .empty{background:var(--panel);border:1px dashed var(--line-2);border-radius:12px;padding:22px;color:var(--ink-2);margin:0}
 .log h2{font-family:var(--font-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
@@ -219,7 +222,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   </aside>
   <script type="application/json" id="critics-data">null</script>
   <script type="application/json" id="blends-data">null</script>
-  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a typical US shop price for that vintage (before tax, per bottle of that size), found through Google: the median of single-bottle listings weighed against Wine-Searcher's average, with the date it was read; hover the note for how it was settled. "Market value" adds it up for the bottles that have one. Wine-Searcher links are searches and are not checked. Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a vintage or its score line for the details: the grape blend, then short quotes, a summary and the source. Grapes: "Vintage figures" are published for that vintage (en primeur figures for wines not yet bottled); "Typical blend" is the producer's usual blend where the vintage's figures were not found; "Appellation rule" is what the label or appellation requires; percentages are never estimated.</p>
+  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a typical US shop price for that vintage (before tax, per bottle of that size), found through Google: the median of single-bottle listings weighed against Wine-Searcher's average, with the date it was read; hover the note for how it was settled. "Market value" adds it up for the bottles that have one. CT opens the wine on CellarTracker; WS opens a Wine-Searcher search (not checked). Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a vintage or its score line for the details: the grape blend, then short quotes, a summary and the source. Grapes: "Vintage figures" are published for that vintage (en primeur figures for wines not yet bottled); "Typical blend" is the producer's usual blend where the vintage's figures were not found; "Appellation rule" is what the label or appellation requires; percentages are never estimated.</p>
 </div>
 
 <script>
@@ -439,8 +442,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     else if(m&&m.none) mk.textContent="No market price found"+(m.reason?" ("+m.reason+")":"");
     else mk.textContent="Market price not researched yet";
     const acts=el("span","acts");
-    if(r.iWine){ const a=el("a","lk","CellarTracker"); a.href="https://www.cellartracker.com/wine.asp?iWine="+encodeURIComponent(r.iWine); a.target="_blank"; a.rel="noopener noreferrer"; acts.append(a); }
-    const ws=el("a","lk","Wine-Searcher"); ws.href=wsUrl(r); ws.target="_blank"; ws.rel="noopener noreferrer"; acts.append(ws);
+    if(r.iWine){ const a=el("a","lk","CT"); a.append(el("span","xa","↗")); a.title="CellarTracker"; a.setAttribute("aria-label","CellarTracker (opens in a new tab)"); a.href="https://www.cellartracker.com/wine.asp?iWine="+encodeURIComponent(r.iWine); a.target="_blank"; a.rel="noopener noreferrer"; acts.append(a); }
+    const ws=el("a","lk","WS"); ws.append(el("span","xa","↗")); ws.title="Wine-Searcher"; ws.setAttribute("aria-label","Wine-Searcher (opens in a new tab)"); ws.href=wsUrl(r); ws.target="_blank"; ws.rel="noopener noreferrer"; acts.append(ws);
     const row2=el("div","vin sub2 hasc"); row2.append(mk,acts);
     return [row,row2,critLine(r)];
   }

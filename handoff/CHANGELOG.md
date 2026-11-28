@@ -949,3 +949,12 @@ the `## C` headings.
 - **Files:** `tabs/cellar.src.html` (CSS "collapsible groups", Expand/Collapse buttons in `#viewbar`, `foldable()`, `render()`), `build/original/cellar.html`, `build/check/rules.js` (F30), `build/check/check_feedback.js` (F30 in `checkCellar()`), `handoff/CHANGELOG.md`, `handoff/notes/CC-015-cellar-collapsible.md` (new).
 - **Built on:** `claude/project-thread-6j5z5o` at 6f4322f (CC-007 final, live v56). CC-014 and F29 are the top-tabs thread's (branch `claude/project-thread-hapfu6`).
 - **Published:** see the PR.
+
+## CC-016 · 2026-11-28 · My Cellar: CT and WS links pinned on each row
+
+- **Asked:** "abbreviate CT and WS and make sure that their position is fixed in pace, meaning they won't wrap around like it's doing right now."
+- **Changed:** the CellarTracker and Wine-Searcher buttons now read **CT ↗** and **WS ↗** (full names on hover and for screen readers). They always sit at the right end of the market-price line; a long market note now wraps within its own space instead of pushing the links onto a line of their own. They keep the accent-coloured link style with an arrow, so "WS" (Wine-Searcher) can't be confused with the grey "WS" Wine Spectator score chip. The footnote explains CT and WS.
+- **Tests:** new checker rule F31 (labels CT/WS with full names as title/label, links on the market line on every row at the same distance from the row edge, no wrapping at 1100 px and 390 px). `node build/check/check_feedback.js cellar`: all 10 rules pass.
+- **Files:** `tabs/cellar.src.html` (`.vin.sub2`, `.acts`, `.lk .xa` CSS; link labels in `vinRows()`; footnote), `build/original/cellar.html`, `build/check/rules.js` (F31), `build/check/check_feedback.js` (F31 in `checkCellar()`), `handoff/CHANGELOG.md`, `handoff/notes/CC-016-cellar-ct-ws.md` (new).
+- **Built on:** main b771c11. CC-014 / F29 are the top-tabs thread's (branch `claude/project-thread-hapfu6`); it does not touch the cellar page.
+- **Published:** see the PR.
