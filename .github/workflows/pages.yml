@@ -31,6 +31,20 @@ jobs:
           python3 -I build/build_rel.py _site
           touch _site/.nojekyll
 
+      # CW-012: on claude.ai the artifact viewer adds the doctype and viewport to the shell page;
+      # GitHub Pages serves it as built, so phones drew it at desktop width (980 px, quirks mode)
+      - name: Wrap the shell page for the open web
+        run: |
+          python3 - <<'EOF'
+          p = '_site/index.html'
+          s = open(p, encoding='utf-8').read()
+          if not s.lstrip().lower().startswith('<!doctype'):
+              head = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                      '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+                      '</head><body>\n')
+              open(p, 'w', encoding='utf-8').write(head + s + '\n</body></html>')
+          EOF
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
