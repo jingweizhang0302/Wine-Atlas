@@ -44,3 +44,10 @@ Of 145 wines: 57 have figures for their vintage, 14 the producer's typical blend
 - Coverage is now 59 vintage, 12 typical, 48 rule, 16 grapes only, 10 unknown.
 - Conflicts: if your copy of the JSON still has `"k":"t"` for iWine 4033517 or 359453, take this branch's entries.
 - Published: 8FxjUAy9 version 53 = this branch's build.
+
+## CC-019 follow-up: typical blends rechecked, unknowns filled
+- Data only, in `tabs/cellar-blends.json`. Beaucastel 1989/1990/1993, Gouges La Perrière Blanc 2014 and Clos Cibonne 2024 move from typical to vintage figures. Eight of the ten unknowns now have a typical blend or a grape list. Still unknown: Young Inglewood Vin Clair 2024 and L'Autin Timorasso El Bertu 2021.
+- Coverage: 64 vintage, 10 typical, 48 rule, 21 grapes only, 2 unknown.
+- Conflicts: none expected. If another branch edits the same iWine entries, take the entry whose `src` is tied to the bottle's vintage.
+- Published: 8FxjUAy9 version 63. It also carried CW-007's merged pages (burgundy, chablis, wines and the saved copy in cellar), which were not live before.
+- The scratchpad generator used for CC-008 is no longer kept; edit the JSON directly.

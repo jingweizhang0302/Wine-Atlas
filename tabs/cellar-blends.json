@@ -32,7 +32,7 @@
    "n": "From the château's 1998 sheet; its other grape figures (57/31/7.5/3/1.5) are the vineyard planting."
   },
   "1007": {
-   "k": "t",
+   "k": "v",
    "b": [
     [
      "Grenache",
@@ -62,7 +62,7 @@
    "src": [
     "https://m.familleperrin.com/BR89E/get/print"
    ],
-   "n": "Beaucastel's 1989, 1990 and 1993 sheets all give this same split, the estate's usual blend of all 13 varieties."
+   "n": "The estate's own sheet for this vintage gives this split. Its 1989, 1990 and 1993 sheets are identical, so it may be the estate's standard planting rather than a vintage-by-vintage figure."
   },
   "1598": {
    "k": "v",
@@ -85,7 +85,7 @@
    ]
   },
   "2429": {
-   "k": "t",
+   "k": "v",
    "b": [
     [
      "Grenache",
@@ -113,12 +113,12 @@
     ]
    ],
    "src": [
-    "https://m.familleperrin.com/BR90E"
+    "https://m.familleperrin.com/BR90F/get/print"
    ],
-   "n": "Beaucastel's 1989, 1990 and 1993 sheets all give this same split, the estate's usual blend of all 13 varieties."
+   "n": "The estate's own sheet for this vintage gives this split. Its 1989, 1990 and 1993 sheets are identical, so it may be the estate's standard planting rather than a vintage-by-vintage figure."
   },
   "9123": {
-   "k": "t",
+   "k": "v",
    "b": [
     [
      "Grenache",
@@ -148,7 +148,7 @@
    "src": [
     "https://m.familleperrin.com/BR93F/get/print"
    ],
-   "n": "Beaucastel's 1989, 1990 and 1993 sheets all give this same split, the estate's usual blend of all 13 varieties."
+   "n": "The estate's own sheet for this vintage gives this split. Its 1989, 1990 and 1993 sheets are identical, so it may be the estate's standard planting rather than a vintage-by-vintage figure."
   },
   "20133": {
    "k": "t",
@@ -227,9 +227,17 @@
    "n": "Musar does not publish percentages; its 1998 notes speak of Cinsault dominance."
   },
   "75082": {
-   "k": "u",
-   "b": [],
-   "n": "The retailer page we read names no grapes; the 1993 blend was not found."
+   "k": "g",
+   "b": [
+    [
+     "Furmint",
+     null
+    ]
+   ],
+   "src": [
+    "https://winelibrary.com/wines/furmint/1993-chateau-pajzos-tokaji-aszu-5-puttonyos-56070"
+   ],
+   "n": "The 1993 listing names Furmint only; no % published."
   },
   "90083": {
    "k": "r",
@@ -467,9 +475,17 @@
    "n": "Described as \"an equal-part blend\"."
   },
   "1331815": {
-   "k": "u",
-   "b": [],
-   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+   "k": "g",
+   "b": [
+    [
+     "Lacrima di Morro d'Alba",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.winedispensary.com/products/luigi-giusti-visciola-marche-italy"
+   ],
+   "n": "Non-vintage Lacrima wine made with visciola (sour wild cherries); no % published."
   },
   "1352443": {
    "k": "v",
@@ -653,7 +669,7 @@
    ]
   },
   "2370902": {
-   "k": "t",
+   "k": "v",
    "b": [
     [
      "Pinot Blanc",
@@ -661,9 +677,10 @@
     ]
    ],
    "src": [
-    "https://delectable.com/wine/domaine-henri-gouges/la-perriere-nuits-st-georges-1er-cru-pinot-blanc/2006"
+    "https://caskcartel.com/products/2014-domaine-henri-gouges-la-perriere-blanc",
+    "https://www.uncorked.co.uk/wine-list/2014-henri-gouges-nuits-blanc-la-perriere-goupw14a"
    ],
-   "n": "Gouges' white comes from a white mutation of Pinot Noir found in its own vines (often called Pinot Gouges, usually listed as Pinot Blanc). CellarTracker lists it as Pinot Noir."
+   "n": "Both 2014 listings name Pinot Blanc alone: a white mutation of Pinot Noir found at Gouges in the 1930s, also called Pinot Gouges."
   },
   "2376330": {
    "k": "v",
@@ -1721,14 +1738,30 @@
    ]
   },
   "5186231": {
-   "k": "u",
-   "b": [],
-   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+   "k": "g",
+   "b": [
+    [
+     "Xarel·lo",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.hansa.com.mt/product/alta-alella-dolc-de-neu-37-5cl-2020-alta002"
+   ],
+   "n": "A retailer lists Xarel·lo for the 2020 bottling; no % or 2023 figures found."
   },
   "5213007": {
-   "k": "u",
-   "b": [],
-   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+   "k": "t",
+   "b": [
+    [
+     "Viognier",
+     100
+    ]
+   ],
+   "src": [
+    "https://www.decanter.com/wine-reviews/france/rhone/chateau-grillet-cotes-du-rhone-rhone-france-2023-107710/"
+   ],
+   "n": "Decanter gives 100% Viognier for the 2023; this vintage's figures were not found."
   },
   "5231434": {
    "k": "r",
@@ -1854,9 +1887,34 @@
    ]
   },
   "5437586": {
-   "k": "u",
-   "b": [],
-   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+   "k": "g",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ],
+    [
+     "Merlot",
+     null
+    ],
+    [
+     "Grenache",
+     null
+    ],
+    [
+     "Tempranillo",
+     null
+    ],
+    [
+     "Carignan",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.jancisrobinson.com/tastings/48896",
+    "https://www.firstleaf.com/a/wine-directory/product/el-sombrero-2009"
+   ],
+   "n": "The grapes listed for the 2009 and 2011 vintages; the 2017 split was not found."
   },
   "5470455": {
    "k": "r",
@@ -1905,7 +1963,7 @@
    ]
   },
   "5513807": {
-   "k": "t",
+   "k": "v",
    "b": [
     [
      "Tibouren",
@@ -1917,19 +1975,35 @@
     ]
    ],
    "src": [
-    "https://nyc.flatiron-wines.com/products/clos-cibonne-cotes-de-provence-rose-cuvee-speciale-des-vignettes-2024-750ml"
+    "https://sommselect.com/products/2024-clos-cibonne-tibouren-rose-cuvee-speciale-des-vignettes"
    ],
-   "n": "The cuvée's usual blend, from a retailer's 2024 listing. CellarTracker lists the grape as Rossese di Dolceacqua, which is the Italian name for Tibouren."
+   "n": "As given on SommSelect's 2024 listing."
   },
   "5523591": {
-   "k": "u",
-   "b": [],
-   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+   "k": "g",
+   "b": [
+    [
+     "Timorasso",
+     null
+    ]
+   ],
+   "src": [
+    "https://indigenousselections.com/wp-content/uploads/2026/02/8_sellsheet_La-Spinetta-Timorasso-2024.pdf"
+   ],
+   "n": "The importer's 2024 sheet names Timorasso only; no % published."
   },
   "5608025": {
-   "k": "u",
-   "b": [],
-   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+   "k": "t",
+   "b": [
+    [
+     "Mataró (Monastrell)",
+     100
+    ]
+   ],
+   "src": [
+    "https://www.enterwine.com/en/dolc-mataro-2023"
+   ],
+   "n": "The 2023 bottling is made solely from Mataró; the 2022 figures were not found."
   },
   "5643361": {
    "k": "v",
@@ -2278,9 +2352,17 @@
    "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
   },
   "5963078": {
-   "k": "u",
-   "b": [],
-   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+   "k": "t",
+   "b": [
+    [
+     "Viognier",
+     100
+    ]
+   ],
+   "src": [
+    "https://www.decanter.com/wine-reviews/france/rhone/chateau-grillet-cotes-du-rhone-rhone-france-2023-107710/"
+   ],
+   "n": "Decanter gives 100% Viognier for the 2023; this vintage's figures were not found."
   },
   "5967275": {
    "k": "u",
