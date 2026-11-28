@@ -443,6 +443,9 @@ async function checkCellar(browser,t,fr){
       const btns=[...document.querySelectorAll('.crbtn')], withSc=btns.filter(b=>!b.classList.contains('none'));
       const rows=document.querySelectorAll('.vin.sub2').length;
       const out={cr:!!(CR&&CR.wines), nW:CR&&CR.wines?Object.keys(CR.wines).length:0, btns:btns.length, sc:withSc.length, rows};
+      out.nofive=btns.filter(x=>/none of the five/i.test(x.textContent)||x.querySelector('.sc.dim')).length;
+      out.keyRows=withSc.filter(x=>x.querySelector('.sc.key')).length; out.keyOk=withSc.every(x=>[...x.querySelectorAll('.sc.key')].every(k=>getComputedStyle(k).borderColor!==getComputedStyle(x.querySelector('.sc:not(.key)')||k).borderColor||!x.querySelector('.sc:not(.key)')));
+      out.otherOnly=withSc.filter(x=>!x.querySelector('.sc.key')).length;
       const b=withSc[0]; if(!b) return out;
       out.chips=[...b.querySelectorAll('.sc')].map(x=>x.textContent.trim()).slice(0,6);
       b.click(); await new Promise(r=>setTimeout(r,300));
@@ -483,6 +486,10 @@ async function checkCellar(browser,t,fr){
     if(!g.closed) g2.push('Escape did not close the pane');
     if(missing.length) g2.push(`${missing.length} cellar wines have no entry in tabs/cellar-blends.json (iWine ${missing.slice(0,5).join(', ')}${missing.length>5?'…':''})`);
     put(t.key,'F24',!g2.length,g2.join('; ')||`no grape lines on the list; ${g.btns} of ${g.rows} vintages open the pane; ${g.pct} of ${g.tried} panes tried show %, all tagged; first: ${fo.txt}`);
+    /* F26 (CC-012): no "None of the five" placeholder; the five named critics stay highlighted */
+    { const f26=[]; if(r.nofive) f26.push(`${r.nofive} score lines still show a "None of the five" placeholder`);
+      if(!r.keyRows) f26.push('no row highlights the five named critics (.sc.key)'); else if(!r.keyOk) f26.push('the five named critics are not styled apart from the others');
+      put(t.key,'F26',!f26.length,f26.join('; ')||`no placeholder chip; ${r.keyRows} rows highlight the five named critics; ${r.otherOnly} rows show only other critics, with no placeholder`); }
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }

@@ -912,3 +912,11 @@ the `## C` headings.
 - **Files:** `tabs/cellar-blends.json`, `build/original/cellar.html`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md`.
 - **Coverage now:** 59 vintage, 12 typical, 48 rule, 16 grapes only, 10 unknown.
 - **Published:** 8FxjUAy9 version 53 (28 Nov 2026), built from this branch on top of version 52; only `cellar.html` changed (sha256 6b68ed833d69…).
+
+## CC-012 · 2026-11-28 · My Cellar: no "None of the five" chip
+
+- **Asked:** "when there is no top 5 critics scores, just don't show any instead of stating none of the five. Do leave the top 5 highlighted as you already have."
+- **Changed:** the score line no longer adds a dashed "None of the five" chip when none of Wine Advocate, Jeb Dunnuck, Decanter, Jancis Robinson or Vinous scored the wine; it shows only the other critics' chips and "Notes ›". The five named critics keep their highlighted chips.
+- **Tests:** new checker rule F26 (no placeholder chip; the five stay highlighted). `node build/check/check_feedback.js cellar wines` passes: 64 rows highlight the five, 5 rows show only other critics with no placeholder.
+- **Files:** `tabs/cellar.src.html` (one line in `critLine()`), `build/original/cellar.html`, `build/check/rules.js` (F26), `build/check/check_feedback.js` (F26 in `checkCellar()`), `handoff/CHANGELOG.md`, `handoff/notes/CC-012-cellar-no-placeholder.md` (new).
+- **Published:** see the PR.

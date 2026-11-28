@@ -259,7 +259,6 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       b.setAttribute("aria-label","No critics' scores found for "+vy(r.vintage)+" "+r.wine+": open details"); }
     else { const rv=sortRv(c.rv), keys=rv.filter(x=>keyIdx(x.p)>=0), others=rv.filter(x=>keyIdx(x.p)<0);
       keys.forEach(x=>{ const t=el("span","sc key"); t.append(abbr(x.p)+" "); t.append(el("b",null,x.sc)); t.title=x.p+(x.by?" ("+x.by+")":""); b.append(t); });
-      if(!keys.length) b.append(el("span","sc dim","None of the five"));
       others.slice(0,3).forEach(x=>{ const t=el("span","sc"); t.append(abbr(x.p)+" "); t.append(el("b",null,x.sc)); t.title=x.p; b.append(t); });
       if(others.length>3) b.append(el("span","more","+"+(others.length-3)+" more"));
       b.append(el("span","go","Notes ›"));
