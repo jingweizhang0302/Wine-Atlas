@@ -835,3 +835,49 @@ the `## C` headings.
 - **Files:** `tabs/cellar.src.html`, `build/original/cellar.html`, `handoff/CHANGELOG.md`, `handoff/notes/CW-006-cellar-vintage-filter.md` (new).
 - **Limits:** no feedback-check rule for the filter yet.
 - **Published:** 8eZ1U8 version 1795821220-8ab5 by the Cowork atlas session (27 Nov). This branch rebuilds the live `cellar.html` byte for byte.
+
+## CC-005 · 2026-11-27 · 8FxjUAy9 republished: checker fixes, then My Cellar from main
+- **Asked:** "yes" (republish the atlas with CC-003/CC-004), then "after the atlas is republished, git pull the latest and implement the changes here locally and republish". On the cellar data the owner chose "Load it, readable by link viewers" (prices paid and storage locations included).
+- **Changed:**
+  - Versions 45 and 46 (two publishes, under the 64 MB limit): the ten region pages built from `main` at fda4fd0 (CC-003 labels + CC-004 Rioja scores). index.html and wines.html were left as they were (identical apart from the publish skeleton).
+  - Version 47: `main` at 854e343 (CW-005 My Cellar, CW-006 vintage filter). Published `index.html` (adds the My Cellar tab), `cellar.html` (new), and `burgundy.html`, `chablis.html`, `wines.html` (frame-write shim). The `db` capability now carries the cellar rules from `data/cellar-export.json` (`cellar`, `cellarMeta`, `cellarLog`: read `view`, write `owner`; `cellarRequests` default). `user` kept.
+  - Database: wrote the 148 documents of `data/cellar-export.json` (146 `cellar` rows, `cellarMeta/sync`, one done `cellarRequests` row) with the same ids. The collections were empty before, so nothing was overwritten. `wines` was not touched.
+  - Project folder synced to `main` 854e343.
+- **Why / context:** publish from merged `main` (README). No conflict between this copy's CC-003/CC-004 and the Cowork copy's CW-005/CW-006: they touch different files, and every page not named above built byte for byte the same.
+- **Tests:** every published file's sha256 matched the build. `check_feedback.js` on all 11 tabs at fda4fd0 passed, as did burgundy, chablis, cellar and wines at 854e343. Reading `cellarMeta/sync` at view level works.
+- **Files:** `handoff/CHANGELOG.md`, `handoff/notes/2026-11-27-republish-v47.md`.
+- **Limits:** the cellar data is the 27 Nov 23:30 UTC snapshot. The two artifacts' databases do not sync, so a later refresh on 8eZ1U8 doesn't show here (see CW-005's note, step 6). Anyone signed in with the link can read prices paid and storage locations (owner's choice). A write test at a lower level was not run.
+- **Published:** 8FxjUAy9 Versions 45, 46 and 47 (27 Nov 2026, about 23:25–23:30 UTC).
+
+## CC-006 · 2026-11-27 · My Cellar: critics' scores on the list, notes in a pane
+- **Asked:** "for all the wines in my cellar, gather the critics rating for all of them including the most important ones and who the actual critic is if not the name sake: Robert Parker's Wine Advocate, Jeb Dunnuck, Decanter, Jancis Robinson, Vinous. For the critics scores, also include the written description and create a summary. The information by score should show on the list level and the descriptions should show in a pane when you click on the wine."
+- **Changed:**
+  - `tabs/cellar-critics.json` (new): for each of the 145 CellarTracker wines (`iWine`) either reviews (publication, score, reviewer, a short quote, a one-line gist) plus a summary and source links, or the reason none was found. 67 wines have 236 reviews; 78 have none.
+  - `tabs/cellar.src.html`: every vintage row gets a score line, with the five named critics first (WA, JD, Dec, JR, Vin) and up to three others, then "Notes ›". Clicking it opens a side pane (a bottom sheet on phones) with the summary, the scores at a glance, and one card per review naming the reviewer. Wines with no scores say "No critics' scores found" and the pane gives the reason. New sort "Critics' top score". The foot explains the abbreviations.
+  - `tabs/build.js`: embeds the JSON into the page at build time; new `--cellar` flag builds only the cellar page (the full build needs `audit/atlas.full.html`, which is not tracked).
+  - Feedback checker: rule F23 and `checkCellar()`, which loads the page with a mock database built from `data/cellar-export.json`.
+  - Feedback checker F12: My Cellar is a list tab, not a region, so the Old World map no longer has to link to it (the full run flagged it since CW-005).
+  - `handoff/SOURCES.md` (new row), `handoff/PRIMER.md` (cellar row).
+- **Why / context:** the owner wants critics' views beside the bottles they hold. Reviews were read from retailer and winery pages that quote them (wine.com for most), since the critics' own sites are paywalled. Where a source gives only the publication, the reviewer is inferred from who covered that region and vintage (for example Wine Advocate Bordeaux 2019 on: William Kelley) and the pane marks it "inferred". The page is link-shared, so only short quotes are kept, not full tasting notes. Plain-English handoff: `handoff/notes/CC-006-cellar-critics.md`.
+- **Tests:** `node build/check/check_feedback.js`: F23 passes on cellar (68 of 146 rows show scores; the pane opens with a summary and cards; Escape closes it); n/a on wines. Full run on every tab (25 min): everything passes once F12 leaves out My Cellar. Playwright at 1100 px and 390 px: no horizontal scroll, no script errors.
+- **Files:** `tabs/cellar-critics.json` (new), `tabs/cellar.src.html`, `tabs/build.js`, `build/original/cellar.html`, `build/check/rules.js`, `build/check/check_feedback.js`, `handoff/SOURCES.md`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-006-cellar-critics.md` (new). CC-005 (publish record, `handoff/notes/2026-11-27-republish-v47.md`) rides along in this PR.
+- **Limits:** no Jancis Robinson scores (all paywalled); Decanter and Vinous reviewers are rarely named; 108 of 236 reviewer names are inferred. Missing mostly: young Inglewood and Williams Selyem bottlings, small Burgundy and Tokaji producers, wines too young to be reviewed (Monte Bello 2024–2025, 2025 futures). Scores are the latest one we found per publication; barrel scores are shown as ranges. The data is a 27 Nov snapshot and doesn't follow new bottles: a wine added later shows "No critics' scores found" until the JSON is extended.
+- **Published:** 8FxjUAy9 version 48 (28 Nov 2026, about 00:25 UTC), before merge, per the owner's standing rule ("always republish the atlas after work has been done, even before merging the PR"). Only `cellar.html` changed (sha256 40219185…, matches this branch's build); index.html re-sent unchanged; db rules carried forward.
+
+## CC-009 · 2026-11-28 · My Cellar: fuller critics' notes, Jancis Robinson scores, earlier tastings
+- **Asked:** "the full tasting notes for each of the critics, try to find an alternative source for jancis robinson".
+- **Changed:**
+  - `tabs/cellar-critics.json`:
+    - Each review can now carry `n`, a full-length retelling of the critic's note in our own words (50 to 110 words, covering nose, palate, structure, finish, ageing and verdict), plus `d` (month reviewed), `dw` (drinking window) and `u` (the page where the original text can be read).
+    - A new `old` list per wine holds earlier bottle tastings and barrel samples.
+    - Jancis Robinson team scores (out of 20) come from Farr Vintners' wine pages, which publish them with reviewer and date. Several reviewers that were inferred are now named by the source.
+    - Summaries updated where Jancis Robinson's view differs.
+  - `tabs/cellar.src.html`: each card shows the drinking window, "The note, in our words", and a "Read the full note at <site> ›" link. A fold-out lists "Earlier tastings and barrel samples". New abbreviations: TWI, JA, MJ, TA, DS, WFW, WCI, RG.
+- **Why / context:** the owner wanted the full tasting notes. The page is shared by link and the reviews are paid content, so the full text is not copied. Instead the note is retold in full in our own words and the card links to the original. Retailer staff reviews (wine.com's own) and Farr Vintners' house notes are left out. Plain-English handoff: `handoff/notes/CC-009-cellar-critics-notes.md`.
+- **Tests:** `node build/check/check_feedback.js cellar wines`: all pass (F23 included). Playwright at 1100 px and 390 px: no horizontal scroll, no script errors, and the pane shows full notes, links and the fold-out.
+- **Files:** `tabs/cellar-critics.json`, `tabs/cellar.src.html`, `build/original/cellar.html`, `handoff/SOURCES.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-009-cellar-critics-notes.md` (new).
+- **Limits:**
+  - **Jancis Robinson:** scores only where Farr Vintners lists the wine (mostly Bordeaux, Opus One). Her own site is paywalled.
+  - **Wording:** the retold notes were written from the source pages by an automated reader and may miss nuance. The link on each card goes to the source.
+  - **Not re-read:** wines whose only source was a futures list page, and 2025 futures without Farr pages, keep the short version.
+- **Published:** 8FxjUAy9 version 49 (28 Nov, about 01:05 UTC) with most wines; version 51 (28 Nov, about 04:40 UTC) with all of them, built from this branch merged with PR #12 (CC-008 grape blends, live since v50) so neither drops the other. Only `cellar.html` changed; db rules carried forward.

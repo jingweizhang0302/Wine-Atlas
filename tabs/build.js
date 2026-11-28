@@ -2,8 +2,12 @@
 const fs=require("fs"), path=require("path"), cp=require("child_process");
 const D=path.join(__dirname), OUT=path.join(D,"out"); fs.mkdirSync(OUT,{recursive:true});
 process.chdir(path.join(D,".."));
+/* --cellar: rebuild only the My Cellar page (no split of the full atlas needed), CC-006 */
+const ONLY_CELLAR=process.argv.includes("--cellar");
+if(!ONLY_CELLAR){
 const HAK0=cp.execSync("node split/hak.js audit/atlas.full.html 2>/dev/null | tail -1").toString().trim();
 cp.execSync(`node split/split.js audit/atlas.full.html tabs/split "#tab=chablis" "#tab=burgundy"`,{env:Object.assign({},process.env,{HAK0}),stdio:"inherit"});
+}
 const SHIM=`<script>
 /* a tab's page opened on its own (outside the tab bar) goes back to the tabbed page on that tab */
 (function(){ let inShell=false; try{ inShell=window.parent!==window&&!!window.parent.__showTab; }catch(e){}
@@ -37,9 +41,18 @@ const SHIM=`<script>
 </script>`;
 const RESET=`<style>:root{box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>`;
 const doc=body=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${RESET}${SHIM}</head><body>\n${body}\n</body></html>`;
+if(!ONLY_CELLAR){
 let b=fs.readFileSync("tabs/split/burgundy.html","utf8"), c=fs.readFileSync("tabs/split/chablis.html","utf8");
 for(const [n,h] of [["burgundy",b],["chablis",c]]){ if(!h.includes("window.__cl||window.claude")) throw new Error(n+": no runtime hook"); fs.writeFileSync(path.join(OUT,n+".html"),doc(h)); }
 fs.writeFileSync(path.join(OUT,"wines.html"),doc(fs.readFileSync("tabs/wines.src.html","utf8")));
-fs.writeFileSync(path.join(OUT,"cellar.html"),doc(fs.readFileSync("tabs/cellar.src.html","utf8")));   /* My Cellar tab (CW-005) */
-fs.copyFileSync("tabs/shell.html",path.join(OUT,"index.html"));
+}
+/* My Cellar tab (CW-005). Critics' ratings (CC-006): tabs/cellar-critics.json goes into the page where
+   the source has the marker, as JSON in a script block ("<" escaped so a note can't close the tag) */
+let cel=fs.readFileSync("tabs/cellar.src.html","utf8");
+const MARK='<script type="application/json" id="critics-data">null</script>';
+if(cel.includes(MARK)&&fs.existsSync("tabs/cellar-critics.json")){
+  const j=JSON.stringify(JSON.parse(fs.readFileSync("tabs/cellar-critics.json","utf8"))).replace(/</g,"\\u003c");
+  cel=cel.replace(MARK,()=>'<script type="application/json" id="critics-data">'+j+'</script>'); }
+fs.writeFileSync(path.join(OUT,"cellar.html"),doc(cel));
+if(!ONLY_CELLAR) fs.copyFileSync("tabs/shell.html",path.join(OUT,"index.html"));
 console.log("built", fs.readdirSync(OUT).map(f=>f+" "+Math.round(fs.statSync(path.join(OUT,f)).size/1024)+"k").join(", "));

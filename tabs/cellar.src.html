@@ -86,6 +86,52 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .log li .d{font-family:var(--font-data);font-size:12px;color:var(--ink-3);margin-right:8px}
 .foot{font-size:12.5px;color:var(--ink-3);margin:0;max-width:70ch}
 @media (max-width:560px){ .vin .p{margin-left:0;width:100%} .stat .v{font-size:20px} }
+/* Critics' ratings (CC-006): a score line under each vintage; clicking it opens the notes pane */
+.vin.crit{padding:0 0 8px;border-bottom:1px solid var(--line)}
+.vin.crit:last-child{border-bottom:0}
+.vin.sub2.hasc{border-bottom:0;padding-bottom:4px}
+.crbtn{font:inherit;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;width:100%;text-align:left;cursor:pointer;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;color:var(--ink)}
+.crbtn:hover{border-color:var(--accent)}
+.crbtn.none{background:none;border-style:dashed;color:var(--ink-3);font-size:12.5px}
+.sc{display:inline-flex;align-items:baseline;gap:3px;font-size:12px;border-radius:6px;padding:1px 6px;background:var(--panel);border:1px solid var(--line-2);white-space:nowrap}
+.sc b{font-family:var(--font-data);font-weight:500;font-size:12.5px}
+.sc.key{border-color:var(--accent);color:var(--accent)}
+.sc.key b{color:var(--ink)}
+.sc.dim{color:var(--ink-3);border-style:dashed}
+.crbtn .more{font-size:12px;color:var(--ink-3)}
+.crbtn .go{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap}
+.cback{position:fixed;inset:0;background:rgba(20,14,17,.38);z-index:40}
+.cpane{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:41;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
+.cpane[hidden],.cback[hidden]{display:none}
+.cph{display:flex;gap:10px;align-items:flex-start;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.cph h2{font-family:var(--font-display);font-size:18px;margin:0;flex:1;letter-spacing:-.01em;text-wrap:balance}
+.cph .y{font-family:var(--font-data);color:var(--accent);margin-right:6px}
+.cpb{overflow:auto;padding:14px 18px 28px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.csum{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.csum b{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+.cglance{display:flex;flex-wrap:wrap;gap:6px}
+.crv{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.crv.key{border-color:var(--line-2)}
+.crv .h{display:flex;gap:10px;align-items:baseline}
+.crv .pub{font-weight:600;font-size:14px;flex:1}
+.crv .pts{font-family:var(--font-display);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.crv .by{font-size:12.5px;color:var(--ink-2)}
+.crv .by i{color:var(--ink-3)}
+.crv blockquote{margin:0;padding-left:10px;border-left:3px solid var(--accent-soft);font-size:13.5px;color:var(--ink);font-style:italic}
+.crv .g{font-size:13.5px;color:var(--ink-2);margin:0}
+.crv .n{font-size:13.5px;color:var(--ink);margin:0;line-height:1.5}
+.crv .n .lbl{color:var(--ink-3);font-size:12px}
+.crv .dw{font-size:12.5px;color:var(--ink-2)}
+.crv a.rd{font-size:12.5px;color:var(--accent);text-decoration:none;align-self:flex-start}
+.crv a.rd:hover{text-decoration:underline}
+.cold{display:flex;flex-direction:column;gap:8px}
+.cold>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2);padding:4px 0}
+.cold[open]>summary{margin-bottom:8px}
+.cold .crv{margin-bottom:8px;background:transparent}
+.cfoot{font-size:12px;color:var(--ink-3);margin:0}
+.cfoot a,.crv a{color:var(--accent)}
+.cnone{font-size:14px;color:var(--ink-2);margin:0}
+@media (max-width:560px){ .cpane{top:auto;height:88vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0} }
 </style>
 
 <div class="wrap">
@@ -111,7 +157,13 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   <p class="count" id="count" hidden></p>
   <div class="list" id="list"></div>
   <section class="log" id="log" hidden></section>
-  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a researched typical retail price for that vintage, with its source and date. Wine-Searcher links are searches and are not checked.</p>
+  <div class="cback" id="cback" hidden></div>
+  <aside class="cpane" id="cpane" role="dialog" aria-modal="true" aria-labelledby="cpt" hidden>
+    <div class="cph"><h2 id="cpt"></h2><button class="btn" id="cpx" type="button" aria-label="Close critics' notes">Close</button></div>
+    <div class="cpb" id="cpb"></div>
+  </aside>
+  <script type="application/json" id="critics-data">null</script>
+  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a researched typical retail price for that vintage, with its source and date. Wine-Searcher links are searches and are not checked. Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a score line for short quotes, a summary and the source.</p>
 </div>
 
 <script>
@@ -136,6 +188,81 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     return "https://www.wine-searcher.com/find/"+words+((+r.vintage>1500&&r.vintage!=="1001")?"/"+r.vintage:""); };
   const money=x=>"$"+Math.round(x).toLocaleString("en-US");
   const FACETS=[["country","Country",r=>r.country],["region","Region",r=>r.region],["colour","Colour",colourOf],["status","Status",r=>null]];
+
+  /* critics' ratings (CC-006): tabs/cellar-critics.json, put into the page by tabs/build.js, keyed by
+     CellarTracker iWine. The five critics the owner named come first, in this order */
+  let CR={wines:{}}; try{ const t=document.getElementById("critics-data"); const j=t&&JSON.parse(t.textContent); if(j&&j.wines) CR=j; }catch(e){}
+  const KEYPUB=[["Robert Parker's Wine Advocate","WA"],["Jeb Dunnuck","JD"],["Decanter","Dec"],["Jancis Robinson","JR"],["Vinous","Vin"]];
+  const OTHER={"James Suckling":"JS","Wine Spectator":"WS","Wine Enthusiast":"WE","Wine & Spirits":"W&S","Connoisseurs' Guide":"CG","Neal Martin's Wine Journal":"NM","Falstaff":"Fal","Tasting Panel":"TP","The Wine Independent":"TWI","Jane Anson (janeanson.com)":"JA","Matthew Jukes":"MJ","Tim Atkin":"TA","Derek Smedley MW":"DS","The World of Fine Wine":"WFW","The Wine Cellar Insider":"WCI","René Gabriel":"RG"};
+  const abbr=p=>{ const k=KEYPUB.find(x=>x[0]===p); if(k) return k[1]; if(OTHER[p]) return OTHER[p];
+    return p.split(/[\s'.]+/).filter(Boolean).map(w=>w[0]).join("").slice(0,3).toUpperCase(); };
+  const keyIdx=p=>KEYPUB.findIndex(x=>x[0]===p);
+  const crit=r=>CR.wines[String(r.iWine)]||null;
+  /* a review's score as a number for sorting: the top of a barrel range; /20 scores scaled to 100 */
+  const num=s=>{ const t=String(s||""); const m=t.match(/(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?/); if(!m) return 0;
+    let v=parseFloat(m[2]||m[1]); if(/\/20/.test(t)||v<=20) v=v*5; return v; };
+  const sortRv=rv=>rv.slice().sort((a,b)=>{ const ia=keyIdx(a.p), ib=keyIdx(b.p);
+    if(ia>=0||ib>=0) return (ia<0?99:ia)-(ib<0?99:ib); return num(b.sc)-num(a.sc)||a.p.localeCompare(b.p); });
+  const bestOf=r=>{ const c=crit(r); return c&&c.rv&&c.rv.length?Math.max(...c.rv.map(x=>num(x.sc))):0; };
+  function critLine(r){
+    const c=crit(r), b=el("button","crbtn"); b.type="button";
+    if(!c||!c.rv||!c.rv.length){ b.classList.add("none"); b.append(el("span",null,"No critics' scores found")); b.append(el("span","go","Why ›"));
+      b.setAttribute("aria-label","No critics' scores found for "+vy(r.vintage)+" "+r.wine+": open details"); }
+    else { const rv=sortRv(c.rv), keys=rv.filter(x=>keyIdx(x.p)>=0), others=rv.filter(x=>keyIdx(x.p)<0);
+      keys.forEach(x=>{ const t=el("span","sc key"); t.append(abbr(x.p)+" "); t.append(el("b",null,x.sc)); t.title=x.p+(x.by?" ("+x.by+")":""); b.append(t); });
+      if(!keys.length) b.append(el("span","sc dim","None of the five"));
+      others.slice(0,3).forEach(x=>{ const t=el("span","sc"); t.append(abbr(x.p)+" "); t.append(el("b",null,x.sc)); t.title=x.p; b.append(t); });
+      if(others.length>3) b.append(el("span","more","+"+(others.length-3)+" more"));
+      b.append(el("span","go","Notes ›"));
+      b.setAttribute("aria-label","Critics' notes for "+vy(r.vintage)+" "+r.wine+": "+rv.map(x=>x.p+" "+x.sc).join(", ")); }
+    b.addEventListener("click",()=>openPane(r,b));
+    const row=el("div","vin crit"); row.append(b); return row;
+  }
+  let lastFocus=null;
+  function closePane(){ $("#cpane").hidden=true; $("#cback").hidden=true; document.body.style.overflow="";
+    if(lastFocus&&lastFocus.isConnected) lastFocus.focus(); }
+  function openPane(r,from){
+    lastFocus=from||null; const c=crit(r)||{}, rv=sortRv(c.rv||[]);
+    const h=$("#cpt"); h.textContent=""; h.append(el("span","y",vy(r.vintage)),r.wine);
+    const B=$("#cpb"); B.textContent="";
+    if(rv.length){
+      if(c.s){ const p=el("p","csum"); p.append(el("b",null,"Summary")); p.append(c.s); B.append(p); }
+      const g=el("div","cglance"); rv.forEach(x=>{ const t=el("span","sc"+(keyIdx(x.p)>=0?" key":"")); t.append(abbr(x.p)+" "); t.append(el("b",null,x.sc)); g.append(t); }); B.append(g);
+      rv.forEach(x=>{ const d=el("article","crv"+(keyIdx(x.p)>=0?" key":""));
+        const hh=el("div","h"); hh.append(el("span","pub",x.p),el("span","pts",x.sc)); d.append(hh);
+        const by=el("div","by");
+        if(x.by&&x.inf){ by.append("Reviewer: likely "+x.by+" "); by.append(el("i",null,"(inferred: "+x.inf+")")); }
+        else if(x.by) by.append("Reviewer: "+x.by+(x.by===x.p?"":""));
+        else by.append(el("i",null,"Reviewer not named by the source"));
+        if(x.d) by.append(" · "+x.d);
+        d.append(by);
+        if(x.dw) d.append(el("div","dw","Drink "+x.dw));
+        if(x.q){ const q=el("blockquote"); q.textContent="“"+x.q+"”"; d.append(q); }
+        if(x.n){ const n=el("p","n"); n.append(el("span","lbl","The note, in our words: ")); n.append(x.n); d.append(n); }
+        else if(x.g) d.append(el("p","g",x.g));
+        if(x.u){ let host=x.u; try{ host=new URL(x.u).hostname.replace(/^www\./,""); }catch(e){}
+          const a=el("a","rd","Read the full note at "+host+" ›"); a.href=x.u; a.target="_blank"; a.rel="noopener noreferrer"; d.append(a); }
+        B.append(d); });
+      if(c.old&&c.old.length){ const det=el("details","cold"); det.append(el("summary",null,"Earlier tastings and barrel samples ("+c.old.length+")"));
+        c.old.forEach(x=>{ const d=el("article","crv");
+          const hh=el("div","h"); hh.append(el("span","pub",x.p),el("span","pts",x.sc)); d.append(hh);
+          const by=el("div","by"); by.append(x.by?"Reviewer: "+x.by:el("i",null,"Reviewer not named by the source")); if(x.d) by.append(" · "+x.d); if(x.dw) by.append(" · drink "+x.dw); d.append(by);
+          if(x.n) d.append(el("p","n",x.n));
+          if(x.u){ let host=x.u; try{ host=new URL(x.u).hostname.replace(/^www\./,""); }catch(e){}
+            const a=el("a","rd","Read the full note at "+host+" ›"); a.href=x.u; a.target="_blank"; a.rel="noopener noreferrer"; d.append(a); }
+          det.append(d); });
+        B.append(det); }
+    } else B.append(el("p","cnone",c.none||"No critics' reviews of this wine and vintage turned up in the retailer pages we checked. The critics' own sites are paywalled, so a review may still exist there."));
+    const f=el("p","cfoot"); f.append("Each note is retold in our own words with a short quote; the critic's full text is at the link on each card"+(c.src&&c.src.length?". Sources: ":"."));
+    (c.src||[]).forEach((u,i)=>{ if(i) f.append(", "); let host=u; try{ host=new URL(u).hostname.replace(/^www\./,""); }catch(e){}
+      const a=el("a",null,host); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; f.append(a); });
+    if(c.src&&c.src.length) f.append(".");
+    if(CR.checked) f.append(" Checked "+CR.checked+".");
+    B.append(f);
+    $("#cpane").hidden=false; $("#cback").hidden=false; document.body.style.overflow="hidden"; B.scrollTop=0; $("#cpx").focus();
+  }
+  $("#cpx").addEventListener("click",closePane); $("#cback").addEventListener("click",closePane);
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#cpane").hidden) closePane(); });
 
   /* vintage: picked years and a from–to range; a bottle shows if it matches either (NV is a year chip of its own) */
   const yr=r=>vy(r.vintage);
@@ -188,7 +315,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       L.append(s); fsel.append(L);
     }
     const L=el("label"); L.append("Sort"); const s=el("select"); s.id="f-sort";
-    [["bottles","Most bottles"],["az","Wine A–Z"],["old","Oldest vintage first"],["new","Youngest vintage first"],["price","Price, high to low"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; s.append(o); });
+    [["bottles","Most bottles"],["az","Wine A–Z"],["old","Oldest vintage first"],["new","Youngest vintage first"],["price","Price, high to low"],["critics","Critics' top score"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; s.append(o); });
     s.value=flt.sort; s.addEventListener("change",()=>{ flt.sort=s.value; save(); render(); }); L.append(s); fsel.append(L);
     const clr=el("button","btn","Clear"); clr.type="button";
     clr.addEventListener("click",()=>{ flt={q:"",country:"",region:"",colour:"",status:"",sort:flt.sort,years:[],vfrom:"",vto:""}; $("#fq").value=""; save(); buildFilters(); render(); });
@@ -213,8 +340,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     const fr=filtered(); stats(fr);
     const by={}; fr.forEach(r=>{ (by[r.wine]=by[r.wine]||[]).push(r); });
     let groups=Object.entries(by).map(([w,rs])=>({w,rs:rs.sort((a,b)=>(+a.vintage||0)-(+b.vintage||0)),tot:rs.reduce((s,r)=>s+n(r),0),
-      minY:Math.min(...rs.map(r=>+r.vintage||9999)),maxY:Math.max(...rs.map(r=>(+r.vintage>1500?+r.vintage:0))),maxP:Math.max(...rs.map(r=>+r.price||0))}));
-    const cmp={bottles:(a,b)=>b.tot-a.tot||a.w.localeCompare(b.w),az:(a,b)=>a.w.localeCompare(b.w),old:(a,b)=>a.minY-b.minY||a.w.localeCompare(b.w),new:(a,b)=>b.maxY-a.maxY||a.w.localeCompare(b.w),price:(a,b)=>b.maxP-a.maxP||a.w.localeCompare(b.w)};
+      minY:Math.min(...rs.map(r=>+r.vintage||9999)),maxY:Math.max(...rs.map(r=>(+r.vintage>1500?+r.vintage:0))),maxP:Math.max(...rs.map(r=>+r.price||0)),maxC:Math.max(...rs.map(bestOf))}));
+    const cmp={bottles:(a,b)=>b.tot-a.tot||a.w.localeCompare(b.w),az:(a,b)=>a.w.localeCompare(b.w),old:(a,b)=>a.minY-b.minY||a.w.localeCompare(b.w),new:(a,b)=>b.maxY-a.maxY||a.w.localeCompare(b.w),price:(a,b)=>b.maxP-a.maxP||a.w.localeCompare(b.w),critics:(a,b)=>b.maxC-a.maxC||a.w.localeCompare(b.w)};
     groups.sort(cmp[flt.sort]||cmp.bottles);
     const c=$("#count"); c.hidden=false; c.textContent=groups.length+" wine"+(groups.length===1?"":"s")+(fr.length<rows.length?" match":"");
     if(!groups.length){ list.append(el("p","empty","Nothing matches these filters.")); }
@@ -241,8 +368,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
         const acts=el("span","acts");
         if(r.iWine){ const a=el("a","lk","CellarTracker"); a.href="https://www.cellartracker.com/wine.asp?iWine="+encodeURIComponent(r.iWine); a.target="_blank"; a.rel="noopener noreferrer"; acts.append(a); }
         const ws=el("a","lk","Wine-Searcher"); ws.href=wsUrl(r); ws.target="_blank"; ws.rel="noopener noreferrer"; acts.append(ws);
-        const row2=el("div","vin sub2"); row2.append(mk,acts);
-        v.append(row,row2);
+        const row2=el("div","vin sub2 hasc"); row2.append(mk,acts);
+        v.append(row,row2,critLine(r));
       }
       card.append(v); list.append(card);
     }

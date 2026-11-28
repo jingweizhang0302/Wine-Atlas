@@ -398,7 +398,7 @@ async function checkOverview(t,p,fr){
     await p.setViewportSize(vs); await p.waitForTimeout(250);
     put(t.key,'F22',!bad.length,bad.join('; ')||'Regions button opens the pane and the hide button closes it, at desktop and phone widths'); }
   put(t.key,'F11',r.border,r.border?'national borders drawn (#borders)':'no national border line (#borders) drawn');
-  const tabsHere=Object.keys(PAGES).filter(k=>k!=='oldworld'&&k!=='wines');
+  const tabsHere=Object.keys(PAGES).filter(k=>k!=='oldworld'&&k!=='wines'&&k!=='cellar');   /* list tabs are not regions */
   const notLinked=tabsHere.filter(k=>!r.links[k]), dead=Object.keys(r.links).filter(k=>!PAGES[k]);
   const noBtn=Object.keys(r.links).filter(k=>PAGES[k]&&!r.go[k]);
   const f=[]; if(notLinked.length) f.push(`tabs with no Old World link: ${notLinked.join(', ')}`); if(noBtn.length) f.push(`no "Open the tab" button for: ${noBtn.join(', ')}`);
@@ -419,6 +419,48 @@ async function checkDeepLink(ctx,t,fam){
   const ok=await o.fr.evaluate(f=>f==="region"?S.app===0:(document.querySelector("svg#map").classList.contains("has-sel")&&document.body.innerText.includes(FRR[Object.keys(FRR)[0]].name)),fam);
   put(t.key,'F18',ok,ok?`#place=${hash}~${info[0]} opened ${info[1]}`:`#place=${hash}~${info[0]} did not open ${info[1]}`);
   await o.p.close();
+}
+
+/* ---------- My Cellar: critics' scores on the list, notes in a pane (F23) ---------- */
+/* The cellar rows come from the artifact's db, which the checker does not have: a mock db built from
+   data/cellar-export.json stands in as window.claude (the page reaches it through the shell, as on
+   claude.ai), in its own browser context so no other page sees it. */
+async function checkCellar(browser,t,fr){
+  const has=await fr.evaluate(()=>!!document.getElementById('critics-data'));
+  if(!has){ put(t.key,'F23',null,'not the My Cellar page (no critics data)'); return; }
+  const exp=path.join(SRC,'data/cellar-export.json');
+  if(!fs.existsSync(exp)){ put(t.key,'F23',false,'data/cellar-export.json is missing, so the cellar rows cannot be mocked'); return; }
+  const cols=JSON.parse(fs.readFileSync(exp,'utf8')).collections;
+  const ctx=await browser.newContext({viewport:{width:1100,height:900}}); await serve(ctx,ATLAS,Object.keys(PAGES));
+  await ctx.addInitScript(c=>{ const snap=n=>({docs:(c[n]||[]).map(d=>({id:d.id,data:()=>d.data}))});
+    const db={collection:n=>({onSnapshot:(ok)=>{ setTimeout(()=>ok(snap(n)),50); return ()=>{}; },doc:()=>({set:async()=>{}})})};
+    window.claude={use:async k=>k==='db'?db:k==='user'?{isOwner:async()=>false}:null}; },cols);
+  const o=await openTab(ctx,t); const f=[];
+  try{
+    if(!o.fr){ put(t.key,'F23',false,'page did not load with the mock db'); return; }
+    await sleep(800);
+    const r=await o.fr.evaluate(async()=>{ const CR=JSON.parse(document.getElementById('critics-data').textContent||'null');
+      const btns=[...document.querySelectorAll('.crbtn')], withSc=btns.filter(b=>!b.classList.contains('none'));
+      const rows=document.querySelectorAll('.vin.sub2').length;
+      const out={cr:!!(CR&&CR.wines), nW:CR&&CR.wines?Object.keys(CR.wines).length:0, btns:btns.length, sc:withSc.length, rows};
+      const b=withSc[0]; if(!b) return out;
+      out.chips=[...b.querySelectorAll('.sc')].map(x=>x.textContent.trim()).slice(0,6);
+      b.click(); await new Promise(r=>setTimeout(r,300));
+      const pane=document.getElementById('cpane'), vis=pane&&getComputedStyle(pane).display!=='none'&&pane.getBoundingClientRect().width>0&&!pane.hidden;
+      out.open=!!vis; out.sum=!!(pane&&pane.querySelector('.csum')&&pane.querySelector('.csum').textContent.trim()); out.cards=pane?pane.querySelectorAll('.crv').length:0;
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await new Promise(r=>setTimeout(r,300));
+      out.closed=!!pane&&pane.hidden;
+      const nb=btns.find(x=>x.classList.contains('none'));
+      if(nb){ nb.click(); await new Promise(r=>setTimeout(r,300)); out.noneTxt=!!(pane.querySelector('.cnone')&&pane.querySelector('.cnone').textContent.trim()); document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); }
+      return out; });
+    if(!r.cr) f.push('no critics data embedded in #critics-data (build with tabs/build.js)');
+    if(!r.rows) f.push('no vintage rows rendered from the mock db');
+    else if(r.btns<r.rows) f.push(`${r.rows-r.btns} of ${r.rows} vintage rows have no score line (.crbtn)`);
+    if(!r.sc) f.push('no row shows a critic\'s score');
+    else { if(!r.open) f.push('clicking a score line did not open the notes pane'); if(!r.sum) f.push('the pane has no summary'); if(!r.cards) f.push('the pane has no review cards'); if(!r.closed) f.push('Escape did not close the pane'); }
+    if(r.noneTxt===false) f.push('a wine without scores opens a pane with no reason given');
+    put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
+  } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }
 
 /* ---------- static: shell, publish list, build ---------- */
@@ -449,6 +491,7 @@ function checkStatic(t,fam){
       if(fam==='region') await checkRegion(t,o.p,o.fr);
       else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
       else if(fam==='overview') await checkOverview(t,o.p,o.fr);
+      else if(fam==='list') await checkCellar(browser,t,o.fr);
       if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
     checkStatic(t,fam);
