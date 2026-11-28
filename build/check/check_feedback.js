@@ -495,6 +495,25 @@ async function checkCellar(browser,t,fr){
 }
 
 /* ---------- static: shell, publish list, build ---------- */
+/* F25 (CC-007): every cellar row has a researched market price or an explicit "none found" */
+function checkCellarMarket(t){
+  if(t.key!=='cellar') return;
+  const f=[], rd=p=>{ try{ return JSON.parse(fs.readFileSync(path.join(SRC,p),'utf8')); }catch(e){ f.push(p+' unreadable: '+e.message); return null; } };
+  const ex=rd('data/cellar-export.json'), mk=rd('data/cellar-market.json');
+  let priced=0, none=0;
+  if(ex&&mk){
+    if(!mk.source||!mk.currency||!mk.date) f.push('cellar-market.json lacks source, currency or date');
+    const P=mk.prices||{};
+    for(const r of (ex.collections&&ex.collections.cellar)||[]){ const m=P[r.id];
+      if(!m) f.push('no entry for '+r.id);
+      else if(m.none){ if(!m.reason) f.push(r.id+': none without a reason'); else none++; }
+      else if(!(+m.price>0)) f.push(r.id+': price is not a positive number'); else priced++; }
+  }
+  let html=''; try{ html=fs.readFileSync(path.join(ATLAS,t.file),'utf8'); }catch(e){}
+  if(html.includes('/*@CELLAR_MARKET@*/null')||!/const MARKET=\{/.test(html)) f.push(t.file+' does not bundle the market prices (rebuild with tabs/build.js)');
+  if(!html.includes('"Market value"')||!html.includes('Market ~')) f.push(t.file+' does not show Market beside Paid and a Market value total');
+  put(t.key,'F25',!f.length,f.slice(0,6).join('; ')||`${priced} rows priced, ${none} marked no market data`);
+}
 function checkStatic(t,fam){
   const f=[];
   if(!t.inShell) f.push('not in index.html PAGES (add the tab in build_rel.py)');
@@ -525,7 +544,7 @@ function checkStatic(t,fam){
       else if(fam==='list') await checkCellar(browser,t,o.fr);
       if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
-    checkStatic(t,fam);
+    checkStatic(t,fam); checkCellarMarket(t);
     put(t.key,'F00',fam!=='unknown'&&!o.errs.length,fam==='unknown'?'page fits no known contract (see rules.js)':o.errs.length?`script errors: ${o.errs.slice(0,3).join(' | ')}`:`loads cleanly (${fam} page)`);
     await o.p.close();
     if(fam==='region'||fam==='burgundy'||fam==='overview'){ try{ const q=await openTab(phone,t); if(q.fr){ await checkFill(t,q.p,q.fr,fam,'phone 390×844'); } await q.p.close(); }catch(e){ put(t.key,'F02',false,'phone check crashed: '+e.message.split('\n')[0]); } }

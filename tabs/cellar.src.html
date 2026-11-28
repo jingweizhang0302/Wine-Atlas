@@ -77,6 +77,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .mk{font-family:var(--font-data);font-size:12.5px;color:var(--ink)}
 .mk.none{color:var(--ink-3);font-family:var(--font-body)}
 .mk small{color:var(--ink-3);font-family:var(--font-body);font-size:11.5px}
+.mk .dl{font-size:11.5px;font-family:var(--font-body)}.mk .dl.up{color:#2E7D4F}.mk .dl.dn{color:#A33A3A}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--panel-2);color:var(--warn)}
 .empty{background:var(--panel);border:1px dashed var(--line-2);border-radius:12px;padding:22px;color:var(--ink-2);margin:0}
@@ -181,7 +182,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   </aside>
   <script type="application/json" id="critics-data">null</script>
   <script type="application/json" id="blends-data">null</script>
-  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a researched typical retail price for that vintage, with its source and date. Wine-Searcher links are searches and are not checked. Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a vintage or its score line for the details: the grape blend, then short quotes, a summary and the source. Grapes: "Vintage figures" are published for that vintage (en primeur figures for wines not yet bottled); "Typical blend" is the producer's usual blend where the vintage's figures were not found; "Appellation rule" is what the label or appellation requires; percentages are never estimated.</p>
+  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a typical US shop price for that vintage (before tax, per bottle of that size), found through Google: the median of single-bottle listings weighed against Wine-Searcher's average, with the date it was read; hover the note for how it was settled. "Market value" adds it up for the bottles that have one. Wine-Searcher links are searches and are not checked. Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a vintage or its score line for the details: the grape blend, then short quotes, a summary and the source. Grapes: "Vintage figures" are published for that vintage (en primeur figures for wines not yet bottled); "Typical blend" is the producer's usual blend where the vintage's figures were not found; "Appellation rule" is what the label or appellation requires; percentages are never estimated.</p>
 </div>
 
 <script>
@@ -196,6 +197,12 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   if(!Array.isArray(flt.years)) flt.years=[];
   const save=()=>{ try{ sessionStorage.setItem("cellar-flt",JSON.stringify(flt)); }catch(e){} };
   const n=r=>(+r.qty||0)+(+r.pending||0);
+  /* researched market prices (CC-007): bundled from data/cellar-market.json by tabs/build.js; a marketPrice
+     on the cellar db doc wins over the bundled one. none:true means no market data was found (shown, not guessed) */
+  const MARKET=/*@CELLAR_MARKET@*/null;
+  const mkt=r=>{ if(+r.marketPrice>0) return {price:+r.marketPrice,source:r.marketSource,date:r.marketDate};
+    const m=MARKET&&MARKET.prices&&MARKET.prices[r.id]; if(!m) return null;
+    return Object.assign({source:MARKET.source,date:MARKET.date},m); };
   const vy=v=>(v==="1001"||!v)?"NV":v;
   const colourOf=r=>{ const c=(r.color||"").toLowerCase(), cat=(r.category||"").toLowerCase();
     if(/fortified/.test(cat)) return "Fortified"; if(/dessert|sweet/.test(cat)) return "Sweet";
@@ -366,8 +373,9 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   function stats(list){
     const tot=list.reduce((s,r)=>s+n(r),0), inC=list.reduce((s,r)=>s+(+r.qty||0),0), pen=tot-inC;
     const wines=new Set(list.map(r=>r.wine)).size, spent=list.reduce((s,r)=>s+n(r)*(+r.price||0),0);
+    let mv=0, mb=0; list.forEach(r=>{ const m=mkt(r); if(m&&+m.price>0){ mv+=n(r)*m.price; mb+=n(r); } });
     const S=$("#stats"); S.textContent="";
-    [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",money(spent)]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); S.append(d); });
+    [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",money(spent)],["Market value",mb?money(mv):"—"]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); if(k==="Market value"){ d.id="mval"; d.title=mb+" of "+tot+" bottles have a researched market price"+(mb<tot?"; the rest are not counted":""); if(mb&&mb<tot) d.append(el("div","k",mb+" of "+tot+" bottles priced")); } S.append(d); });
     S.hidden=false;
   }
   function render(){
@@ -404,8 +412,12 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
         const right=el("span","p");
         right.append(el("span",null,+r.price>0?"Paid "+money(+r.price):"Paid —"));
         row.append(right);
-        const mk=el("span","mk"+(+r.marketPrice>0?"":" none"));
-        if(+r.marketPrice>0){ mk.append("Market ~"+money(+r.marketPrice)+" "); mk.append(el("small",null,"("+[r.marketSource,r.marketDate].filter(Boolean).join(", ")+")")); }
+        const m=mkt(r), mk=el("span","mk"+(m&&+m.price>0?"":" none"));
+        if(m&&+m.price>0){ mk.append("Market ~"+money(m.price)+(m.per?" "+m.per:"")+" ");
+          if(+r.price>0){ const d=m.price/(+r.price)-1; mk.append(el("span","dl "+(d>=0?"up":"dn"),(d>=0?"+":"−")+Math.round(Math.abs(d)*100)+"% vs paid")); mk.append(" "); }
+          const how=[m.median?"median "+money(m.median)+" of "+m.listings+" listing"+(m.listings===1?"":"s"):"",m.avg?"Wine-Searcher avg "+money(m.avg):""].filter(Boolean).join(" · ");
+          const sm=el("small",null,"("+[how||m.source,m.note,m.date].filter(Boolean).join("; ")+")"); sm.title=(MARKET&&MARKET.methods&&MARKET.methods[m.method])||m.source||""; mk.append(sm); }
+        else if(m&&m.none) mk.textContent="No market price found"+(m.reason?" ("+m.reason+")":"");
         else mk.textContent="Market price not researched yet";
         const acts=el("span","acts");
         if(r.iWine){ const a=el("a","lk","CellarTracker"); a.href="https://www.cellartracker.com/wine.asp?iWine="+encodeURIComponent(r.iWine); a.target="_blank"; a.rel="noopener noreferrer"; acts.append(a); }
