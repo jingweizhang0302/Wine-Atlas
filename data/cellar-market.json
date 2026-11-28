@@ -1,0 +1,749 @@
+{
+ "source": "Google search (US shop listings + Wine-Searcher average)",
+ "currency": "USD",
+ "date": "27 Nov 2026",
+ "method": "For each wine and vintage: a Google search \"<vintage> <wine> <size> price\" from the US. Single-bottle listings of that exact wine and vintage give a median; the Wine-Searcher average (before tax) shown in the results or its summary gives an average. Agree within 25% -> their midpoint. Disagree -> the median with 4+ listings, the average with fewer, and every large disagreement checked by hand against the listings and price ranges shown. Packs, magnums and other sizes left out; Vivino not used. Prices before tax and shipping.",
+ "methods": {
+  "both": "Listings median and Wine-Searcher average agree within 25%: their midpoint",
+  "median": "Listings median; the Wine-Searcher average was far off (thin market)",
+  "avg": "Wine-Searcher average; too few listings to outvote it",
+  "avg-only": "Wine-Searcher average; no single-bottle listings of this vintage found",
+  "median-only": "Listings median; no Wine-Searcher average shown",
+  "single": "One listing only (low confidence)"
+ },
+ "prices": {
+  "w1007_750ml_c": {
+   "price": 239,
+   "listings": 4,
+   "method": "both",
+   "avg": 259,
+   "median": 220
+  },
+  "w1022424_750ml_c": {
+   "price": 139,
+   "avg": 139,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "Wine-Searcher figures seen: $110, $139, $172"
+  },
+  "w1123082_750ml_c": {
+   "price": 1212,
+   "listings": 7,
+   "method": "both",
+   "avg": 1225,
+   "median": 1199
+  },
+  "w1139420_750ml_c": {
+   "price": 91,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 91
+  },
+  "w1331815_750ml_c": {
+   "price": 53,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 53
+  },
+  "w1352443_750ml_c": {
+   "price": 233,
+   "listings": 2,
+   "method": "both",
+   "avg": 235,
+   "median": 231
+  },
+  "w1386890_750ml_c": {
+   "price": 110,
+   "avg": 110,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "one $40 snippet ignored"
+  },
+  "w141082_750ml_p": {
+   "price": 491,
+   "avg": 491,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "Wine-Searcher average only, thin market"
+  },
+  "w1461054_750ml_c": {
+   "price": 139,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 139
+  },
+  "w1495399_750ml_c": {
+   "price": 63,
+   "avg": 71,
+   "median": 55,
+   "listings": 1,
+   "method": "both"
+  },
+  "w158043_750ml_c": {
+   "price": 122,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 122
+  },
+  "w1598_750ml_c": {
+   "price": 500,
+   "listings": 5,
+   "method": "median",
+   "avg": 632,
+   "median": 500
+  },
+  "w1721356_750ml_c": {
+   "price": 66,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 66
+  },
+  "w1938083_750ml_c": {
+   "price": 69,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 69
+  },
+  "w199_750ml_c": {
+   "price": 204,
+   "avg": 209,
+   "median": 199,
+   "listings": 2,
+   "method": "both"
+  },
+  "w20133_750ml_c": {
+   "price": 588,
+   "avg": 611,
+   "median": 565,
+   "listings": 2,
+   "method": "both"
+  },
+  "w2062587_750ml_c": {
+   "price": 620,
+   "listings": 3,
+   "method": "both",
+   "avg": 606,
+   "median": 635
+  },
+  "w2108457_750ml_c": {
+   "price": 99,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 99
+  },
+  "w2118140_750ml_c": {
+   "price": 130,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 130
+  },
+  "w2307051_750ml_c": {
+   "price": 834,
+   "listings": 5,
+   "method": "both",
+   "avg": 765,
+   "median": 903
+  },
+  "w2370902_750ml_c": {
+   "price": 108,
+   "median": 108,
+   "listings": 2,
+   "method": "median",
+   "note": "Wine-Searcher's $699 average ignored (very thin market)"
+  },
+  "w2376330_750ml_c": {
+   "price": 45,
+   "listings": 1,
+   "method": "both",
+   "avg": 45,
+   "median": 45
+  },
+  "w24005_750ml_c": {
+   "price": 53,
+   "avg": 67,
+   "median": 39,
+   "listings": 3,
+   "method": "both",
+   "note": "listings $35–50, average $67"
+  },
+  "w2429_750ml_c": {
+   "price": 349,
+   "listings": 2,
+   "method": "both",
+   "avg": 341,
+   "median": 356
+  },
+  "w2479578_750ml_c": {
+   "price": 176,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 176
+  },
+  "w2533119_750ml_c": {
+   "none": true,
+   "reason": "only a Vivino figure found, which is not used"
+  },
+  "w2658251_750ml_p": {
+   "price": 129,
+   "listings": 9,
+   "method": "both",
+   "avg": 128,
+   "median": 130
+  },
+  "w2659342_750ml_c": {
+   "price": 106,
+   "listings": 1,
+   "method": "both",
+   "avg": 106,
+   "median": 106
+  },
+  "w2673604_750ml_c": {
+   "price": 86,
+   "avg": 86,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "per 750 ml; Tokaji usually comes in 500 ml, about $58"
+  },
+  "w2675707_750ml_c": {
+   "price": 89,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 89
+  },
+  "w2707336_750ml_c": {
+   "price": 198,
+   "listings": 1,
+   "method": "both",
+   "avg": 186,
+   "median": 209
+  },
+  "w2707338_750ml_c": {
+   "price": 309,
+   "listings": 1,
+   "method": "both",
+   "avg": 289,
+   "median": 330
+  },
+  "w2717174_750ml_c": {
+   "price": 195,
+   "median": 195,
+   "listings": 3,
+   "method": "median",
+   "note": "Wine-Searcher's $440 ignored"
+  },
+  "w2961312_750ml_c": {
+   "price": 110,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 110
+  },
+  "w2968721_750ml_c": {
+   "price": 240,
+   "median": 225,
+   "avg": 261,
+   "listings": 2,
+   "method": "both",
+   "note": "S.L.V. average across vintages; the 2015-only $425 ignored"
+  },
+  "w2976427_750ml_c": {
+   "price": 133,
+   "listings": 10,
+   "method": "both",
+   "avg": 128,
+   "median": 137
+  },
+  "w2976442_750ml_c": {
+   "price": 323,
+   "listings": 4,
+   "method": "both",
+   "avg": 333,
+   "median": 313
+  },
+  "w3098208_750ml_c": {
+   "price": 110,
+   "median": 110,
+   "listings": 2,
+   "method": "median",
+   "note": "listings $97–120; a $358 average ignored"
+  },
+  "w3207973_750ml_c": {
+   "price": 293,
+   "median": 293,
+   "listings": 2,
+   "method": "median",
+   "note": "Wine-Searcher's $801 ignored (very thin market)"
+  },
+  "w3251004_750ml_c": {
+   "price": 154,
+   "listings": 2,
+   "method": "both",
+   "avg": 144,
+   "median": 164
+  },
+  "w326020_750ml_c": {
+   "price": 80,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 80
+  },
+  "w3274424_750ml_c": {
+   "price": 171,
+   "listings": 9,
+   "method": "both",
+   "avg": 185,
+   "median": 157
+  },
+  "w3274424_750ml_p": {
+   "price": 171,
+   "listings": 9,
+   "method": "both",
+   "avg": 185,
+   "median": 157
+  },
+  "w3275508_750ml_c": {
+   "price": 112,
+   "listings": 10,
+   "method": "both",
+   "avg": 115,
+   "median": 108
+  },
+  "w3279966_750ml_c": {
+   "price": 156,
+   "listings": 7,
+   "method": "both",
+   "avg": 168,
+   "median": 145
+  },
+  "w3280542_750ml_c": {
+   "price": 212,
+   "listings": 8,
+   "method": "both",
+   "avg": 199,
+   "median": 226
+  },
+  "w3280593_750ml_c": {
+   "price": 148,
+   "listings": 8,
+   "method": "median-only",
+   "median": 148
+  },
+  "w3330481_750ml_c": {
+   "price": 87,
+   "avg": 83,
+   "median": 89,
+   "listings": 2,
+   "method": "both",
+   "note": "single-vineyard bottlings left out"
+  },
+  "w3381019_750ml_c": {
+   "price": 102,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 102
+  },
+  "w3407661_750ml_c": {
+   "price": 143,
+   "listings": 2,
+   "method": "both",
+   "avg": 149,
+   "median": 137
+  },
+  "w3410373_750ml_c": {
+   "price": 139,
+   "avg": 139,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "a $80 listing is a 500 ml bottle"
+  },
+  "w345331_750ml_c": {
+   "price": 222,
+   "listings": 2,
+   "method": "both",
+   "avg": 234,
+   "median": 210
+  },
+  "w3512948_750ml_c": {
+   "price": 285,
+   "avg": 225,
+   "median": 342,
+   "listings": 2,
+   "method": "both"
+  },
+  "w3564436_750ml_c": {
+   "price": 78,
+   "listings": 2,
+   "method": "both",
+   "avg": 82,
+   "median": 75
+  },
+  "w359453_750ml_c": {
+   "price": 200,
+   "listings": 1,
+   "method": "both",
+   "avg": 203,
+   "median": 197
+  },
+  "w359461_750ml_c": {
+   "price": 284,
+   "listings": 2,
+   "method": "both",
+   "avg": 253,
+   "median": 315
+  },
+  "w3597013_750ml_c": {
+   "price": 235,
+   "avg": 235,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "average across vintages; 2011 listings run to $528"
+  },
+  "w3611393_375ml_c": {
+   "price": 88,
+   "median": 88,
+   "listings": 1,
+   "method": "single",
+   "per": "per 375ml",
+   "note": "winery two-pack of 375 ml at $175"
+  },
+  "w3732277_750ml_c": {
+   "price": 124,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 124
+  },
+  "w374173_750ml_c": {
+   "price": 80,
+   "listings": 2,
+   "method": "both",
+   "avg": 86,
+   "median": 75
+  },
+  "w3803150_750ml_c": {
+   "price": 136,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 136
+  },
+  "w3966622_750ml_c": {
+   "price": 53,
+   "listings": 6,
+   "method": "both",
+   "avg": 55,
+   "median": 50
+  },
+  "w3978016_750ml_c": {
+   "price": 400,
+   "listings": 8,
+   "method": "both",
+   "avg": 394,
+   "median": 407
+  },
+  "w4033517_750ml_p": {
+   "price": 91,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 91
+  },
+  "w4071260_750ml_c": {
+   "price": 66,
+   "avg": 67,
+   "median": 63,
+   "listings": 2,
+   "method": "both"
+  },
+  "w4096213_750ml_c": {
+   "price": 136,
+   "listings": 1,
+   "method": "both",
+   "avg": 136,
+   "median": 137
+  },
+  "w4266981_750ml_c": {
+   "price": 118,
+   "avg": 100,
+   "median": 137,
+   "listings": 1,
+   "method": "both"
+  },
+  "w4277641_750ml_c": {
+   "price": 51,
+   "avg": 51,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "average across vintages"
+  },
+  "w4424490_750ml_c": {
+   "price": 40,
+   "listings": 1,
+   "method": "both",
+   "avg": 44,
+   "median": 37
+  },
+  "w4462158_750ml_c": {
+   "price": 157,
+   "listings": 0,
+   "method": "avg-only",
+   "avg": 157
+  },
+  "w4557524_750ml_c": {
+   "price": 99,
+   "avg": 99,
+   "listings": 1,
+   "method": "avg",
+   "note": "low confidence: listings run $40–200 depending on bottling"
+  },
+  "w4557528_750ml_c": {
+   "price": 160,
+   "avg": 178,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "shops $110–180"
+  },
+  "w4579390_750ml_c": {
+   "price": 98,
+   "avg": 97,
+   "median": 99,
+   "listings": 1,
+   "method": "both"
+  },
+  "w4579391_750ml_c": {
+   "price": 76,
+   "avg": 76,
+   "listings": 0,
+   "method": "avg-only"
+  },
+  "w4594237_750ml_c": {
+   "price": 53,
+   "avg": 53,
+   "median": 53,
+   "listings": 1,
+   "method": "both"
+  },
+  "w4605146_750ml_c": {
+   "price": 50,
+   "avg": 50,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "low confidence: average across vintages"
+  },
+  "w46965_750ml_c": {
+   "none": true,
+   "reason": "only one $1,499 listing found, too far from the usual market to use"
+  },
+  "w473024_750ml_c": {
+   "price": 79,
+   "avg": 78,
+   "median": 80,
+   "listings": 1,
+   "method": "both"
+  },
+  "w4769121_750ml_c": {
+   "price": 175,
+   "median": 175,
+   "listings": 1,
+   "method": "single",
+   "note": "one listing only"
+  },
+  "w4787677_750ml_c": {
+   "price": 31,
+   "avg": 31,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "per 750 ml; usually sold in 500 ml"
+  },
+  "w4793952_500ml_p": {
+   "price": 22,
+   "median": 22,
+   "listings": 1,
+   "method": "single",
+   "per": "per 500ml",
+   "note": "shops $20–43"
+  },
+  "w4883177_750ml_c": {
+   "price": 221,
+   "avg": 221,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "shops $193–243"
+  },
+  "w4889133_750ml_c": {
+   "price": 153,
+   "avg": 163,
+   "median": 144,
+   "listings": 1,
+   "method": "both",
+   "note": "620 ml clavelin"
+  },
+  "w4890056_750ml_c": {
+   "price": 77,
+   "avg": 77,
+   "listings": 0,
+   "method": "avg-only"
+  },
+  "w4893452_750ml_c": {
+   "price": 83,
+   "avg": 91,
+   "median": 75,
+   "listings": 5,
+   "method": "both"
+  },
+  "w4893483_750ml_c": {
+   "price": 122,
+   "avg": 122,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "low confidence: average across vintages"
+  },
+  "w4918234_750ml_c": {
+   "price": 70,
+   "median": 70,
+   "listings": 6,
+   "method": "median",
+   "note": "a $25 average ignored"
+  },
+  "w4929158_750ml_c": {
+   "price": 114,
+   "avg": 97,
+   "median": 130,
+   "listings": 1,
+   "method": "both",
+   "note": "winery $130; average across vintages $97"
+  },
+  "w4932734_750ml_c": {
+   "price": 70,
+   "avg": 70,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "winery price $70"
+  },
+  "w4952295_750ml_c": {
+   "price": 95,
+   "avg": 93,
+   "median": 97,
+   "listings": 9,
+   "method": "both"
+  },
+  "w4954135_750ml_c": {
+   "price": 80,
+   "avg": 77,
+   "median": 84,
+   "listings": 3,
+   "method": "both"
+  },
+  "w4958790_750ml_c": {
+   "price": 134,
+   "avg": 139,
+   "median": 129,
+   "listings": 8,
+   "method": "both"
+  },
+  "w5019172_750ml_p": {
+   "price": 74,
+   "avg": 79,
+   "median": 70,
+   "listings": 5,
+   "method": "both"
+  },
+  "w5067747_750ml_c": {
+   "price": 82,
+   "avg": 83,
+   "median": 81,
+   "listings": 9,
+   "method": "both"
+  },
+  "w5073322_750ml_c": {
+   "price": 126,
+   "avg": 126,
+   "listings": 0,
+   "method": "avg-only"
+  },
+  "w5119615_750ml_c": {
+   "none": true,
+   "reason": "no price for this bottling and vintage in Google results"
+  },
+  "w5186231_750ml_c": {
+   "price": 36,
+   "avg": 36,
+   "listings": 0,
+   "method": "avg-only"
+  },
+  "w5213007_750ml_c": {
+   "price": 90,
+   "avg": 77,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "shops $77–110"
+  },
+  "w5231434_750ml_c": {
+   "none": true,
+   "reason": "no price for this bottling and vintage in Google results"
+  },
+  "w5264791_750ml_c": {
+   "price": 129,
+   "avg": 129,
+   "listings": 0,
+   "method": "avg-only"
+  },
+  "w5268244_750ml_c": {
+   "price": 114,
+   "avg": 118,
+   "median": 111,
+   "listings": 4,
+   "method": "both"
+  },
+  "w5307120_750ml_c": {
+   "price": 132,
+   "median": 132,
+   "listings": 2,
+   "method": "median-only",
+   "note": "winery $130"
+  },
+  "w5309321_750ml_c": {
+   "price": 23,
+   "avg": 23,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "low confidence: average across vintages"
+  },
+  "w5313771_750ml_p": {
+   "price": 499,
+   "avg": 499,
+   "median": 500,
+   "listings": 1,
+   "method": "both",
+   "note": "winery futures were $195"
+  },
+  "w5332048_750ml_c": {
+   "price": 55,
+   "median": 55,
+   "listings": 1,
+   "method": "single",
+   "note": "winery release price"
+  },
+  "w5388404_750ml_c": {
+   "price": 175,
+   "median": 175,
+   "listings": 2,
+   "method": "median",
+   "note": "a $308 average ignored; shops $140–210"
+  },
+  "w5437586_750ml_c": {
+   "price": 125,
+   "avg": 125,
+   "listings": 0,
+   "method": "avg-only"
+  },
+  "w5470455_750ml_c": {
+   "price": 115,
+   "avg": 135,
+   "median": 110,
+   "listings": 1,
+   "method": "both",
+   "note": "shops $110–118"
+  },
+  "w5504827_750ml_c": {
+   "none": true,
+   "reason": "no price for this bottling and vintage in Google results"
+  }
+ }
+}

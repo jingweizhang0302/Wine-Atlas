@@ -58,6 +58,9 @@ const BMARK='<script type="application/json" id="blends-data">null</script>';
 if(cel.includes(BMARK)&&fs.existsSync("tabs/cellar-blends.json")){
   const j=JSON.stringify(JSON.parse(fs.readFileSync("tabs/cellar-blends.json","utf8"))).replace(/</g,"\\u003c");
   cel=cel.replace(BMARK,()=>'<script type="application/json" id="blends-data">'+j+'</script>'); }
+/* researched market prices (CC-007): data/cellar-market.json replaces the MARKET placeholder */
+const MKT=fs.existsSync("data/cellar-market.json")?JSON.stringify(JSON.parse(fs.readFileSync("data/cellar-market.json","utf8"))).replace(/</g,"\\u003c"):"null";
+cel=cel.replace("/*@CELLAR_MARKET@*/null",()=>MKT);
 fs.writeFileSync(path.join(OUT,"cellar.html"),doc(cel));
 if(!ONLY_CELLAR) fs.copyFileSync("tabs/shell.html",path.join(OUT,"index.html"));
 console.log("built", fs.readdirSync(OUT).map(f=>f+" "+Math.round(fs.statSync(path.join(OUT,f)).size/1024)+"k").join(", "));
