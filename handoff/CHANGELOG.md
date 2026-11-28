@@ -930,3 +930,12 @@ the `## C` headings.
 - **Files:** `tabs/cellar.src.html` (CSS block "grouped by producer", `#viewbar` markup, lede, `vinRows()`, `prodOf()`, `cuvName()`, `render()`), `build/original/cellar.html`, `build/check/rules.js` (F27), `build/check/check_feedback.js` (F27 in `checkCellar()`), `handoff/CHANGELOG.md`, `handoff/notes/CC-013-cellar-by-producer.md` (new).
 - **Built on:** branch `claude/project-thread-6j5z5o` (CC-007 market prices, 1f88cd5), so both ship together.
 - **Published:** see the PR.
+
+## CC-007 · 2026-11-28 · My Cellar: market price per vintage; Paid and Market value in $K
+- **Asked:** "research the average market price for every wine"; then "don't use vivino, use general google search and find the median", "use average and median to triangulate the most reasonable price", and "just show these in $1000s so $17.8K and $28.7K".
+- **Changed:** each vintage row shows "Market ~$X" beside Paid, with +/−% vs paid and a dated note; rows with no data say why. New "Market value" tile. Paid and Market value tiles show $K with one decimal, exact figure on hover. Data in `data/cellar-market.json`, bundled by `tabs/build.js`.
+- **Why / context:** see `handoff/notes/CC-007-cellar-market-prices.md` for the method (Google listings median vs Wine-Searcher average, 25% rule, checked by hand).
+- **Tests:** `node build/check/check_feedback.js cellar --dir <build_rel out>`: all pass (F25: 136 priced, 10 marked none; F28 $K tiles).
+- **Files:** `tabs/cellar.src.html`, `tabs/build.js`, `data/cellar-market.json` (new), `build/original/cellar.html`, `build/check/rules.js`, `build/check/check_feedback.js`, `handoff/CHANGELOG.md`, `handoff/SOURCES.md`, `handoff/PRIMER.md`, `handoff/notes/CC-007-cellar-market-prices.md` (new).
+- **Limits:** 10 rows have no price; prices are a 27–28 Nov 2026 snapshot; Wine-Searcher could not be read directly (bot check), so its averages come through Google.
+- **Published:** 8FxjUAy9, see the PR.

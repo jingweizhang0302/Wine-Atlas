@@ -9,7 +9,8 @@
   "avg": "Wine-Searcher average; too few listings to outvote it",
   "avg-only": "Wine-Searcher average; no single-bottle listings of this vintage found",
   "median-only": "Listings median; no Wine-Searcher average shown",
-  "single": "One listing only (low confidence)"
+  "single": "One listing only (low confidence)",
+  "range": "The listings and the Wine-Searcher average disagreed and were too few; the typical shop range shown in the results, read by hand"
  },
  "prices": {
   "w1007_750ml_c": {
@@ -744,6 +745,261 @@
   "w5504827_750ml_c": {
    "none": true,
    "reason": "no price for this bottling and vintage in Google results"
+  },
+  "w5504828_750ml_c": {
+   "price": 137,
+   "avg": 137,
+   "median": 175,
+   "listings": 1,
+   "method": "avg",
+   "note": "winery $175"
+  },
+  "w5504829_750ml_c": {
+   "price": 100,
+   "median": 100,
+   "listings": 1,
+   "method": "single",
+   "note": "winery price only"
+  },
+  "w5513807_750ml_c": {
+   "price": 62,
+   "avg": 51,
+   "median": 80,
+   "listings": 1,
+   "method": "range",
+   "note": "shops $55–80"
+  },
+  "w5523591_750ml_p": {
+   "price": 23,
+   "median": 23,
+   "listings": 2,
+   "method": "median-only"
+  },
+  "w5608025_750ml_c": {
+   "price": 45,
+   "avg": 45,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "per 750 ml; often sold in 375 ml"
+  },
+  "w5643361_750ml_c": {
+   "price": 40,
+   "avg": 29,
+   "median": 57,
+   "listings": 3,
+   "method": "range",
+   "note": "standard L'Étoile $36–44; other cuvées to $67"
+  },
+  "w5658793_750ml_c": {
+   "price": 72,
+   "median": 72,
+   "listings": 1,
+   "method": "single",
+   "note": "winery release price"
+  },
+  "w5673895_750ml_c": {
+   "price": 76,
+   "avg": 77,
+   "median": 75,
+   "listings": 11,
+   "method": "both"
+  },
+  "w5719308_750ml_p": {
+   "price": 191,
+   "avg": 185,
+   "median": 198,
+   "listings": 2,
+   "method": "both",
+   "note": "en primeur, delivery 2028"
+  },
+  "w5724261_750ml_c": {
+   "price": 37,
+   "avg": 37,
+   "median": 37,
+   "listings": 4,
+   "method": "both"
+  },
+  "w5745258_750ml_p": {
+   "price": 93,
+   "avg": 87,
+   "median": 100,
+   "listings": 4,
+   "method": "both",
+   "note": "en primeur"
+  },
+  "w5748795_750ml_p": {
+   "price": 204,
+   "avg": 202,
+   "median": 207,
+   "listings": 5,
+   "method": "both",
+   "note": "en primeur"
+  },
+  "w5749089_750ml_p": {
+   "price": 149,
+   "avg": 148,
+   "median": 150,
+   "listings": 6,
+   "method": "both",
+   "note": "en primeur"
+  },
+  "w5749127_750ml_p": {
+   "price": 59,
+   "avg": 59,
+   "median": 59,
+   "listings": 4,
+   "method": "both",
+   "note": "en primeur"
+  },
+  "w5749207_750ml_p": {
+   "price": 189,
+   "avg": 196,
+   "median": 182,
+   "listings": 1,
+   "method": "both",
+   "note": "en primeur"
+  },
+  "w5749271_750ml_p": {
+   "price": 136,
+   "median": 191,
+   "listings": 1,
+   "method": "range",
+   "note": "en primeur offers $133–139; one listing $191"
+  },
+  "w5749319_750ml_p": {
+   "price": 105,
+   "median": 105,
+   "listings": 3,
+   "method": "median-only",
+   "note": "en primeur"
+  },
+  "w5753538_750ml_c": {
+   "none": true,
+   "reason": "mailing-list wine; no price for this vintage in Google results"
+  },
+  "w5764740_750ml_c": {
+   "none": true,
+   "reason": "mailing-list wine; no price for this vintage in Google results"
+  },
+  "w5764791_750ml_c": {
+   "none": true,
+   "reason": "mailing-list wine; no price for this vintage in Google results"
+  },
+  "w5780953_750ml_p": {
+   "price": 195,
+   "median": 195,
+   "listings": 1,
+   "method": "single",
+   "note": "winery futures price; not yet in shops"
+  },
+  "w5845462_750ml_c": {
+   "price": 146,
+   "avg": 84,
+   "median": 146,
+   "listings": 2,
+   "method": "median",
+   "note": "shops $133–169"
+  },
+  "w5845473_750ml_c": {
+   "price": 125,
+   "avg": 125,
+   "median": 125,
+   "listings": 1,
+   "method": "both"
+  },
+  "w5845474_750ml_c": {
+   "none": true,
+   "reason": "only a Vivino figure found, which is not used"
+  },
+  "w5845633_750ml_c": {
+   "price": 115,
+   "avg": 121,
+   "median": 108,
+   "listings": 2,
+   "method": "both"
+  },
+  "w58933_750ml_c": {
+   "price": 137,
+   "median": 137,
+   "listings": 5,
+   "method": "median-only",
+   "note": "shops $135–175"
+  },
+  "w5923509_750ml_c": {
+   "price": 113,
+   "avg": 116,
+   "median": 110,
+   "listings": 4,
+   "method": "both"
+  },
+  "w5963078_750ml_p": {
+   "none": true,
+   "reason": "the only figure ($261) looks like Château-Grillet's own appellation wine, not this Côtes du Rhône"
+  },
+  "w5967275_750ml_c": {
+   "price": 25,
+   "median": 25,
+   "listings": 1,
+   "method": "single",
+   "note": "shops $25–28"
+  },
+  "w608869_750ml_p": {
+   "price": 141,
+   "avg": 141,
+   "median": 50,
+   "listings": 1,
+   "method": "avg",
+   "note": "shops $141–300"
+  },
+  "w614123_750ml_c": {
+   "price": 462,
+   "avg": 462,
+   "listings": 0,
+   "method": "avg-only",
+   "note": "low confidence: thin market"
+  },
+  "w694141_750ml_c": {
+   "price": 501,
+   "avg": 503,
+   "median": 500,
+   "listings": 5,
+   "method": "both"
+  },
+  "w713939_750ml_c": {
+   "price": 121,
+   "avg": 121,
+   "listings": 2,
+   "method": "avg",
+   "note": "two listings at $541 and $1,500 left out as likely other sizes"
+  },
+  "w75082_750ml_c": {
+   "price": 149,
+   "avg": 149,
+   "median": 68,
+   "listings": 1,
+   "method": "avg",
+   "note": "Wine-Searcher averages shown $139–158 per 750 ml; usually sold in 500 ml"
+  },
+  "w889672_750ml_c": {
+   "price": 168,
+   "avg": 168,
+   "median": 169,
+   "listings": 10,
+   "method": "both"
+  },
+  "w90083_750ml_p": {
+   "price": 180,
+   "avg": 180,
+   "listings": 0,
+   "method": "avg-only"
+  },
+  "w9123_750ml_c": {
+   "price": 115,
+   "avg": 129,
+   "median": 100,
+   "listings": 3,
+   "method": "both",
+   "note": "shops $95–135"
   }
  }
 }
