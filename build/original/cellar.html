@@ -61,10 +61,16 @@ h1{font-family:var(--font-display);font-size:30px;letter-spacing:-.02em;margin:0
 .req .btn:disabled{opacity:.55;cursor:default}
 .req .st{font-size:12.5px;color:var(--ink-2)}
 .req .st.on{color:var(--warn);font-weight:500}
-.stats{display:flex;flex-wrap:wrap;gap:8px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0;flex:1 1 96px}
-.stat .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
-.stat .v{font-family:var(--font-display);font-size:24px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+/* summary tiles (CC-017): six tiles in even rows (6, 3+3 or 2+2+2) that wrap before they get too narrow, and the figure scales with
+   the tile's own width, so nothing spills out at any size */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+/* always even rows: 1 x 6 when there is room for six tiles of at least 112 px, else 2 x 3, else 3 x 2 */
+@media (min-width:384px){ .stats{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (min-width:744px){ .stats{grid-template-columns:repeat(6,minmax(0,1fr))} }
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;overflow:hidden;container-type:inline-size}
+.stat .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;overflow-wrap:anywhere}
+.stat .v{font-family:var(--font-display);font-size:24px;font-size:clamp(15px,24cqi,24px);font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.stat[title]{cursor:help}
 .filters{display:flex;flex-direction:column;gap:10px}
 input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:7px;padding:8px 10px;min-width:0;width:100%}
 .fsel{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
@@ -448,7 +454,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     const wines=new Set(list.map(r=>r.wine)).size, spent=list.reduce((s,r)=>s+n(r)*(+r.price||0),0);
     let mv=0, mb=0; list.forEach(r=>{ const m=mkt(r); if(m&&+m.price>0){ mv+=n(r)*m.price; mb+=n(r); } });
     const S=$("#stats"); S.textContent="";
-    [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",kmoney(spent)],["Market value",mb?kmoney(mv):"—"]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); if(k==="Market value"){ d.id="mval"; d.title=money(mv)+": "+mb+" of "+tot+" bottles have a researched market price"+(mb<tot?"; the rest are not counted":""); if(mb&&mb<tot) d.append(el("div","k",mb+" of "+tot+" bottles priced")); } if(k==="Paid") d.title=money(spent); S.append(d); });
+    [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",kmoney(spent)],["Market value",mb?kmoney(mv):"—"]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); if(k==="Market value"){ d.id="mval"; d.title=money(mv)+": "+mb+" of "+tot+" bottles have a researched market price"+(mb<tot?"; the rest are not counted":""); d.title=money(mv)+" · "+mb+" of "+tot+" bottles priced"+(mb<tot?"; the rest are not counted":""); d.tabIndex=0; d.setAttribute("aria-label","Market value "+d.title); } if(k==="Paid") d.title=money(spent); S.append(d); });
     S.hidden=false;
   }
   /* one vintage of one wine: the clickable lead (the vintage, or the cuvée name in the vintage-first view),
