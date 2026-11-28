@@ -15,6 +15,7 @@ says what changed and why. This file says what the thing is and how to work on i
   - The owner can't edit that one, and its database wasn't readable.
   - Those imported pages are `build/original/*.html`. Everything since is layered on top of them.
 - **Database:** collection `wines`, shared by the Wines to Try list and the atlas stars.
+  - **Gist sync (CW-008):** inside claude.ai the list is also kept in the owner's private GitHub Gist `wine-atlas-wines.json` (the file the GitHub Pages copy uses, CC-021), through the owner's "GitHub Gists" connector. `build/gist_sync.js` (in index.html) compares the two on load, writes atlas changes to the Gist when GitHub hasn't changed, and otherwise offers a choice on the Wines to Try page (`build/wines_gist_sync.js`). Owner only; needs the artifact's `mcp` capability (see "How to update").
 - **Database, My Cellar (CW-005):** collections `cellar` (one row per CellarTracker export row), `cellarMeta` (`sync`), `cellarLog` (bottles drunk) and `cellarRequests` (refresh requests from the page). Rules: `cellar`, `cellarMeta`, `cellarLog` read `view`, write `owner`; `cellarRequests` has no rule (default). Snapshot in `data/cellar-export.json`.
   - Fields: name, category, status (to-try/tried), researched, producer, appellation, grapes, priceUsd, myNote, source/atlasLink, …
   - It was empty on 2026-11-25.
@@ -71,6 +72,7 @@ The paths below are relative to the `wine-atlas/` folder. A full package's `file
 | `build/build.py`, `build/basemap/build.py` | Older copies of the build with a hard-coded scratch path. Use `build_rel.py` instead. |
 | `build/registry/p3.txt`, `namesg.json` | Raw registry extract (parcels and owner names) that `regclip*.py` / `regpack.py` turn into `reg_*.js`. |
 | `build/*.js` (audit, auditreg, dumprf, shotzoom, strips, ov), `build/basemap/perf.js`, `regsync.js` | Playwright checks: outline audit, screenshots, frame-rate test, zoom-sync test. Serve the folder with `python3 -m http.server 8765` first. |
+| `build/gist_sync.js`, `build/wines_gist_sync.js` | Wines to Try ⇄ private Gist sync inside claude.ai (CW-008): the engine in the tab shell (injected into index.html by `build_rel.py`, after `gist_db.js`), and the owner's sync bar on the Wines to Try page (injected into wines.html). Test: `node build/check/gisttest.js <builddir>` (mock db, user and connector). See `handoff/notes/CW-008-wines-gist-sync.md`. |
 | `build/check/` | **The feedback check** (`check_feedback.js`, rules in `rules.js`): every tab against every request the owner has made. See "Feedback check" below. |
 
 Besides the appended block, the build changes the original pages in three places. All three
@@ -89,6 +91,7 @@ are asserted in `build_rel.py`, so a mismatch fails loudly:
    - `file_path` = `index.html`
    - `files` = {`burgundy.html`, `chablis.html`, `wines.html`, `bordeaux.html`, `oldworld.html`, `jura.html`, `nrhone.html`, `srhone.html`, `loire.html`, `piedmont.html`, `rioja.html`, `cellar.html`} (files left out stay as published)
    - Leave capabilities out so db and user carry over.
+   - The artifact's declaration must include `mcp: {servers: [{server: "GitHub Gists", tools: ["list_gists", "get_gist", "update_gist"]}]}` for the Gist sync (CW-008), next to `db` (with its cellar rules) and `user`. Declare before publishing code that uses it.
    - The Artifact tool only reads files under the working directory or scratchpad: copy the built pages there first.
    - Only the owner's account can update this URL. Anyone else must publish a new artifact and say so.
 4. Append an entry to `handoff/CHANGELOG.md` (format at the top of that file), in the same pull request as the change (see "The repository").
