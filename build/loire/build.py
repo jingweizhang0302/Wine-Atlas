@@ -1,12 +1,11 @@
 # Assembles wine-atlas/loire.html from page.html + data + page.js + the shared base-map add-on.
 # page.js and page.html are generated from the Bordeaux page by mkpage.py (run first).
 # Run: python3 build/loire/build.py [output_dir]   (default: the wine-atlas folder)
-import json,os,sys,subprocess
+import json,os,sys
 D=os.path.dirname(os.path.abspath(__file__))+'/'      # build/loire/
 B=os.path.dirname(D.rstrip('/'))+'/'                   # build/
 R=os.path.dirname(B.rstrip('/'))+'/'                   # wine-atlas/
 OUT=(sys.argv[1].rstrip('/')+'/') if len(sys.argv)>1 else R
-subprocess.run([sys.executable,D+'mkpage.py'],check=True)
 def esc(o): return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 xs='const XIDXS=['+','.join('["%s","%s",%s]'%(t,n,esc(json.load(open(B+'idx_%s.json'%t)))) for t,n in [('burgundy','Burgundy Atlas'),('chablis','Chablis Atlas')])+'];\n'
 def _ma():

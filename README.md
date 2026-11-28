@@ -1,8 +1,8 @@
 # Wine Atlas
 
-The source of the Wine Atlas, a private claude.ai artifact with one tab per wine region:
-Old World map, Burgundy, Chablis, Bordeaux, Northern and Southern Rhône, Loire, Jura,
-Piedmont, Rioja and Wines to Try.
+The source of the Wine Atlas, published both as a private `claude.ai` artifact and on GitHub Pages
+(`https://jingweizhang0302.github.io/Wine-Atlas/`), with tabs for Old World map, Burgundy, Chablis,
+Bordeaux, Northern and Southern Rhône, Loire, Jura, Piedmont, Rioja, My Cellar and Wines to Try.
 
 This repository is the tracking source for the atlas. Every change goes in as a pull
 request, with its context in `handoff/CHANGELOG.md`. Before this repository existed the
@@ -15,12 +15,14 @@ and publish, and the owner's standing preferences.
 ## Build
 
 ```sh
-python3 build/build_rel.py [outdir]     # writes the 12 published pages (default: repo root)
+python3 build/build_rel.py [outdir]     # writes the 13 published pages (index.html + 12 tab pages; default: repo root)
 node build/check/check_feedback.js      # every tab against every request the owner has made
+node build/check/gisttest.js [outdir]   # Wines to Try <-> Private GitHub Gist sync checks
 ```
 
-The pages (`index.html`, `burgundy.html`, …) are not tracked: the build reproduces the
-published ones byte for byte from what is in `build/`. Publishing is described in the
+The pages (`index.html`, `burgundy.html`, `cellar.html`, …) are not tracked: the build reproduces the
+published ones byte for byte from what is in `build/`, and `.github/workflows/pages.yml` deploys `_site/`
+to GitHub Pages on every push to `main`. Publishing to `claude.ai` is described in the
 primer ("How to update the artifact").
 
 ## Working on it

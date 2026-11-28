@@ -7,6 +7,7 @@ __pycache__/
 # Built pages: python3 build/build_rel.py rebuilds all of them, byte for byte,
 # from build/ (originals + add-ons + data). Publish from a fresh build.
 /*.html
+/_site/
 
 # Intermediate stage files (3-37 MB each). process.py / aoc.py / data.py write them
 # from raw/ plus big downloads (DEM, Overture) that are not kept either; they are

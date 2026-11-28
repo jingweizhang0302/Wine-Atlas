@@ -4,15 +4,15 @@
 <style>
 :root{
   --bg:#F6F4F5; --panel:#FFFFFF; --panel-2:#F0ECEE; --ink:#201A1D; --ink-2:#5B5156; --ink-3:#8A7F85;
-  --line:#E2DBDF; --line-2:#CFC5CA; --accent:#A8325A; --accent-soft:#F4E3E9; --ok:#2F6B4F; --warn:#8A5A12;
+  --line:#E2DBDF; --line-2:#CFC5CA; --accent:#A8325A; --accent-soft:#F4E3E9; --ok:#2F6B4F; --warn:#8A5A12; --bad:#A33A3A;
   --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif; --font-data:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#181417; --panel:#211C1F; --panel-2:#2A2428; --ink:#F1ECEE; --ink-2:#BDB2B8; --ink-3:#8E8389;
-  --line:#352E32; --line-2:#4A4146; --accent:#E58AA8; --accent-soft:#3A2630; --ok:#7FC8A2; --warn:#E0B36A; color-scheme:dark } }
+  --line:#352E32; --line-2:#4A4146; --accent:#E58AA8; --accent-soft:#3A2630; --ok:#7FC8A2; --warn:#E0B36A; --bad:#F08A8A; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#181417; --panel:#211C1F; --panel-2:#2A2428; --ink:#F1ECEE; --ink-2:#BDB2B8; --ink-3:#8E8389;
-  --line:#352E32; --line-2:#4A4146; --accent:#E58AA8; --accent-soft:#3A2630; --ok:#7FC8A2; --warn:#E0B36A; color-scheme:dark }
+  --line:#352E32; --line-2:#4A4146; --accent:#E58AA8; --accent-soft:#3A2630; --ok:#7FC8A2; --warn:#E0B36A; --bad:#F08A8A; color-scheme:dark }
 </style>
 <style>
 /* My Cellar: the owner's CellarTracker collection, copied into the atlas database. One card per
@@ -84,7 +84,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .mk{font-family:var(--font-data);font-size:12.5px;color:var(--ink)}
 .mk.none{color:var(--ink-3);font-family:var(--font-body)}
 .mk small{color:var(--ink-3);font-family:var(--font-body);font-size:11.5px}
-.mk .dl{font-size:11.5px;font-family:var(--font-body)}.mk .dl.up{color:#2E7D4F}.mk .dl.dn{color:#A33A3A}
+.mk .dl{font-size:11.5px;font-family:var(--font-body)}.mk .dl.up{color:var(--ok)}.mk .dl.dn{color:var(--bad)}
 /* CT / WS links (CC-016): short, always at the right end of the market line, never wrapping below it */
 .acts{display:flex;gap:6px;flex-wrap:nowrap;flex:none;margin-left:auto}
 .lk .xa{font-size:10px;margin-left:2px;opacity:.75}
@@ -307,8 +307,10 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     const m=el("div","grm"), t=el("span","bk "+k,BK[k]);
     t.title=k==="v"?"Published figures for the "+vy(r.vintage)+" vintage":k==="t"?"The producer's usual blend; figures for this vintage were not found":k==="r"?"What the appellation or label rules require":k==="g"?"The grapes are named but no percentages were published":"No blend found for this wine";
     m.append(t);
+    const extA=(u,txt,cls)=>{ if(!u||!/^https?:\/\//i.test(u)) return document.createTextNode(txt||"");
+      const a=el("a",cls||null,txt); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; return a; };
     if(b.src&&b.src.length){ const s=el("span"); s.append("Source: "); b.src.forEach((u,i)=>{ let host=u; try{ host=new URL(u).hostname.replace(/^www\./,""); }catch(e){}
-      if(i) s.append(", "); const a=el("a",null,host); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; s.append(a); }); m.append(s); }
+      if(i) s.append(", "); s.append(extA(u,host)); }); m.append(s); }
     sec.append(m);
     if(b.n) sec.append(el("p","grn",b.n));
     return sec;
@@ -317,6 +319,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   function closePane(){ $("#cpane").hidden=true; $("#cback").hidden=true; document.body.style.overflow="";
     if(lastFocus&&lastFocus.isConnected) lastFocus.focus(); }
   function openPane(r,from){
+    const extLink=(u,txt,cls)=>{ if(!u||!/^https?:\/\//i.test(u)) return null; const a=el("a",cls||null,txt); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; return a; };
     lastFocus=from||null; const c=crit(r)||{}, rv=sortRv(c.rv||[]);
     const h=$("#cpt"); h.textContent=""; h.append(el("span","y",vy(r.vintage)),r.wine);
     const B=$("#cpb"); B.textContent="";
@@ -337,7 +340,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
         if(x.n){ const n=el("p","n"); n.append(el("span","lbl","The note, in our words: ")); n.append(x.n); d.append(n); }
         else if(x.g) d.append(el("p","g",x.g));
         if(x.u){ let host=x.u; try{ host=new URL(x.u).hostname.replace(/^www\./,""); }catch(e){}
-          const a=el("a","rd","Read the full note at "+host+" ›"); a.href=x.u; a.target="_blank"; a.rel="noopener noreferrer"; d.append(a); }
+          const a=extLink(x.u,"Read the full note at "+host+" ›","rd"); if(a) d.append(a); }
         B.append(d); });
       if(c.old&&c.old.length){ const det=el("details","cold"); det.append(el("summary",null,"Earlier tastings and barrel samples ("+c.old.length+")"));
         c.old.forEach(x=>{ const d=el("article","crv");
@@ -345,13 +348,13 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
           const by=el("div","by"); by.append(x.by?"Reviewer: "+x.by:el("i",null,"Reviewer not named by the source")); if(x.d) by.append(" · "+x.d); if(x.dw) by.append(" · drink "+x.dw); d.append(by);
           if(x.n) d.append(el("p","n",x.n));
           if(x.u){ let host=x.u; try{ host=new URL(x.u).hostname.replace(/^www\./,""); }catch(e){}
-            const a=el("a","rd","Read the full note at "+host+" ›"); a.href=x.u; a.target="_blank"; a.rel="noopener noreferrer"; d.append(a); }
+            const a=extLink(x.u,"Read the full note at "+host+" ›","rd"); if(a) d.append(a); }
           det.append(d); });
         B.append(det); }
     } else B.append(el("p","cnone",c.none||"No critics' reviews of this wine and vintage turned up in the retailer pages we checked. The critics' own sites are paywalled, so a review may still exist there."));
     const f=el("p","cfoot"); f.append("Each note is retold in our own words with a short quote; the critic's full text is at the link on each card"+(c.src&&c.src.length?". Sources: ":"."));
     (c.src||[]).forEach((u,i)=>{ if(i) f.append(", "); let host=u; try{ host=new URL(u).hostname.replace(/^www\./,""); }catch(e){}
-      const a=el("a",null,host); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; f.append(a); });
+      const a=extLink(u,host); f.append(a||host); });
     if(c.src&&c.src.length) f.append(".");
     if(CR.checked) f.append(" Checked "+CR.checked+".");
     B.append(f);
@@ -423,7 +426,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     const wines=new Set(list.map(r=>r.wine)).size, spent=list.reduce((s,r)=>s+n(r)*(+r.price||0),0);
     let mv=0, mb=0; list.forEach(r=>{ const m=mkt(r); if(m&&+m.price>0){ mv+=n(r)*m.price; mb+=n(r); } });
     const S=$("#stats"); S.textContent="";
-    [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",kmoney(spent)],["Market value",mb?kmoney(mv):"—"]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); if(k==="Market value"){ d.id="mval"; d.title=money(mv)+": "+mb+" of "+tot+" bottles have a researched market price"+(mb<tot?"; the rest are not counted":""); d.title=money(mv)+" · "+mb+" of "+tot+" bottles priced"+(mb<tot?"; the rest are not counted":""); d.tabIndex=0; d.setAttribute("aria-label","Market value "+d.title); } if(k==="Paid"){ const pb=list.reduce((s,r)=>s+(+r.price>0?n(r):0),0); d.id="paid"; d.title=money(spent)+" · "+pb+" of "+tot+" bottles priced"+(pb<tot?"; the rest are not counted":""); d.tabIndex=0; d.setAttribute("aria-label","Paid "+d.title); } S.append(d); });
+    [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",kmoney(spent)],["Market value",mb?kmoney(mv):"—"]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); if(k==="Market value"){ d.id="mval"; d.title=money(mv)+" · "+mb+" of "+tot+" bottles priced"+(mb<tot?"; the rest are not counted":""); d.tabIndex=0; d.setAttribute("aria-label","Market value "+d.title); } if(k==="Paid"){ const pb=list.reduce((s,r)=>s+(+r.price>0?n(r):0),0); d.id="paid"; d.title=money(spent)+" · "+pb+" of "+tot+" bottles priced"+(pb<tot?"; the rest are not counted":""); d.tabIndex=0; d.setAttribute("aria-label","Paid "+d.title); } S.append(d); });
     S.hidden=false;
   }
   /* one vintage of one wine: the clickable lead (the vintage, or the cuvée name in the vintage-first view),
@@ -561,16 +564,17 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   }
   $("#fq").value=flt.q;
   $("#fq").addEventListener("input",e=>{ flt.q=e.target.value; save(); render(); });
-  render();
-  /* a saved copy of the cellar, so anyone with the link sees the full page: visitors who are signed
-     out (or whose view has no database) get this copy; signed-in viewers get the live database.
-     Refreshed each time Claude updates the cellar from CellarTracker. */
   const SNAP=/*@CELLAR_SNAP@*/null;
-  function useSnap(){ if(!SNAP||!SNAP.rows||!SNAP.rows.length){ ready=true; failed=true; render(); return; }
+  let usingSnap=false;
+  function useSnap(){
+    if(!SNAP||!SNAP.rows||!SNAP.rows.length){ usingSnap=false; ready=true; failed=true; render(); return; }
+    if(usingSnap&&ready&&!failed) return;
+    usingSnap=true;
     rows=SNAP.rows.filter(r=>n(r)>0); meta=Object.assign({},SNAP.meta||{}); logs=SNAP.logs||[];
-    ready=true; failed=false; $("#fsel").textContent=""; render(); try{ renderLog(); }catch(e){} }
+    ready=true; failed=false; $("#fsel").textContent=""; render();
+  }
   useSnap();   /* show the saved copy at once; the live database replaces it when it answers (signed-out visitors wait 10 s for nothing otherwise) */
-  const timer=setTimeout(()=>{},0);
+  if(!ready) render();
   /* the owner can ask for a refresh: the page records the request in the atlas database, and
      Claude (who alone can reach CellarTracker, through the owner's signed-in tab) sees it next time */
   const fmt=x=>new Date(x).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -592,14 +596,15 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     busy=false; renderReq(); });
   (CL()&&CL().use?CL().use("user"):Promise.resolve(null)).then(u=>u&&u.isOwner?u.isOwner():false).then(v=>{ owner=!!v; renderReq(); }).catch(()=>{});
   (CL()&&CL().use?CL().use("db"):Promise.resolve(null)).then(d=>{ db=d;
-    if(!db){ clearTimeout(timer); useSnap(); return; }
-    db.collection("cellar").onSnapshot(s=>{ clearTimeout(timer); ready=true; failed=false;
+    if(!db){ useSnap(); return; }
+    db.collection("cellar").onSnapshot(s=>{
       if(!s.docs.length&&SNAP&&SNAP.rows&&SNAP.rows.length){ useSnap(); return; }   /* this viewer reads nothing: show the saved copy */
+      usingSnap=false; ready=true; failed=false;
       rows=s.docs.map(x=>Object.assign({id:x.id},x.data()||{})).filter(r=>n(r)>0); $("#fsel").textContent=""; render(); },
-      ()=>{ clearTimeout(timer); useSnap(); });
-    db.collection("cellarMeta").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="sync"); meta=d?d.data():null; render(); renderReq(); },()=>{});
+      ()=>{ useSnap(); });
+    db.collection("cellarMeta").onSnapshot(s=>{ const d=s.docs.find(x=>x.id==="sync"); if(!d&&usingSnap) return; meta=d?d.data():null; render(); renderReq(); },()=>{});
     db.collection("cellarRequests").onSnapshot(s=>{ let best=null; s.docs.forEach(x=>{ const d=x.data()||{}; if(d.requestedAt&&(!best||d.requestedAt>best.requestedAt)) best=d; }); if(best) request=best; renderReq(); },()=>{});
-    db.collection("cellarLog").onSnapshot(s=>{ logs=s.docs.map(x=>x.data()||{}); renderLog(); },()=>{});
-  }).catch(()=>{ clearTimeout(timer); useSnap(); });
+    db.collection("cellarLog").onSnapshot(s=>{ if(!s.docs.length&&usingSnap) return; logs=s.docs.map(x=>x.data()||{}); renderLog(); },()=>{});
+  }).catch(()=>{ useSnap(); });
 })();
 </script>

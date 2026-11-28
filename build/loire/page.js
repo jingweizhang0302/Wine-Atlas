@@ -360,8 +360,8 @@ $("#appChips").addEventListener("click",e=>{ const b=e.target.closest("[data-app
 if(!SOIL.length) document.querySelectorAll('[data-mode="soil"],#geoTog').forEach(b=>b.hidden=true);
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ S.mode=b.dataset.mode; classes(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); });
 $("#geoTog").onclick=()=>{ S.geo=!S.geo; classes(); };
-function legend(){ const el=$("#mapLeg");
-  if(S.mode==="own") el.innerHTML=`<li><span class="swatch" style="background:${PAL[0]}"></span><span class="swatch" style="background:${PAL[1]}"></span><span class="swatch" style="background:${PAL[2]}"></span>A domaine's company-held vines (one colour each)</li><li><span class="swatch" style="background:var(--oth)"></span>Other companies' vines</li><li><span class="swatch" style="background:repeating-linear-gradient(45deg,var(--unk) 0 1.5px,transparent 1.5px 4px);outline:1px solid var(--line-2)"></span>Vineyard, owner not public</li><li><span class="swatch" style="background:var(--aoc);outline:1px solid var(--aoc-line)"></span>Appellation (INAO)</li>`;
+function legend(){ const el=$("#mapLeg"), P=dark()?PALD:PAL;
+  if(S.mode==="own") el.innerHTML=`<li><span class="swatch" style="background:${P[0]}"></span><span class="swatch" style="background:${P[1]}"></span><span class="swatch" style="background:${P[2]}"></span>A domaine's company-held vines (one colour each)</li><li><span class="swatch" style="background:var(--oth)"></span>Other companies' vines</li><li><span class="swatch" style="background:repeating-linear-gradient(45deg,var(--unk) 0 1.5px,transparent 1.5px 4px);outline:1px solid var(--line-2)"></span>Vineyard, owner not public</li><li><span class="swatch" style="background:var(--aoc);outline:1px solid var(--aoc-line)"></span>Appellation (INAO)</li>`;
   else el.innerHTML=SOIL.map(([k,n],i)=>`<li><span class="swatch" style="background:${soilVar(i)}"></span>${H(n)}</li>`).join("")+`<li><span class="swatch" style="background:var(--oth)"></span>Other companies</li>`;
   if(S.geo) el.insertAdjacentHTML("beforeend",`<li>Geology map shown faintly under the plots, in the same soil colours</li>`); }
 /* ---------- vintages ---------- */
@@ -417,7 +417,7 @@ $("#results").addEventListener("click",e=>{ const b=e.target.closest("[data-hit]
     try{ if(x[0]==="d"){ if(p&&p.__goAtlas) p.__goAtlas(A.tab,x[2]); } else if(p&&p.__goPlace) p.__goPlace(A.tab,x[0],x[1],x[2]); }catch(err){} } });
 /* ---------- links: #tab=loire&place=ch~vouvray~Domaine Huet ---------- */
 function par(){ try{ return window.parent!==window?window.parent:null; }catch(e){ return null; } }
-function placeNow(){ if(S.sel!==null) return ["ch",APPS[CH[S.sel].a].k,CH[S.sel].n]; if(S.app!==null) return ["ap",APPS[S.app].k,APPS[S.app].n]; if(S.reg) return ["rg",S.reg,REG[REGI[S.reg]][1]]; return null; }
+function placeNow(){ if(S.sel!==null){ const ai=typeof ctxApp==="function"?ctxApp(S.sel):CH[S.sel].a; return ["ch",APPS[ai].k,CH[S.sel].n]; } if(S.app!==null) return ["ap",APPS[S.app].k,APPS[S.app].n]; if(S.reg) return ["rg",S.reg,REG[REGI[S.reg]][1]]; return null; }
 function sync(){ const p=par(); try{ if(p&&p.__setPlace) p.__setPlace(TAB,placeNow()); }catch(e){} }
 window.__openPlace=(kind,slug,name)=>{
   if(kind==="ch"){ const i=CH.findIndex(c=>c.n===name)>=0?CH.findIndex(c=>c.n===name):CH.findIndex(c=>F(c.n)===F(name)); if(i<0) return false; pin(i,true); return true; }
@@ -425,7 +425,7 @@ window.__openPlace=(kind,slug,name)=>{
   if(kind==="rg"&&REGI[slug]!=null){ openReg(slug,true); return true; }
   return false; };
 /* ---------- theme ---------- */
-const reTheme=()=>{ paintOwners(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); if($("#cdrawer").classList.contains("open")) $("#dwBody").innerHTML=mapInfo.innerHTML; };
+const reTheme=()=>{ paintOwners(); legend(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); if($("#cdrawer").classList.contains("open")) $("#dwBody").innerHTML=mapInfo.innerHTML; };
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",reTheme); }catch(e){}
 try{ new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
 /* ---------- start ---------- */

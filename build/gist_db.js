@@ -161,7 +161,6 @@
         lastSync = new Date().toISOString();
         status = "connected"; lastError = ""; saving = false;
         emitState();
-        setTimeout(emitDocs, 0);
         return res;
       }catch(e){
         docs = prev;
@@ -193,8 +192,13 @@
       if(gid){
         target = await ghFetch("/gists/" + encodeURIComponent(gid));
       } else {
-        const list = await ghFetch("/gists?per_page=100");
-        const found = Array.isArray(list) ? list.find(g => g && g.files && g.files[GIST_FILE]) : null;
+        let found = null;
+        for(let page = 1; page <= 5 && !found; page++){
+          const list = await ghFetch("/gists?per_page=100&page=" + page);
+          if(!Array.isArray(list) || !list.length) break;
+          found = list.find(g => g && g.files && g.files[GIST_FILE]) || null;
+          if(list.length < 100) break;
+        }
         if(found){
           target = await ghFetch("/gists/" + encodeURIComponent(found.id));
         } else {
@@ -251,7 +255,8 @@
       if(name !== "wines"){
         return {
           onSnapshot(ok){ setTimeout(() => { try{ ok({ docs: [] }); }catch(e){} }, 0); return () => {}; },
-          add(){ const err = new Error("Not available outside claude.ai"); err.code = "not_granted"; return Promise.reject(err); }
+          add(){ const err = new Error("Not available outside claude.ai"); err.code = "not_granted"; return Promise.reject(err); },
+          doc(id){ return dbApi.doc(name + "/" + id); }
         };
       }
       return {
@@ -263,6 +268,9 @@
         add(obj){
           const id = newId();
           return mutate(m => { m[id] = clone(obj || {}); return { id }; });
+        },
+        doc(id){
+          return dbApi.doc("wines/" + id);
         }
       };
     },
@@ -307,9 +315,13 @@
     pull().catch(() => {});
   }
 
-  window.addEventListener("focus", () => {
+  const maybePull = () => {
     if(isConnected() && !saving && Date.now() - lastPullAt > 30000){
       pull().catch(() => {});
     }
+  };
+  window.addEventListener("focus", maybePull);
+  document.addEventListener("visibilitychange", () => {
+    if(document.visibilityState === "visible") maybePull();
   });
 })();

@@ -1053,3 +1053,19 @@ the `## C` headings.
 - **Files:** `tabs/wines.src.html`, `build/original/wines.html`, `handoff/CHANGELOG.md`, `handoff/notes/CW-009-wines-readable-buttons.md` (new).
 - **Limits:** no checker rule for contrast.
 - **Published:** 8eZ1U8 version 1795890229-8220 (wines.html only).
+
+## CC-022 · 2026-11-28 · Full-repo bug fixes, dark-theme contrast, sync race protection & repo hygiene
+
+- **Asked:** "Review the full repo, check for additional bugs, look for areas for optimization, refactor where needed, propose all changes and build a regression testing plan"
+- **Changed:**
+  - `build/gist_sync.js`, `build/gist_db.js` (B1, B4): snapshot `local` before `writeRemote()` and re-check dirty state after `busy` clears so concurrent edits during an in-flight `update_gist` never get skipped or misclassified as `"github-newer"`; use `db.doc("wines/" + id)` with fallback, ignore `s.metadata.fromCache` snapshots, clear cached `gistId` on write `tool_error`, paginate `/gists` up to 5 pages in `gist_db.js`, expose `collection("wines").doc(id)`, add `visibilitychange` auto-pull, and remove duplicate post-save `emitDocs`.
+  - `tabs/cellar.src.html` (B2, B6, B10): preserve `SNAP.meta` and `SNAP.logs` when empty `cellarMeta` / `cellarLog` snapshots fire on GitHub Pages or signed-out views (preventing `"Last updated from CellarTracker…"` from being overwritten and eliminating 3 redundant initial DOM rebuilds); add `--bad` dark-mode token and use `var(--ok)` / `var(--bad)` on `.mk .dl` for WCAG AA dark-mode contrast; guard external `a.href` links with `https?://` check.
+  - `tabs/wines.src.html` (B6): scope dark primary text to `.btn:not(.ghost)` so `.btn.ghost:hover` and `.btn.ghost:focus-visible` turn `--accent` pink in both `prefers-color-scheme: dark` and `data-theme="dark"`, with `--panel` fill inside `.mine`.
+  - `tabs/build.js`, `tabs/shell.html`, `build/basemap/osm_addon.js`, `build/build_rel.py` (B3, B7, B8): unsubscribe parent `db` `onSnapshot` listeners on child `pagehide`, revoke Worker Blob URLs and terminate `OffscreenCanvas` workers on `pagehide` when region tabs close, clear `#loading` reliably across fast tab switches, add `role="presentation"` / `tabIndex = -1` on dynamic `.dtab` wrappers, and add fail-loudly assertions to `build_rel.py`.
+  - `build/{bordeaux,jura,loire,rhone,piedmont,rioja}/page.js`, `build/loire/build.py`, `build/loire/mkpage.py` (B5, B6, B8): preserve active appellation `ctxApp(S.sel)` in `placeNow()` (and restore it in `__openPlace` on Piedmont/Rioja), use dark-aware `PALD` swatches in `legend()` + `reTheme()`, and stop `loire/build.py` from mutating tracked files on read-only builds.
+  - `cellartracker/cellartracker-helper.js` (B9): surface explicit HTTP 429 rate-limit errors on `POST`, enforce integer `qty`, and validate custom `o.ids` against delivered bottles.
+  - Repo hygiene (O2, B10): remove 10.86 MB of unused pre-v36 / scratch / `.bak` files (`osm_rhone.js`, `rh_data.js`, `split/mut/*`, `*.bak`, obsolete `build/build.py` & `build/basemap/build.py`), ignore `/_site/`, and update `README.md` / `PRIMER.md`.
+- **Why / context:** Phase 1 of the approved full-repository audit and regression plan (`CC-022`–`CC-025`).
+- **Files:** `build/gist_sync.js`, `build/gist_db.js`, `tabs/cellar.src.html`, `tabs/wines.src.html`, `tabs/shell.html`, `tabs/build.js`, `build/original/{index,burgundy,chablis,wines,cellar}.html`, `build/basemap/osm_addon.js`, `build/build_rel.py`, `build/{bordeaux,jura,loire,rhone,piedmont,rioja}/page.js`, `build/loire/{build,mkpage}.py`, `cellartracker/cellartracker-helper.js`, `.gitignore`, `README.md`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, plus 12 removed dead files.
+- **Limits:** automated regression checks for these fixes land in `CC-023` (PR 2).
+- **Published:** deploys to GitHub Pages on merge to `main`.

@@ -35,17 +35,19 @@ iframe[hidden]{display:none}
   const PAGES={burgundy:"burgundy.html",chablis:"chablis.html",wines:"wines.html"};
   const TITLE={wines:"Wines to Try",burgundy:"Burgundy Atlas",chablis:"Chablis Atlas"};
   const main=document.getElementById("main"), frames={}; let cur=null;
+  function clearLoading(){ const l=document.getElementById("loading"); if(l&&frames[cur]&&frames[cur].dataset.loaded) l.remove(); }
   function frame(tab){
     if(frames[tab]) return frames[tab];
     const f=document.createElement("iframe"); f.id="f-"+tab; f.title=TITLE[tab]; f.src=PAGES[tab];
     f.setAttribute("role","tabpanel"); f.setAttribute("aria-labelledby","t-"+tab);
-    f.addEventListener("load",()=>{ const l=document.getElementById("loading"); if(l&&tab===cur) l.remove(); },{once:true});
+    f.addEventListener("load",()=>{ f.dataset.loaded="1"; clearLoading(); },{once:true});
     main.appendChild(f); frames[tab]=f; return f;
   }
   function show(tab,focus){
     if(!PAGES[tab]) tab="burgundy"; cur=tab;
     const f=frame(tab);
     Object.keys(frames).forEach(k=>frames[k].hidden=k!==tab);
+    clearLoading();
     document.querySelectorAll("nav [data-tab]").forEach(b=>{ const on=b.dataset.tab===tab; b.setAttribute("aria-selected",String(on)); b.tabIndex=on?0:-1; });
     try{ localStorage.setItem("wine-atlas-tab",tab); }catch(e){}
     try{ history.replaceState(null,"","#tab="+tab); }catch(e){}
