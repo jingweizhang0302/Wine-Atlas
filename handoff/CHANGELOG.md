@@ -999,3 +999,16 @@ the `## C` headings.
 - **Files:** `tabs/cellar.src.html`, `tabs/build.js`, `build/original/{burgundy,chablis,wines,cellar}.html`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-007-cellar-saved-copy.md` (new).
 - **Limits:** refresh `data/cellar-export.json` and rebuild whenever the cellar is refreshed from CellarTracker, or signed-out visitors see an older copy. No checker rule for either change yet.
 - **Published:** 8eZ1U8 version 1795847017-ae53 by the Cowork atlas session (28 Nov). This branch rebuilds the live burgundy, chablis, wines and cellar pages byte for byte; index.html and every other page are unchanged from `main` e5be145.
+
+## CC-019 · 2026-11-28 · My Cellar: typical blends rechecked; 8 of the 10 unknown blends filled
+- **Asked:** "resume the work". The open item was rechecking the cellar rows that showed only the producer's typical blend (after the owner's La Gravette 2019 catch, CC-011), and filling the wines still marked "Blend unknown".
+- **Changed:** `tabs/cellar-blends.json` only (data, no code).
+  - Typical → vintage figures: Beaucastel 1989, 1990, 1993 (the estate's own sheet for each vintage; all three give the same split, which the note says); Gouges La Perrière Blanc 2014 (Pinot Blanc 100%, two 2014 listings); Clos Cibonne Vignettes 2024 (Tibouren 90, Grenache 10, SommSelect's 2024 listing).
+  - Still typical (no vintage figures found): Young Inglewood Cabernet Franc 2018/2019/2022 (the producer says 100% Cabernet Franc but not per vintage), Capezzana Vin Santo 2012 (2013 and 2017 name Trebbiano and San Colombano, no %), Latour 1993, Tondonia Blanco 2011, La Pialade 2020.
+  - Unknown → typical: Alta Alella Dolç Mataró 2022 (the 2023 is solely Mataró); Château-Grillet Côtes du Rhône 2022 and 2024 (Decanter gives 100% Viognier for 2023).
+  - Unknown → grapes, no %: Alta Alella Dolç de Neu (Xarel·lo, 2020 listing), Viñas de Garza El Sombrero (grapes listed for 2009 and 2011), Luigi Giusti Visciola (Lacrima with sour cherries, non-vintage), Château Pajzos 1993 (Furmint), La Spinetta Timorasso 2024 (Timorasso, importer's sheet).
+  - Still unknown: Young Inglewood Vin Clair 2024 (nothing published), L'Autin Timorasso El Bertu 2021 (the one retailer page refused the fetch).
+- **Coverage now:** 64 vintage, 10 typical, 48 rule, 21 grapes only, 2 unknown (was 59/12/48/16/10).
+- **Tests:** `node build/check/check_feedback.js cellar wines`: all pass (cellar 11 of 11).
+- **Files:** `tabs/cellar-blends.json`, `build/original/cellar.html`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md`.
+- **Published:** 8FxjUAy9 version 63 (28 Nov 2026), built from main 83d7460 plus this change: `cellar.html` (sha256 66ed0fe0cb20…) and, because main's CW-007 was merged but not yet live, `burgundy.html`, `chablis.html`, `wines.html` from main. Every other page is left as published.
