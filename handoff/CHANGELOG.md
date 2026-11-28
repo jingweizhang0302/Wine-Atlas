@@ -978,3 +978,13 @@ the `## C` headings.
 - **Tests:** checker F29 extended: the opened tab is selected and sits between Old World and My Cellar, it has a close button, the base three have none, closing returns to the three on Old World, and a fresh load with a saved region tab shows only the three. Playwright by hand: open Burgundy then Bordeaux → Old World, Burgundy, Bordeaux, My Cellar, Wines to Try; close the current one → Old World; reload → three tabs.
 - **Files:** `build/build_rel.py`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`, `handoff/notes/CC-014-top-tabs.md` (CC-018 section).
 - **Published:** see the PR.
+
+## CC-017 · 2026-11-28 · My Cellar: summary tiles that never spill, in even rows
+
+- **Asked:** "make sure the words never spill out of the chip regardless of the size and move the 214 of 230 bottles priced to a text that shows up when hovering over the chip so it doesn't take up as much space", then "when you wrap the chips, make sure they are always symmetrical, meaning it's always a 1x6, 2x3 or 3x2."
+- **Changed:** the six summary tiles (Bottles, In cellar, Pending, Wines, Paid, Market value) now sit in a grid that is always even: one row of six when the page is at least 744 px wide, two rows of three from 384 px, three rows of two below that. Each tile's figure scales with the tile's width (24 px down to 15 px), labels wrap inside the tile, and the tile clips anything else, so "$17.8K" and "$36.5K" no longer run past the edge. "214 of 230 bottles priced" is no longer printed on the Market value tile; hovering (or focusing) the tile shows "$36,548 · 214 of 230 bottles priced; the rest are not counted".
+- **Tests:** new checker rule F32 (no spill at 11 widths from 1400 to 320 px; rows always 1x6, 2x3 or 3x2; the priced note only in the hover title). `node build/check/check_feedback.js cellar`: all 11 rules pass.
+- **Files:** `tabs/cellar.src.html` (`.stats` / `.stat` CSS, Market value tile in `stats()`), `build/original/cellar.html`, `build/check/rules.js` (F32), `build/check/check_feedback.js` (F32 in `checkCellar()`), `handoff/CHANGELOG.md`, `handoff/notes/CC-017-cellar-tiles.md` (new).
+- **Built on:** main 182f87a.
+- **Follow-up (same PR):** "for this hover text, show how many of the bottles are priced": the Paid tile's hover now reads "$17,781 · 133 of 230 bottles priced; the rest are not counted" (bottles with a price paid in CellarTracker), and F32 checks it too.
+- **Published:** see the PR.
