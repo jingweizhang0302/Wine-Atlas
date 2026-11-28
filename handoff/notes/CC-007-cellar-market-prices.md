@@ -26,4 +26,4 @@ One Google search per row from the owner's browser ("<vintage> <wine> <size> pri
 - New bottles: add an entry to `data/cellar-market.json` or F25 fails. Prices date quickly; re-research on request, not automatically.
 
 ## Published state
-- 8FxjUAy9 v55 (published by the CC-013 thread) had this code with 109 of 146 rows. The full data and $K tiles go out in the next version, built from this branch on top of CC-013.
+- 8FxjUAy9 v55 (published by the CC-013 thread) had this code with 109 of 146 rows. Version 56 = this branch (all 146 rows, $K tiles) on top of CC-013.

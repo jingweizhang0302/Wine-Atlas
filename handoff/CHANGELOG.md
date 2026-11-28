@@ -938,4 +938,4 @@ the `## C` headings.
 - **Tests:** `node build/check/check_feedback.js cellar --dir <build_rel out>`: all pass (F25: 136 priced, 10 marked none; F28 $K tiles).
 - **Files:** `tabs/cellar.src.html`, `tabs/build.js`, `data/cellar-market.json` (new), `build/original/cellar.html`, `build/check/rules.js`, `build/check/check_feedback.js`, `handoff/CHANGELOG.md`, `handoff/SOURCES.md`, `handoff/PRIMER.md`, `handoff/notes/CC-007-cellar-market-prices.md` (new).
 - **Limits:** 10 rows have no price; prices are a 27–28 Nov 2026 snapshot; Wine-Searcher could not be read directly (bot check), so its averages come through Google.
-- **Published:** 8FxjUAy9, see the PR.
+- **Published:** 8FxjUAy9 version 56 (28 Nov 2026, about 05:15 UTC), built from this branch on top of CC-013 (v55); only `cellar.html` changed (sha256 b0c831da2b9a…).
