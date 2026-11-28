@@ -167,6 +167,21 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .grp .vins{border-top:0}
 .vbtn.cv{font-family:var(--font-body);font-weight:500;white-space:normal;flex:1 1 220px;min-width:0}
 .vbtn.cv .dot{margin-right:5px}
+/* collapsible groups (CC-015): every level above the rows folds; the rows themselves do not */
+.fold{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;display:inline-flex;align-items:baseline;gap:6px;max-width:100%}
+.fold .chev{flex:none;align-self:flex-start;margin-top:.42em;width:7px;height:7px;margin-right:3px;margin-left:1px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.fold[aria-expanded="false"] .chev{transform:rotate(-45deg)}
+.fold:hover .chev,.fold:focus-visible .chev{border-color:var(--accent)}
+.wtop.fh .sub{padding-left:17px}
+.fold .ft{min-width:0}
+.wtop.fh,.ghd.fh{cursor:pointer}
+.wine.closed{gap:0}
+.grp.closed{padding-bottom:6px}
+.fbody[hidden]{display:none}
+.wine>.fbody{display:flex;flex-direction:column;gap:10px}
+.fall{display:inline-flex;gap:6px;margin-left:auto}
+.fall .btn{font-size:12.5px;padding:5px 10px}
+@media (max-width:560px){ .fall{margin-left:0} }
 @media (max-width:560px){ .seg{display:flex;flex-direction:column;width:100%} .seg button{text-align:left} .seg button+button{border-left:0;border-top:1px solid var(--line-2)} }
 @media (max-width:560px){ .cpane{top:auto;height:88vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0} }
 </style>
@@ -192,7 +207,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     </div>
   </div>
   <div class="viewbar" id="viewbar" hidden><span class="lab" id="vlab">Group</span>
-    <div class="seg" role="group" aria-labelledby="vlab"><button type="button" data-view="pcv" aria-pressed="true">Producer › Cuvée › Vintage</button><button type="button" data-view="pvc" aria-pressed="false">Producer › Vintage › Cuvée</button><button type="button" data-view="cv" aria-pressed="false">Cuvée › Vintage</button></div></div>
+    <div class="seg" role="group" aria-labelledby="vlab"><button type="button" data-view="pcv" aria-pressed="true">Producer › Cuvée › Vintage</button><button type="button" data-view="pvc" aria-pressed="false">Producer › Vintage › Cuvée</button><button type="button" data-view="cv" aria-pressed="false">Cuvée › Vintage</button></div>
+    <span class="fall"><button class="btn" id="fexp" type="button">Expand all</button><button class="btn" id="fcol" type="button">Collapse all</button></span></div>
   <p class="count" id="count" hidden></p>
   <div class="list" id="list"></div>
   <section class="log" id="log" hidden></section>
@@ -234,6 +250,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   const wsUrl=r=>{ const words=norm(r.ws||r.wine).replace(/['\u2019]/g,"").replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).join("+");
     return "https://www.wine-searcher.com/find/"+words+((+r.vintage>1500&&r.vintage!=="1001")?"/"+r.vintage:""); };
   const money=x=>"$"+Math.round(x).toLocaleString("en-US");
+  const kmoney=x=>x>=1000?"$"+(x/1000).toFixed(1)+"K":money(x);
   const FACETS=[["country","Country",r=>r.country],["region","Region",r=>r.region],["colour","Colour",colourOf],["status","Status",r=>null]];
 
   /* critics' ratings (CC-006): tabs/cellar-critics.json, put into the page by tabs/build.js, keyed by
@@ -397,7 +414,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     const wines=new Set(list.map(r=>r.wine)).size, spent=list.reduce((s,r)=>s+n(r)*(+r.price||0),0);
     let mv=0, mb=0; list.forEach(r=>{ const m=mkt(r); if(m&&+m.price>0){ mv+=n(r)*m.price; mb+=n(r); } });
     const S=$("#stats"); S.textContent="";
-    [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",money(spent)],["Market value",mb?money(mv):"—"]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); if(k==="Market value"){ d.id="mval"; d.title=mb+" of "+tot+" bottles have a researched market price"+(mb<tot?"; the rest are not counted":""); if(mb&&mb<tot) d.append(el("div","k",mb+" of "+tot+" bottles priced")); } S.append(d); });
+    [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",kmoney(spent)],["Market value",mb?kmoney(mv):"—"]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); if(k==="Market value"){ d.id="mval"; d.title=money(mv)+": "+mb+" of "+tot+" bottles have a researched market price"+(mb<tot?"; the rest are not counted":""); if(mb&&mb<tot) d.append(el("div","k",mb+" of "+tot+" bottles priced")); } if(k==="Paid") d.title=money(spent); S.append(d); });
     S.hidden=false;
   }
   /* one vintage of one wine: the clickable lead (the vintage, or the cuvée name in the vintage-first view),
@@ -433,6 +450,27 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   const cuvName=r=>{ const p=prodOf(r), w=String(r.wine||"").trim();
     if(p&&w.toLowerCase().startsWith(p.toLowerCase())){ const rest=w.slice(p.length).replace(/^[\s,\-–—:]+/,""); if(rest) return rest; } return w; };
   document.querySelectorAll("#viewbar [data-view]").forEach(b=>b.addEventListener("click",()=>{ flt.view=b.dataset.view; save(); render(); }));
+  /* collapsible groups (CC-015): producer cards and the cuvée or vintage sections inside them fold; in the
+     Cuvée › Vintage view the wine cards fold. The vintage or cuvée rows (the lowest level) never fold.
+     What is folded is kept per view for the session; groups start open */
+  let folds={}; try{ const f=JSON.parse(sessionStorage.getItem("cellar-fold")||"null"); if(f&&typeof f==="object") folds=f; }catch(e){}
+  const saveF=()=>{ try{ sessionStorage.setItem("cellar-fold",JSON.stringify(folds)); }catch(e){} };
+  let fseq=0;
+  function foldable(box,head,title,body,key,label){
+    const fk=flt.view+"|"+key, id="fb"+(++fseq), b=el("button","fold"); b.type="button"; b.setAttribute("aria-controls",id);
+    const ft=el("span","ft"); while(title.firstChild) ft.append(title.firstChild);
+    b.append(el("span","chev"),ft); title.append(b); head.classList.add("fh");
+    body.id=id; body.classList.add("fbody"); box.dataset.fold=key; box.classList.add("fgrp");
+    const set=open=>{ b.setAttribute("aria-expanded",String(open)); body.hidden=!open; box.classList.toggle("closed",!open);
+      b.setAttribute("aria-label",(open?"Collapse ":"Expand ")+label); };
+    set(!folds[fk]);
+    head.addEventListener("click",e=>{ if(e.target.closest("a,button")&&!e.target.closest(".fold")) return;
+      const open=body.hidden; if(open) delete folds[fk]; else folds[fk]=1; saveF(); set(open); });
+    box._fold=set; box._fk=fk;
+  }
+  $("#fexp").addEventListener("click",()=>{ const pre=flt.view+"|"; Object.keys(folds).forEach(k=>{ if(k.startsWith(pre)) delete folds[k]; }); saveF();
+    document.querySelectorAll("#list .fgrp").forEach(g=>g._fold&&g._fold(true)); });
+  $("#fcol").addEventListener("click",()=>{ document.querySelectorAll("#list > .fgrp").forEach(g=>{ if(g._fold){ folds[g._fk]=1; g._fold(false); } }); saveF(); });
   function render(){
     const sync=$("#sync");
     if(!ready){ sync.textContent="Loading…"; return; }
@@ -463,7 +501,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
         const big=el("div","big",String(g.tot)); big.append(el("small",null,g.tot===1?"bottle":"bottles"));
         top.append(t,big); card.append(top);
         const v=el("div","vins"); g.rs.slice().sort((a,b)=>yCmp({y:vy(a.vintage)},{y:vy(b.vintage)})).forEach(r=>v.append(...vinRows(r,"year")));
-        card.append(v); list.append(card); }
+        card.append(v); foldable(card,top,h,v,"w:"+g.k,g.k); list.append(card); }
       renderLog(); return;
     }
     const prods=groupBy(fr,prodOf).map(([k,rs])=>agg(k,rs)).sort(sortBy);
@@ -479,13 +517,14 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       t.append(h,el("div","sub",[places.slice(0,2).join("; ")+(places.length>2?" and more":""),cuvs.length+(cuvs.length===1?" wine":" wines"),ys.length+(ys.length===1?" vintage":" vintages")].filter(Boolean).join(" — ")));
       const big=el("div","big",String(P.tot)); big.append(el("small",null,P.tot===1?"bottle":"bottles"));
       top.append(t,big); card.append(top);
+      const pb=el("div"); card.append(pb); foldable(card,top,h,pb,"p:"+P.k,P.k);
       if(flt.view==="pvc"){
         const yrs=groupBy(P.rs,r=>vy(r.vintage)).map(([y,rs])=>({y,rs,tot:rs.reduce((s,r)=>s+n(r),0)})).sort(yCmp);
         for(const Y of yrs){
           const sec=el("section","grp gy"), hd=el("div","ghd"); hd.append(el("h4","yr",Y.y),el("span","gn",bot(Y.tot)+(Y.rs.length>1?" · "+Y.rs.length+" wines":"")));
           sec.append(hd); const v=el("div","vins");
           Y.rs.slice().sort((a,b)=>sortBy(agg(cuvName(a),[a]),agg(cuvName(b),[b]))).forEach(r=>v.append(...vinRows(r,"cuv")));
-          sec.append(v); card.append(sec); }
+          sec.append(v); foldable(sec,hd,hd.firstChild,v,"y:"+P.k+"|"+Y.y,Y.y+" from "+P.k); pb.append(sec); }
       } else {
         const cs=cuvs.map(([w,rs])=>Object.assign(agg(cuvName(rs[0]),rs),{w})).sort(sortBy);
         for(const C of cs){
@@ -495,7 +534,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
           hd.append(h4,el("span","gn",bot(C.tot))); sec.append(hd);
           const v=el("div","vins");
           C.rs.slice().sort((a,b)=>yCmp({y:vy(a.vintage)},{y:vy(b.vintage)})).forEach(r=>v.append(...vinRows(r,"year")));
-          sec.append(v); card.append(sec); }
+          sec.append(v); foldable(sec,hd,h4,v,"c:"+P.k+"|"+C.w,C.k); pb.append(sec); }
       }
       list.append(card);
     }

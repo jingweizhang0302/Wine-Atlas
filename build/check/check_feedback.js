@@ -512,6 +512,32 @@ async function checkCellar(browser,t,fr){
       if(v.cv&&(v.cv.cards!==wines||v.cv.prod)) f27.push(`cv: ${v.cv.cards} cards for ${wines} wines`);
       if(v.saved!=='pcv') f27.push('the chosen view is not remembered');
       put(t.key,'F27',!f27.length,f27.join('; ')||`three views; pcv ${prods} producers / ${wines} cuvée sections, pvc ${v.pvc.gy} vintage sections, cv ${wines} wine cards; all ${N} rows keep vintage button, market price and score line in each`); }
+    /* F30 (CC-015): every level above the rows folds, in every view; the rows never do */
+    { const z=await o.fr.evaluate(async()=>{ const W=()=>new Promise(r=>setTimeout(r,120)), out={};
+        const vis=()=>[...document.querySelectorAll('.vin.sub2')].filter(x=>x.offsetParent).length;
+        for(const k of ['pcv','pvc','cv']){ const vb=document.querySelector('#viewbar [data-view="'+k+'"]'); if(!vb) continue; vb.click(); await W();
+          document.getElementById('fexp')?.click(); await W();
+          const sel=k==='cv'?'#list > .wine':'#list > .wine.prod', sec=k==='pcv'?'.grp.gc':k==='pvc'?'.grp.gy':null;
+          const o={top:document.querySelectorAll(sel).length, topF:document.querySelectorAll(sel+' > .wtop .fold').length,
+            sec:sec?document.querySelectorAll(sec).length:0, secF:sec?document.querySelectorAll(sec+' > .ghd .fold').length:0,
+            rowF:document.querySelectorAll('.vin .fold, .vins > .fold').length, all:vis()};
+          if(sec){ const s0=document.querySelector(sec), n0=s0.querySelectorAll('.vin.sub2').length; s0.querySelector('.ghd .fold').click(); await W();
+            o.secHid=vis()===o.all-n0&&s0.querySelector('.ghd .fold').getAttribute('aria-expanded')==='false'; s0.querySelector('.ghd .fold').click(); await W(); o.secBack=vis()===o.all; }
+          const c0=document.querySelector(sel), m0=c0.querySelectorAll('.vin.sub2').length; c0.querySelector('.wtop .fold').click(); await W();
+          o.topHid=vis()===o.all-m0; vb.click(); await W(); o.kept=document.querySelector(sel).classList.contains('closed');
+          document.getElementById('fcol')?.click(); await W(); o.colAll=vis()===0; document.getElementById('fexp')?.click(); await W(); o.expAll=vis()===o.all;
+          out[k]=o; }
+        return out; });
+      const f30=[];
+      for(const k of ['pcv','pvc','cv']){ const x=z[k]; if(!x){ f30.push(k+': view missing'); continue; }
+        if(x.topF!==x.top) f30.push(`${k}: ${x.top-x.topF} of ${x.top} cards cannot fold`);
+        if(k!=='cv'&&x.secF!==x.sec) f30.push(`${k}: ${x.sec-x.secF} of ${x.sec} sections cannot fold`);
+        if(x.rowF) f30.push(`${k}: ${x.rowF} rows (the lowest level) have a fold button`);
+        if(k!=='cv'&&(!x.secHid||!x.secBack)) f30.push(k+': folding a section did not hide and then show its rows');
+        if(!x.topHid) f30.push(k+': folding a card did not hide its rows');
+        if(!x.kept) f30.push(k+': a folded card did not stay folded after a re-render');
+        if(!x.colAll||!x.expAll) f30.push(k+': Collapse all / Expand all did not work'); }
+      put(t.key,'F30',!f30.length,f30.join('; ')||`pcv ${z.pcv.top} producers + ${z.pcv.sec} cuvées fold, pvc ${z.pvc.top} producers + ${z.pvc.sec} vintages fold, cv ${z.cv.top} wines fold; rows never fold; Expand/Collapse all and remembered folds work`); }
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }
@@ -534,6 +560,7 @@ function checkCellarMarket(t){
   let html=''; try{ html=fs.readFileSync(path.join(ATLAS,t.file),'utf8'); }catch(e){}
   if(html.includes('/*@CELLAR_MARKET@*/null')||!/const MARKET=\{/.test(html)) f.push(t.file+' does not bundle the market prices (rebuild with tabs/build.js)');
   if(!html.includes('"Market value"')||!html.includes('Market ~')) f.push(t.file+' does not show Market beside Paid and a Market value total');
+  put(t.key,'F28',/kmoney\(spent\)/.test(html)&&/kmoney\(mv\)/.test(html)&&/\(x\/1000\)\.toFixed\(1\)\+"K"/.test(html),'Paid and Market value tiles in $K with one decimal');
   put(t.key,'F25',!f.length,f.slice(0,6).join('; ')||`${priced} rows priced, ${none} marked no market data`);
 }
 function checkStatic(t,fam){
