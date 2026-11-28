@@ -56,6 +56,11 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
   await page.waitForTimeout(2500);
   gc=await page.evaluate(()=>JSON.parse(window.__mock.gist.cellar));
   ok(gc.cellar["w1007_750ml_c"].qty===1,"cellar change in the atlas copied to the Gist");
+  { await page.evaluate(()=>window.__showTab("cellar")); await page.waitForTimeout(1500);
+    const cf=page.frames().find(f=>/cellar\.html/.test(f.url()));
+    const src=await cf.evaluate(()=>{ const e=document.getElementById("src"); return e&&!e.hidden?e.textContent:""; });
+    ok(/^Live from the atlas database · copied to your private GitHub Gist .*\d/.test(src),"claude.ai owner: note says live from the database and when copied ("+src+")");
+    await page.evaluate(()=>window.__showTab("wines")); await page.waitForTimeout(500); }
   /* 2. atlas change → pushed to the Gist */
   await page.evaluate(()=>{ const d=window.__mock.db.docs; d["newwine"]={name:"Test Wine",category:"Red",status:"to-try"}; window.__mock.fire(); });
   await page.waitForTimeout(2500);
@@ -101,6 +106,10 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
   /* 5. viewer (not owner): no bar, no calls */
   ({page,fr,ctx}=await open(browser,false));
   ok(await bar(fr)==="(hidden)","viewer: bar hidden");
+  { await page.evaluate(()=>window.__showTab("cellar")); await page.waitForTimeout(1500);
+    const cf=page.frames().find(f=>/cellar\.html/.test(f.url()));
+    const src=await cf.evaluate(()=>{ const e=document.getElementById("src"); return e&&!e.hidden?e.textContent:""; });
+    ok(src==="Live from the atlas database","viewer: note says live from the database, no Gist ("+src+")"); }
   ok((await page.evaluate(()=>window.__mock.gist.calls)).length===0,"viewer: no connector calls");
   await ctx.close();
   /* 6. GitHub Pages copy (no claude.ai runtime): cellar from the Gist once connected, a clear message before */
@@ -120,6 +129,9 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
     const txt=await cf.evaluate(()=>({sync:(document.getElementById("sync")||{}).textContent||"",rows:document.querySelectorAll(".vin,.row,[data-id]").length,body:document.body.innerText.slice(0,4000)}));
     if(!connected) ok(/Connect your private Gist/.test(txt.sync),"GitHub Pages, not connected: cellar asks to connect the Gist ("+txt.sync+")");
     else ok(/Last updated from CellarTracker/.test(txt.sync)&&/230/.test(txt.body),"GitHub Pages, connected: cellar shown from the Gist ("+txt.sync+")");
+    if(connected){ const src=await cf.evaluate(()=>{ const e=document.getElementById("src"); return e&&!e.hidden?e.textContent:""; });
+      ok(/^Pulled from your private GitHub Gist \(wine-atlas-cellar\.json\) · .*\d/.test(src),"GitHub Pages: note says pulled from the Gist and when ("+src+")"); }
+    else { const h=await cf.evaluate(()=>document.getElementById("src").hidden); ok(h,"GitHub Pages, not connected: no source note"); }
     await c2.close();
   }
   /* 7. claude.ai signed out (no database): sign-in message, no baked copy */
