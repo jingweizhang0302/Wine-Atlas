@@ -877,3 +877,20 @@ the `## C` headings.
 - **Files:** `tabs/cellar-blends.json` (new), `tabs/cellar.src.html`, `tabs/build.js`, `build/original/cellar.html`, `build/check/rules.js`, `build/check/check_feedback.js`, `handoff/SOURCES.md`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md` (new).
 - **Limits:** 57 wines have vintage figures, 14 a typical blend, 48 an appellation or label rule, 16 grapes without %, 10 unknown (the web-fetch limit ran out before they were checked; listed in the note). Some vintage figures come from a critic's review rather than the producer (marked in the note). En primeur 2025s and Monte Bello 2024–2025 carry the planned blend. New bottles show "Blend unknown" until the JSON gets an entry.
 - **Published:** 8FxjUAy9 version 50 (28 Nov 2026, about 04:55 UTC), before merge, per the owner's standing rule. Only `cellar.html` changed (sha256 34538c7b…); index.html re-sent unchanged; db rules carried forward. The live version 49 already held a newer critics' pane (full notes in our words, links to the full reviews, earlier tastings) published by the critics' thread but not yet pushed to PR #11, so the published page is version 49's `cellar.html` with this change's edits applied on top, not this branch's build. When PR #11 gets that work, rebuilding this branch on it reproduces the live page.
+## CC-009 · 2026-11-28 · My Cellar: fuller critics' notes, Jancis Robinson scores, earlier tastings
+- **Asked:** "the full tasting notes for each of the critics, try to find an alternative source for jancis robinson".
+- **Changed:**
+  - `tabs/cellar-critics.json`:
+    - Each review can now carry `n`, a full-length retelling of the critic's note in our own words (50 to 110 words, covering nose, palate, structure, finish, ageing and verdict), plus `d` (month reviewed), `dw` (drinking window) and `u` (the page where the original text can be read).
+    - A new `old` list per wine holds earlier bottle tastings and barrel samples.
+    - Jancis Robinson team scores (out of 20) come from Farr Vintners' wine pages, which publish them with reviewer and date. Several reviewers that were inferred are now named by the source.
+    - Summaries updated where Jancis Robinson's view differs.
+  - `tabs/cellar.src.html`: each card shows the drinking window, "The note, in our words", and a "Read the full note at <site> ›" link. A fold-out lists "Earlier tastings and barrel samples". New abbreviations: TWI, JA, MJ, TA, DS, WFW, WCI, RG.
+- **Why / context:** the owner wanted the full tasting notes. The page is shared by link and the reviews are paid content, so the full text is not copied. Instead the note is retold in full in our own words and the card links to the original. Retailer staff reviews (wine.com's own) and Farr Vintners' house notes are left out. Plain-English handoff: `handoff/notes/CC-009-cellar-critics-notes.md`.
+- **Tests:** `node build/check/check_feedback.js cellar wines`: all pass (F23 included). Playwright at 1100 px and 390 px: no horizontal scroll, no script errors, and the pane shows full notes, links and the fold-out.
+- **Files:** `tabs/cellar-critics.json`, `tabs/cellar.src.html`, `build/original/cellar.html`, `handoff/SOURCES.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-009-cellar-critics-notes.md` (new).
+- **Limits:**
+  - **Jancis Robinson:** scores only where Farr Vintners lists the wine (mostly Bordeaux, Opus One). Her own site is paywalled.
+  - **Wording:** the retold notes were written from the source pages by an automated reader and may miss nuance. The link on each card goes to the source.
+  - **Not re-read:** wines whose only source was a futures list page, and 2025 futures without Farr pages, keep the short version.
+- **Published:** 8FxjUAy9 version 49 (28 Nov, about 01:05 UTC) with most wines; version 51 (28 Nov, about 04:40 UTC) with all of them, built from this branch merged with PR #12 (CC-008 grape blends, live since v50) so neither drops the other. Only `cellar.html` changed; db rules carried forward.

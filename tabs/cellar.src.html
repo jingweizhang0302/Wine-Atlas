@@ -133,6 +133,15 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .crv .by i{color:var(--ink-3)}
 .crv blockquote{margin:0;padding-left:10px;border-left:3px solid var(--accent-soft);font-size:13.5px;color:var(--ink);font-style:italic}
 .crv .g{font-size:13.5px;color:var(--ink-2);margin:0}
+.crv .n{font-size:13.5px;color:var(--ink);margin:0;line-height:1.5}
+.crv .n .lbl{color:var(--ink-3);font-size:12px}
+.crv .dw{font-size:12.5px;color:var(--ink-2)}
+.crv a.rd{font-size:12.5px;color:var(--accent);text-decoration:none;align-self:flex-start}
+.crv a.rd:hover{text-decoration:underline}
+.cold{display:flex;flex-direction:column;gap:8px}
+.cold>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2);padding:4px 0}
+.cold[open]>summary{margin-bottom:8px}
+.cold .crv{margin-bottom:8px;background:transparent}
 .cfoot{font-size:12px;color:var(--ink-3);margin:0}
 .cfoot a,.crv a{color:var(--accent)}
 .cnone{font-size:14px;color:var(--ink-2);margin:0}
@@ -199,7 +208,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
      CellarTracker iWine. The five critics the owner named come first, in this order */
   let CR={wines:{}}; try{ const t=document.getElementById("critics-data"); const j=t&&JSON.parse(t.textContent); if(j&&j.wines) CR=j; }catch(e){}
   const KEYPUB=[["Robert Parker's Wine Advocate","WA"],["Jeb Dunnuck","JD"],["Decanter","Dec"],["Jancis Robinson","JR"],["Vinous","Vin"]];
-  const OTHER={"James Suckling":"JS","Wine Spectator":"WS","Wine Enthusiast":"WE","Wine & Spirits":"W&S","Connoisseurs' Guide":"CG","Neal Martin's Wine Journal":"NM","Falstaff":"Fal","Tasting Panel":"TP"};
+  const OTHER={"James Suckling":"JS","Wine Spectator":"WS","Wine Enthusiast":"WE","Wine & Spirits":"W&S","Connoisseurs' Guide":"CG","Neal Martin's Wine Journal":"NM","Falstaff":"Fal","Tasting Panel":"TP","The Wine Independent":"TWI","Jane Anson (janeanson.com)":"JA","Matthew Jukes":"MJ","Tim Atkin":"TA","Derek Smedley MW":"DS","The World of Fine Wine":"WFW","The Wine Cellar Insider":"WCI","René Gabriel":"RG"};
   const abbr=p=>{ const k=KEYPUB.find(x=>x[0]===p); if(k) return k[1]; if(OTHER[p]) return OTHER[p];
     return p.split(/[\s'.]+/).filter(Boolean).map(w=>w[0]).join("").slice(0,3).toUpperCase(); };
   const keyIdx=p=>KEYPUB.findIndex(x=>x[0]===p);
@@ -261,11 +270,24 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
         else by.append(el("i",null,"Reviewer not named by the source"));
         if(x.d) by.append(" · "+x.d);
         d.append(by);
+        if(x.dw) d.append(el("div","dw","Drink "+x.dw));
         if(x.q){ const q=el("blockquote"); q.textContent="“"+x.q+"”"; d.append(q); }
-        if(x.g) d.append(el("p","g",x.g));
+        if(x.n){ const n=el("p","n"); n.append(el("span","lbl","The note, in our words: ")); n.append(x.n); d.append(n); }
+        else if(x.g) d.append(el("p","g",x.g));
+        if(x.u){ let host=x.u; try{ host=new URL(x.u).hostname.replace(/^www\./,""); }catch(e){}
+          const a=el("a","rd","Read the full note at "+host+" ›"); a.href=x.u; a.target="_blank"; a.rel="noopener noreferrer"; d.append(a); }
         B.append(d); });
+      if(c.old&&c.old.length){ const det=el("details","cold"); det.append(el("summary",null,"Earlier tastings and barrel samples ("+c.old.length+")"));
+        c.old.forEach(x=>{ const d=el("article","crv");
+          const hh=el("div","h"); hh.append(el("span","pub",x.p),el("span","pts",x.sc)); d.append(hh);
+          const by=el("div","by"); by.append(x.by?"Reviewer: "+x.by:el("i",null,"Reviewer not named by the source")); if(x.d) by.append(" · "+x.d); if(x.dw) by.append(" · drink "+x.dw); d.append(by);
+          if(x.n) d.append(el("p","n",x.n));
+          if(x.u){ let host=x.u; try{ host=new URL(x.u).hostname.replace(/^www\./,""); }catch(e){}
+            const a=el("a","rd","Read the full note at "+host+" ›"); a.href=x.u; a.target="_blank"; a.rel="noopener noreferrer"; d.append(a); }
+          det.append(d); });
+        B.append(det); }
     } else B.append(el("p","cnone",c.none||"No critics' reviews of this wine and vintage turned up in the retailer pages we checked. The critics' own sites are paywalled, so a review may still exist there."));
-    const f=el("p","cfoot"); f.append("Short quotes and our own paraphrase of each review"+(c.src&&c.src.length?", from ":"."));
+    const f=el("p","cfoot"); f.append("Each note is retold in our own words with a short quote; the critic's full text is at the link on each card"+(c.src&&c.src.length?". Sources: ":"."));
     (c.src||[]).forEach((u,i)=>{ if(i) f.append(", "); let host=u; try{ host=new URL(u).hostname.replace(/^www\./,""); }catch(e){}
       const a=el("a",null,host); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; f.append(a); });
     if(c.src&&c.src.length) f.append(".");
