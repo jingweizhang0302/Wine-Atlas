@@ -1032,3 +1032,16 @@ the `## C` headings.
 - **Files:** `build/gist_db.js`, `build/wines_gist.js`, `build/build_rel.py`, `handoff/CHANGELOG.md`.
 - **Limits:** requires pasting a GitHub token with `gist` scope once per browser/device to unlock writes. Adding a new wine on GitHub Pages does not automatically trigger Claude research (shows "Details pending" until researched).
 - **Published:** pending PR merge (auto-deploys to GitHub Pages via `.github/workflows/pages.yml`).
+
+## CW-008 · 2026-11-28 · Wines to Try kept in sync with the private GitHub Gist from claude.ai
+- **Asked:** "how do I make it so that if I enter any wine here for the wines to try page, it'll also show up in the github hosted website and update the github gist?", then "try option 2" (automatic, through a GitHub connector), then "ensure gist and claude app wines to try database is in sync. Yes, compare them first and build the function."
+- **Changed:**
+  - Compared first: the Gist `wine-atlas-wines.json` and the 8eZ1U8 `wines` collection held the same 15 wines (byte for byte `tabs/seed.json`).
+  - `build/gist_sync.js` (tab shell): for the owner, through the "GitHub Gists" connector (`list_gists`, `get_gist`, `update_gist`), compares the atlas list, the Gist and the last synced list; writes atlas changes to the Gist when GitHub is unchanged; otherwise offers "Use GitHub list" / "Use atlas list". The Gist id is found at run time, never stored in the page.
+  - `build/wines_gist_sync.js` (Wines to Try): the owner's sync bar above the add form, with the differences and a confirm step.
+  - `build/build_rel.py` injects both; `build/check/gisttest.js` tests them with mocks (19 checks).
+  - The artifact declares `mcp` for "GitHub Gists" with those three tools.
+- **Why / context:** claude.ai pages cannot reach GitHub directly; the owner's connector does, with the owner's sign-in. Plain-English handoff: `handoff/notes/CW-008-wines-gist-sync.md`.
+- **Files:** `build/gist_sync.js` (new), `build/wines_gist_sync.js` (new), `build/build_rel.py`, `build/check/gisttest.js` (new), `handoff/PRIMER.md`, `handoff/SOURCES.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-008-wines-gist-sync.md` (new).
+- **Limits:** GitHub-side edits reach the atlas only when the owner opens it (or presses "Check GitHub") and confirms. The last-sync marker is per browser. No feedback-check rule yet.
+- **Published:** see the PR (8eZ1U8 needs the `mcp` declaration first).

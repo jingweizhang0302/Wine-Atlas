@@ -202,6 +202,10 @@ gist_js=gist_js.replace('/*@WINES_SEED@*/{}',seed_json,1)
 assert s.count('<script>')==1, 'index script tag'
 s=s.replace('<script>','<script>\n'+gist_js+'\n</script>\n<script>',1)
 # end Private Gist DB block
+# Gist sync inside claude.ai (CW-008): the shell keeps the artifact's `wines` collection and the same
+# private Gist the same, for the owner, through the "GitHub Gists" connector (capability mcp).
+s=s.replace('</script>\n<script>','</script>\n<script>\n'+open(B+'gist_sync.js').read()+'\n</script>\n<script>',1)
+# end Gist sync block
 open(OUT+'index.html','w').write(s); print('index',len(s))
 import subprocess
 subprocess.run([sys.executable,B+'bordeaux/build.py',OUT],check=True)
@@ -217,6 +221,7 @@ import shutil
 ws=open(B+'original/wines.html').read()
 wi=ws.rfind('</body>'); assert wi>0, 'wines body'
 ws=ws[:wi]+'<script>\n'+open(B+'wines_gist.js').read()+'\n</script>\n'+ws[wi:]
+wi=ws.rfind('</body>'); ws=ws[:wi]+'<script>\n'+open(B+'wines_gist_sync.js').read()+'\n</script>\n'+ws[wi:]   # CW-008: sync bar inside claude.ai
 open(OUT+'wines.html','w').write(ws); print('wines',len(ws))
 shutil.copy(B+'original/cellar.html',OUT+'cellar.html')   # My Cellar block: published unchanged
 

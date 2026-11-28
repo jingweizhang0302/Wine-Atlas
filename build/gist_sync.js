@@ -1,0 +1,139 @@
+/* Wines to Try ⇄ private GitHub Gist sync inside claude.ai (CW-008).
+   Runs in the tab shell (index.html), next to the database. Only for the atlas owner, and only when
+   the "GitHub Gists" connector is granted to this artifact (capability mcp). Keeps the artifact's
+   `wines` collection and the Gist file wine-atlas-wines.json (the same file the GitHub Pages copy
+   reads, see build/gist_db.js, CC-021) the same:
+   - on load, compares the two;
+   - when the atlas list changes and GitHub has not changed since the last sync, writes the whole
+     list to the Gist (debounced);
+   - when only GitHub changed, or both changed, it does nothing on its own and offers a choice
+     (bring GitHub's list into the atlas, or send the atlas list to GitHub) through
+     window.__winesGist, which the Wines to Try page shows (build/wines_gist_sync.js).
+   The Gist id is found at run time with list_gists, never written in this file (the atlas link is
+   shared, and a private Gist is readable by anyone who has its address). */
+(function(){
+  if(window.__gistDb) return;                       /* GitHub Pages copy: build/gist_db.js is in charge */
+  if(!window.claude || typeof window.claude.use!=="function") return;
+
+  const SERVER="GitHub Gists", FILE="wine-atlas-wines.json", COLL="wines";
+  const K_ID="atlas-wines-gist-id", K_BASE="atlas-wines-gist-base", K_AT="atlas-wines-gist-at";
+  const ls={get(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } },
+            set(k,v){ try{ if(v) localStorage.setItem(k,v); else localStorage.removeItem(k); }catch(e){} }};
+
+  /* canonical form: object keys sorted at every level, so key order never counts as a change */
+  const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
+  const same=(a,b)=>canon(a)===canon(b);
+
+  const S={status:"starting",error:"",errorCode:"",lastSync:ls.get(K_AT)||null,gistUrl:"",diff:null,count:0};
+  const subs=new Set();
+  const emit=()=>{ const s=JSON.parse(JSON.stringify(S)); subs.forEach(f=>{ try{ f(s); }catch(e){} }); };
+  const set=o=>{ Object.assign(S,o); emit(); };
+
+  let db=null, mcp=null, local=null, remote=null, gistId=ls.get(K_ID), base=ls.get(K_BASE)||null;
+  let timer=null, busy=false;
+
+  function diffOf(a,b){            /* what b has that a lacks, and so on, by wine id */
+    const add=[],remove=[],change=[]; const nm=(m,id)=>(m[id]&&m[id].name)||id;
+    Object.keys(b).forEach(id=>{ if(!(id in a)) add.push(nm(b,id)); else if(!same(a[id],b[id])) change.push(nm(b,id)); });
+    Object.keys(a).forEach(id=>{ if(!(id in b)) remove.push(nm(a,id)); });
+    return {add,remove,change};
+  }
+  function fail(e,what){
+    const code=(e&&e.code)||"upstream_error";
+    set({status:"error",errorCode:code,error:(what?what+": ":"")+((e&&e.message)||String(e||"unknown error"))});
+  }
+  async function call(tool,input){ const r=await mcp.callTool(SERVER,tool,input,{cache:false}); return r?r.payload:null; }
+
+  async function findGist(){
+    if(gistId) return gistId;
+    for(let page=1;page<=5;page++){
+      const list=await call("list_gists",{perPage:100,page});
+      const arr=Array.isArray(list)?list:(list&&Array.isArray(list.items)?list.items:[]);
+      const g=arr.find(x=>x&&x.files&&x.files[FILE]);
+      if(g){ gistId=String(g.id); ls.set(K_ID,gistId); return gistId; }
+      if(arr.length<100) break;
+    }
+    return "";
+  }
+  async function readRemote(){
+    const id=await findGist();
+    if(!id){ const e=new Error("No Gist holding "+FILE+" was found in this GitHub account. Open the GitHub Pages copy once and connect it, or ask Claude to create it."); e.code="no_gist"; throw e; }
+    let g;
+    try{ g=await call("get_gist",{gist_id:id}); }
+    catch(e){ if(e&&e.code==="tool_error"){ gistId=""; ls.set(K_ID,""); } throw e; }   /* deleted or replaced Gist: look it up again next time */
+    const f=g&&g.files&&g.files[FILE];
+    if(!f||typeof f.content!=="string"||f.truncated){ const e=new Error("Could not read "+FILE+" from the Gist."); e.code="tool_error"; throw e; }
+    S.gistUrl=g.html_url&&/^https:\/\//.test(g.html_url)?g.html_url:"";
+    const m=JSON.parse(f.content||"{}");
+    return m&&typeof m==="object"&&!Array.isArray(m)?m:{};
+  }
+  async function writeRemote(map){
+    const id=await findGist();
+    if(!id){ const e=new Error("No Gist to write to."); e.code="no_gist"; throw e; }
+    await call("update_gist",{gist_id:id,filename:FILE,content:JSON.stringify(map,null,2)});
+  }
+  function markSynced(map){
+    base=canon(map); ls.set(K_BASE,base);
+    S.lastSync=new Date().toISOString(); ls.set(K_AT,S.lastSync);
+    set({status:"synced",error:"",errorCode:"",diff:null,count:Object.keys(map).length});
+  }
+
+  /* compare atlas (local), GitHub (remote) and the last synced list (base) */
+  async function check(){
+    if(busy||!local) return; busy=true; set({status:"checking"});
+    try{
+      remote=await readRemote();
+      const L=canon(local), R=canon(remote);
+      if(L===R){ markSynced(local); }
+      else if(base&&R===base){ await writeRemote(local); markSynced(local); }          /* only the atlas changed */
+      else if(base&&L===base){ set({status:"github-newer",diff:diffOf(local,remote)}); } /* only GitHub changed */
+      else set({status:"differs",diff:diffOf(local,remote)});                             /* both changed, or never synced here */
+    }catch(e){ fail(e,"Checking the Gist"); }
+    busy=false;
+  }
+  function onLocal(map){
+    local=map; S.count=Object.keys(map).length;
+    if(S.status==="starting"){ check(); return; }
+    if(S.status==="synced"&&base&&canon(map)!==base){ clearTimeout(timer); timer=setTimeout(check,1500); }   /* check() pushes if GitHub is unchanged */
+    else if(S.status==="github-newer"||S.status==="differs") set({diff:remote?diffOf(local,remote):S.diff});
+    else emit();
+  }
+
+  /* the two choices offered when the lists differ */
+  async function useAtlas(){
+    if(busy||!local) return; busy=true; set({status:"pushing"});
+    try{ await writeRemote(local); remote=JSON.parse(JSON.stringify(local)); markSynced(local); }
+    catch(e){ fail(e,"Writing the atlas list to the Gist"); }
+    busy=false;
+  }
+  async function useGitHub(){
+    if(busy||!local) return; busy=true; set({status:"pulling"});
+    try{
+      const r=await readRemote(), col=db.collection(COLL);
+      for(const id of Object.keys(r)) if(!(id in local)||!same(local[id],r[id])) await col.doc(id).set(JSON.parse(JSON.stringify(r[id])));
+      for(const id of Object.keys(local)) if(!(id in r)) await col.doc(id).delete();
+      remote=r; markSynced(r);
+    }catch(e){ fail(e,"Bringing the GitHub list into the atlas"); }
+    busy=false;
+  }
+
+  window.__winesGist={
+    getState:()=>JSON.parse(JSON.stringify(S)),
+    onState(fn){ subs.add(fn); try{ fn(JSON.parse(JSON.stringify(S))); }catch(e){} return ()=>subs.delete(fn); },
+    check:()=>check(), useAtlas:()=>useAtlas(), useGitHub:()=>useGitHub()
+  };
+
+  (async()=>{
+    try{
+      const user=await window.claude.use("user");
+      const owner=user&&typeof user.isOwner==="function"?await user.isOwner():false;
+      if(!owner){ set({status:"off"}); return; }                 /* viewers: nothing to show, nothing to call */
+      mcp=await window.claude.use("mcp");
+      if(!mcp){ set({status:"unavailable",errorCode:"not_granted"}); return; }
+      db=await window.claude.use("db");
+      if(!db){ set({status:"unavailable",errorCode:"no_db"}); return; }
+      db.collection(COLL).onSnapshot(s=>{ const m={}; s.docs.forEach(d=>{ m[d.id]=d.data()||{}; }); onLocal(m); },
+        e=>fail(e,"Reading the atlas list"));
+    }catch(e){ fail(e,"Starting the Gist sync"); }
+  })();
+})();
