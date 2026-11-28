@@ -880,4 +880,4 @@ the `## C` headings.
   - **Jancis Robinson:** scores only where Farr Vintners lists the wine (mostly Bordeaux, Opus One). Her own site is paywalled.
   - **Wording:** the retold notes were written from the source pages by an automated reader and may miss nuance. The link on each card goes to the source.
   - **Not re-read:** wines whose only source was a futures list page, and 2025 futures without Farr pages, keep the short version.
-- **Published:** 8FxjUAy9 version 49 (28 Nov, about 01:05 UTC) with most wines, then the rest; see the PR.
+- **Published:** 8FxjUAy9 version 49 (28 Nov, about 01:05 UTC) with most wines; version 51 (28 Nov, about 04:40 UTC) with all of them, built from this branch merged with PR #12 (CC-008 grape blends, live since v50) so neither drops the other. Only `cellar.html` changed; db rules carried forward.
