@@ -180,13 +180,32 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .cfoot{font-size:12px;color:var(--ink-3);margin:0}
 .cfoot a,.crv a{color:var(--accent)}
 .cnone{font-size:14px;color:var(--ink-2);margin:0}
+/* grouped by producer (CC-013): one card per producer, then cuvée > vintage or vintage > cuvée */
+.viewbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.viewbar .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{font:inherit;font-size:13px;background:none;border:0;padding:6px 12px;color:var(--ink-2);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line-2)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.prod{gap:10px}
+.prod .wtop h3{font-size:19px}
+.grp{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:8px}
+.ghd{display:flex;gap:10px;align-items:baseline}
+.ghd h4{font-family:var(--font-display);font-size:15px;font-weight:600;margin:0;flex:1;min-width:0;letter-spacing:-.01em;text-wrap:balance}
+.ghd h4.yr{font-family:var(--font-data);font-weight:500;color:var(--ink)}
+.ghd .gs{display:block;font-family:var(--font-body);font-size:12.5px;font-weight:400;color:var(--ink-2);margin-top:1px;letter-spacing:0}
+.ghd .gn{font-size:12.5px;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.grp .vins{border-top:0}
+.vbtn.cv{font-family:var(--font-body);font-weight:500;white-space:normal;flex:1 1 220px;min-width:0}
+.vbtn.cv .dot{margin-right:5px}
+@media (max-width:560px){ .seg{display:flex;flex-direction:column;width:100%} .seg button{text-align:left} .seg button+button{border-left:0;border-top:1px solid var(--line-2)} }
 @media (max-width:560px){ .cpane{top:auto;height:88vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0} }
 </style>
 
 <div class="wrap">
   <header>
     <h1>My Cellar</h1>
-    <p class="lede">Your CellarTracker collection, kept here so it can be searched alongside the atlas. Each wine lists the vintages you hold.</p>
+    <p class="lede">Your CellarTracker collection, kept here so it can be searched alongside the atlas. Pick how the list is grouped: by producer, then each cuvée with its vintages; by producer, then each vintage with the cuvées you hold from it; or one card per wine with its vintages.</p>
     <p class="sync" id="sync">Loading…</p>
     <div class="req" id="req" hidden><button class="btn" id="reqBtn" type="button">Request CellarTracker update</button><span class="st" id="reqSt" role="status"></span></div>
   </header>
@@ -203,6 +222,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       <div class="vchips" id="vchips"></div>
     </div>
   </div>
+  <div class="viewbar" id="viewbar" hidden><span class="lab" id="vlab">Group</span>
+    <div class="seg" role="group" aria-labelledby="vlab"><button type="button" data-view="pcv" aria-pressed="true">Producer › Cuvée › Vintage</button><button type="button" data-view="pvc" aria-pressed="false">Producer › Vintage › Cuvée</button><button type="button" data-view="cv" aria-pressed="false">Cuvée › Vintage</button></div></div>
   <p class="count" id="count" hidden></p>
   <div class="list" id="list"></div>
   <section class="log" id="log" hidden></section>
@@ -223,9 +244,10 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   const el=(t,c,txt)=>{const e=document.createElement(t); if(c) e.className=c; if(txt!==undefined&&txt!==null) e.textContent=txt; return e;};
   const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
   let rows=[], meta=null, request=null, logs=[], ready=false, failed=false, db=null, owner=false, busy=false;
-  let flt={q:"",country:"",region:"",colour:"",status:"",sort:"bottles",years:[],vfrom:"",vto:""};
+  let flt={q:"",country:"",region:"",colour:"",status:"",sort:"bottles",years:[],vfrom:"",vto:"",view:"pcv"};
   try{ const f=JSON.parse(sessionStorage.getItem("cellar-flt")||"null"); if(f&&typeof f==="object") flt=Object.assign(flt,f); }catch(e){}
   if(!Array.isArray(flt.years)) flt.years=[];
+  if(["pcv","pvc","cv"].indexOf(flt.view)<0) flt.view="pcv";
   const save=()=>{ try{ sessionStorage.setItem("cellar-flt",JSON.stringify(flt)); }catch(e){} };
   const n=r=>(+r.qty||0)+(+r.pending||0);
   /* researched market prices (CC-007): bundled from data/cellar-market.json by tabs/build.js; a marketPrice
@@ -394,10 +416,10 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       L.append(s); fsel.append(L);
     }
     const L=el("label"); L.append("Sort"); const s=el("select"); s.id="f-sort";
-    [["bottles","Most bottles"],["az","Wine A–Z"],["old","Oldest vintage first"],["new","Youngest vintage first"],["price","Price, high to low"],["critics","Critics' top score"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; s.append(o); });
+    [["bottles","Most bottles"],["az","Name A–Z"],["old","Oldest vintage first"],["new","Youngest vintage first"],["price","Price, high to low"],["critics","Critics' top score"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; s.append(o); });
     s.value=flt.sort; s.addEventListener("change",()=>{ flt.sort=s.value; save(); render(); }); L.append(s); fsel.append(L);
     const clr=el("button","btn","Clear"); clr.type="button";
-    clr.addEventListener("click",()=>{ flt={q:"",country:"",region:"",colour:"",status:"",sort:flt.sort,years:[],vfrom:"",vto:""}; $("#fq").value=""; save(); buildFilters(); render(); });
+    clr.addEventListener("click",()=>{ flt={q:"",country:"",region:"",colour:"",status:"",sort:flt.sort,years:[],vfrom:"",vto:"",view:flt.view}; $("#fq").value=""; save(); buildFilters(); render(); });
     fsel.append(clr);
     buildVintage();
   }
@@ -409,54 +431,104 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     [["Bottles",tot],["In cellar",inC],["Pending",pen],["Wines",wines],["Paid",money(spent)],["Market value",mb?money(mv):"—"]].forEach(([k,v])=>{ const d=el("div","stat"); d.append(el("div","k",k),el("div","v",String(v))); if(k==="Market value"){ d.id="mval"; d.title=mb+" of "+tot+" bottles have a researched market price"+(mb<tot?"; the rest are not counted":""); if(mb&&mb<tot) d.append(el("div","k",mb+" of "+tot+" bottles priced")); } S.append(d); });
     S.hidden=false;
   }
+  /* one vintage of one wine: the clickable lead (the vintage, or the cuvée name in the vintage-first view),
+     bottles, where, drink window, paid; then market price and links; then the critics' score line */
+  function vinRows(r,lead){
+    const row=el("div","vin has2"), yb=el("button","vbtn "+(lead==="cuv"?"cv":"y")); yb.type="button";
+    if(lead==="cuv"){ const col=colourOf(r); const d=el("span","dot "+(dotCls[col]||"")); d.title=col; yb.append(d,cuvName(r)); } else yb.append(vy(r.vintage));
+    yb.append(el("span","ch","›"));
+    yb.setAttribute("aria-label","Details for "+vy(r.vintage)+" "+r.wine+": grapes and critics' notes"); yb.addEventListener("click",()=>openPane(r,yb)); row.append(yb);
+    row.append(el("span","n",n(r)+(n(r)===1?" bottle":" bottles")+(r.size&&r.size!=="750ml"?" · "+r.size:"")));
+    if(+r.pending>0) row.append(el("span","tag",(+r.qty>0?r.pending+" pending":"Pending")));
+    if(+r.qty>0&&r.location) row.append(el("span","m",r.location+(r.bin?" · bin "+r.bin:"")));
+    if(r.begin||r.end) row.append(el("span","m","Drink "+(r.begin||"…")+"–"+(r.end||"…")));
+    const right=el("span","p");
+    right.append(el("span",null,+r.price>0?"Paid "+money(+r.price):"Paid —"));
+    row.append(right);
+    const m=mkt(r), mk=el("span","mk"+(m&&+m.price>0?"":" none"));
+    if(m&&+m.price>0){ mk.append("Market ~"+money(m.price)+(m.per?" "+m.per:"")+" ");
+      if(+r.price>0){ const d=m.price/(+r.price)-1; mk.append(el("span","dl "+(d>=0?"up":"dn"),(d>=0?"+":"−")+Math.round(Math.abs(d)*100)+"% vs paid")); mk.append(" "); }
+      const how=[m.median?"median "+money(m.median)+" of "+m.listings+" listing"+(m.listings===1?"":"s"):"",m.avg?"Wine-Searcher avg "+money(m.avg):""].filter(Boolean).join(" · ");
+      const sm=el("small",null,"("+[how||m.source,m.note,m.date].filter(Boolean).join("; ")+")"); sm.title=(MARKET&&MARKET.methods&&MARKET.methods[m.method])||m.source||""; mk.append(sm); }
+    else if(m&&m.none) mk.textContent="No market price found"+(m.reason?" ("+m.reason+")":"");
+    else mk.textContent="Market price not researched yet";
+    const acts=el("span","acts");
+    if(r.iWine){ const a=el("a","lk","CellarTracker"); a.href="https://www.cellartracker.com/wine.asp?iWine="+encodeURIComponent(r.iWine); a.target="_blank"; a.rel="noopener noreferrer"; acts.append(a); }
+    const ws=el("a","lk","Wine-Searcher"); ws.href=wsUrl(r); ws.target="_blank"; ws.rel="noopener noreferrer"; acts.append(ws);
+    const row2=el("div","vin sub2 hasc"); row2.append(mk,acts);
+    return [row,row2,critLine(r)];
+  }
+  /* producer and cuvée (CC-013): CellarTracker's producer field; the cuvée is the wine name with the producer's
+     name taken off the front, or the whole name when nothing is left (Château Lafite Rothschild, Opus One) */
+  const prodOf=r=>String(r.producer||"").trim()||r.wine;
+  const cuvName=r=>{ const p=prodOf(r), w=String(r.wine||"").trim();
+    if(p&&w.toLowerCase().startsWith(p.toLowerCase())){ const rest=w.slice(p.length).replace(/^[\s,\-–—:]+/,""); if(rest) return rest; } return w; };
+  document.querySelectorAll("#viewbar [data-view]").forEach(b=>b.addEventListener("click",()=>{ flt.view=b.dataset.view; save(); render(); }));
   function render(){
     const sync=$("#sync");
     if(!ready){ sync.textContent="Loading…"; return; }
     if(failed){ sync.textContent="The cellar could not be loaded. Sign in to claude.ai to see it."; return; }
     sync.textContent=meta&&meta.syncedAt?("Last updated from CellarTracker "+new Date(meta.syncedAt).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})+(meta.reason?" · "+meta.reason:"")):"Not yet updated from CellarTracker.";
     const list=$("#list"); list.textContent="";
-    if(!rows.length){ $("#filters").hidden=true; $("#stats").hidden=true; $("#count").hidden=true; list.append(el("p","empty","No bottles yet. Ask Claude to update the cellar from CellarTracker.")); renderLog(); return; }
+    if(!rows.length){ $("#filters").hidden=true; $("#viewbar").hidden=true; $("#stats").hidden=true; $("#count").hidden=true; list.append(el("p","empty","No bottles yet. Ask Claude to update the cellar from CellarTracker.")); renderLog(); return; }
     $("#filters").hidden=false; if(!$("#fsel").childElementCount) buildFilters();
     const fr=filtered(); stats(fr);
-    const by={}; fr.forEach(r=>{ (by[r.wine]=by[r.wine]||[]).push(r); });
-    let groups=Object.entries(by).map(([w,rs])=>({w,rs:rs.sort((a,b)=>(+a.vintage||0)-(+b.vintage||0)),tot:rs.reduce((s,r)=>s+n(r),0),
-      minY:Math.min(...rs.map(r=>+r.vintage||9999)),maxY:Math.max(...rs.map(r=>(+r.vintage>1500?+r.vintage:0))),maxP:Math.max(...rs.map(r=>+r.price||0)),maxC:Math.max(...rs.map(bestOf))}));
-    const cmp={bottles:(a,b)=>b.tot-a.tot||a.w.localeCompare(b.w),az:(a,b)=>a.w.localeCompare(b.w),old:(a,b)=>a.minY-b.minY||a.w.localeCompare(b.w),new:(a,b)=>b.maxY-a.maxY||a.w.localeCompare(b.w),price:(a,b)=>b.maxP-a.maxP||a.w.localeCompare(b.w),critics:(a,b)=>b.maxC-a.maxC||a.w.localeCompare(b.w)};
-    groups.sort(cmp[flt.sort]||cmp.bottles);
-    const c=$("#count"); c.hidden=false; c.textContent=groups.length+" wine"+(groups.length===1?"":"s")+(fr.length<rows.length?" match":"");
-    if(!groups.length){ list.append(el("p","empty","Nothing matches these filters.")); }
-    for(const g of groups){
-      const r0=g.rs[0], card=el("article","wine");
-      const top=el("div","wtop"), t=el("div","t"), h=el("h3"); const col=colourOf(r0);
-      const d=el("span","dot "+(dotCls[col]||"")); d.title=col; h.append(d,g.w);
-      t.append(h,el("div","sub",[r0.appellation,r0.region!==r0.appellation?r0.region:"",r0.country].filter(Boolean).join(" · ")+(r0.varietal?" — "+r0.varietal:"")));
-      const big=el("div","big",String(g.tot)); big.append(el("small",null,g.tot===1?"bottle":"bottles"));
+    $("#viewbar").hidden=false;
+    document.querySelectorAll("#viewbar [data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===flt.view)));
+    /* CC-013: producer > cuvée > vintage (pcv) or producer > vintage > cuvée (pvc). Each level is sorted by the
+       Sort choice on its own totals; vintages run oldest first (youngest first with "Youngest vintage first") */
+    const cmp={bottles:(a,b)=>b.tot-a.tot||a.k.localeCompare(b.k),az:(a,b)=>a.k.localeCompare(b.k),old:(a,b)=>a.minY-b.minY||a.k.localeCompare(b.k),new:(a,b)=>b.maxY-a.maxY||a.k.localeCompare(b.k),price:(a,b)=>b.maxP-a.maxP||a.k.localeCompare(b.k),critics:(a,b)=>b.maxC-a.maxC||a.k.localeCompare(b.k)};
+    const sortBy=cmp[flt.sort]||cmp.bottles, yKey=r=>+r.vintage>1500&&r.vintage!=="1001"?+r.vintage:99999;
+    const yCmp=flt.sort==="new"?(a,b)=>(a.y==="NV")-(b.y==="NV")||(+b.y)-(+a.y):(a,b)=>(a.y==="NV")-(b.y==="NV")||(+a.y)-(+b.y);
+    const agg=(k,rs)=>({k,rs,tot:rs.reduce((s,r)=>s+n(r),0),minY:Math.min(...rs.map(yKey)),maxY:Math.max(...rs.map(r=>(yKey(r)<99999?yKey(r):0))),maxP:Math.max(...rs.map(r=>+r.price||0)),maxC:Math.max(...rs.map(bestOf))});
+    const groupBy=(rs,f)=>{ const m={}; rs.forEach(r=>{ const k=f(r); (m[k]=m[k]||[]).push(r); }); return Object.entries(m); };
+    if(flt.view==="cv"){
+      /* the earlier list (CC-013 keeps it as a third view): one card per wine, its vintages as rows */
+      const ws=groupBy(fr,r=>r.wine).map(([k,rs])=>agg(k,rs)).sort(sortBy);
+      const c=$("#count"); c.hidden=false; c.textContent=ws.length+" wine"+(ws.length===1?"":"s")+(fr.length<rows.length?" match":"");
+      if(!ws.length) list.append(el("p","empty","Nothing matches these filters."));
+      for(const g of ws){
+        const r0=g.rs[0], card=el("article","wine"), top=el("div","wtop"), t=el("div","t"), h=el("h3"), col=colourOf(r0);
+        const d=el("span","dot "+(dotCls[col]||"")); d.title=col; h.append(d,g.k);
+        t.append(h,el("div","sub",[r0.appellation,r0.region!==r0.appellation?r0.region:"",r0.country].filter(Boolean).join(" · ")+(r0.varietal?" — "+r0.varietal:"")));
+        const big=el("div","big",String(g.tot)); big.append(el("small",null,g.tot===1?"bottle":"bottles"));
+        top.append(t,big); card.append(top);
+        const v=el("div","vins"); g.rs.slice().sort((a,b)=>yCmp({y:vy(a.vintage)},{y:vy(b.vintage)})).forEach(r=>v.append(...vinRows(r,"year")));
+        card.append(v); list.append(card); }
+      renderLog(); return;
+    }
+    const prods=groupBy(fr,prodOf).map(([k,rs])=>agg(k,rs)).sort(sortBy);
+    const nW=new Set(fr.map(r=>r.wine)).size;
+    const c=$("#count"); c.hidden=false; c.textContent=prods.length+" producer"+(prods.length===1?"":"s")+" · "+nW+" wine"+(nW===1?"":"s")+(fr.length<rows.length?" match":"");
+    if(!prods.length){ list.append(el("p","empty","Nothing matches these filters.")); }
+    const bot=k=>k+(k===1?" bottle":" bottles");
+    for(const P of prods){
+      const card=el("article","wine prod"); card.dataset.producer=P.k;
+      const top=el("div","wtop"), t=el("div","t"), h=el("h3",null,P.k);
+      const places=[...new Set(P.rs.map(r=>[r.region,r.country].filter(Boolean).join(" · ")))];
+      const cuvs=groupBy(P.rs,r=>r.wine), ys=[...new Set(P.rs.map(r=>vy(r.vintage)))];
+      t.append(h,el("div","sub",[places.slice(0,2).join("; ")+(places.length>2?" and more":""),cuvs.length+(cuvs.length===1?" wine":" wines"),ys.length+(ys.length===1?" vintage":" vintages")].filter(Boolean).join(" — ")));
+      const big=el("div","big",String(P.tot)); big.append(el("small",null,P.tot===1?"bottle":"bottles"));
       top.append(t,big); card.append(top);
-      const v=el("div","vins");
-      for(const r of g.rs){
-        const row=el("div","vin has2"), yb=el("button","vbtn y"); yb.type="button"; yb.append(vy(r.vintage)); yb.append(el("span","ch","›"));
-        yb.setAttribute("aria-label","Details for "+vy(r.vintage)+" "+r.wine+": grapes and critics' notes"); yb.addEventListener("click",()=>openPane(r,yb)); row.append(yb);
-        row.append(el("span","n",n(r)+(n(r)===1?" bottle":" bottles")+(r.size&&r.size!=="750ml"?" · "+r.size:"")));
-        if(+r.pending>0) row.append(el("span","tag",(+r.qty>0?r.pending+" pending":"Pending")));
-        if(+r.qty>0&&r.location) row.append(el("span","m",r.location+(r.bin?" · bin "+r.bin:"")));
-        if(r.begin||r.end) row.append(el("span","m","Drink "+(r.begin||"…")+"–"+(r.end||"…")));
-        const right=el("span","p");
-        right.append(el("span",null,+r.price>0?"Paid "+money(+r.price):"Paid —"));
-        row.append(right);
-        const m=mkt(r), mk=el("span","mk"+(m&&+m.price>0?"":" none"));
-        if(m&&+m.price>0){ mk.append("Market ~"+money(m.price)+(m.per?" "+m.per:"")+" ");
-          if(+r.price>0){ const d=m.price/(+r.price)-1; mk.append(el("span","dl "+(d>=0?"up":"dn"),(d>=0?"+":"−")+Math.round(Math.abs(d)*100)+"% vs paid")); mk.append(" "); }
-          const how=[m.median?"median "+money(m.median)+" of "+m.listings+" listing"+(m.listings===1?"":"s"):"",m.avg?"Wine-Searcher avg "+money(m.avg):""].filter(Boolean).join(" · ");
-          const sm=el("small",null,"("+[how||m.source,m.note,m.date].filter(Boolean).join("; ")+")"); sm.title=(MARKET&&MARKET.methods&&MARKET.methods[m.method])||m.source||""; mk.append(sm); }
-        else if(m&&m.none) mk.textContent="No market price found"+(m.reason?" ("+m.reason+")":"");
-        else mk.textContent="Market price not researched yet";
-        const acts=el("span","acts");
-        if(r.iWine){ const a=el("a","lk","CellarTracker"); a.href="https://www.cellartracker.com/wine.asp?iWine="+encodeURIComponent(r.iWine); a.target="_blank"; a.rel="noopener noreferrer"; acts.append(a); }
-        const ws=el("a","lk","Wine-Searcher"); ws.href=wsUrl(r); ws.target="_blank"; ws.rel="noopener noreferrer"; acts.append(ws);
-        const row2=el("div","vin sub2 hasc"); row2.append(mk,acts);
-        v.append(row,row2,critLine(r));
+      if(flt.view==="pvc"){
+        const yrs=groupBy(P.rs,r=>vy(r.vintage)).map(([y,rs])=>({y,rs,tot:rs.reduce((s,r)=>s+n(r),0)})).sort(yCmp);
+        for(const Y of yrs){
+          const sec=el("section","grp gy"), hd=el("div","ghd"); hd.append(el("h4","yr",Y.y),el("span","gn",bot(Y.tot)+(Y.rs.length>1?" · "+Y.rs.length+" wines":"")));
+          sec.append(hd); const v=el("div","vins");
+          Y.rs.slice().sort((a,b)=>sortBy(agg(cuvName(a),[a]),agg(cuvName(b),[b]))).forEach(r=>v.append(...vinRows(r,"cuv")));
+          sec.append(v); card.append(sec); }
+      } else {
+        const cs=cuvs.map(([w,rs])=>Object.assign(agg(cuvName(rs[0]),rs),{w})).sort(sortBy);
+        for(const C of cs){
+          const r0=C.rs[0], sec=el("section","grp gc"), hd=el("div","ghd"), h4=el("h4"), col=colourOf(r0);
+          const d=el("span","dot "+(dotCls[col]||"")); d.title=col; h4.append(d,C.k);
+          h4.append(el("span","gs",[r0.appellation,r0.region!==r0.appellation?r0.region:"",r0.country].filter(Boolean).join(" · ")+(r0.varietal?" — "+r0.varietal:"")));
+          hd.append(h4,el("span","gn",bot(C.tot))); sec.append(hd);
+          const v=el("div","vins");
+          C.rs.slice().sort((a,b)=>yCmp({y:vy(a.vintage)},{y:vy(b.vintage)})).forEach(r=>v.append(...vinRows(r,"year")));
+          sec.append(v); card.append(sec); }
       }
-      card.append(v); list.append(card);
+      list.append(card);
     }
     renderLog();
   }

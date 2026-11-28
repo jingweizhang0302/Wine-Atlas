@@ -490,6 +490,28 @@ async function checkCellar(browser,t,fr){
     { const f26=[]; if(r.nofive) f26.push(`${r.nofive} score lines still show a "None of the five" placeholder`);
       if(!r.keyRows) f26.push('no row highlights the five named critics (.sc.key)'); else if(!r.keyOk) f26.push('the five named critics are not styled apart from the others');
       put(t.key,'F26',!f26.length,f26.join('; ')||`no placeholder chip; ${r.keyRows} rows highlight the five named critics; ${r.otherOnly} rows show only other critics, with no placeholder`); }
+    /* F27 (CC-013): three views from the selector: producer > cuvée > vintage (default), producer > vintage > cuvée, cuvée > vintage */
+    { const v=await o.fr.evaluate(async()=>{ const out={btns:[...document.querySelectorAll('#viewbar [data-view]')].map(b=>b.dataset.view)};
+        const cnt=()=>({cards:document.querySelectorAll('.wine').length,prod:document.querySelectorAll('.wine.prod').length,gc:document.querySelectorAll('.grp.gc').length,gy:document.querySelectorAll('.grp.gy').length,
+          rows:document.querySelectorAll('.vin.sub2').length,vb:document.querySelectorAll('.vbtn').length,mk:document.querySelectorAll('.vin.sub2 .mk').length,cr:document.querySelectorAll('.crbtn').length,
+          pressed:(document.querySelector('#viewbar [aria-pressed="true"]')||{}).dataset?.view||''});
+        out.def=cnt();
+        for(const k of ['pvc','cv','pcv']){ const b=document.querySelector('#viewbar [data-view="'+k+'"]'); if(!b) continue; b.click(); await new Promise(r=>setTimeout(r,150)); out[k]=cnt();
+          if(k==='pvc'){ const y=document.querySelector('.grp.gy .vbtn'); out.pvcLead=y?y.classList.contains('cv'):false; } }
+        try{ out.saved=JSON.parse(sessionStorage.getItem('cellar-flt')||'{}').view; }catch(e){}
+        return out; });
+      const f27=[], N=cols.cellar.length, prods=new Set(cols.cellar.map(d=>d.data.producer||d.data.wine)).size, wines=new Set(cols.cellar.map(d=>d.data.wine)).size;
+      ['pcv','pvc','cv'].forEach(k=>{ if(!v.btns.includes(k)) f27.push('no "'+k+'" button in the view selector'); });
+      if(v.def.pressed!=='pcv'||!v.def.prod) f27.push('the default view is not Producer > Cuvée > Vintage');
+      for(const k of ['pcv','pvc','cv']){ const x=v[k]; if(!x) continue;
+        if(x.pressed!==k) f27.push(k+': its selector button is not marked pressed');
+        if(x.rows!==N||x.vb!==N||x.mk!==N||x.cr!==N) f27.push(`${k}: ${x.rows} rows, ${x.vb} vintage buttons, ${x.mk} market prices, ${x.cr} score lines for ${N} cellar rows`); }
+      if(v.pcv&&(v.pcv.prod!==prods||v.pcv.gc!==wines)) f27.push(`pcv: ${v.pcv.prod} producer cards and ${v.pcv.gc} cuvée sections for ${prods} producers and ${wines} wines`);
+      if(v.pvc&&(v.pvc.prod!==prods||!v.pvc.gy||v.pvc.gc)) f27.push(`pvc: ${v.pvc.prod} producer cards, ${v.pvc.gy} vintage sections, ${v.pvc.gc} cuvée sections`);
+      if(v.pvc&&!v.pvcLead) f27.push('pvc: rows under a vintage do not lead with the cuvée name');
+      if(v.cv&&(v.cv.cards!==wines||v.cv.prod)) f27.push(`cv: ${v.cv.cards} cards for ${wines} wines`);
+      if(v.saved!=='pcv') f27.push('the chosen view is not remembered');
+      put(t.key,'F27',!f27.length,f27.join('; ')||`three views; pcv ${prods} producers / ${wines} cuvée sections, pvc ${v.pvc.gy} vintage sections, cv ${wines} wine cards; all ${N} rows keep vintage button, market price and score line in each`); }
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }
