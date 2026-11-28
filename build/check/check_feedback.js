@@ -398,7 +398,7 @@ async function checkOverview(t,p,fr){
     await p.setViewportSize(vs); await p.waitForTimeout(250);
     put(t.key,'F22',!bad.length,bad.join('; ')||'Regions button opens the pane and the hide button closes it, at desktop and phone widths'); }
   put(t.key,'F11',r.border,r.border?'national borders drawn (#borders)':'no national border line (#borders) drawn');
-  const tabsHere=Object.keys(PAGES).filter(k=>k!=='oldworld'&&k!=='wines');
+  const tabsHere=Object.keys(PAGES).filter(k=>k!=='oldworld'&&k!=='wines'&&k!=='cellar');   /* list tabs are not regions */
   const notLinked=tabsHere.filter(k=>!r.links[k]), dead=Object.keys(r.links).filter(k=>!PAGES[k]);
   const noBtn=Object.keys(r.links).filter(k=>PAGES[k]&&!r.go[k]);
   const f=[]; if(notLinked.length) f.push(`tabs with no Old World link: ${notLinked.join(', ')}`); if(noBtn.length) f.push(`no "Open the tab" button for: ${noBtn.join(', ')}`);
