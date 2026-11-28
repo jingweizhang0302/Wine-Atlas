@@ -1,91 +1,248 @@
 # Wine Atlas
 
-The source of the Wine Atlas, published both as a private `claude.ai` artifact and on GitHub Pages
-(`https://jingweizhang0302.github.io/Wine-Atlas/`), with tabs for Old World map, Burgundy, Chablis,
-Bordeaux, Northern and Southern Rhône, Loire, Jura, Piedmont, Rioja, My Cellar and Wines to Try.
+A personal, interactive atlas for learning about wine. It's built to study the classic Old World
+regions vineyard by vineyard and to keep track of what's in the cellar and what to try next. It
+is a personal learning project, not a commercial one.
 
-This repository is the tracking source for the atlas. Every change goes in as a pull
-request, with its context in `handoff/CHANGELOG.md`. Before this repository existed the
-atlas moved between its two copies as zip "handoff packages"; the history of those is
-the first commits here (see "History").
+- **On claude.ai:** a Claude artifact with its own database. There are two copies, one per Claude
+  session (see [Two copies, one repository](#two-copies-one-repository)).
+- **On GitHub Pages:** https://jingweizhang0302.github.io/Wine-Atlas/ is built from `main` on every
+  push.
 
-Start with **`handoff/PRIMER.md`**: what the atlas is, every file, how to build, check
-and publish, and the owner's standing preferences.
+## What's in it
 
-## Build
+The atlas is one page with a tab bar. The top bar holds **Old World**, **My Cellar** and **Wines
+to Try**. Each region tab opens from the Old World map's region pane.
 
-```sh
-python3 build/build_rel.py [outdir]     # writes the 13 published pages (index.html + 12 tab pages; default: repo root)
-node build/check/check_feedback.js      # every tab against every request the owner has made
-node build/check/gisttest.js [outdir]   # Wines to Try <-> Private GitHub Gist sync checks
+| Tab | Key | What it shows |
+|---|---|---|
+| Old World | `oldworld` | France, Spain and Italy: appellations from the EU PDO inventory, grapes and styles, and links into each region tab. |
+| Burgundy | `burgundy` | Every climat in the Côte d'Or: grand and premier crus, producers, terrain (elevation, slope, aspect), vintage scores and notes, and real plot ownership from the French land registry. |
+| Chablis | `chablis` | Same design as Burgundy, for Chablis. |
+| Bordeaux | `bordeaux` | Regions, appellations and about 125 châteaux with classifications, register owners and geology. |
+| Northern / Southern Rhône | `nrhone` / `srhone` | Appellations, domaines, top wines, grapes and styles. |
+| Loire | `loire` | Appellations along the Loire, with producers and wine facts. |
+| Jura | `jura` | Appellations, producers and register links. |
+| Piedmont | `piedmont` | Villages, crus (MGA) and producers. |
+| Rioja | `rioja` | Zones, bodegas, prices and Viñedos Singulares. |
+| My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends and market prices. |
+| Wines to Try | `wines` | A running list of wines to try, with notes. Atlas "stars" on producers add to the same list. |
+
+All region tabs share one map engine: a canvas street base map from OpenStreetMap/Overture,
+fast zoom, list rows that open a side drawer, Wine-Searcher and CellarTracker links, and
+deep links (`#tab=…&place=kind~slug~name`).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Sources["Data sources (fetched once, processed offline)"]
+    OSM[OpenStreetMap / Overture]
+    DEM[Copernicus DEM]
+    REG[French registers: cadastre, INAO, DGFiP]
+    EU[EU PDO inventory]
+    CRIT[Critics' scores / vintages]
+  end
+  subgraph Repo["This repository"]
+    PY["build/&lt;region&gt;/*.py<br/>data → *_data.js, osm_*.js"]
+    ORIG["build/original/*.html<br/>base layer"]
+    TABS["tabs/*.src.html<br/>cellar, wines"]
+    REL["build/build_rel.py<br/>THE BUILD"]
+  end
+  subgraph Out["13 pages"]
+    IDX["index.html<br/>tab shell"]
+    PAGES["oldworld · burgundy · chablis · bordeaux<br/>nrhone · srhone · loire · jura · piedmont<br/>rioja · cellar · wines"]
+  end
+  Sources --> PY --> REL
+  ORIG --> REL
+  TABS -->|tabs/build.js, full-build.sh| ORIG
+  REL --> IDX & PAGES
+  Out -->|Artifact tool| CAI[claude.ai artifact]
+  Out -->|GitHub Actions| GHP[GitHub Pages]
 ```
 
-The pages (`index.html`, `burgundy.html`, `cellar.html`, …) are not tracked: the build reproduces the
-published ones byte for byte from what is in `build/`, and `.github/workflows/pages.yml` deploys `_site/`
-to GitHub Pages on every push to `main`. Publishing to `claude.ai` is described in the
-primer ("How to update the artifact").
+### The pages
+
+- **`index.html`** is the tab shell. Each tab is a page loaded in its own iframe. The shell owns
+  the runtime (database, user, connectors) and the tab pages borrow it through
+  `window.parent`. A shim in `tabs/build.js` makes the database calls work from inside a frame.
+- **Region pages** (Bordeaux, Rhône, Loire, Jura, Piedmont, Rioja, Old World) are each built by
+  `build/<region>/build.py` from their own `page.html` and `page.js` plus the data files. The
+  later regions reuse the Bordeaux page's code, and the shared base map lives in
+  `build/basemap/osm_addon.js`.
+- **Burgundy and Chablis** start from the imported original atlas (`build/original/`). Add-ons
+  are layered on top: `build/addon.js` and `addon.css`, terrain `ter_*.js`, vintages `vint.js`,
+  registry plots `reg_*.js` and the search index `idx_*.json`. They work by wrapping the page's
+  own functions. `build_rel.py` asserts the three places where it edits the originals, so any
+  mismatch fails loudly.
+- **My Cellar and Wines to Try** are written as `tabs/cellar.src.html` and `tabs/wines.src.html`.
+  `tabs/build.js` wraps them and adds the static extras: critics' scores
+  (`tabs/cellar-critics.json`), blends (`tabs/cellar-blends.json`) and market prices
+  (`data/cellar-market.json`).
+
+### Where the data lives
+
+```mermaid
+flowchart LR
+  CT[CellarTracker<br/>owner's account] -->|Claude, only when asked| DB
+  subgraph CAI[claude.ai artifact]
+    DB[(artifact database<br/>wines · cellar · cellarMeta<br/>cellarLog · cellarRequests)]
+    SYNC[build/gist_sync.js<br/>owner only]
+  end
+  DB <--> SYNC
+  SYNC <-->|"GitHub Gists connector<br/>wines: two-way, asks on conflict"| GIST[(Owner's private Gist<br/>wine-atlas-wines.json)]
+  SYNC -->|"cellar: one way"| GIST2[(same Gist<br/>wine-atlas-cellar.json)]
+  subgraph GHP[GitHub Pages copy]
+    GDB[build/gist_db.js<br/>stand-in for the database]
+  end
+  GIST <-->|owner's token| GDB
+  GIST2 -->|read-only| GDB
+```
+
+- **On claude.ai** the artifact database is the record. `wines` holds Wines to Try and the
+  atlas stars. `cellar`, `cellarMeta` and `cellarLog` hold My Cellar: anyone with access can
+  read them, only the owner can write. `cellarRequests` holds the page's "Request
+  CellarTracker update" button presses.
+- **The owner's private GitHub Gist** holds a second copy so the GitHub Pages site can show the
+  same data:
+  - Wines to Try (`wine-atlas-wines.json`) syncs both ways. `build/gist_sync.js` compares the
+    atlas, the Gist and the last synced list. When only one side changed, it copies that side
+    across. When both changed, it asks the owner on the Wines to Try page.
+  - My Cellar (`wine-atlas-cellar.json`) copies one way, from the atlas to the Gist, whenever
+    the owner has the atlas open. CellarTracker is its only source.
+  - The calls go through the owner's claude.ai "GitHub Gists" connector. The page never sees
+    a token, and the Gist id is never written into the pages.
+- **On GitHub Pages** there is no `window.claude`, so `build/gist_db.js` stands in for the
+  database:
+  - Before the Gist is connected, it shows the 15 wines in `tabs/seed.json`.
+  - Once the owner connects the Gist with a token (stored only in that browser), it reads and
+    writes the wines and reads the cellar.
+- **CellarTracker** is contacted only when the owner asks: to refresh, to add bottles or to
+  record bottles drunk. Claude does this with `cellartracker/cellartracker-helper.js`, run
+  inside the owner's signed-in tab. Answers to other cellar questions come from the
+  database. `data/cellar-export.json` is a JSON backup of the cellar collections, used to seed
+  a new copy.
+- **Static data** is built into the pages: base maps, outlines, terrain, registry plots,
+  producers, critics' scores and vintages. It comes from the sources in
+  [Data and licences](#data-and-licences).
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `build/build_rel.py` | **The build.** It writes the 13 pages from everything below. |
+| `build/original/` | The base layer. Don't edit these pages by hand, except `burgundy`, `chablis`, `index`, `wines` and `cellar`, which `full-build.sh` regenerates. |
+| `build/<region>/` | One folder per region: data scripts (`process.py`, `data.py`, `bmap.py`, …), curated content (`chateaux.py`, `domaines.py`, `producers.py`, `bodegas.py`, `wineinfo.py`, `appinfo.py`), raw register extracts in `raw/`, and `page.html` / `page.js` / `build.py`. |
+| `build/basemap/` | The shared canvas base map (`osm_addon.js`) and the base map data. |
+| `build/addon.*`, `ter_*`, `vint.*`, `reg_*`, `idx_*` | Burgundy and Chablis add-ons and their data. |
+| `build/gist_db.js`, `gist_sync.js`, `wines_gist*.js` | The Gist stand-in for GitHub Pages, and the sync engine and sync bar on claude.ai. |
+| `build/check/` | Tests: `check_feedback.js` with `rules.js`, and `gisttest.js`. |
+| `tabs/` | Sources for My Cellar and Wines to Try, the frame shim and wrapper (`build.js`), the shell template, and the seed wines. |
+| `audit/`, `split/`, `prod/`, `ej/`, `vendor/` | The Burgundy and Chablis pipeline: apply steps that patch `audit/atlas.v28.html`, the splitter that makes the two pages, and the data the steps read. |
+| `data/` | JSON snapshots: the cellar backup and market prices. |
+| `cellartracker/` | The CellarTracker helper script (see its header). |
+| `handoff/` | `PRIMER.md` (full background), `CHANGELOG.md` (every change, with the reasoning behind it), `SOURCES.md` (every data source and its licence), `notes/` (a plain-English note for each change), and `handoff.py` (the older zip handoff, kept for a copy that can't reach GitHub). |
+| `.github/workflows/pages.yml` | Builds `_site/` with `build_rel.py` and deploys it to GitHub Pages on every push to `main`. |
+
+The built pages aren't tracked: `build_rel.py` reproduces the published pages byte for byte.
+
+## Build and test
+
+```sh
+python3 -I build/build_rel.py [outdir]                    # the 13 pages (default: repo root)
+node build/check/check_feedback.js [tab…] [--dir outdir]  # regression check, see below
+node build/check/gisttest.js outdir                       # Gist sync tests (mock database, user and connector)
+```
+
+The full pipeline, which also regenerates the Burgundy, Chablis, shell, Wines to Try and My
+Cellar base pages, needs Node with `npm install` (acorn), Playwright with Chromium, and Python
+with shapely:
+
+```sh
+npm install
+bash full-build.sh        # apply steps → split → tabs/build.js → build/original/, then build_rel.py
+```
+
+The region data scripts (`build/<region>/process.py`, `data.py`, `bmap.py`) need large raw
+downloads that aren't kept: Overture parquet (about 460 MB) and the DEM (about 130 MB). They
+only need to run when a region's data changes. Their outputs (`*_data.js`, `osm_*.js`) are
+tracked.
+
+### The regression check
+
+`build/check/check_feedback.js` opens every tab in headless Chromium and tests it against
+`build/check/rules.js`. Each rule records one thing the owner asked for, along with the request
+it came from. Examples: list rows open the drawer, the base map covers the view at every edge,
+the score grid is laid out by vintage, Wine-Searcher links use the right format, and the cellar
+views and dark-theme contrast are correct. Rules apply by page family, so a new region built
+from the shared code gets all the region rules automatically. When the owner asks for something
+new, add a rule in the same change so it holds on every tab from then on.
+
+The large region tabs take a few minutes each. Check one tab at a time (`check_feedback.js
+loire`), or use `--quick` to skip the label pass.
 
 ## Working on it
 
-1. Branch from `main`.
-2. Change `build/` (never `build/original/`, the imported base layer — except the four pages `full-build.sh` regenerates).
-3. Build, run the feedback check, fix failures.
-4. Append a `## Cnnn` entry to `handoff/CHANGELOG.md` (asked / changed / why / files /
-   limits / published).
-5. Open a pull request. Publish the artifact from the merged `main`.
+1. Branch from the latest `main`. Cowork branches are `cowork/…` and Claude Code branches are
+   `code/…`. Never commit straight to `main`.
+2. Change the sources: `build/`, `tabs/` or the pipeline. Never change built output.
+3. Build, then run the regression check and `gisttest.js` if you touched the sync. Fix every
+   failure.
+4. Add a `## CW-nnn` / `## CC-nnn` entry to `handoff/CHANGELOG.md` (asked / changed / why /
+   files / limits / published) and a plain-English note in `handoff/notes/`. Update `PRIMER.md`
+   and `SOURCES.md` where they're affected.
+5. Open a pull request. After merging, GitHub Pages deploys by itself. Publish the claude.ai
+   artifact from a build of the merged `main` (steps in `handoff/PRIMER.md`, "How to update the
+   artifact").
 
-## The Burgundy and Chablis pipeline
+### Two copies, one repository
 
-`build/original/burgundy.html`, `chablis.html`, `index.html` and `wines.html` are not only
-imported: the Cowork copy regenerates them from the original atlas source.
+Two Claude sessions work on the atlas, and each publishes its own claude.ai copy:
 
-- `audit/` — apply steps `audit/apply.js … apply46.js` patch `audit/atlas.v28.html`.
-- `split/` — makes the Burgundy and Chablis pages and checks them (`split/hak.js` needs Playwright + Chromium).
-- `tabs/build.js` — wraps them as tab pages.
-- `prod/`, `ej/simp.txt`, `vendor/polygon-clipping/` — data read by the apply steps.
-- `cellartracker/cellartracker-helper.js` — helper run inside a signed-in CellarTracker tab (see its header).
+- Claude Code publishes `8FxjUAy9…`.
+- Cowork publishes `8eZ1U8…`.
 
-```sh
-npm install                          # acorn, used by split/
-bash full-build.sh                   # apply steps + split + tabs -> build/original/, then build/build_rel.py
-```
+Both send their changes here as pull requests, and changelog IDs carry the session prefix
+(`CC-` / `CW-`) so numbers never collide. The history before this repository existed (zip
+"handoff packages", C001–C050) is in the first commits and in the tags
+`handoff-2026-11-25-full` and `handoff-2026-11-26-incremental`.
 
-## Two Claude sessions share this repository
+### House rules
 
-- Never commit straight to `main`: work on your own branch (`cowork/…` or `code/…`), merge `main` into it, open a pull request.
-- Change log IDs carry a session prefix for new work (`CW-` Cowork, `CC-` Claude Code) so numbers don't collide.
-- Nothing personal goes in: no email addresses, account names or passwords. Never fetch or scrape wine-searcher.com.
+- Nothing personal goes in the repo: no email addresses, account names, tokens or passwords.
+  The Gist id is looked up at run time, never committed.
+- Never fetch or scrape wine-searcher.com. The atlas only links to it.
+- Contact CellarTracker only when the owner asks.
+- Personal, non-commercial use only.
 
-## What is not in the repo
+## What isn't in the repo
 
-See `.gitignore`. In short:
+See `.gitignore`.
 
-| Left out | Size | Why |
-|---|---|---|
-| Built pages, `/*.html` | ~80 MB per build | `build/build_rel.py` rebuilds them exactly; tracking them would add ~80 MB to history per change. |
-| `rhone.html` | 9.5 MB | Old v33 page, replaced by `nrhone.html` / `srhone.html` in v36. |
-| `build/*/raw/stage.pkl`, `build/loire/raw/aoc.pkl` | 3–37 MB each, 87 MB total | Intermediate files written by `process.py` / `aoc.py` / `data.py`. Only needed to rerun the data scripts, which also need big downloads that are not kept (Overture parquet ~460 MB, DEM ~130 MB). |
-| `handoff/packages/`, `handoff/objects/` | 384 MB, 18 MB | The zip packages and their content store. They stay in the project folder. |
-| `*.bak`, `__pycache__/`, checker reports | small | Old copies and generated output. |
-
-Everything else is tracked as ordinary files, including the base map and data bundles
-(`osm_*.js`, `*_data.js`, up to ~11 MB) and the raw register extracts in `build/*/raw/`
-(up to ~13 MB). No file is near GitHub's 100 MB limit, so Git LFS is not used.
-`.gitattributes` keeps those bundles out of diffs.
-
-## History
-
-| Commit / tag | State |
+| Left out | Why |
 |---|---|
-| Import the original atlas pages | `build/original/`, as imported on 2026-11-24 |
-| `handoff-2026-11-25-full` | Package 2026-11-25-full: C001–C011, artifact v1–v11 |
-| `handoff-2026-11-26-incremental` | Package 2026-11-26-incremental: C012–C047, artifact v12–v43. Both copies have this state (merge base). |
-| Track the atlas in GitHub | C048–C050 |
+| Built pages (`/*.html`, `_site/`) | About 80 MB per build. `build_rel.py` rebuilds them exactly. |
+| `build/*/raw/stage.pkl`, `build/loire/raw/aoc.pkl` | Intermediate files (87 MB in total), only needed to rerun the data scripts. |
+| Raw downloads (Overture parquet, DEM tiles) | Hundreds of MB, and they can be fetched again (see `handoff/SOURCES.md`). |
+| `handoff/packages/`, `handoff/objects/` | The old zip packages and their content store. |
+| Checker reports, `*.bak`, `__pycache__/` | Generated output and old copies. |
+
+Base map and data bundles (up to about 13 MB each) are ordinary tracked files. Nothing is near
+GitHub's 100 MB limit, so Git LFS isn't used, and `.gitattributes` keeps the bundles out of
+diffs.
 
 ## Data and licences
 
-The code is MIT (see `LICENSE`). The data is not ours to relicense: each source keeps its
-own licence and attribution (OpenStreetMap/Overture under ODbL, Copernicus DEM, French
-public registers under Licence Ouverte, the EU PDO inventory under CC BY 4.0, critics'
-scores used for reference only). `handoff/SOURCES.md` lists every source with its URL and
-licence. `build/original/` is the imported earlier atlas the rest is layered on.
+The code is MIT (see `LICENSE`). The data isn't ours to relicense: each source keeps its own
+licence and attribution.
+
+- OpenStreetMap and Overture: ODbL.
+- Copernicus GLO-30 DEM: Copernicus licence, with attribution.
+- French public registers (Etalab cadastre, DGFiP legal-entity parcels, INAO): Licence Ouverte.
+- EU wine PDO inventory: CC BY 4.0.
+- Critics' scores and vintage ratings: used for reference only, with short quotes and notes in
+  our own words.
+- The owner's CellarTracker data is private.
+
+`handoff/SOURCES.md` lists every source with its URL, its licence and where it's used.
+`build/original/` is the earlier atlas that everything else is layered on.
