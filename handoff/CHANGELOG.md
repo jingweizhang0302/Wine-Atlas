@@ -1065,3 +1065,13 @@ the `## C` headings.
 - **Files:** `build/gist_sync.js`, `build/wines_gist_sync.js`, `build/gist_db.js`, `build/check/gisttest.js`, `tabs/cellar.src.html`, `tabs/build.js`, `build/original/cellar.html`, `handoff/PRIMER.md`, `handoff/SOURCES.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-010-cellar-gist.md` (new).
 - **Limits:** the Gist copy updates only while the owner has the atlas open on claude.ai; GitHub-side cellar edits are not possible (read-only). Visitors to the public claude.ai link who are not signed in no longer see the cellar (owner's choice).
 - **Published:** 8eZ1U8 version 1795898962-9f46 (index.html, wines.html, cellar.html).
+
+## CW-011 · 2026-11-28 · My Cellar: note on where the list comes from and when it was read
+- **Asked:** "On the my cellar page, also include a note on that it's pulling from the gist and when it was pulled"
+- **Changed:** a second small line under "Last updated from CellarTracker" (`#src`):
+  - GitHub Pages: "Pulled from your private GitHub Gist (wine-atlas-cellar.json) · <date, time>", the time this browser last read the Gist (`build/gist_db.js`: `cellarPulledAt`, kept in localStorage `wine-atlas-cellar-pulled-at` with the cached cellar; new `__gistDb.cellarInfo()` and `__gistDb.onCellar()`).
+  - claude.ai, owner: "Live from the atlas database · copied to your private GitHub Gist <date, time>" (`build/gist_sync.js`: `S.cellar.at`, set whenever the Gist copy is confirmed equal or written). Other viewers: "Live from the atlas database". Hidden when the cellar cannot be shown.
+- **Why / context:** the owner wanted the page to say the cellar comes from the Gist and when it was pulled.
+- **Files:** `tabs/cellar.src.html`, `build/original/cellar.html`, `build/gist_db.js`, `build/gist_sync.js`, `build/check/gisttest.js` (30 checks), `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-011-cellar-source-note.md` (new).
+- **Limits:** the GitHub time is when the page read the Gist (on load, connect, or refocus after 30 s), not when the atlas last wrote it.
+- **Published:** 8eZ1U8 version 1795900317-8dad (index.html, cellar.html).

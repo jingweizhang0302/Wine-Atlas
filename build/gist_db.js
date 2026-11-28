@@ -17,6 +17,7 @@
   const CELLAR_FILE = "wine-atlas-cellar.json";
   const CELLAR_COLS = ["cellar", "cellarMeta", "cellarLog"];
   const K_CCACHE = "wine-atlas-cellar-cache";
+  const K_CAT = "wine-atlas-cellar-pulled-at";   /* when the cached cellar was last read from the Gist */
 
   const clone = x => JSON.parse(JSON.stringify(x));
   const lsGet = k => { try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } };
@@ -29,6 +30,7 @@
   let cellar = {};
   try{ const cc = JSON.parse(lsGet(K_CCACHE) || "null"); if(cc && typeof cc === "object" && !Array.isArray(cc)) cellar = cc; }catch(e){}
   const cellarListeners = new Set();
+  let cellarPulledAt = +(lsGet(K_CAT) || 0) || 0;
   try{
     const cached = JSON.parse(lsGet(K_CACHE) || "null");
     if(cached && typeof cached === "object" && !Array.isArray(cached) && Object.keys(cached).length) docs = cached;
@@ -131,7 +133,7 @@
   }
 
   function emitCellar(){
-    try{ lsSet(K_CCACHE, isConnected() ? JSON.stringify(cellar) : ""); }catch(e){}
+    try{ lsSet(K_CCACHE, isConnected() ? JSON.stringify(cellar) : ""); lsSet(K_CAT, isConnected() && cellarPulledAt ? String(cellarPulledAt) : ""); }catch(e){}
     cellarListeners.forEach(l => { try{ l(); }catch(e){} });
   }
 
@@ -158,7 +160,7 @@
         docs = remote;
       }
       cellar = await readCellar(g);
-      lastPullAt = Date.now();
+      lastPullAt = cellarPulledAt = Date.now();
       lastSync = new Date().toISOString();
       status = "connected"; lastError = "";
       emitDocs();
@@ -246,6 +248,7 @@
       }
       docs = loaded;
       cellar = await readCellar(target);
+      cellarPulledAt = Date.now();
       lsSet(K_TOK, token);
       lsSet(K_ID, gistId);
       lsSet(K_LOGIN, login);
@@ -268,7 +271,7 @@
     token = ""; gistId = ""; login = "";
     lsSet(K_TOK, ""); lsSet(K_ID, ""); lsSet(K_LOGIN, ""); lsSet(K_CACHE, "");
     docs = clone(SEED);
-    cellar = {}; lsSet(K_CCACHE, "");
+    cellar = {}; cellarPulledAt = 0; lsSet(K_CCACHE, ""); lsSet(K_CAT, "");
     status = "disconnected"; lastSync = null; lastError = "";
     emitDocs();
     emitCellar();
@@ -346,6 +349,9 @@
     onState(fn){ stateListeners.add(fn); try{ fn(getState()); }catch(e){} return () => stateListeners.delete(fn); },
     connect,
     sync: pull,
+    /* CW-011: where My Cellar came from and when it was read, for the note on the cellar page */
+    cellarInfo(){ return { file: CELLAR_FILE, pulledAt: cellarPulledAt ? new Date(cellarPulledAt).toISOString() : "", rows: Object.keys(cellar.cellar || {}).length }; },
+    onCellar(fn){ cellarListeners.add(fn); return () => cellarListeners.delete(fn); },
     disconnect
   };
 
