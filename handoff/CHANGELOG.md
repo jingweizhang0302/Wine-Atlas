@@ -1045,3 +1045,11 @@ the `## C` headings.
 - **Files:** `build/gist_sync.js` (new), `build/wines_gist_sync.js` (new), `build/build_rel.py`, `build/check/gisttest.js` (new), `handoff/PRIMER.md`, `handoff/SOURCES.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-008-wines-gist-sync.md` (new).
 - **Limits:** GitHub-side edits reach the atlas only when the owner opens it (or presses "Check GitHub") and confirms. The last-sync marker is per browser. No feedback-check rule yet.
 - **Published:** see the PR (8eZ1U8 needs the `mcp` declaration first).
+
+## CW-009 · 2026-11-28 · Wines to Try: "Save note" and "Remove" readable
+- **Asked:** "update the buttons so that remove and save a note are easier to read" (screenshot of a wine card in dark mode).
+- **Changed:** `tabs/wines.src.html`: the outlined buttons (Save note, Remove, Yes remove, Keep, Clear) get their own dark-theme selectors, so the rule that darkens the pink button's text no longer reaches them; they now have `--ink` text on a `--panel-2` fill with an `--ink-3` border, and the accent colour on hover and keyboard focus. Measured: dark mode text rgb(241,236,238) on rgb(42,36,40), was rgb(27,18,21) on the dark panel.
+- **Why / context:** `:root[data-theme="dark"] .btn` is more specific than `.btn.ghost`. Plain-English handoff: `handoff/notes/CW-009-wines-readable-buttons.md`.
+- **Files:** `tabs/wines.src.html`, `build/original/wines.html`, `handoff/CHANGELOG.md`, `handoff/notes/CW-009-wines-readable-buttons.md` (new).
+- **Limits:** no checker rule for contrast.
+- **Published:** 8eZ1U8 version 1795890229-8220 (wines.html only).
