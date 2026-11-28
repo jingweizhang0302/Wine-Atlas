@@ -1,0 +1,2303 @@
+{
+ "checked": "2026-11-28",
+ "note": "Grape blend per CellarTracker wine (iWine), CC-008. k: v = published for this vintage, t = producer's usual blend, r = appellation or label rule, g = grapes named without percentages, u = unknown. Percentages are the source's own; never estimated.",
+ "wines": {
+  "199": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     60
+    ],
+    [
+     "Merlot",
+     29
+    ],
+    [
+     "Cabernet Franc",
+     6
+    ],
+    [
+     "Petit Verdot",
+     4
+    ],
+    [
+     "Malbec",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.gruaud-larose.com/wp-content/uploads/2021/03/chateau-gruaud-larose-1998-ang.pdf"
+   ],
+   "n": "From the château's 1998 sheet; its other grape figures (57/31/7.5/3/1.5) are the vineyard planting."
+  },
+  "1007": {
+   "k": "t",
+   "b": [
+    [
+     "Grenache",
+     30
+    ],
+    [
+     "Mourvèdre",
+     30
+    ],
+    [
+     "Syrah",
+     10
+    ],
+    [
+     "Counoise",
+     10
+    ],
+    [
+     "Cinsault",
+     5
+    ],
+    [
+     "Vaccarèse, Terret Noir, Muscardin, Clairette, Picpoul, Picardan, Bourboulenc, Roussanne",
+     15
+    ]
+   ],
+   "src": [
+    "https://m.familleperrin.com/BR89E/get/print"
+   ],
+   "n": "Beaucastel's 1989, 1990 and 1993 sheets all give this same split, the estate's usual blend of all 13 varieties."
+  },
+  "1598": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     80
+    ],
+    [
+     "Merlot",
+     13
+    ],
+    [
+     "Cabernet Franc",
+     7
+    ]
+   ],
+   "src": [
+    "https://www.chateau-mouton-rothschild.com/chateau-mouton-rothschild/chateau-mouton-rothschild-1993"
+   ]
+  },
+  "2429": {
+   "k": "t",
+   "b": [
+    [
+     "Grenache",
+     30
+    ],
+    [
+     "Mourvèdre",
+     30
+    ],
+    [
+     "Syrah",
+     10
+    ],
+    [
+     "Counoise",
+     10
+    ],
+    [
+     "Cinsault",
+     5
+    ],
+    [
+     "Vaccarèse, Terret Noir, Muscardin, Clairette, Picpoul, Picardan, Bourboulenc, Roussanne",
+     15
+    ]
+   ],
+   "src": [
+    "https://m.familleperrin.com/BR90E"
+   ],
+   "n": "Beaucastel's 1989, 1990 and 1993 sheets all give this same split, the estate's usual blend of all 13 varieties."
+  },
+  "9123": {
+   "k": "t",
+   "b": [
+    [
+     "Grenache",
+     30
+    ],
+    [
+     "Mourvèdre",
+     30
+    ],
+    [
+     "Syrah",
+     10
+    ],
+    [
+     "Counoise",
+     10
+    ],
+    [
+     "Cinsault",
+     5
+    ],
+    [
+     "Vaccarèse, Terret Noir, Muscardin, Clairette, Picpoul, Picardan, Bourboulenc, Roussanne",
+     15
+    ]
+   ],
+   "src": [
+    "https://m.familleperrin.com/BR93F/get/print"
+   ],
+   "n": "Beaucastel's 1989, 1990 and 1993 sheets all give this same split, the estate's usual blend of all 13 varieties."
+  },
+  "20133": {
+   "k": "t",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     74.2
+    ],
+    [
+     "Merlot",
+     23.8
+    ],
+    [
+     "Cabernet Franc",
+     1.8
+    ],
+    [
+     "Petit Verdot",
+     0.2
+    ]
+   ],
+   "src": [
+    "https://www.thewinecellarinsider.com/bordeaux-wine-producer-profiles/bordeaux/pauillac/latour"
+   ],
+   "n": "Latour's vineyard planting, not the 1993 blend, which we did not find."
+  },
+  "24005": {
+   "k": "r",
+   "b": [
+    [
+     "Pedro Ximénez",
+     100
+    ]
+   ],
+   "n": "A Pedro Ximénez sweet wine from Montilla-Moriles, made from that one grape."
+  },
+  "46965": {
+   "k": "g",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ],
+    [
+     "Merlot",
+     null
+    ],
+    [
+     "Petit Verdot",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.vinsetmillesimes.com/en/palmer/125279-palmer-1993.html"
+   ]
+  },
+  "58933": {
+   "k": "g",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ],
+    [
+     "Cinsault",
+     null
+    ],
+    [
+     "Carignan",
+     null
+    ]
+   ],
+   "src": [
+    "https://chateaumusar.com/wp-content/uploads/2017/06/Chateau-Musar-Red-1998-Tasting-Notes.pdf"
+   ],
+   "n": "Musar does not publish percentages; its 1998 notes speak of Cinsault dominance."
+  },
+  "75082": {
+   "k": "u",
+   "b": [],
+   "n": "The retailer page we read names no grapes; the 1993 blend was not found."
+  },
+  "90083": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     100
+    ]
+   ],
+   "n": "Red Burgundy from this appellation is made from Pinot Noir; the rules allow a little Chardonnay, Pinot Blanc or Pinot Gris in the vineyard, which is rarely used."
+  },
+  "141082": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     100
+    ]
+   ],
+   "n": "Red Burgundy from this appellation is made from Pinot Noir; the rules allow a little Chardonnay, Pinot Blanc or Pinot Gris in the vineyard, which is rarely used."
+  },
+  "158043": {
+   "k": "g",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ],
+    [
+     "Merlot",
+     null
+    ],
+    [
+     "Petit Verdot",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.decanter.com/wine-reviews/france/bordeaux/chateau-leoville-poyferre-st-julien-2eme-cru-classe-1993-22605/"
+   ]
+  },
+  "326020": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "345331": {
+   "k": "r",
+   "b": [
+    [
+     "Nebbiolo",
+     100
+    ]
+   ],
+   "n": "Barolo must be 100% Nebbiolo."
+  },
+  "359453": {
+   "k": "t",
+   "b": [
+    [
+     "Merlot",
+     70
+    ],
+    [
+     "Cabernet Franc",
+     25
+    ],
+    [
+     "Malbec",
+     5
+    ]
+   ],
+   "src": [
+    "https://www.bbr.com/products-1226-2006-ch-la-conseillante-pomerol"
+   ],
+   "n": "The estate's usual blend; the 2006 figures were not found."
+  },
+  "359461": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     86
+    ],
+    [
+     "Cabernet Franc",
+     14
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/chateau-levangile-2006/104389"
+   ]
+  },
+  "374173": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "473024": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "608869": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     100
+    ]
+   ],
+   "n": "Red Burgundy from this appellation is made from Pinot Noir; the rules allow a little Chardonnay, Pinot Blanc or Pinot Gris in the vineyard, which is rarely used."
+  },
+  "614123": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     100
+    ]
+   ],
+   "n": "Red Burgundy from this appellation is made from Pinot Noir; the rules allow a little Chardonnay, Pinot Blanc or Pinot Gris in the vineyard, which is rarely used."
+  },
+  "694141": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     79
+    ],
+    [
+     "Merlot",
+     8
+    ],
+    [
+     "Cabernet Franc",
+     6
+    ],
+    [
+     "Petit Verdot",
+     6
+    ],
+    [
+     "Malbec",
+     1
+    ]
+   ],
+   "src": [
+    "https://wine.com/product/opus-one-2007/97410"
+   ]
+  },
+  "713939": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "889672": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     53
+    ],
+    [
+     "Merlot",
+     40
+    ],
+    [
+     "Cabernet Franc",
+     7
+    ]
+   ],
+   "src": [
+    "https://www.bbr.com/products-20098003243-2009-chateau-brane-cantenac-margaux-bordeaux"
+   ],
+   "n": "Jancis Robinson's note gives 60% Cabernet Sauvignon, 36% Merlot, 4% Cabernet Franc."
+  },
+  "1022424": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     100
+    ]
+   ],
+   "n": "Red Burgundy from this appellation is made from Pinot Noir; the rules allow a little Chardonnay, Pinot Blanc or Pinot Gris in the vineyard, which is rarely used."
+  },
+  "1123082": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     87
+    ],
+    [
+     "Merlot",
+     13
+    ]
+   ],
+   "src": [
+    "https://winedirectory.lafite.com/en/the-wine-directory/product-NF4DDE-chateau-lafite-rothschild"
+   ]
+  },
+  "1139420": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     50
+    ],
+    [
+     "Cabernet Franc",
+     50
+    ]
+   ],
+   "src": [
+    "https://cdn.benchmarkwine.com/products/74125-la-gravette-de-certan-2010"
+   ],
+   "n": "Described as \"an equal-part blend\"."
+  },
+  "1331815": {
+   "k": "u",
+   "b": [],
+   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+  },
+  "1352443": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     70
+    ],
+    [
+     "Cabernet Franc",
+     29
+    ],
+    [
+     "Cabernet Sauvignon",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/vieux-chateau-certan-2011/129075"
+   ]
+  },
+  "1386890": {
+   "k": "g",
+   "b": [
+    [
+     "Touriga Nacional",
+     null
+    ],
+    [
+     "Tinta Cão",
+     null
+    ],
+    [
+     "Tinta Madeira",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.williamsselyem.com/wine/2006-mistral-vineyard-port/"
+   ]
+  },
+  "1461054": {
+   "k": "r",
+   "b": [
+    [
+     "Chardonnay",
+     100
+    ]
+   ],
+   "n": "White Chassagne-Montrachet is Chardonnay (the rules also allow Pinot Blanc, which is rarely planted)."
+  },
+  "1495399": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     88
+    ],
+    [
+     "Merlot",
+     12
+    ]
+   ],
+   "src": [
+    "https://www.stagsleapwinecellars.com/past-vintages/artemis-cabernet-sauvignon/"
+   ]
+  },
+  "1721356": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     86
+    ],
+    [
+     "Merlot",
+     14
+    ]
+   ],
+   "src": [
+    "https://www.stagsleapwinecellars.com/past-vintages/artemis-cabernet-sauvignon/"
+   ]
+  },
+  "1938083": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     89
+    ],
+    [
+     "Merlot",
+     9
+    ],
+    [
+     "Malbec",
+     2
+    ]
+   ],
+   "src": [
+    "https://www.stagsleapwinecellars.com/past-vintages/artemis-cabernet-sauvignon/"
+   ]
+  },
+  "2062587": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     79
+    ],
+    [
+     "Cabernet Franc",
+     7
+    ],
+    [
+     "Merlot",
+     6
+    ],
+    [
+     "Petit Verdot",
+     6
+    ],
+    [
+     "Malbec",
+     2
+    ]
+   ],
+   "src": [
+    "https://www.opusonewinery.com/wp-content/uploads/2022/03/OO_2013TastingNotes_EN_Intl.pdf"
+   ]
+  },
+  "2108457": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "2118140": {
+   "k": "g",
+   "b": [
+    [
+     "Furmint",
+     null
+    ],
+    [
+     "Hárslevelű",
+     null
+    ],
+    [
+     "Kabar",
+     null
+    ]
+   ],
+   "src": [
+    "https://wilsondaniels.com/wine/red-label-5-puttonyos-tokaj/"
+   ],
+   "n": "The importer's general sheet, not the 1993; the same page's summary names Muscat instead of Kabar."
+  },
+  "2307051": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     50
+    ],
+    [
+     "Cabernet Sauvignon",
+     42
+    ],
+    [
+     "Cabernet Franc",
+     8
+    ]
+   ],
+   "src": [
+    "https://www.haut-brion.com/en/the-wines/chateau-haut-brion-rouge/chateau-haut-brion-rouge-2015/"
+   ]
+  },
+  "2370902": {
+   "k": "t",
+   "b": [
+    [
+     "Pinot Blanc",
+     100
+    ]
+   ],
+   "src": [
+    "https://delectable.com/wine/domaine-henri-gouges/la-perriere-nuits-st-georges-1er-cru-pinot-blanc/2006"
+   ],
+   "n": "Gouges' white comes from a white mutation of Pinot Noir found in its own vines (often called Pinot Gouges, usually listed as Pinot Blanc). CellarTracker lists it as Pinot Noir."
+  },
+  "2376330": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     60
+    ],
+    [
+     "Cabernet Sauvignon",
+     30
+    ],
+    [
+     "Cabernet Franc",
+     10
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/chateau-haut-bailly-la-parde-de-haut-bailly-2015/204072"
+   ]
+  },
+  "2479578": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     98
+    ],
+    [
+     "Merlot",
+     1
+    ],
+    [
+     "Malbec",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.stagsleapwinecellars.com/wp-content/uploads/2023/11/SWC_217.16_FS_2014_Artemis.pdf"
+   ]
+  },
+  "2533119": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "2658251": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     70
+    ],
+    [
+     "Merlot",
+     27
+    ],
+    [
+     "Cabernet Franc",
+     2
+    ],
+    [
+     "Carménère",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/chateau-brane-cantenac-2016/202256"
+   ]
+  },
+  "2659342": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     100
+    ]
+   ],
+   "n": "Red Burgundy from this appellation is made from Pinot Noir; the rules allow a little Chardonnay, Pinot Blanc or Pinot Gris in the vineyard, which is rarely used."
+  },
+  "2673604": {
+   "k": "v",
+   "b": [
+    [
+     "Furmint",
+     75
+    ],
+    [
+     "Zéta",
+     15
+    ],
+    [
+     "Hárslevelű",
+     10
+    ]
+   ],
+   "src": [
+    "https://www.gonzalezbyass.com/sites/default/files/2022-09/2013%20DISZN%C3%93K%C5%90%20TOKAJI%20ASZ%C3%9A%205%20PUTTONYOS_EN.pdf"
+   ],
+   "n": "These are the aszú (botrytised) berries; the base wine they soak in is 50% Furmint, 50% Hárslevelű."
+  },
+  "2675707": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "2707336": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     95
+    ],
+    [
+     "Merlot",
+     4
+    ],
+    [
+     "Malbec",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.stagsleapwinecellars.com/past-vintages/artemis-cabernet-sauvignon/"
+   ]
+  },
+  "2707338": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     100
+    ]
+   ],
+   "src": [
+    "https://www.stagsleapwinecellars.com/wp-content/uploads/2023/11/SWC_FS_15_CASK_23.pdf"
+   ]
+  },
+  "2717174": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     97
+    ],
+    [
+     "Petit Verdot",
+     3
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/far-niente-cabernet-sauvignon-2016/509113"
+   ]
+  },
+  "2961312": {
+   "k": "g",
+   "b": [
+    [
+     "Grenache",
+     null
+    ],
+    [
+     "Counoise",
+     null
+    ],
+    [
+     "Syrah",
+     null
+    ],
+    [
+     "Cinsault",
+     null
+    ],
+    [
+     "Merlot",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.mwines.com/product/reye-vpvr/"
+   ],
+   "n": "The importer lists the grapes but not the split for any vintage."
+  },
+  "2968721": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     100
+    ]
+   ],
+   "src": [
+    "https://www.stagsleapwinecellars.com/wp-content/uploads/2023/12/SLV_2015.pdf"
+   ]
+  },
+  "2976427": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     60
+    ],
+    [
+     "Merlot",
+     35
+    ],
+    [
+     "Cabernet Franc",
+     4
+    ],
+    [
+     "Petit Verdot",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.smith-haut-lafitte.com/wp-content/uploads/2021/05/Fiche-technique-SHL-rouge-2017-GB.pdf"
+   ]
+  },
+  "2976442": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     100
+    ]
+   ],
+   "src": [
+    "https://www.jjbuckley.com/wine/2017-trotanoy-bordeaux-blend/2017-814-6000/",
+    "https://www.wineinvestment.com/us/learn/wine/bordeaux/pomerol/chateau-trotanoy/trotanoy/2017/"
+   ],
+   "n": "As reported by Wine Advocate and Jeb Dunnuck; James Suckling reports 90% Merlot, 10% Cabernet Franc."
+  },
+  "3098208": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "3207973": {
+   "k": "v",
+   "b": [
+    [
+     "Garnacha",
+     60
+    ],
+    [
+     "Tempranillo",
+     30
+    ],
+    [
+     "Viura",
+     10
+    ]
+   ],
+   "src": [
+    "https://www.bbr.com/products-20091248771-2009-vina-tondonia-rosado-gran-reserva-bodegas-r-lopez-de-heredia-rioja-spain"
+   ]
+  },
+  "3251004": {
+   "k": "g",
+   "b": [
+    [
+     "Grenache",
+     null
+    ],
+    [
+     "Counoise",
+     null
+    ],
+    [
+     "Syrah",
+     null
+    ],
+    [
+     "Cinsault",
+     null
+    ],
+    [
+     "Merlot",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.mwines.com/product/reye-vpvr/"
+   ],
+   "n": "The importer lists the grapes but not the split for any vintage."
+  },
+  "3274424": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     56
+    ],
+    [
+     "Merlot",
+     40
+    ],
+    [
+     "Cabernet Franc",
+     2
+    ],
+    [
+     "Petit Verdot",
+     2
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/chateau-rauzan-segla-2018/520656"
+   ],
+   "n": "As reported in Wine Advocate's review; James Suckling gives 60% Cabernet Sauvignon, 40% Merlot."
+  },
+  "3275508": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     67
+    ],
+    [
+     "Merlot",
+     24
+    ],
+    [
+     "Cabernet Franc",
+     9
+    ]
+   ],
+   "src": [
+    "https://www.gruaud-larose.com/wp-content/uploads/2021/03/chateau-gruaud-larose-2018-ang.pdf",
+    "https://www.wine.com/product/chateau-gruaud-larose-2018/525340"
+   ]
+  },
+  "3279966": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     55
+    ],
+    [
+     "Merlot",
+     35
+    ],
+    [
+     "Petit Verdot",
+     5
+    ],
+    [
+     "Cabernet Franc",
+     5
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/chateau-haut-bailly-2018/520474"
+   ]
+  },
+  "3280542": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     78
+    ],
+    [
+     "Merlot",
+     22
+    ]
+   ],
+   "src": [
+    "https://pichonbaron.com/en/vin/1/chateau-pichon-baron/2018"
+   ]
+  },
+  "3280593": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     60
+    ],
+    [
+     "Merlot",
+     34
+    ],
+    [
+     "Cabernet Franc",
+     4
+    ],
+    [
+     "Petit Verdot",
+     2
+    ]
+   ],
+   "src": [
+    "https://www.smith-haut-lafitte.com/wp-content/uploads/2021/05/Fiche-Technique-SHL-rouge-2018-EN.pdf"
+   ]
+  },
+  "3330481": {
+   "k": "r",
+   "b": [
+    [
+     "Sangiovese",
+     100
+    ]
+   ],
+   "n": "Brunello di Montalcino must be 100% Sangiovese."
+  },
+  "3381019": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     95
+    ],
+    [
+     "Merlot",
+     4
+    ],
+    [
+     "Malbec",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.stagsleapwinecellars.com/past-vintages/artemis-cabernet-sauvignon/"
+   ],
+   "n": "The winery's page gives the same figures for 2016 and 2017."
+  },
+  "3407661": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "3410373": {
+   "k": "v",
+   "b": [
+    [
+     "Muscat de Frontignan",
+     100
+    ]
+   ],
+   "src": [
+    "https://www.kleinconstantia.com/wp-content/uploads/2025/09/Klein-Constantia-Vin-de-Constance-2016.pdf"
+   ],
+   "n": "The 2016 sheet names Muscat de Frontignan as the only grape."
+  },
+  "3512948": {
+   "k": "v",
+   "b": [
+    [
+     "Garnacha",
+     60
+    ],
+    [
+     "Tempranillo",
+     30
+    ],
+    [
+     "Viura",
+     10
+    ]
+   ],
+   "src": [
+    "https://www.ventealapropriete.com/en/vente/ficheproduit/NIA0021"
+   ]
+  },
+  "3564436": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     98
+    ],
+    [
+     "Petit Verdot",
+     1
+    ],
+    [
+     "Malbec",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.stagsleapwinecellars.com/past-vintages/artemis-cabernet-sauvignon/"
+   ]
+  },
+  "3597013": {
+   "k": "t",
+   "b": [
+    [
+     "Viura",
+     90
+    ],
+    [
+     "Malvasía",
+     10
+    ]
+   ],
+   "src": [
+    "https://vinissimus.com/en/wine/vina-tondonia-blanco-reserva"
+   ],
+   "n": "Figures given for the 2015 and 2013 releases; the 2011 figures were not found."
+  },
+  "3611393": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     75
+    ],
+    [
+     "Cabernet Franc",
+     15
+    ],
+    [
+     "Petit Verdot",
+     10
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/daou-soul-of-a-lion-cabernet-sauvignon-2018/741958"
+   ]
+  },
+  "3732277": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "3803150": {
+   "k": "t",
+   "b": [
+    [
+     "Trebbiano",
+     90
+    ],
+    [
+     "San Colombano",
+     10
+    ]
+   ],
+   "src": [
+    "https://www.dallaterra.com/tech-sheet/tenuta-di-capezzana-vin-santo-di-carmignano-doc-riserva"
+   ],
+   "n": "The importer's general sheet; the 2012 figures were not found."
+  },
+  "3966622": {
+   "k": "v",
+   "b": [
+    [
+     "Zinfandel",
+     79
+    ],
+    [
+     "Petite Sirah",
+     11
+    ],
+    [
+     "Carignane",
+     10
+    ]
+   ],
+   "src": [
+    "https://www.ridgewine.com/wines/2020-lytton-springs/"
+   ]
+  },
+  "3978016": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     48.6
+    ],
+    [
+     "Cabernet Sauvignon",
+     43.2
+    ],
+    [
+     "Cabernet Franc",
+     8.2
+    ]
+   ],
+   "src": [
+    "https://www.bordeaux-tradition.com/wp-content/uploads/2018/04/Fiche-technique_MissionHBR_2020_EN.pdf"
+   ]
+  },
+  "4033517": {
+   "k": "t",
+   "b": [
+    [
+     "Merlot",
+     65
+    ],
+    [
+     "Cabernet Franc",
+     30
+    ],
+    [
+     "Cabernet Sauvignon",
+     5
+    ]
+   ],
+   "src": [
+    "https://ny.vervewine.com/products/vieux-chateau-certan-pomerol-la-gravette-2019"
+   ],
+   "n": "The source gives Merlot 65% and Cabernet Franc 30% with \"some\" Cabernet Sauvignon; the 5% is the remainder. 2019 figures not found."
+  },
+  "4071260": {
+   "k": "v",
+   "b": [
+    [
+     "Obaideh",
+     60
+    ],
+    [
+     "Merwah",
+     40
+    ]
+   ],
+   "src": [
+    "https://chateaumusar.com/wp-content/uploads/2017/06/Chateau-Musar-White-2014-Tasting-Notes.pdf"
+   ]
+  },
+  "4096213": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4266981": {
+   "k": "t",
+   "b": [
+    [
+     "Cabernet Franc",
+     100
+    ]
+   ],
+   "src": [
+    "https://napa.guides.winefolly.com/wineries/young-inglewood-vineyards/wines/right-bank-blend/"
+   ],
+   "n": "The winery describes its Cabernet Franc as 100% Cab Franc; not confirmed for each vintage."
+  },
+  "4277641": {
+   "k": "r",
+   "b": [
+    [
+     "Aligoté",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4424490": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4462158": {
+   "k": "v",
+   "b": [
+    [
+     "Petit Verdot",
+     100
+    ]
+   ],
+   "src": [
+    "https://www.decanter.com/wine-reviews/italy/tuscany/collazzi-ferro-toscana-tuscany-italy-2019-65059/"
+   ]
+  },
+  "4557524": {
+   "k": "g",
+   "b": [
+    [
+     "Grenache",
+     null
+    ],
+    [
+     "Counoise",
+     null
+    ],
+    [
+     "Syrah",
+     null
+    ],
+    [
+     "Cinsault",
+     null
+    ],
+    [
+     "Merlot",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.mwines.com/product/reye-vpvr/"
+   ],
+   "n": "The importer lists the grapes but not the split for any vintage."
+  },
+  "4557528": {
+   "k": "v",
+   "b": [
+    [
+     "Grenache",
+     65
+    ],
+    [
+     "Syrah",
+     20
+    ],
+    [
+     "Cinsault",
+     15
+    ]
+   ],
+   "src": [
+    "https://bottlebarn.com/collections/red-wine/products/2019-chateau-des-tours-cotes-du-rhone-reserve"
+   ],
+   "n": "From a retailer's 2019 listing."
+  },
+  "4579390": {
+   "k": "g",
+   "b": [
+    [
+     "Cabernet Franc",
+     null
+    ],
+    [
+     "Merlot",
+     null
+    ],
+    [
+     "Cabernet Sauvignon",
+     null
+    ],
+    [
+     "Malbec",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.winerelease.com/WineryInfo/Young_Inglewood_wine_releases.html"
+   ],
+   "n": "Grapes as listed for the 2016 Right Bank Blend; the 2019 and 2020 grapes and split were not found."
+  },
+  "4579391": {
+   "k": "t",
+   "b": [
+    [
+     "Cabernet Franc",
+     100
+    ]
+   ],
+   "src": [
+    "https://napa.guides.winefolly.com/wineries/young-inglewood-vineyards/wines/right-bank-blend/"
+   ],
+   "n": "The winery describes its Cabernet Franc as 100% Cab Franc; not confirmed for each vintage."
+  },
+  "4594237": {
+   "k": "r",
+   "b": [
+    [
+     "Chardonnay",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4605146": {
+   "k": "r",
+   "b": [
+    [
+     "Chardonnay",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4769121": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4787677": {
+   "k": "v",
+   "b": [
+    [
+     "Furmint",
+     95
+    ],
+    [
+     "Zéta",
+     5
+    ]
+   ],
+   "src": [
+    "https://gonzalezbyass.com/sites/default/files/2024-07/Disznoko%20Late%20Harvest_2020_Eng.pdf"
+   ]
+  },
+  "4793952": {
+   "k": "r",
+   "b": [
+    [
+     "Nebbiolo",
+     null
+    ]
+   ],
+   "n": "Gattinara must be at least 90% Nebbiolo (up to 10% Vespolina or Uva Rara); Travaglini's own split was not found."
+  },
+  "4883177": {
+   "k": "v",
+   "b": [
+    [
+     "Viura",
+     90
+    ],
+    [
+     "Malvasía Riojana",
+     10
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/r-lopez-de-heredia-rioja-vina-tondonia-reserva-blanco-2013/387817"
+   ],
+   "n": "As given in Vinous's review."
+  },
+  "4889133": {
+   "k": "r",
+   "b": [
+    [
+     "Savagnin",
+     100
+    ]
+   ],
+   "n": "Vin Jaune must be 100% Savagnin."
+  },
+  "4890056": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4893452": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4893483": {
+   "k": "r",
+   "b": [
+    [
+     "Gewürztraminer",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4918234": {
+   "k": "v",
+   "b": [
+    [
+     "Obaideh",
+     60
+    ],
+    [
+     "Merwah",
+     40
+    ]
+   ],
+   "src": [
+    "https://chateaumusar.com/wp-content/uploads/2017/06/Chateau-Musar-White-2018-Tasting-Notes.pdf"
+   ]
+  },
+  "4929158": {
+   "k": "g",
+   "b": [
+    [
+     "Cabernet Franc",
+     null
+    ],
+    [
+     "Merlot",
+     null
+    ],
+    [
+     "Cabernet Sauvignon",
+     null
+    ],
+    [
+     "Malbec",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.winerelease.com/WineryInfo/Young_Inglewood_wine_releases.html"
+   ],
+   "n": "Grapes as listed for the 2016 Right Bank Blend; the 2019 and 2020 grapes and split were not found."
+  },
+  "4932734": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "4952295": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     86
+    ],
+    [
+     "Petit Verdot",
+     9
+    ],
+    [
+     "Merlot",
+     5
+    ]
+   ],
+   "src": [
+    "https://ridgewine.com/wp-content/uploads/2025/02/22CRE1-L.pdf"
+   ]
+  },
+  "4954135": {
+   "k": "v",
+   "b": [
+    [
+     "Chardonnay",
+     100
+    ]
+   ],
+   "src": [
+    "https://ridgewine.com/wp-content/uploads/2025/02/23HRE1-L.pdf"
+   ]
+  },
+  "4958790": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     52
+    ],
+    [
+     "Merlot",
+     39
+    ],
+    [
+     "Cabernet Franc",
+     6
+    ],
+    [
+     "Petit Verdot",
+     3
+    ]
+   ],
+   "src": [
+    "https://www.millesima-usa.com/chateau-pontet-canet-2023.html"
+   ]
+  },
+  "5019172": {
+   "k": "r",
+   "b": [
+    [
+     "Nebbiolo",
+     null
+    ]
+   ],
+   "n": "Gattinara must be at least 90% Nebbiolo (up to 10% Vespolina or Uva Rara); Travaglini's own split was not found."
+  },
+  "5067747": {
+   "k": "g",
+   "b": [
+    [
+     "Cinsault",
+     null
+    ],
+    [
+     "Cabernet Sauvignon",
+     null
+    ],
+    [
+     "Carignan",
+     null
+    ]
+   ],
+   "src": [
+    "https://chateaumusar.com/wp-content/uploads/2025/11/Chateau-Musar-Red-2019-Tasting-Notes.pdf"
+   ],
+   "n": "\"An equal blend\" of the three, so about a third each."
+  },
+  "5073322": {
+   "k": "r",
+   "b": [
+    [
+     "Carignan",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5119615": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "Cuvée Edie is Pinot Noir from the Elswick Vineyard, Anderson Valley. US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found.",
+   "src": [
+    "https://www.winerelease.com/WineryInfo/Young_Inglewood_wine_releases.html"
+   ]
+  },
+  "5186231": {
+   "k": "u",
+   "b": [],
+   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+  },
+  "5213007": {
+   "k": "u",
+   "b": [],
+   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+  },
+  "5231434": {
+   "k": "r",
+   "b": [
+    [
+     "Chardonnay",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5264791": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5268244": {
+   "k": "r",
+   "b": [
+    [
+     "Zinfandel",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5307120": {
+   "k": "g",
+   "b": [
+    [
+     "Merlot",
+     null
+    ],
+    [
+     "Cabernet Franc",
+     null
+    ],
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "src": [
+    "https://sf.flatiron-wines.com/products/young-inglewood-napa-valley-right-bank-blend-2021-750ml"
+   ],
+   "n": "Merlot-led; the split is not published."
+  },
+  "5309321": {
+   "k": "u",
+   "b": [],
+   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+  },
+  "5313771": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     77
+    ],
+    [
+     "Merlot",
+     17
+    ],
+    [
+     "Petit Verdot",
+     3
+    ],
+    [
+     "Cabernet Franc",
+     2
+    ]
+   ],
+   "src": [
+    "https://www.ridgewine.com/about/news/assemblage-update-on-the-2024-monte-bello/"
+   ],
+   "n": "Ridge's final assemblage (May 2025); not yet released."
+  },
+  "5332048": {
+   "k": "g",
+   "b": [
+    [
+     "Grenache",
+     null
+    ],
+    [
+     "Syrah",
+     null
+    ],
+    [
+     "Mourvèdre",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.justinwine.com/product/2022-trilateral-750"
+   ],
+   "n": "Justin's 2022 page leaves the percentages blank."
+  },
+  "5388404": {
+   "k": "t",
+   "b": [
+    [
+     "Grenache",
+     80
+    ],
+    [
+     "Cinsault",
+     15
+    ],
+    [
+     "Syrah",
+     5
+    ]
+   ],
+   "src": [
+    "https://leonandsonwine.com/products/2020-chateau-rayas-cotes-du-rhone-la-pialade-rhone-valley-france",
+    "https://www.mwines.com/product/reyn-p/"
+   ]
+  },
+  "5437586": {
+   "k": "u",
+   "b": [],
+   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+  },
+  "5470455": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5504827": {
+   "k": "t",
+   "b": [
+    [
+     "Cabernet Franc",
+     100
+    ]
+   ],
+   "src": [
+    "https://napa.guides.winefolly.com/wineries/young-inglewood-vineyards/wines/right-bank-blend/"
+   ],
+   "n": "The winery describes its Cabernet Franc as 100% Cab Franc; not confirmed for each vintage."
+  },
+  "5504828": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5504829": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "Cuvée Edie is Pinot Noir from the Elswick Vineyard, Anderson Valley. US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found.",
+   "src": [
+    "https://www.winerelease.com/WineryInfo/Young_Inglewood_wine_releases.html"
+   ]
+  },
+  "5513807": {
+   "k": "t",
+   "b": [
+    [
+     "Tibouren",
+     90
+    ],
+    [
+     "Grenache",
+     10
+    ]
+   ],
+   "src": [
+    "https://nyc.flatiron-wines.com/products/clos-cibonne-cotes-de-provence-rose-cuvee-speciale-des-vignettes-2024-750ml"
+   ],
+   "n": "The cuvée's usual blend, from a retailer's 2024 listing. CellarTracker lists the grape as Rossese di Dolceacqua, which is the Italian name for Tibouren."
+  },
+  "5523591": {
+   "k": "u",
+   "b": [],
+   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+  },
+  "5608025": {
+   "k": "u",
+   "b": [],
+   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+  },
+  "5643361": {
+   "k": "v",
+   "b": [
+    [
+     "Chardonnay",
+     60
+    ],
+    [
+     "Savagnin",
+     40
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/domaine-de-montbourgeau-letoile-2022/3006537"
+   ],
+   "n": "As given in Vinous's review (co-fermented). CellarTracker lists it as Savagnin."
+  },
+  "5658793": {
+   "k": "r",
+   "b": [
+    [
+     "Zinfandel",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5673895": {
+   "k": "v",
+   "b": [
+    [
+     "Chardonnay",
+     100
+    ]
+   ],
+   "src": [
+    "https://www.ridgewine.com/wp-content/uploads/2026/03/Export-2026-Releases_Winemaker-Tasting-Notes.pdf"
+   ]
+  },
+  "5719308": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     80
+    ],
+    [
+     "Cabernet Franc",
+     15
+    ],
+    [
+     "Cabernet Sauvignon",
+     5
+    ]
+   ],
+   "src": [
+    "https://www.millesima-usa.com/vieux-chateau-certan-2025.html"
+   ],
+   "n": "En primeur blend."
+  },
+  "5724261": {
+   "k": "g",
+   "b": [
+    [
+     "Grenache",
+     null
+    ],
+    [
+     "Cinsault",
+     null
+    ],
+    [
+     "Carignan",
+     null
+    ]
+   ],
+   "src": [
+    "https://shop.kermitlynch.com/product/detail/24FPT01/"
+   ],
+   "n": "Gaël Petit's rosé; the importer names the grapes without percentages."
+  },
+  "5745258": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     56
+    ],
+    [
+     "Merlot",
+     39
+    ],
+    [
+     "Cabernet Franc",
+     4
+    ],
+    [
+     "Petit Verdot",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/chateau-pontet-canet-futures-pre-sale-2025/4124156"
+   ],
+   "n": "En primeur blend."
+  },
+  "5748795": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     58.3
+    ],
+    [
+     "Cabernet Sauvignon",
+     38.3
+    ],
+    [
+     "Cabernet Franc",
+     3.4
+    ]
+   ],
+   "src": [
+    "https://www.mission-haut-brion.com/en/the-wines/chateau-la-mission-haut-brion-rouge/2025/"
+   ]
+  },
+  "5749089": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     77
+    ],
+    [
+     "Merlot",
+     19
+    ],
+    [
+     "Cabernet Franc",
+     4
+    ]
+   ],
+   "src": [
+    "https://www.chateau-montrose.com/en/primeur-2025/"
+   ],
+   "n": "En primeur blend."
+  },
+  "5749127": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     80
+    ],
+    [
+     "Merlot",
+     18
+    ],
+    [
+     "Cabernet Franc",
+     1
+    ],
+    [
+     "Carménère",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.millesima-usa.com/chateau-brane-cantenac-2025.html"
+   ],
+   "n": "En primeur blend; the bottled wine can differ slightly."
+  },
+  "5749207": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     87
+    ],
+    [
+     "Cabernet Franc",
+     10
+    ],
+    [
+     "Cabernet Sauvignon",
+     3
+    ]
+   ],
+   "src": [
+    "https://www.bordeaux-tradition.com/wp-content/uploads/2018/04/TD_La-Conseillante-2025.pdf"
+   ],
+   "n": "En primeur blend."
+  },
+  "5749271": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     86
+    ],
+    [
+     "Cabernet Franc",
+     13
+    ],
+    [
+     "Cabernet Sauvignon",
+     1
+    ]
+   ],
+   "src": [
+    "https://www.wine.com/product/chateau-levangile-futures-pre-sale-2025/4124233"
+   ],
+   "n": "En primeur blend; Parker's barrel note says 87% Merlot, 12% Cabernet Franc."
+  },
+  "5749319": {
+   "k": "v",
+   "b": [
+    [
+     "Merlot",
+     85
+    ],
+    [
+     "Cabernet Sauvignon",
+     13
+    ],
+    [
+     "Cabernet Franc",
+     2
+    ]
+   ],
+   "src": [
+    "https://www.bordeaux-tradition.com/wp-content/uploads/2018/04/FT_Chateau_Troplong_Mondot_2025.pdf"
+   ],
+   "n": "En primeur blend."
+  },
+  "5753538": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "A rosé (vin gris) of Pinot Noir. US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5764740": {
+   "k": "g",
+   "b": [
+    [
+     "Palomino",
+     null
+    ],
+    [
+     "Muscat of Alexandria",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.williamsselyem.com/?p=14258"
+   ],
+   "n": "\"Predominantly Palomino\" with small amounts of Muscat of Alexandria."
+  },
+  "5764791": {
+   "k": "g",
+   "b": [
+    [
+     "Alicante Bouschet",
+     null
+    ]
+   ],
+   "src": [
+    "https://www.williamsselyem.com/?p=14259"
+   ],
+   "n": "A field blend with \"a high concentration of Alicante Bouschet\"; the other varieties and the split are not published."
+  },
+  "5780953": {
+   "k": "v",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     75
+    ],
+    [
+     "Merlot",
+     18
+    ],
+    [
+     "Cabernet Franc",
+     7
+    ]
+   ],
+   "src": [
+    "https://www.ridgewine.com/about/news/assemblage-update-on-the-2025-monte-bello/"
+   ],
+   "n": "Ridge's final assemblage (May 2026); not yet released."
+  },
+  "5845462": {
+   "k": "r",
+   "b": [
+    [
+     "Pinot Noir",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5845473": {
+   "k": "r",
+   "b": [
+    [
+     "Zinfandel",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5845474": {
+   "k": "r",
+   "b": [
+    [
+     "Zinfandel",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5845633": {
+   "k": "r",
+   "b": [
+    [
+     "Zinfandel",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5923509": {
+   "k": "r",
+   "b": [
+    [
+     "Cabernet Sauvignon",
+     null
+    ]
+   ],
+   "n": "US label rules: a wine named for a grape must be at least 75% that grape. The producer's split was not found."
+  },
+  "5963078": {
+   "k": "u",
+   "b": [],
+   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+  },
+  "5967275": {
+   "k": "u",
+   "b": [],
+   "n": "Not found yet: the research ran into the web-fetch limit before this wine was checked."
+  }
+ }
+}

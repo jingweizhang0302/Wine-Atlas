@@ -459,6 +459,21 @@ async function checkCellar(browser,t,fr){
     if(!r.sc) f.push('no row shows a critic\'s score');
     else { if(!r.open) f.push('clicking a score line did not open the notes pane'); if(!r.sum) f.push('the pane has no summary'); if(!r.cards) f.push('the pane has no review cards'); if(!r.closed) f.push('Escape did not close the pane'); }
     if(r.noneTxt===false) f.push('a wine without scores opens a pane with no reason given');
+    /* F24 (CC-008): a grape line on every vintage row, tagged with what the figures are */
+    const g=await o.fr.evaluate(()=>{ const BL=JSON.parse(document.getElementById('blends-data')?.textContent||'null');
+      const rows=document.querySelectorAll('.vin.sub2').length, lines=[...document.querySelectorAll('.vin.blend')];
+      const tagged=lines.filter(l=>l.querySelector('.bk')), withPct=lines.filter(l=>[...l.querySelectorAll('.gr b')].some(b=>/%$/.test(b.textContent)));
+      const kinds={}; tagged.forEach(l=>{ const k=[...l.querySelector('.bk').classList].find(c=>c!=='bk'); kinds[k]=(kinds[k]||0)+1; });
+      return {bl:!!(BL&&BL.wines), nW:BL&&BL.wines?Object.keys(BL.wines).length:0, rows, lines:lines.length, tagged:tagged.length, pct:withPct.length, kinds,
+        first:lines[0]?lines[0].textContent.replace(/\s+/g,' ').trim().slice(0,90):''}; });
+    const ids=new Set(cols.cellar.map(d=>String(d.data.iWine))), g2=[];
+    let missing=[]; try{ const BLf=JSON.parse(fs.readFileSync(path.join(SRC,'tabs/cellar-blends.json'),'utf8')).wines; missing=[...ids].filter(i=>!BLf[i]); }catch(e){ g2.push('tabs/cellar-blends.json is missing or unreadable'); }
+    if(!g.bl) g2.push('no blend data embedded in #blends-data (build with tabs/build.js)');
+    if(g.lines<g.rows) g2.push(`${g.rows-g.lines} of ${g.rows} vintage rows have no grape line (.vin.blend)`);
+    if(g.tagged<g.lines) g2.push(`${g.lines-g.tagged} grape lines have no tag saying what the figures are`);
+    if(!g.pct) g2.push('no row shows a grape percentage');
+    if(missing.length) g2.push(`${missing.length} cellar wines have no entry in tabs/cellar-blends.json (iWine ${missing.slice(0,5).join(', ')}${missing.length>5?'…':''})`);
+    put(t.key,'F24',!g2.length,g2.join('; ')||`${g.lines} of ${g.rows} rows show grapes, ${g.pct} with %; tags ${Object.entries(g.kinds).map(([k,v])=>k+' '+v).join(', ')}; first: ${g.first}`);
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }

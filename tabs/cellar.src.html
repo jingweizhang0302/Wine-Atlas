@@ -100,6 +100,20 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .sc.dim{color:var(--ink-3);border-style:dashed}
 .crbtn .more{font-size:12px;color:var(--ink-3)}
 .crbtn .go{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap}
+/* grape blend per vintage (CC-008): figures for the vintage, the producer's usual blend, the appellation's rule, or unknown */
+.vin.blend{padding:0 0 6px;border-bottom:0;font-size:12.5px;gap:4px 6px;align-items:center}
+.vin.blend .bl{color:var(--ink-3);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.gr{display:inline;overflow-wrap:anywhere}
+.gr b{margin-left:4px;white-space:nowrap}
+.gr b{font-family:var(--font-data);font-weight:500;font-size:12px}
+.gr+.gr::before{content:"·";color:var(--ink-3);margin-right:2px}
+.bk{font-size:11px;border-radius:5px;padding:0 6px;border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap}
+.bk.v{border-color:var(--ok);color:var(--ok)}
+.bk.t,.bk.r,.bk.g{border-color:var(--warn);color:var(--warn)}
+.bk.u{border-style:dashed;color:var(--ink-3)}
+.vin.blend .bn{color:var(--ink-3);font-size:12px;flex-basis:100%}
+.vin.blend .bsrc{font-size:11.5px;color:var(--ink-3)}
+.vin.blend .bsrc a{color:var(--ink-3)}
 .cback{position:fixed;inset:0;background:rgba(20,14,17,.38);z-index:40}
 .cpane{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:41;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
 .cpane[hidden],.cback[hidden]{display:none}
@@ -154,7 +168,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     <div class="cpb" id="cpb"></div>
   </aside>
   <script type="application/json" id="critics-data">null</script>
-  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a researched typical retail price for that vintage, with its source and date. Wine-Searcher links are searches and are not checked. Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a score line for short quotes, a summary and the source.</p>
+  <script type="application/json" id="blends-data">null</script>
+  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a researched typical retail price for that vintage, with its source and date. Wine-Searcher links are searches and are not checked. Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a score line for short quotes, a summary and the source. Grapes: "Vintage figures" are published for that vintage (en primeur figures for wines not yet bottled); "Typical blend" is the producer's usual blend where the vintage's figures were not found; "Appellation rule" is what the label or appellation requires; percentages are never estimated.</p>
 </div>
 
 <script>
@@ -208,6 +223,25 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       b.setAttribute("aria-label","Critics' notes for "+vy(r.vintage)+" "+r.wine+": "+rv.map(x=>x.p+" "+x.sc).join(", ")); }
     b.addEventListener("click",()=>openPane(r,b));
     const row=el("div","vin crit"); row.append(b); return row;
+  }
+  /* grape blends (CC-008): tabs/cellar-blends.json, put into the page by tabs/build.js, keyed by iWine.
+     k = v (published for this vintage) | t (producer's usual blend, not this vintage's figures) |
+         r (set by the appellation or label rules) | g (grapes named, no percentages published) | u (unknown) */
+  let BL={wines:{}}; try{ const t=document.getElementById("blends-data"); const j=t&&JSON.parse(t.textContent); if(j&&j.wines) BL=j; }catch(e){}
+  const BK={v:"Vintage figures",t:"Typical blend",r:"Appellation rule",g:"No % published",u:"Blend unknown"};
+  const blend=r=>BL.wines[String(r.iWine)]||null;
+  const blendText=r=>{ const b=blend(r); return b&&b.b?b.b.map(x=>x[0]).join(" "):""; };
+  function blendLine(r){
+    const b=blend(r)||{k:"u"}, k=BK[b.k]?b.k:"u", row=el("div","vin blend");
+    row.append(el("span","bl","Grapes"));
+    (b.b||[]).forEach(([g,p])=>{ const s=el("span","gr"); s.append(g); if(p!==null&&p!==undefined) s.append(el("b",null,p+"%")); row.append(s); });
+    if(!(b.b||[]).length) row.append(el("span","gr",r.varietal?("CellarTracker lists "+r.varietal):"—"));
+    const t=el("span","bk "+k,BK[k]); t.title=k==="v"?"Published figures for the "+vy(r.vintage)+" vintage":k==="t"?"The producer's usual blend; figures for this vintage were not found":k==="r"?"What the appellation or label rules require":k==="g"?"The grapes are named but no percentages were published":"No blend found for this wine"; row.append(t);
+    if(b.src&&b.src.length){ const s=el("span","bsrc"); b.src.forEach((u,i)=>{ let host=u; try{ host=new URL(u).hostname.replace(/^www\./,""); }catch(e){}
+      if(i) s.append(", "); const a=el("a",null,host); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; s.append(a); }); row.append(s); }
+    if(b.n) row.append(el("span","bn",b.n));
+    row.setAttribute("aria-label","Grape blend for "+vy(r.vintage)+": "+((b.b||[]).map(x=>x[0]+(x[1]!=null?" "+x[1]+"%":"")).join(", ")||"unknown")+" ("+BK[k]+")");
+    return row;
   }
   let lastFocus=null;
   function closePane(){ $("#cpane").hidden=true; $("#cback").hidden=true; document.body.style.overflow="";
@@ -276,7 +310,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       if(flt.status==="cellar"&&!(+r.qty>0)) return false;
       if(flt.status==="pending"&&!(+r.pending>0)) return false;
       if(!vintageOk(r)) return false;
-      if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,r.location].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
+      if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,blendText(r),r.location].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
       return true; });
   }
   function buildFilters(){
@@ -347,7 +381,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
         if(r.iWine){ const a=el("a","lk","CellarTracker"); a.href="https://www.cellartracker.com/wine.asp?iWine="+encodeURIComponent(r.iWine); a.target="_blank"; a.rel="noopener noreferrer"; acts.append(a); }
         const ws=el("a","lk","Wine-Searcher"); ws.href=wsUrl(r); ws.target="_blank"; ws.rel="noopener noreferrer"; acts.append(ws);
         const row2=el("div","vin sub2 hasc"); row2.append(mk,acts);
-        v.append(row,row2,critLine(r));
+        v.append(row,row2,blendLine(r),critLine(r));
       }
       card.append(v); list.append(card);
     }
