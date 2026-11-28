@@ -32,3 +32,9 @@ Of 145 wines: 57 have figures for their vintage, 14 the producer's typical blend
 
 ## Published state
 - 8FxjUAy9 version 50 = live version 49's `cellar.html` plus this change. Version 49 came from the critics' thread (CC-006 follow-up: full notes in our words, "Read the full note" links, an "Earlier tastings" section) and was not in git when this was written. If you rebuild `cellar.html` from this branch alone you lose that follow-up; rebuild from a branch that holds both.
+
+## CC-010 follow-up: grapes moved into the pane
+- The owner found the Grapes line with its tag too busy on the list. The list rows no longer show grapes. Each vintage year is a button that opens the side pane, which now starts with the grape blend (grapes with %, the tag, the source and the note) and then the critics' notes. The score line opens the same pane.
+- Code: `blendLine()` became `blendSection()`, called at the top of `openPane()`; the row's year `<span class="y">` became `<button class="vbtn y">`. CSS `.vin.blend` rules were replaced by `.vbtn`, `.psec`, `.grl`, `.grm`, `.grn`, `.pch`.
+- Conflicts: if your copy still appends `blendLine(r)` to the rows, drop it; F24 now fails if a grape line is on the list.
+- Published: 8FxjUAy9 version 52 = this branch's build.

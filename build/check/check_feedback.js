@@ -459,21 +459,30 @@ async function checkCellar(browser,t,fr){
     if(!r.sc) f.push('no row shows a critic\'s score');
     else { if(!r.open) f.push('clicking a score line did not open the notes pane'); if(!r.sum) f.push('the pane has no summary'); if(!r.cards) f.push('the pane has no review cards'); if(!r.closed) f.push('Escape did not close the pane'); }
     if(r.noneTxt===false) f.push('a wine without scores opens a pane with no reason given');
-    /* F24 (CC-008): a grape line on every vintage row, tagged with what the figures are */
-    const g=await o.fr.evaluate(()=>{ const BL=JSON.parse(document.getElementById('blends-data')?.textContent||'null');
-      const rows=document.querySelectorAll('.vin.sub2').length, lines=[...document.querySelectorAll('.vin.blend')];
-      const tagged=lines.filter(l=>l.querySelector('.bk')), withPct=lines.filter(l=>[...l.querySelectorAll('.gr b')].some(b=>/%$/.test(b.textContent)));
-      const kinds={}; tagged.forEach(l=>{ const k=[...l.querySelector('.bk').classList].find(c=>c!=='bk'); kinds[k]=(kinds[k]||0)+1; });
-      return {bl:!!(BL&&BL.wines), nW:BL&&BL.wines?Object.keys(BL.wines).length:0, rows, lines:lines.length, tagged:tagged.length, pct:withPct.length, kinds,
-        first:lines[0]?lines[0].textContent.replace(/\s+/g,' ').trim().slice(0,90):''}; });
+    /* F24 (CC-008, CC-010): no grape line on the list; the vintage opens the pane, which starts with the grapes */
+    const g=await o.fr.evaluate(async()=>{ const BL=JSON.parse(document.getElementById('blends-data')?.textContent||'null');
+      const rows=document.querySelectorAll('.vin.sub2').length, btns=[...document.querySelectorAll('.vbtn')], lines=document.querySelectorAll('.vin.blend').length;
+      const out={bl:!!(BL&&BL.wines), rows, btns:btns.length, lines};
+      const pane=document.getElementById('cpane'); let pct=0, tagged=0, firstOpen=null;
+      for(const b of btns.slice(0,12)){ b.click(); await new Promise(r=>setTimeout(r,120));
+        const sec=pane.querySelector('.pgr'), open=!pane.hidden;
+        if(firstOpen===null) firstOpen={open, first:pane.querySelector('#cpb')?.firstElementChild?.classList.contains('pgr')||false, crit:!!pane.querySelector('.pch'), txt:sec?sec.textContent.replace(/\s+/g,' ').trim().slice(0,90):''};
+        if(sec&&sec.querySelector('.bk')) tagged++; if(sec&&[...sec.querySelectorAll('.grl b')].some(x=>/%$/.test(x.textContent))) pct++;
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await new Promise(r=>setTimeout(r,60)); }
+      out.tried=Math.min(12,btns.length); out.tagged=tagged; out.pct=pct; out.firstOpen=firstOpen; out.closed=pane.hidden; return out; });
     const ids=new Set(cols.cellar.map(d=>String(d.data.iWine))), g2=[];
     let missing=[]; try{ const BLf=JSON.parse(fs.readFileSync(path.join(SRC,'tabs/cellar-blends.json'),'utf8')).wines; missing=[...ids].filter(i=>!BLf[i]); }catch(e){ g2.push('tabs/cellar-blends.json is missing or unreadable'); }
     if(!g.bl) g2.push('no blend data embedded in #blends-data (build with tabs/build.js)');
-    if(g.lines<g.rows) g2.push(`${g.rows-g.lines} of ${g.rows} vintage rows have no grape line (.vin.blend)`);
-    if(g.tagged<g.lines) g2.push(`${g.lines-g.tagged} grape lines have no tag saying what the figures are`);
-    if(!g.pct) g2.push('no row shows a grape percentage');
+    if(g.lines) g2.push(`${g.lines} grape lines are back on the list rows (the owner wants them in the pane only)`);
+    if(g.btns<g.rows) g2.push(`${g.rows-g.btns} of ${g.rows} vintage rows have no clickable vintage (.vbtn)`);
+    const fo=g.firstOpen||{};
+    if(!fo.open) g2.push('clicking a vintage did not open the detail pane');
+    else { if(!fo.first) g2.push('the pane does not start with the grapes section (.pgr)'); if(!fo.crit) g2.push('the pane has no Critics heading after the grapes'); }
+    if(g.tagged<g.tried) g2.push(`${g.tried-g.tagged} of ${g.tried} panes have no tag saying what the grape figures are`);
+    if(!g.pct) g2.push('no pane shows a grape percentage');
+    if(!g.closed) g2.push('Escape did not close the pane');
     if(missing.length) g2.push(`${missing.length} cellar wines have no entry in tabs/cellar-blends.json (iWine ${missing.slice(0,5).join(', ')}${missing.length>5?'…':''})`);
-    put(t.key,'F24',!g2.length,g2.join('; ')||`${g.lines} of ${g.rows} rows show grapes, ${g.pct} with %; tags ${Object.entries(g.kinds).map(([k,v])=>k+' '+v).join(', ')}; first: ${g.first}`);
+    put(t.key,'F24',!g2.length,g2.join('; ')||`no grape lines on the list; ${g.btns} of ${g.rows} vintages open the pane; ${g.pct} of ${g.tried} panes tried show %, all tagged; first: ${fo.txt}`);
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }

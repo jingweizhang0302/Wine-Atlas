@@ -894,3 +894,12 @@ the `## C` headings.
   - **Wording:** the retold notes were written from the source pages by an automated reader and may miss nuance. The link on each card goes to the source.
   - **Not re-read:** wines whose only source was a futures list page, and 2025 futures without Farr pages, keep the short version.
 - **Published:** 8FxjUAy9 version 49 (28 Nov, about 01:05 UTC) with most wines; version 51 (28 Nov, about 04:40 UTC) with all of them, built from this branch merged with PR #12 (CC-008 grape blends, live since v50) so neither drops the other. Only `cellar.html` changed; db rules carried forward.
+
+## CC-010 · 2026-11-28 · My Cellar: vintage opens the details; grapes moved into the pane
+- **Asked:** "this looks really busy with the grape blend type tag, is there way to make it less busy? Perhaps make the vintage clickable and when clicked, expands a pane that shows the detail including the grape blend and the critics review detail?"
+- **Changed:** `tabs/cellar.src.html`: the Grapes line is gone from the list rows. Each vintage year is now a button ("2007 ›") that opens the side pane (a bottom sheet on phones). The pane starts with a Grapes section (one line per grape with its %, the tag, the source and any note), then a Critics heading with the critics' summary and cards as before. The score line still opens the same pane. The Close button reads "Close details"; the foot says a vintage opens the details. Checker rule F24 now checks there is no grape line on the list, every vintage opens the pane, and the pane starts with tagged grapes.
+- **Why / context:** keep the list easy to scan; the detail is one click away. F23 (scores on the list) is unchanged. Handoff: `handoff/notes/CC-008-cellar-blends.md` (CC-010 section).
+- **Tests:** `node build/check/check_feedback.js cellar wines`: all pass (F24: no grape lines on the list; 146 of 146 vintages open the pane; 12 of 12 panes tried show % and a tag. F23 passes). Playwright at 1100 px and 390 px, light and dark: no horizontal scroll, no script errors.
+- **Files:** `tabs/cellar.src.html`, `build/original/cellar.html`, `build/check/rules.js`, `build/check/check_feedback.js`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md`.
+- **Limits:** none new.
+- **Published:** 8FxjUAy9 version 52 (28 Nov 2026, about 04:55 UTC), built from this branch on top of version 51 (CC-009 merged in); only `cellar.html` changed (sha256 8bb2befd3e45…).
