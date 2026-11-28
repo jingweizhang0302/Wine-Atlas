@@ -563,16 +563,17 @@ async function checkCellar(browser,t,fr){
         const x=await o.fr.evaluate(()=>{ const ts=[...document.querySelectorAll('#stats .stat')]; const tops=ts.map(t=>Math.round(t.getBoundingClientRect().top));
           const rows={}; tops.forEach(t=>rows[t]=(rows[t]||0)+1);
           const spill=ts.filter(t=>{ const r=t.getBoundingClientRect(); return t.scrollWidth>t.clientWidth+1||[...t.querySelectorAll('*')].some(c=>{ const q=c.getBoundingClientRect(); return q.right>r.right+0.5||q.left<r.left-0.5||q.bottom>r.bottom+0.5; }); }).map(t=>t.textContent.trim());
-          const mv=document.getElementById('mval');
-          return {n:ts.length,rows:Object.values(rows),spill,printed:mv?/bottles priced/i.test(mv.textContent):null,hover:mv?/\d+ of \d+ bottles priced/.test(mv.title||''):false}; });
+          const mv=document.getElementById('mval'), pd=document.getElementById('paid');
+          return {n:ts.length,rows:Object.values(rows),spill,printed:mv?/bottles priced/i.test(mv.textContent)||!!(pd&&/bottles priced/i.test(pd.textContent)):null,hover:mv?/\d+ of \d+ bottles priced/.test(mv.title||''):false,phover:pd?/\d+ of \d+ bottles priced/.test(pd.title||''):false}; });
         const shape=x.rows.length+'x'+x.rows[0]; seen.add(shape);
         if(x.n!==6) f32.push(`${w}px: ${x.n} tiles (expected 6)`);
         else if(!x.rows.every(c=>c===x.rows[0])||![1,2,3].includes(x.rows.length)) f32.push(`${w}px: uneven rows ${x.rows.join('+')}`);
         if(x.spill.length) f32.push(`${w}px: text spills out of ${x.spill.join(', ')}`);
         if(x.printed) f32.push(`${w}px: "bottles priced" is printed on the Market value tile`);
-        if(x.printed===null||!x.hover) f32.push(`${w}px: Market value tile has no "N of M bottles priced" hover text`); }
+        if(x.printed===null||!x.hover) f32.push(`${w}px: Market value tile has no "N of M bottles priced" hover text`);
+        if(!x.phover) f32.push(`${w}px: Paid tile has no "N of M bottles priced" hover text`); }
       await o.p.setViewportSize({width:1100,height:900}); await sleep(150);
-      put(t.key,'F32',!f32.length,[...new Set(f32)].slice(0,6).join('; ')||`no spill from 1400 to 320 px; rows ${[...seen].join(', ')}; "bottles priced" on hover only`); }
+      put(t.key,'F32',!f32.length,[...new Set(f32)].slice(0,6).join('; ')||`no spill from 1400 to 320 px; rows ${[...seen].join(', ')}; "bottles priced" only in the Paid and Market value hovers`); }
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }

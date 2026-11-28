@@ -966,4 +966,5 @@ the `## C` headings.
 - **Tests:** new checker rule F32 (no spill at 11 widths from 1400 to 320 px; rows always 1x6, 2x3 or 3x2; the priced note only in the hover title). `node build/check/check_feedback.js cellar`: all 11 rules pass.
 - **Files:** `tabs/cellar.src.html` (`.stats` / `.stat` CSS, Market value tile in `stats()`), `build/original/cellar.html`, `build/check/rules.js` (F32), `build/check/check_feedback.js` (F32 in `checkCellar()`), `handoff/CHANGELOG.md`, `handoff/notes/CC-017-cellar-tiles.md` (new).
 - **Built on:** main 182f87a.
+- **Follow-up (same PR):** "for this hover text, show how many of the bottles are priced": the Paid tile's hover now reads "$17,781 · 133 of 230 bottles priced; the rest are not counted" (bottles with a price paid in CellarTracker), and F32 checks it too.
 - **Published:** see the PR.
