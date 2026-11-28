@@ -11,7 +11,10 @@ cp.execSync(`node split/split.js audit/atlas.full.html tabs/split "#tab=chablis"
 const SHIM=`<script>
 /* a tab's page opened on its own (outside the tab bar) goes back to the tabbed page on that tab */
 (function(){ let inShell=false; try{ inShell=window.parent!==window&&!!window.parent.__showTab; }catch(e){}
-  if(!inShell){ const n=(location.pathname.split("/").pop()||"").replace(/\\.html$/,""); location.replace("index.html#tab="+n); } })();
+  if(!inShell){ const n=(location.pathname.split("/").pop()||"").replace(/\\.html$/,""); location.replace("index.html#tab="+n); }
+  /* in the tab bar the shell page already keeps clear of the notch, but iOS still reports the
+     safe-area insets to frames, so the page's own notch guard drew a blank bar over the top */
+  else { const s=document.createElement("style"); s.textContent="body::before{display:none!important}.controls{top:0!important}.rail{top:58px!important}.drawer{padding-top:0!important}.rm{padding-top:22px!important}"; document.head.appendChild(s); } })();
 /* borrow the tabbed page's runtime, and turn links to the other views into tab switches */
 (function(){
   /* data handed to the parent's runtime must be plain JSON objects of the PARENT page: objects made in
@@ -61,6 +64,14 @@ if(cel.includes(BMARK)&&fs.existsSync("tabs/cellar-blends.json")){
 /* researched market prices (CC-007): data/cellar-market.json replaces the MARKET placeholder */
 const MKT=fs.existsSync("data/cellar-market.json")?JSON.stringify(JSON.parse(fs.readFileSync("data/cellar-market.json","utf8"))).replace(/</g,"\\u003c"):"null";
 cel=cel.replace("/*@CELLAR_MARKET@*/null",()=>MKT);
+/* saved copy of the cellar (CW-007): data/cellar-export.json replaces the SNAP placeholder, so visitors
+   who are signed out (or read nothing from the database) still see the whole cellar. Refresh that file
+   whenever the cellar is refreshed from CellarTracker. */
+if(fs.existsSync("data/cellar-export.json")){
+  const X=JSON.parse(fs.readFileSync("data/cellar-export.json","utf8")).collections||{};
+  const one=(k,id)=>((X[k]||[]).find(d=>d.id===id)||{}).data||{};
+  const SN={rows:(X.cellar||[]).map(d=>Object.assign({},d.data,{id:d.id})),meta:one("cellarMeta","sync"),logs:(X.cellarLog||[]).map(d=>Object.assign({},d.data,{id:d.id}))};
+  cel=cel.replace("/*@CELLAR_SNAP@*/null",()=>JSON.stringify(SN).replace(/</g,"\\u003c")); }
 fs.writeFileSync(path.join(OUT,"cellar.html"),doc(cel));
 if(!ONLY_CELLAR) fs.copyFileSync("tabs/shell.html",path.join(OUT,"index.html"));
 console.log("built", fs.readdirSync(OUT).map(f=>f+" "+Math.round(fs.statSync(path.join(OUT,f)).size/1024)+"k").join(", "));

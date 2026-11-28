@@ -988,3 +988,14 @@ the `## C` headings.
 - **Built on:** main 182f87a.
 - **Follow-up (same PR):** "for this hover text, show how many of the bottles are priced": the Paid tile's hover now reads "$17,781 · 133 of 230 bottles priced; the rest are not counted" (bottles with a price paid in CellarTracker), and F32 checks it too.
 - **Published:** see the PR.
+
+## CW-007 · 2026-11-28 · My Cellar for everyone with the link; no blank notch bar in tab pages on iPhone
+- **Asked:** made in the Cowork atlas session (the owner's exact words are in that chat, not here). The code comments give the aims: anyone with the link sees the full cellar, and no blank notch bar over the tab pages on iPhone.
+- **Changed:**
+  - `tabs/cellar.src.html`: a saved copy of the cellar (`const SNAP`, filled at build time) is shown at once and whenever the database is missing, fails or returns no rows; signed-in viewers who can read the database get the live rows in its place. Before, signed-out visitors waited 10 s for an empty page.
+  - `tabs/build.js`: pastes `data/cellar-export.json` into SNAP (`rows` = cellar data plus id, `meta` = `cellarMeta/sync`, `logs` = `cellarLog`). The shared shim now hides the page's own notch guard when the page is inside the tab bar (iOS reports the safe-area insets to frames too, so the guard drew a blank bar).
+  - `PRIMER.md`: the saved copy in the cellar row.
+- **Why / context:** the atlas is shared by link (owner's choice), so signed-out visitors saw an empty My Cellar; the band was a layout bug. Plain-English handoff: `handoff/notes/CW-007-cellar-saved-copy.md`.
+- **Files:** `tabs/cellar.src.html`, `tabs/build.js`, `build/original/{burgundy,chablis,wines,cellar}.html`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-007-cellar-saved-copy.md` (new).
+- **Limits:** refresh `data/cellar-export.json` and rebuild whenever the cellar is refreshed from CellarTracker, or signed-out visitors see an older copy. No checker rule for either change yet.
+- **Published:** 8eZ1U8 version 1795847017-ae53 by the Cowork atlas session (28 Nov). This branch rebuilds the live burgundy, chablis, wines and cellar pages byte for byte; index.html and every other page are unchanged from `main` e5be145.
