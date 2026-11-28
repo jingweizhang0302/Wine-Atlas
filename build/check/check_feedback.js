@@ -425,12 +425,25 @@ async function checkOverview(t,p,fr){
         if(!/tab=oldworld/.test(await p.evaluate(()=>location.hash))) bad.push('clicking a name left the Old World tab');
         if(t.inShell){ await fr.locator('#rlist .tb[data-open="'+one.k+'"]').click({timeout:3000}).catch(()=>bad.push('TAB button not clickable'));
           await p.waitForTimeout(1500);
-          const s2=await p.evaluate(tab=>{ const f=document.getElementById("f-"+tab), cr=document.getElementById("crumb");
-            return {hash:location.hash, shown:!!f&&!f.hidden, sel:(document.querySelector('nav [aria-selected="true"]')||{}).dataset, crumb:cr&&!cr.hidden?cr.textContent:''}; },one.tab);
+          const s2=await p.evaluate(tab=>{ const f=document.getElementById("f-"+tab), sel=document.querySelector('nav [aria-selected="true"]');
+            return {hash:location.hash, shown:!!f&&!f.hidden, sel:sel&&sel.dataset.tab, x:!!document.querySelector('nav [data-close="'+tab+'"]'),
+              order:[...document.querySelectorAll("nav button[data-tab]")].map(b=>b.dataset.tab).join(","), topX:["oldworld","cellar","wines"].filter(t=>document.querySelector('nav [data-close="'+t+'"]')) }; },one.tab);
           if(!new RegExp('tab='+one.tab+'\\b').test(s2.hash)||!s2.shown) bad.push('TAB button for '+one.k+' does not open the '+one.tab+' tab');
-          else if(!s2.sel||s2.sel.tab!=='oldworld'||!s2.crumb) bad.push('on the '+one.tab+' tab the top bar does not show Old World › region');
+          else { if(s2.sel!==one.tab) bad.push('the opened '+one.tab+' tab is not added to the top bar as the selected tab');
+            if(!s2.x) bad.push('the opened '+one.tab+' tab has no close button'); }
+          if(s2.topX.length) bad.push('the base tabs can be closed: '+s2.topX.join(', '));
+          if(s2.order!=='oldworld,'+one.tab+',cellar,wines') bad.push('top bar order is ['+s2.order+'], want the opened tab between Old World and My Cellar');
+          /* CC-018: closing it goes back to Old World with only the three tabs */
+          if(s2.x){ await p.locator('nav [data-close="'+one.tab+'"]').click({timeout:3000}).catch(()=>bad.push('close button not clickable')); await p.waitForTimeout(500);
+            const s3=await p.evaluate(()=>({nav:[...document.querySelectorAll("nav button[data-tab]")].map(b=>b.dataset.tab).join(","), hash:location.hash}));
+            if(s3.nav!=='oldworld,cellar,wines'||!/tab=oldworld/.test(s3.hash)) bad.push('closing the tab leaves ['+s3.nav+'] at '+s3.hash+', want the three tabs on Old World'); }
+          /* a fresh load starts with only the three, even after a region tab was the last one open */
+          await p.evaluate(()=>{ try{ localStorage.setItem("wine-atlas-tab","burgundy"); }catch(e){} });
+          { const q2=await p.context().newPage(); await q2.goto('http://atlas.local/index.html',{waitUntil:'load'}); await q2.waitForTimeout(800);
+            const n2=await q2.evaluate(()=>[...document.querySelectorAll("nav button[data-tab]")].map(b=>b.dataset.tab).join(","));
+            if(n2!=='oldworld,cellar,wines') bad.push('a fresh load starts with ['+n2+'], want only the three'); await q2.close(); }
           await p.evaluate(()=>document.getElementById("t-oldworld").click()); await p.waitForTimeout(400); } } }
-    put(t.key,'F29',!bad.length,bad.slice(0,6).join('; ')||`top bar ${NAV.join(', ')}; pane groups own-tab (${q.tabbed.length} regions, every other tab reachable) then map-only; name opens the overview, TAB opens the tab`); }
+    put(t.key,'F29',!bad.length,bad.slice(0,6).join('; ')||`top bar ${NAV.join(', ')}; pane groups own-tab (${q.tabbed.length} regions, every other tab reachable) then map-only; name opens the overview, TAB opens the tab as a closable top tab, close returns to the three, a fresh load has only the three`); }
   put(t.key,'F11',r.border,r.border?'national borders drawn (#borders)':'no national border line (#borders) drawn');
   const tabsHere=Object.keys(PAGES).filter(k=>k!=='oldworld'&&k!=='wines'&&k!=='cellar');   /* list tabs are not regions */
   const notLinked=tabsHere.filter(k=>!r.links[k]), dead=Object.keys(r.links).filter(k=>!PAGES[k]);

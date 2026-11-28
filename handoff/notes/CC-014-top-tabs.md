@@ -15,3 +15,8 @@ Three calm top tabs, with the Old World map as the way into every region atlas. 
 - My Cellar branches (CC-007 market prices, CC-013/CC-015 producer groups) only touch `tabs/cellar.src.html`, `build/original/cellar.html`, `data/`, and their own rules (F25, F27, F28, F30). This change does not touch the cellar. In `rules.js`, `check_feedback.js` and `CHANGELOG.md` keep both sides.
 - If your copy adds a new region tab block to `build_rel.py`, keep it above the Top-bar block (the block must run last on the shell so it can strip the button). If the block's `assert order==TOP` fires, a tab button was added in an unexpected place.
 - The pane's folded-sections key changed from `ow-nav-collapsed` to `ow-nav-collapsed2`, so viewers see every section open once.
+
+## CC-018 follow-up: opened region tabs join the top bar
+- **Context:** the owner wanted an opened region tab to show on the top bar, closable, with the three base tabs never closable and opened tabs placed between Old World and My Cellar. Every fresh load starts with only the three.
+- **What changed:** only the shell's Top-bar block in `build/build_rel.py` (`addTab`, `closeTab`, `window.__closeTab`; the CC-014 crumb was removed) and rule F29.
+- **Conflicts:** none expected with the My Cellar work. If your copy changed the shell's `show()` or the start-up lines, re-run `build_rel.py`: each replacement in the Top-bar block asserts its anchor once, so a moved anchor stops the build with the text it looked for.

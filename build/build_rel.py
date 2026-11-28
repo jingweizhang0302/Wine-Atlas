@@ -144,31 +144,52 @@ s=s.replace(ncl,'''  <button role="tab" id="t-cellar" aria-controls="f-cellar" d
 for a_,b_ in [('wines:"wines.html"}','cellar:"cellar.html",wines:"wines.html"}'),('const TITLE={','const TITLE={cellar:"My Cellar",')]:
     assert s.count(a_)==1,a_; s=s.replace(a_,b_)
 # end My Cellar block
-# Top-bar block (CC-014): the owner asked (28 Nov) for only three top tabs, Old World, My Cellar and
-# Wines to Try. The region tabs stay in PAGES, so links, saved tabs and the Old World region pane still
-# open them, but they lose their top-bar buttons. While a region tab is open, the Old World button stays
-# selected and names the region ("Old World › Burgundy"); clicking it goes back to the map.
-TOP=['oldworld','cellar','wines']   # the top bar, in this order; add a key here to give a future tab a button
+# Top-bar block (CC-014, CC-018): the owner asked (28 Nov) for only three top tabs, Old World, My Cellar and
+# Wines to Try. The region tabs stay in PAGES, so links and the Old World region pane still open them, but they
+# have no fixed top-bar button. Opening one (TAB ↗ in the Old World pane, a link) adds it to the top bar, between
+# Old World and My Cellar, as a closable tab with a × (the three base tabs cannot be closed); closing it returns to Old World. A fresh load always starts with only the three
+# (a saved region tab is not restored; an explicit #tab= link to a region still opens it).
+TOP=['oldworld','cellar','wines']   # the fixed top bar, in this order; add a key here to give a future tab a fixed button
 for k in re.findall(r'<button role="tab" id="t-(\w+)"',s):
     if k in TOP: continue
     s,n=re.subn(r'  <button role="tab" id="t-%s" [^\n]*</button>\n'%k,'',s); assert n==1,'top '+k
 order=re.findall(r'<button role="tab" id="t-(\w+)"',s); assert order==TOP,('top order',order)
 for a_,b_ in [
-  ('data-tab="oldworld" aria-selected="false">Old World</button>',
-   'data-tab="oldworld" aria-selected="false">Old World<span class="crumb" id="crumb" hidden></span></button>'),
   ('nav button:focus-visible{',
-   'nav .crumb{font-weight:500;color:var(--ink-2);margin-left:6px}\nnav .crumb::before{content:"› ";color:var(--ink-3)}\nnav button:focus-visible{'),
+   '/* opened region tabs (CC-018): the tab plus its close button */\n'
+   'nav .dtab{flex:none;display:flex;align-items:stretch;border-radius:9px 9px 0 0}\n'
+   'nav .dtab button[role="tab"]{padding-right:4px}\n'
+   'nav .dtab .tx{flex:none;border:0;background:none;color:var(--ink-3);font:600 15px/1 Inter,system-ui,sans-serif;padding:0 10px 2px 6px;cursor:pointer;border-radius:0 9px 0 0;border-bottom:2px solid transparent}\n'
+   'nav .dtab .tx:hover{color:var(--ink)}\n'
+   'nav .dtab:has([aria-selected="true"]){background:var(--accent-soft)}\n'
+   'nav .dtab:has([aria-selected="true"]) .tx{color:var(--accent);border-bottom-color:var(--accent)}\n'
+   'nav .dtab button[aria-selected="true"]{background:none}\n'
+   'nav button:focus-visible{'),
   ('  const main=document.getElementById("main"), frames={}; let cur=null;',
-   '  const TOP='+json.dumps(TOP)+';\n  /* every tab with a page counts as a tab, top-bar button or not (the Old World pane asks here) */\n'
-   '  window.__hasTab=t=>!!PAGES[t];\n  const main=document.getElementById("main"), frames={}; let cur=null;'),
-  ('    document.querySelectorAll("nav [data-tab]").forEach(b=>{ const on=b.dataset.tab===tab;',
-   '    const top=TOP.includes(tab)?tab:"oldworld", cr=document.getElementById("crumb");\n'
-   '    if(cr){ cr.hidden=top===tab; cr.textContent=top===tab?"":(TITLE[tab]||tab).replace(/ Atlas$/,""); }\n'
-   '    document.querySelectorAll("nav [data-tab]").forEach(b=>{ const on=b.dataset.tab===top;'),
-  ('    if(focus) document.getElementById("t-"+tab).focus();','    if(focus) document.getElementById("t-"+top).focus();'),
-  ('const ks=Object.keys(PAGES), i=ks.indexOf(cur);','const ks=TOP, i=Math.max(0,ks.indexOf(TOP.includes(cur)?cur:"oldworld"));'),
+   '  const TOP='+json.dumps(TOP)+', NAV=document.querySelector("nav");\n'
+   '  /* every tab with a page counts as a tab, top-bar button or not (the Old World pane asks here) */\n'
+   '  window.__hasTab=t=>!!PAGES[t];\n'
+   '  const tname=t=>(TITLE[t]||t).replace(/ Atlas$/,"");\n'
+   '  /* CC-018: a region tab gets a top-bar tab with a close button while it is open */\n'
+   '  function addTab(t){ if(TOP.includes(t)||document.getElementById("t-"+t)) return;\n'
+   '    const w=document.createElement("span"); w.className="dtab"; w.id="d-"+t;\n'
+   '    const b=document.createElement("button"); b.setAttribute("role","tab"); b.id="t-"+t; b.dataset.tab=t; b.setAttribute("aria-controls","f-"+t); b.textContent=tname(t);\n'
+   '    const x=document.createElement("button"); x.className="tx"; x.dataset.close=t; x.textContent="×"; x.title="Close the "+tname(t)+" tab"; x.setAttribute("aria-label",x.title);\n'
+   '    w.append(b,x); NAV.insertBefore(w,document.getElementById("t-cellar")); }   /* opened tabs sit between Old World and My Cellar, newest last */\n'
+   '  function closeTab(t){ const w=document.getElementById("d-"+t); if(!w) return; w.remove();\n'
+   '    if(frames[t]){ frames[t].remove(); delete frames[t]; }\n'
+   '    if(cur===t){ if(place&&place.tab===t) place=null; show("oldworld"); } }\n'
+   '  window.__closeTab=closeTab;\n'
+   '  const main=document.getElementById("main"), frames={}; let cur=null;'),
+  ('    const f=frame(tab);\n    Object.keys(frames)',
+   '    addTab(tab); const f=frame(tab);\n    Object.keys(frames)'),
+  ('    if(focus) document.getElementById("t-"+tab).focus();','    if(focus){ const fb=document.getElementById("t-"+tab); if(fb) fb.focus(); }'),
+  ('  document.querySelector("nav").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b) show(b.dataset.tab); });',
+   '  document.querySelector("nav").addEventListener("click",e=>{ const x=e.target.closest("[data-close]"); if(x){ closeTab(x.dataset.close); return; } const b=e.target.closest("[data-tab]"); if(b) show(b.dataset.tab); });'),
+  ('const ks=Object.keys(PAGES), i=ks.indexOf(cur);','const ks=[...NAV.querySelectorAll("button[data-tab]")].map(b=>b.dataset.tab), i=Math.max(0,ks.indexOf(cur));'),
   ('if(!PAGES[tab]) tab="burgundy"; cur=tab;','if(!PAGES[tab]) tab="oldworld"; cur=tab;'),
-  ('f.setAttribute("aria-labelledby","t-"+tab);','f.setAttribute("aria-labelledby","t-"+(TOP.includes(tab)?tab:"oldworld"));'),
+  ('  if(!start){ try{ start=localStorage.getItem("wine-atlas-tab"); }catch(e){} }',
+   '  if(!start){ try{ start=localStorage.getItem("wine-atlas-tab"); }catch(e){} if(!TOP.includes(start)) start=null; }   /* CC-018: a fresh load opens with only the three */'),
   ('  { const f=show(start||"burgundy");','  { const f=show(start||"oldworld");')]:
     assert s.count(a_)==1,('top',a_); s=s.replace(a_,b_)
 # end Top-bar block
