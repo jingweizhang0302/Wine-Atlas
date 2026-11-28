@@ -193,6 +193,15 @@ for a_,b_ in [
   ('  { const f=show(start||"burgundy");','  { const f=show(start||"oldworld");')]:
     assert s.count(a_)==1,('top',a_); s=s.replace(a_,b_)
 # end Top-bar block
+# Private Gist DB fallback (CC-021): outside claude.ai (e.g. GitHub Pages), provides a window.claude
+# db shim backed by a private GitHub Gist and preloaded with the 15 wines in tabs/seed.json.
+seed_json=json.dumps(json.load(open(R+'tabs/seed.json')),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+gist_js=open(B+'gist_db.js').read()
+assert '/*@WINES_SEED@*/{}' in gist_js, 'gist seed marker'
+gist_js=gist_js.replace('/*@WINES_SEED@*/{}',seed_json,1)
+assert s.count('<script>')==1, 'index script tag'
+s=s.replace('<script>','<script>\n'+gist_js+'\n</script>\n<script>',1)
+# end Private Gist DB block
 open(OUT+'index.html','w').write(s); print('index',len(s))
 import subprocess
 subprocess.run([sys.executable,B+'bordeaux/build.py',OUT],check=True)
@@ -204,5 +213,10 @@ subprocess.run([sys.executable,B+'piedmont/build.py',OUT],check=True)   # Piedmo
 subprocess.run([sys.executable,B+'rioja/build.py',OUT],check=True)      # Rioja block
 
 import shutil
-shutil.copy(B+'original/wines.html',OUT+'wines.html')   # wines.html is published unchanged
+# Wines to Try (CC-021): append the Private Gist sync UI (no-op inside claude.ai)
+ws=open(B+'original/wines.html').read()
+wi=ws.rfind('</body>'); assert wi>0, 'wines body'
+ws=ws[:wi]+'<script>\n'+open(B+'wines_gist.js').read()+'\n</script>\n'+ws[wi:]
+open(OUT+'wines.html','w').write(ws); print('wines',len(ws))
 shutil.copy(B+'original/cellar.html',OUT+'cellar.html')   # My Cellar block: published unchanged
+

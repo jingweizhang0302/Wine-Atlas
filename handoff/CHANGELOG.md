@@ -1021,3 +1021,14 @@ the `## C` headings.
 - **Files:** `.github/workflows/pages.yml`, `handoff/CHANGELOG.md`.
 - **Limits:** requires GitHub Pages to be enabled in repository Settings → Pages with Source set to "GitHub Actions". Outside `claude.ai`, My Cellar renders from its embedded saved snapshot (`CW-007`), and Wines to Try / live database sync are unavailable without the artifact database runtime.
 - **Published:** pending merge and GitHub Pages activation.
+
+## CC-021 · 2026-11-28 · Wines to Try: Private GitHub Gist sync and 15 preloaded wines outside claude.ai
+
+- **Asked:** "go with option 3 with a private gist so the app doesn't refresh every single time and after that, preload the 15 wines"
+- **Changed:**
+  - `build/gist_db.js` (injected into `index.html` by `build/build_rel.py`, with `tabs/seed.json` embedded): activates only when `window.claude` is absent (e.g. on GitHub Pages; completely inert inside `claude.ai` and in the feedback checker's mock db). Exposes a `window.claude` `db`/`user` fallback backed by a private GitHub Gist (`wine-atlas-wines.json`), preloaded immediately with all 15 wines from `tabs/seed.json` in read-only mode. Connecting a GitHub token (`gist` scope) auto-discovers an existing `wine-atlas-wines.json` private Gist across devices or creates a new private Gist (`public: false`) preloaded with the 15 wines. Writes (`add`, `set`, `update`, `delete`) apply optimistically with a serialized `PATCH /gists/:id` queue and automatic rollback on failure, and sync live across Wines to Try and Burgundy/Chablis atlas stars with no repo commits or Pages rebuilds. Non-`wines` collections return empty so My Cellar renders its embedded `SNAP` snapshot immediately.
+  - `build/wines_gist.js` (injected into `wines.html` by `build/build_rel.py`): adds a compact Private Gist sync bar above the add form (status, one-click GitHub token link, optional Gist ID, Sync now, Disconnect; hidden inside `claude.ai`).
+- **Why / context:** GitHub Pages is static hosting; storing the list in a private GitHub Gist keeps edits private, instant (no Pages rebuilds), synced across devices via a browser-stored `gist`-only PAT, and shares the same `window.claude` contract with Burgundy/Chablis stars without modifying `build/original/`.
+- **Files:** `build/gist_db.js`, `build/wines_gist.js`, `build/build_rel.py`, `handoff/CHANGELOG.md`.
+- **Limits:** requires pasting a GitHub token with `gist` scope once per browser/device to unlock writes. Adding a new wine on GitHub Pages does not automatically trigger Claude research (shows "Details pending" until researched).
+- **Published:** pending PR merge (auto-deploys to GitHub Pages via `.github/workflows/pages.yml`).
