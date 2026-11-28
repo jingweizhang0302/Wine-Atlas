@@ -100,6 +100,23 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .sc.dim{color:var(--ink-3);border-style:dashed}
 .crbtn .more{font-size:12px;color:var(--ink-3)}
 .crbtn .go{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap}
+/* vintage opens the detail pane (CC-010); the pane starts with the grape blend (CC-008) */
+.vbtn{font:inherit;font-family:var(--font-data);font-weight:500;min-width:44px;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-align:left;white-space:nowrap}
+.vbtn:hover,.vbtn:focus-visible{text-decoration:underline}
+.vbtn .ch{font-family:var(--font-body);font-size:12px;margin-left:3px}
+.psec{margin:0}
+.pch{margin-bottom:-6px!important}
+.psec>h3,.pch{font-family:var(--font-display);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+.grl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.grl li{display:flex;justify-content:space-between;gap:12px;font-size:14px;border-bottom:1px dashed var(--line);padding:3px 0}
+.grl li b{font-family:var(--font-data);font-weight:500;font-size:13px}
+.grm{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--ink-3)}
+.grm a{color:var(--ink-3)}
+.grn{font-size:13px;color:var(--ink-2);margin:6px 0 0}
+.bk{font-size:11px;border-radius:5px;padding:0 6px;border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap}
+.bk.v{border-color:var(--ok);color:var(--ok)}
+.bk.t,.bk.r,.bk.g{border-color:var(--warn);color:var(--warn)}
+.bk.u{border-style:dashed;color:var(--ink-3)}
 .cback{position:fixed;inset:0;background:rgba(20,14,17,.38);z-index:40}
 .cpane{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:41;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
 .cpane[hidden],.cback[hidden]{display:none}
@@ -159,11 +176,12 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   <section class="log" id="log" hidden></section>
   <div class="cback" id="cback" hidden></div>
   <aside class="cpane" id="cpane" role="dialog" aria-modal="true" aria-labelledby="cpt" hidden>
-    <div class="cph"><h2 id="cpt"></h2><button class="btn" id="cpx" type="button" aria-label="Close critics' notes">Close</button></div>
+    <div class="cph"><h2 id="cpt"></h2><button class="btn" id="cpx" type="button" aria-label="Close details">Close</button></div>
     <div class="cpb" id="cpb"></div>
   </aside>
   <script type="application/json" id="critics-data">null</script>
-  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a researched typical retail price for that vintage, with its source and date. Wine-Searcher links are searches and are not checked. Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a score line for short quotes, a summary and the source.</p>
+  <script type="application/json" id="blends-data">null</script>
+  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a researched typical retail price for that vintage, with its source and date. Wine-Searcher links are searches and are not checked. Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a vintage or its score line for the details: the grape blend, then short quotes, a summary and the source. Grapes: "Vintage figures" are published for that vintage (en primeur figures for wines not yet bottled); "Typical blend" is the producer's usual blend where the vintage's figures were not found; "Appellation rule" is what the label or appellation requires; percentages are never estimated.</p>
 </div>
 
 <script>
@@ -218,6 +236,29 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     b.addEventListener("click",()=>openPane(r,b));
     const row=el("div","vin crit"); row.append(b); return row;
   }
+  /* grape blends (CC-008): tabs/cellar-blends.json, put into the page by tabs/build.js, keyed by iWine.
+     k = v (published for this vintage) | t (producer's usual blend, not this vintage's figures) |
+         r (set by the appellation or label rules) | g (grapes named, no percentages published) | u (unknown) */
+  let BL={wines:{}}; try{ const t=document.getElementById("blends-data"); const j=t&&JSON.parse(t.textContent); if(j&&j.wines) BL=j; }catch(e){}
+  const BK={v:"Vintage figures",t:"Typical blend",r:"Appellation rule",g:"No % published",u:"Blend unknown"};
+  const blend=r=>BL.wines[String(r.iWine)]||null;
+  const blendText=r=>{ const b=blend(r); return b&&b.b?b.b.map(x=>x[0]).join(" "):""; };
+  function blendSection(r){
+    const b=blend(r)||{k:"u"}, k=BK[b.k]?b.k:"u", sec=el("section","psec pgr");
+    sec.append(el("h3",null,"Grapes"));
+    const ul=el("ul","grl");
+    (b.b||[]).forEach(([g,p])=>{ const li=el("li"); li.append(el("span",null,g)); if(p!==null&&p!==undefined) li.append(el("b",null,p+"%")); ul.append(li); });
+    if((b.b||[]).length) sec.append(ul);
+    else sec.append(el("p","grn",r.varietal?("Blend not found. CellarTracker lists "+r.varietal+"."):"Blend not found."));
+    const m=el("div","grm"), t=el("span","bk "+k,BK[k]);
+    t.title=k==="v"?"Published figures for the "+vy(r.vintage)+" vintage":k==="t"?"The producer's usual blend; figures for this vintage were not found":k==="r"?"What the appellation or label rules require":k==="g"?"The grapes are named but no percentages were published":"No blend found for this wine";
+    m.append(t);
+    if(b.src&&b.src.length){ const s=el("span"); s.append("Source: "); b.src.forEach((u,i)=>{ let host=u; try{ host=new URL(u).hostname.replace(/^www\./,""); }catch(e){}
+      if(i) s.append(", "); const a=el("a",null,host); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; s.append(a); }); m.append(s); }
+    sec.append(m);
+    if(b.n) sec.append(el("p","grn",b.n));
+    return sec;
+  }
   let lastFocus=null;
   function closePane(){ $("#cpane").hidden=true; $("#cback").hidden=true; document.body.style.overflow="";
     if(lastFocus&&lastFocus.isConnected) lastFocus.focus(); }
@@ -225,6 +266,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     lastFocus=from||null; const c=crit(r)||{}, rv=sortRv(c.rv||[]);
     const h=$("#cpt"); h.textContent=""; h.append(el("span","y",vy(r.vintage)),r.wine);
     const B=$("#cpb"); B.textContent="";
+    B.append(blendSection(r)); B.append(el("h3","pch","Critics"));
     if(rv.length){
       if(c.s){ const p=el("p","csum"); p.append(el("b",null,"Summary")); p.append(c.s); B.append(p); }
       const g=el("div","cglance"); rv.forEach(x=>{ const t=el("span","sc"+(keyIdx(x.p)>=0?" key":"")); t.append(abbr(x.p)+" "); t.append(el("b",null,x.sc)); g.append(t); }); B.append(g);
@@ -298,7 +340,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       if(flt.status==="cellar"&&!(+r.qty>0)) return false;
       if(flt.status==="pending"&&!(+r.pending>0)) return false;
       if(!vintageOk(r)) return false;
-      if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,r.location].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
+      if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,blendText(r),r.location].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
       return true; });
   }
   function buildFilters(){
@@ -354,7 +396,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       top.append(t,big); card.append(top);
       const v=el("div","vins");
       for(const r of g.rs){
-        const row=el("div","vin has2"); row.append(el("span","y",vy(r.vintage)));
+        const row=el("div","vin has2"), yb=el("button","vbtn y"); yb.type="button"; yb.append(vy(r.vintage)); yb.append(el("span","ch","›"));
+        yb.setAttribute("aria-label","Details for "+vy(r.vintage)+" "+r.wine+": grapes and critics' notes"); yb.addEventListener("click",()=>openPane(r,yb)); row.append(yb);
         row.append(el("span","n",n(r)+(n(r)===1?" bottle":" bottles")+(r.size&&r.size!=="750ml"?" · "+r.size:"")));
         if(+r.pending>0) row.append(el("span","tag",(+r.qty>0?r.pending+" pending":"Pending")));
         if(+r.qty>0&&r.location) row.append(el("span","m",r.location+(r.bin?" · bin "+r.bin:"")));

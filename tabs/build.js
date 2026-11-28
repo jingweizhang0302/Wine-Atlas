@@ -53,6 +53,11 @@ const MARK='<script type="application/json" id="critics-data">null</script>';
 if(cel.includes(MARK)&&fs.existsSync("tabs/cellar-critics.json")){
   const j=JSON.stringify(JSON.parse(fs.readFileSync("tabs/cellar-critics.json","utf8"))).replace(/</g,"\\u003c");
   cel=cel.replace(MARK,()=>'<script type="application/json" id="critics-data">'+j+'</script>'); }
+/* grape blends (CC-008): tabs/cellar-blends.json the same way, into #blends-data */
+const BMARK='<script type="application/json" id="blends-data">null</script>';
+if(cel.includes(BMARK)&&fs.existsSync("tabs/cellar-blends.json")){
+  const j=JSON.stringify(JSON.parse(fs.readFileSync("tabs/cellar-blends.json","utf8"))).replace(/</g,"\\u003c");
+  cel=cel.replace(BMARK,()=>'<script type="application/json" id="blends-data">'+j+'</script>'); }
 fs.writeFileSync(path.join(OUT,"cellar.html"),doc(cel));
 if(!ONLY_CELLAR) fs.copyFileSync("tabs/shell.html",path.join(OUT,"index.html"));
 console.log("built", fs.readdirSync(OUT).map(f=>f+" "+Math.round(fs.statSync(path.join(OUT,f)).size/1024)+"k").join(", "));

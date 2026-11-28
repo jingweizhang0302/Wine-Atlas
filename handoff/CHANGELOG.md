@@ -864,6 +864,19 @@ the `## C` headings.
 - **Limits:** no Jancis Robinson scores (all paywalled); Decanter and Vinous reviewers are rarely named; 108 of 236 reviewer names are inferred. Missing mostly: young Inglewood and Williams Selyem bottlings, small Burgundy and Tokaji producers, wines too young to be reviewed (Monte Bello 2024–2025, 2025 futures). Scores are the latest one we found per publication; barrel scores are shown as ranges. The data is a 27 Nov snapshot and doesn't follow new bottles: a wine added later shows "No critics' scores found" until the JSON is extended.
 - **Published:** 8FxjUAy9 version 48 (28 Nov 2026, about 00:25 UTC), before merge, per the owner's standing rule ("always republish the atlas after work has been done, even before merging the PR"). Only `cellar.html` changed (sha256 40219185…, matches this branch's build); index.html re-sent unchanged; db rules carried forward.
 
+## CC-008 · 2026-11-28 · My Cellar: grape blend and % per vintage
+- **Asked:** "For each of the wine in my cellar, include the grape blend and % for each of the grapes used if that's available."
+- **Changed:**
+  - `tabs/cellar-blends.json` (new): for each of the 145 CellarTracker wines (`iWine`), the grapes with percentages where published, a kind (`v` vintage figures, `t` producer's typical blend, `r` appellation or label rule, `g` grapes without %, `u` unknown), the source URLs and a note where sources disagree or the figures are en primeur.
+  - `tabs/cellar.src.html`: a "Grapes" line on every vintage row, with the percentages, a tag for the kind and the source site; grape names join the search; one sentence in the foot explains the tags.
+  - `tabs/build.js`: embeds the JSON into `#blends-data`, like the critics' file.
+  - Feedback checker: rule F24 in `checkCellar()` (every row has a tagged grape line, some show %, every cellar wine has an entry).
+  - `handoff/SOURCES.md` (new row), `handoff/PRIMER.md` (cellar row).
+- **Why / context:** blends change by vintage (Bordeaux most of all), so figures are kept per CellarTracker wine, which is per vintage. Sources: producer sheets first (Lafite, Mouton, Haut-Brion, La Mission, Gruaud Larose, Smith Haut Lafitte, Pichon Baron, Montrose, Opus One, Ridge, Stag's Leap Wine Cellars, Musar, Perrin, Disznókő), then retailers quoting them (wine.com, BBR, Millésima and others). No percentage is estimated. Plain-English handoff: `handoff/notes/CC-008-cellar-blends.md`. Built on PR #11's branch (CC-006), so it includes the critics' scores.
+- **Tests:** `node build/check/check_feedback.js cellar wines`: all pass (F24: 146 of 146 rows show grapes, 83 with %; F23 still passes). Playwright at 1100 px and 390 px: no horizontal scroll, no script errors.
+- **Files:** `tabs/cellar-blends.json` (new), `tabs/cellar.src.html`, `tabs/build.js`, `build/original/cellar.html`, `build/check/rules.js`, `build/check/check_feedback.js`, `handoff/SOURCES.md`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md` (new).
+- **Limits:** 57 wines have vintage figures, 14 a typical blend, 48 an appellation or label rule, 16 grapes without %, 10 unknown (the web-fetch limit ran out before they were checked; listed in the note). Some vintage figures come from a critic's review rather than the producer (marked in the note). En primeur 2025s and Monte Bello 2024–2025 carry the planned blend. New bottles show "Blend unknown" until the JSON gets an entry.
+- **Published:** 8FxjUAy9 version 50 (28 Nov 2026, about 04:55 UTC), before merge, per the owner's standing rule. Only `cellar.html` changed (sha256 34538c7b…); index.html re-sent unchanged; db rules carried forward. The live version 49 already held a newer critics' pane (full notes in our words, links to the full reviews, earlier tastings) published by the critics' thread but not yet pushed to PR #11, so the published page is version 49's `cellar.html` with this change's edits applied on top, not this branch's build. When PR #11 gets that work, rebuilding this branch on it reproduces the live page.
 ## CC-009 · 2026-11-28 · My Cellar: fuller critics' notes, Jancis Robinson scores, earlier tastings
 - **Asked:** "the full tasting notes for each of the critics, try to find an alternative source for jancis robinson".
 - **Changed:**
@@ -881,3 +894,21 @@ the `## C` headings.
   - **Wording:** the retold notes were written from the source pages by an automated reader and may miss nuance. The link on each card goes to the source.
   - **Not re-read:** wines whose only source was a futures list page, and 2025 futures without Farr pages, keep the short version.
 - **Published:** 8FxjUAy9 version 49 (28 Nov, about 01:05 UTC) with most wines; version 51 (28 Nov, about 04:40 UTC) with all of them, built from this branch merged with PR #12 (CC-008 grape blends, live since v50) so neither drops the other. Only `cellar.html` changed; db rules carried forward.
+
+## CC-010 · 2026-11-28 · My Cellar: vintage opens the details; grapes moved into the pane
+- **Asked:** "this looks really busy with the grape blend type tag, is there way to make it less busy? Perhaps make the vintage clickable and when clicked, expands a pane that shows the detail including the grape blend and the critics review detail?"
+- **Changed:** `tabs/cellar.src.html`: the Grapes line is gone from the list rows. Each vintage year is now a button ("2007 ›") that opens the side pane (a bottom sheet on phones). The pane starts with a Grapes section (one line per grape with its %, the tag, the source and any note), then a Critics heading with the critics' summary and cards as before. The score line still opens the same pane. The Close button reads "Close details"; the foot says a vintage opens the details. Checker rule F24 now checks there is no grape line on the list, every vintage opens the pane, and the pane starts with tagged grapes.
+- **Why / context:** keep the list easy to scan; the detail is one click away. F23 (scores on the list) is unchanged. Handoff: `handoff/notes/CC-008-cellar-blends.md` (CC-010 section).
+- **Tests:** `node build/check/check_feedback.js cellar wines`: all pass (F24: no grape lines on the list; 146 of 146 vintages open the pane; 12 of 12 panes tried show % and a tag. F23 passes). Playwright at 1100 px and 390 px, light and dark: no horizontal scroll, no script errors.
+- **Files:** `tabs/cellar.src.html`, `build/original/cellar.html`, `build/check/rules.js`, `build/check/check_feedback.js`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md`.
+- **Limits:** none new.
+- **Published:** 8FxjUAy9 version 52 (28 Nov 2026, about 04:55 UTC), built from this branch on top of version 51 (CC-009 merged in); only `cellar.html` changed (sha256 8bb2befd3e45…).
+
+## CC-011 · 2026-11-28 · My Cellar: La Gravette 2019 corrected to 100% Merlot; typical blends rechecked
+- **Asked:** "pretty sure 2019 la gravette is 100% merlot"
+- **Changed:** `tabs/cellar-blends.json` only. La Gravette de Certan 2019 (iWine 4033517) was the producer's typical blend (Merlot 65, Cabernet Franc 30, Cabernet Sauvignon 5); it is now vintage figures, Merlot 100%, from JJ Buckley's page quoting Jane Anson, Vinous and Wine Advocate (all the Cabernet Franc went into Vieux Château Certan). While rechecking the other typical rows, La Conseillante 2006 (iWine 359453) changed from typical 70/25/5 Malbec to vintage figures, Merlot 85, Cabernet Franc 15 (Joanna Simon, World of Fine Wine).
+- **Why / context:** a typical blend can be wrong for a given year. Rechecked with no vintage figures found, so they stay typical: Latour 1993, López de Heredia Tondonia Blanco 2011, Rayas La Pialade 2020 (same 80/15/5, not labelled for 2020). Not rechecked: Beaucastel x3, Young Inglewood Cabernet Franc x3, Gouges Pinot Blanc, Capezzana, Cibonne.
+- **Tests:** `node build/check/check_feedback.js cellar wines`: all pass.
+- **Files:** `tabs/cellar-blends.json`, `build/original/cellar.html`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md`.
+- **Coverage now:** 59 vintage, 12 typical, 48 rule, 16 grapes only, 10 unknown.
+- **Published:** 8FxjUAy9 version 53 (28 Nov 2026), built from this branch on top of version 52; only `cellar.html` changed (sha256 6b68ed833d69…).
