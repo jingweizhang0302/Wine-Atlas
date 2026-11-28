@@ -38,3 +38,9 @@ Of 145 wines: 57 have figures for their vintage, 14 the producer's typical blend
 - Code: `blendLine()` became `blendSection()`, called at the top of `openPane()`; the row's year `<span class="y">` became `<button class="vbtn y">`. CSS `.vin.blend` rules were replaced by `.vbtn`, `.psec`, `.grl`, `.grm`, `.grn`, `.pch`.
 - Conflicts: if your copy still appends `blendLine(r)` to the rows, drop it; F24 now fails if a grape line is on the list.
 - Published: 8FxjUAy9 version 52 = this branch's build.
+
+## CC-011 follow-up: La Gravette 2019 and La Conseillante 2006
+- The owner pointed out that La Gravette de Certan 2019 is 100% Merlot. It had the producer's typical blend; it now carries the 2019 figures (critics quoted by JJ Buckley). La Conseillante 2006 also moved from typical to its vintage figures (85/15). Data change only, in `tabs/cellar-blends.json`.
+- Coverage is now 59 vintage, 12 typical, 48 rule, 16 grapes only, 10 unknown.
+- Conflicts: if your copy of the JSON still has `"k":"t"` for iWine 4033517 or 359453, take this branch's entries.
+- Published: 8FxjUAy9 version 53 = this branch's build.

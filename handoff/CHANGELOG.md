@@ -903,3 +903,12 @@ the `## C` headings.
 - **Files:** `tabs/cellar.src.html`, `build/original/cellar.html`, `build/check/rules.js`, `build/check/check_feedback.js`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md`.
 - **Limits:** none new.
 - **Published:** 8FxjUAy9 version 52 (28 Nov 2026, about 04:55 UTC), built from this branch on top of version 51 (CC-009 merged in); only `cellar.html` changed (sha256 8bb2befd3e45…).
+
+## CC-011 · 2026-11-28 · My Cellar: La Gravette 2019 corrected to 100% Merlot; typical blends rechecked
+- **Asked:** "pretty sure 2019 la gravette is 100% merlot"
+- **Changed:** `tabs/cellar-blends.json` only. La Gravette de Certan 2019 (iWine 4033517) was the producer's typical blend (Merlot 65, Cabernet Franc 30, Cabernet Sauvignon 5); it is now vintage figures, Merlot 100%, from JJ Buckley's page quoting Jane Anson, Vinous and Wine Advocate (all the Cabernet Franc went into Vieux Château Certan). While rechecking the other typical rows, La Conseillante 2006 (iWine 359453) changed from typical 70/25/5 Malbec to vintage figures, Merlot 85, Cabernet Franc 15 (Joanna Simon, World of Fine Wine).
+- **Why / context:** a typical blend can be wrong for a given year. Rechecked with no vintage figures found, so they stay typical: Latour 1993, López de Heredia Tondonia Blanco 2011, Rayas La Pialade 2020 (same 80/15/5, not labelled for 2020). Not rechecked: Beaucastel x3, Young Inglewood Cabernet Franc x3, Gouges Pinot Blanc, Capezzana, Cibonne.
+- **Tests:** `node build/check/check_feedback.js cellar wines`: all pass.
+- **Files:** `tabs/cellar-blends.json`, `build/original/cellar.html`, `handoff/CHANGELOG.md`, `handoff/notes/CC-008-cellar-blends.md`.
+- **Coverage now:** 59 vintage, 12 typical, 48 rule, 16 grapes only, 10 unknown.
+- **Published:** 8FxjUAy9 version 53 (28 Nov 2026), built from this branch on top of version 52; only `cellar.html` changed (sha256 6b68ed833d69…).

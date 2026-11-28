@@ -292,25 +292,21 @@
    "n": "Barolo must be 100% Nebbiolo."
   },
   "359453": {
-   "k": "t",
+   "k": "v",
    "b": [
     [
      "Merlot",
-     70
+     85
     ],
     [
      "Cabernet Franc",
-     25
-    ],
-    [
-     "Malbec",
-     5
+     15
     ]
    ],
    "src": [
-    "https://www.bbr.com/products-1226-2006-ch-la-conseillante-pomerol"
+    "https://worldoffinewine.com/wines/18452/chateau-la-conseillante"
    ],
-   "n": "The estate's usual blend; the 2006 figures were not found."
+   "n": "As given in Joanna Simon's World of Fine Wine note."
   },
   "359461": {
    "k": "v",
@@ -1279,25 +1275,17 @@
    ]
   },
   "4033517": {
-   "k": "t",
+   "k": "v",
    "b": [
     [
      "Merlot",
-     65
-    ],
-    [
-     "Cabernet Franc",
-     30
-    ],
-    [
-     "Cabernet Sauvignon",
-     5
+     100
     ]
    ],
    "src": [
-    "https://ny.vervewine.com/products/vieux-chateau-certan-pomerol-la-gravette-2019"
+    "https://www.jjbuckley.com/wine/2019-la-gravette-de-certan-bordeaux-blend/2019-14333-750/"
    ],
-   "n": "The source gives Merlot 65% and Cabernet Franc 30% with \"some\" Cabernet Sauvignon; the 5% is the remainder. 2019 figures not found."
+   "n": "Entirely Merlot in 2019, as Jane Anson, Vinous and Wine Advocate report; all the Cabernet Franc went into Vieux Château Certan."
   },
   "4071260": {
    "k": "v",
