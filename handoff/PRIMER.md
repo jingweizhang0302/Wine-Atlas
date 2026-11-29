@@ -1,8 +1,8 @@
-# Wine Atlas: primer for a Claude picking this up
+# Wine Atlas: primer for coding agents picking this up
 
-This is the standing background for the Wine Atlas. Every handoff package includes it. The
-change log (CHANGELOG.md, or the "Changes in this package" section of a package's HANDOFF.md)
-says what changed and why. This file says what the thing is and how to work on it.
+This is the standing background for the Wine Atlas. `handoff/CHANGELOG.md` and `handoff/notes/`
+say what changed and why; `AGENTS.md` (and `CLAUDE.md`) hold the standing engineering guardrails
+and pre-PR verification gate. This file says what the thing is and how to work on it.
 
 ## What it is
 
@@ -21,30 +21,32 @@ says what changed and why. This file says what the thing is and how to work on i
   - It was empty on 2026-11-25.
   - It lives in the artifact, not in these files. Read and write it with the ArtifactData tool on the URL above.
 
-## The repository (tracking source since C050)
+## The repository (sole source of truth & handoffs)
 
 Since 2026-11-27 the atlas is tracked in GitHub: https://github.com/jingweizhang0302/Wine-Atlas.
 The repository holds everything in this folder except what `.gitignore` leaves out (built
-pages, `stage.pkl` files, handoff zips and their store, caches); its README lists what and why.
+pages, `stage.pkl` files, caches); its README lists what and why.
 
 - **Every change goes in as a pull request** from a branch off `main`, with its change log
   entry in the same pull request. The branch is the review; merging is the owner's call.
+- **All agent handoffs go through GitHub.** Every coding agent instance (Claude Code, Cowork,
+  Antigravity, etc.) works from a clone of this repository and submits pull requests. Always
+  `git fetch origin main` before starting work and before final verification.
+- **Identify your agent and instance on every commit** (author/committer + `Co-Authored-By:` +
+  `Claude-Session:` or `Agent-Instance:` trailer; see `AGENTS.md`).
+- **Offline handoff packages are deprecated and retired.** `handoff.py`, `handoff/state.json`,
+  `handoff/log_page.html`, and zip packages under `handoff/packages/` are no longer used or
+  maintained (historical pre-repo snapshots remain in git history and in tags
+  `handoff-2026-11-25-full` and `handoff-2026-11-26-incremental`).
 - **Publish from `main`**: build with `build/build_rel.py` from a checkout of `main`, run the
   feedback check, then publish as below. The built pages are not tracked; the build
   reproduces the published ones byte for byte.
-- **The other copy** should work from a clone of the same repository and send its changes as
-  pull requests too. Git then does what `handoff.py apply` did (three-way merge against the
-  common history). The tag `handoff-2026-11-26-incremental` is the state both copies had on
-  27 Nov.
-- **Handoff packages** (`handoff.py`, `packages/`) still work and stay in the project folder,
-  for a copy that cannot reach GitHub. They are no longer the record of changes: the
-  repository and its change log are.
 - **The project folder** `/mnt/project-files/wine-atlas/` is a working copy that can fall
-  behind `main`. Before building or packaging from it, bring it up to date from `main`.
+  behind `main`. Before building or publishing from it, bring it up to date from `main`.
 
 ## Files
 
-The paths below are relative to the `wine-atlas/` folder. A full package's `files/` mirrors this layout.
+The paths below are relative to the repository root (`wine-atlas/`).
 
 | Path | What it is |
 |---|---|
@@ -104,18 +106,15 @@ are asserted in `build_rel.py`, so a mismatch fails loudly:
 - **The rules** (`rules.js`, each with its source request): list rows open the side drawer · the map fills the pane and the base map covers the view at home, zoomed out and at all four edges (`OSMB.C`) · merged estates split (exceptions listed in `MERGED_OK` with the reason) · Wine-Searcher links `/1/usa-ca/-/ndpe` with the shared auction box (`input[data-wsauct]`, localStorage `atlas-ws-auction`) · critics' score grid by vintage (`ul.scores`) · top wine with WS/CT, tier, price, bottles · Old World grape chips white/red/both · appellation panels list grapes and styles as colour-coded chips (`data-gcol="r|w|p|b"` on grape chips, `data-wstyle="r|w|p"` on style chips) · labels 7-18 px on screen and not overlapping (SVG labels and the base map's town names) · back buttons on producer and appellation panels (`.bk-btn`) · Old World borders and a link to every region tab · no "Copy link" · no selection box · plot hover names (`.maptip`) · other appellations grey and clickable · slope profiles in metres · deep links · tab in the shell, the publish list and the build.
 - `node build/check/check_feedback.js piedmont` checks one tab; `--dir <folder>` checks pages built elsewhere (`python3 build/build_rel.py <folder>` first); `--quick` skips the slow label pass.
 - **When the owner asks for something new**, add a rule to `rules.js` and its check to `check_feedback.js` in the same change, so it is held on every tab from then on.
-- `handoff.py` runs the check on the published pages and puts the report in each package.
 
-## Two copies: handoff packages work like pull requests
+## Multi-agent handoffs (GitHub only)
 
-_Since C050 the GitHub repository does this job (see "The repository"). This section describes the zip packages, still available for a copy that cannot reach GitHub._
+Offline zip handoffs (`handoff.py`, `handoff/state.json`, `handoff/log_page.html`, and `handoff/packages/`) are **deprecated and retired**. All handoffs between coding agent instances happen exclusively through this GitHub repository:
 
-The atlas is edited in two places: this project and another Claude instance that loads the packages. `handoff/handoff.py` keeps them in step.
-
-- **Merge base:** what both copies are known to have, kept in `handoff/state.json`. Every package is built on it, and lists for each file the version it started from (`base`) and the new one (`manifest.json`, format 2). Text files also travel with their base version (`base/`), from the store in `handoff/objects/`.
-- **Tracking what the other copy applied:** `python3 handoff/handoff.py applied` lists every sent package and whether the other copy has applied it. `mark-applied <package>… [--note "…"]` records it (and flags the package's `.db.json` row; set that row in the Handoff log artifact too). Only that moves the merge base forward. Until a package is marked applied, the next `incremental` repeats its changes, and its HANDOFF.md says which pending packages it supersedes.
-- **Changes coming back:** `python3 handoff/handoff.py apply <zip> [--dry-run] [--theirs]` merges a package from the other copy: files unchanged here are updated; files changed on both sides are merged three ways (`git merge-file`); the change log is merged entry by entry (if both copies wrote the same number, the incoming entry is renumbered, so numbers can differ between copies while the content matches); built pages and data files changed on both sides keep this copy's version and are settled by rebuilding. Anything that needs a decision is listed in `APPLY.md` under `handoff/packages/received/<name>/`, with the other version in `conflicts/`. The merge base then moves to the sender's versions.
-- Each package carries `handoff.py` itself, so the other copy can run `apply` and, when it sends changes back, `incremental` on its own folder (`--root <wine-atlas dir>`).
+- **Sync first:** `git fetch origin main` before branching and before final verification.
+- **Pull requests & notes:** open a PR per change with a `handoff/CHANGELOG.md` entry (`CC-` Claude Code, `CW-` Cowork, `AG-` Antigravity) and a plain-English note in `handoff/notes/`.
+- **Commit attribution:** identify the agent and instance/session on every commit (author/committer + `Co-Authored-By:` + `Claude-Session:` or `Agent-Instance:` trailer; see `AGENTS.md`).
+- **Historical archive:** pre-repo zip handoffs (`C001`–`C050`) remain preserved in git history and in tags `handoff-2026-11-25-full` and `handoff-2026-11-26-incremental`.
 
 ## Data sources (and what was reachable)
 

@@ -18,8 +18,9 @@ build/loire/raw/aoc.pkl
 # Old copies kept before the v36 Rhone split; git history replaces them
 *.bak
 
-# Handoff packages (zips up to 97 MB) and their content store. The repo replaces
-# them as the tracking source; they stay in the project folder.
+# Deprecated offline handoff packages (zips/objects/state). Offline handoffs are
+# retired; all multi-agent handoffs go through GitHub PRs. Kept ignored so any
+# stale local directories stay untracked.
 handoff/packages/
 handoff/objects/
 handoff/conflicts/
