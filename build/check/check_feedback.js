@@ -962,6 +962,81 @@ function checkCellarMarket(t){
   put(t.key,'F28',/kmoney\(spent\)/.test(html)&&/kmoney\(mv\)/.test(html)&&/\(x\/1000\)\.toFixed\(1\)\+"K"/.test(html),'Paid and Market value tiles in $K with one decimal');
   put(t.key,'F25',!f.length,f.slice(0,6).join('; ')||`${priced} rows priced, ${none} marked no market data`);
 }
+/* F39 (CC-029): the Gmail purchase records stay out of the repo and the page (owner's choice, 29 Nov) */
+function checkCellarPurchases(t){
+  if(t.key!=='cellar') return;
+  const f=[], cp=require('child_process');
+  let gi=''; try{ gi=fs.readFileSync(path.join(SRC,'.gitignore'),'utf8'); }catch(e){ f.push('.gitignore unreadable'); }
+  for(const p of ['data/cellar-orders.jsonl','data/cellar-purchases.json']){
+    if(!gi.split(/\r?\n/).includes(p)) f.push(p+' is not in .gitignore');
+    try{ if(cp.execSync('git ls-files -- '+p,{cwd:SRC,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()) f.push(p+' is tracked by git'); }catch(e){}
+  }
+  let html=''; try{ html=fs.readFileSync(path.join(ATLAS,t.file),'utf8'); }catch(e){}
+  if(/const BUYS=\{/.test(html)||/"merchant":/.test(html)||/mail\.google\.com/.test(html)) f.push(t.file+' bundles purchase records from Gmail');
+  put(t.key,'F39',!f.length,f.slice(0,6).join('; ')||'Gmail purchase records are kept out of the repo and the page; Paid is the CellarTracker price');
+}
+/* F40: the CellarTracker push script (cellartracker/ct-push-prices.js) against a mock CellarTracker: by default it
+   sets the store and purchase date from a receipt that clearly is that purchase; it never sets a date after the
+   delivery date (CellarTracker refuses it); a save answered with 429 is checked against the export, not re-sent;
+   a save CellarTracker refuses ("Validation Note") stops the run */
+async function checkCtPush(browser,t){
+  if(t.key!=='cellar') return;
+  const f=[]; let code='';
+  try{ code=fs.readFileSync(path.join(SRC,'cellartracker/ct-push-prices.js'),'utf8'); }catch(e){ put(t.key,'F40',false,'cellartracker/ct-push-prices.js unreadable'); return; }
+  const H=['iWine','iPurchase','PurchaseDate','DeliveryDate','StoreName','Price','Quantity','Remaining','Size','Vintage','Wine'];
+  const rows=[
+    {iWine:'1',iPurchase:'11',PurchaseDate:'1/2/2026',DeliveryDate:'1/5/2026',StoreName:'Unknown',Price:'50',Quantity:'1',Remaining:'1',Size:'750ml',Vintage:'2020',Wine:'Test A',state:'delivered'},
+    {iWine:'2',iPurchase:'22',PurchaseDate:'11/26/2026',DeliveryDate:'11/26/2026',StoreName:'KL Wine',Price:'80',Quantity:'2',Remaining:'2',Size:'750ml',Vintage:'2019',Wine:'Test B',state:'pending'},
+    {iWine:'3',iPurchase:'33',PurchaseDate:'3/3/2026',DeliveryDate:'3/4/2026',StoreName:'Unknown',Price:'60',Quantity:'1',Remaining:'1',Size:'750ml',Vintage:'2018',Wine:'Test C',state:'delivered'}];
+  const data={wines:{w1_750ml:{avg:50},w2_750ml:{avg:80},w3_750ml:{avg:60}},purchases:[
+    {wine:'w1_750ml',qty:1,unit:50,date:'2026-01-01',merchant:'Ridge Vineyards'},
+    {wine:'w2_750ml',qty:2,unit:80,date:'2026-11-27',merchant:'K&L Wine Auctions'},
+    {wine:'w3_750ml',qty:1,unit:60,date:'2026-03-01',merchant:'Lincoln Fine Wines'}]};
+  const posts=[]; let nextId=100;
+  const form=r=>`<html><body><form action="purchase.asp" method="post"><input type="hidden" name="iWine" value="${r.iWine}"><input type="hidden" name="iPurchase" value="${r.iPurchase}"><input type="hidden" name="Action" value="Edit"><input type="hidden" name="Quantity" value="${r.Quantity}"><select name="Size"><option selected>${r.Size}</option></select><input type="radio" name="DeliveryState" value="delivered"${r.state==='delivered'?' checked':''}><input type="radio" name="DeliveryState" value="pending"${r.state==='pending'?' checked':''}><select name="StoreName"><option>KL Wine</option><option${r.StoreName==='Unknown'?' selected':''}>Unknown</option></select><input name="PurchaseDate" value="${r.PurchaseDate}"><input name="DeliveryDate" value="${r.DeliveryDate}"><input name="BottleCostCurrency" value="USD"><input name="BottleCost" value="${r.Price}"></form></body></html>`;
+  const ctx=await browser.newContext();
+  try{
+    await ctx.route('https://www.cellartracker.com/**',async route=>{
+      const req=route.request(), u=new URL(req.url());
+      if(u.pathname==='/xlquery.asp') return route.fulfill({status:200,contentType:'text/plain',body:[H.join('\t'),...rows.map(r=>H.map(h=>r[h]).join('\t'))].join('\r\n')});
+      if(u.pathname==='/purchase.asp'&&req.method()==='GET'){ const r=rows.find(x=>x.iPurchase===u.searchParams.get('iPurchase')); return route.fulfill({status:200,contentType:'text/html; charset=windows-1252',body:r?form(r):'<html><body>no such purchase</body></html>'}); }
+      if(u.pathname==='/purchase.asp'&&req.method()==='POST'){
+        const b=new URLSearchParams(req.postData()||''), id=b.get('iPurchase'); posts.push(id);
+        const r=rows.find(x=>x.iPurchase===id);
+        if(!r) return route.fulfill({status:200,contentType:'text/html',body:'<html><body>no such purchase</body></html>'});
+        if(id==='33') return route.fulfill({status:200,contentType:'text/html',body:'<html><body><p>Validation Note: The delivery date cannot occur before the purchase date.</p>'+form(r)+'</body></html>'});
+        Object.assign(r,{StoreName:b.get('StoreName'),PurchaseDate:b.get('PurchaseDate'),Price:b.get('BottleCost'),iPurchase:String(nextId++)});
+        /* the real CellarTracker took two saves on 29 Nov and still answered 429: the first save here does the same */
+        return route.fulfill(posts.length===1?{status:429,body:'Too Many Requests'}:{status:200,contentType:'text/html',body:'<html><body>saved</body></html>'});
+      }
+      return route.fulfill({status:200,contentType:'text/html',body:'<html><body>mock</body></html>'});
+    });
+    const p=await ctx.newPage();
+    await p.goto('https://www.cellartracker.com/');
+    await p.addScriptTag({content:code});
+    const out=await p.evaluate(async d=>{
+      CTP.timing(0,0); CTP.load(d);
+      const pl=await CTP.plan();
+      const byWine=Object.fromEntries(pl.map(x=>[x.iWine,{details:x.details,store:x.newStore,date:x.newDate}]));
+      let refused=null; try{ await CTP.apply(pl,{}); }catch(e){ refused=String(e.message); }
+      const res=await CTP.apply(pl,{confirm:'yes, update CellarTracker',gap:0});
+      return {byWine,refused,res:{edited:res.edited,ok:res.ok,left:res.left,stopped:res.stopped}};
+    },data);
+    const A=out.byWine['1'], B=out.byWine['2'], C=out.byWine['3'];
+    if(!A||!A.details||A.store!=='Ridge Vineyards'||A.date!=='1/1/2026') f.push('plan() did not set store and date from the matching receipt by default: '+JSON.stringify(A));
+    if(!B||B.details||B.date!=='11/26/2026') f.push('plan() set a purchase date after the delivery date: '+JSON.stringify(B));
+    if(!C||!C.details) f.push('plan() missed the third test record');
+    if(!out.refused) f.push('apply() ran without the confirm phrase');
+    if(posts.filter(x=>x==='11').length!==1) f.push('a save answered with 429 was re-sent or never sent ('+posts.join(',')+')');
+    if(posts.includes('22')) f.push('a record with nothing to change was saved');
+    const a=rows.find(r=>r.Wine==='Test A');
+    if(a.StoreName!=='Ridge Vineyards'||a.PurchaseDate!=='1/1/2026') f.push('the mock record was not updated');
+    if(!(out.res.ok===1&&out.res.edited===1&&out.res.left===1&&/refused/.test(out.res.stopped||''))) f.push('apply() did not report the 429-but-taken save as ok and stop on the refused save: '+JSON.stringify(out.res));
+    await p.close();
+  }catch(e){ f.push('mock run crashed: '+e.message.split('\n')[0]); }
+  finally{ await ctx.close(); }
+  put(t.key,'F40',!f.length,f.slice(0,4).join('; ')||'CT push sets store and date from a clear receipt by default, keeps dates on or before delivery, checks a 429 save instead of re-sending it, and stops on a refused save');
+}
 function checkStatic(t,fam){
   const f=[];
   if(!t.inShell) f.push('not in index.html PAGES (add the tab in build_rel.py)');
@@ -994,10 +1069,10 @@ function checkStatic(t,fam){
       if(fam==='region') await checkRegion(t,o.p,o.fr);
       else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
       else if(fam==='overview') await checkOverview(t,o.p,o.fr);
-      else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); }
+      else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkCtPush(browser,t); }
       if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
-    checkStatic(t,fam); checkCellarMarket(t);
+    checkStatic(t,fam); checkCellarMarket(t); checkCellarPurchases(t);
     put(t.key,'F00',fam!=='unknown'&&!o.errs.length,fam==='unknown'?'page fits no known contract (see rules.js)':o.errs.length?`script errors: ${o.errs.slice(0,3).join(' | ')}`:`loads cleanly (${fam} page)`);
     await o.p.close();
     if(fam==='region'||fam==='burgundy'||fam==='overview'){ try{ const q=await openTab(phone,t); if(q.fr){ await checkFill(t,q.p,q.fr,fam,'phone 390×844'); } await q.p.close(); }catch(e){ put(t.key,'F02',false,'phone check crashed: '+e.message.split('\n')[0]); } }

@@ -44,3 +44,8 @@ build/check/report.md
 /audit/prev.html
 *.png
 *.log
+
+# Purchase records read from the owner's Gmail receipts (CC-029). The owner chose to keep them
+# out of the repo (29 Nov 2026); they live in the project folder (wine-atlas-cc028/).
+data/cellar-orders.jsonl
+data/cellar-purchases.json
