@@ -5,7 +5,7 @@ regions vineyard by vineyard and to keep track of what's in the cellar and what 
 is a personal learning project, not a commercial one.
 
 - **On claude.ai:** a Claude artifact with its own database. There are two copies, one per Claude
-  session (see [Two copies, one repository](#two-copies-one-repository)).
+  session (see [Multiple agent instances, one repository](#multiple-agent-instances-one-repository-github-only-handoffs)).
 - **On GitHub Pages:** https://jingweizhang0302.github.io/Wine-Atlas/ is built from `main` on every
   push.
 
@@ -144,7 +144,8 @@ flowchart LR
 | `audit/`, `split/`, `prod/`, `ej/`, `vendor/` | The Burgundy and Chablis pipeline: apply steps that patch `audit/atlas.v28.html`, the splitter that makes the two pages, and the data the steps read. |
 | `data/` | JSON snapshots: the cellar backup and market prices. |
 | `cellartracker/` | The CellarTracker helper script (see its header). |
-| `handoff/` | `PRIMER.md` (full background), `CHANGELOG.md` (every change, with the reasoning behind it), `SOURCES.md` (every data source and its licence), `notes/` (a plain-English note for each change), and `handoff.py` (the older zip handoff, kept for a copy that can't reach GitHub). |
+| `handoff/` | `PRIMER.md` (full background), `CHANGELOG.md` (every change, with the reasoning behind it), `SOURCES.md` (every data source and its licence), and `notes/` (a plain-English note for each change). Offline zip handoffs (`handoff.py`, `packages/`, `state.json`) are deprecated and retired. |
+| `AGENTS.md`, `CLAUDE.md` | Standing engineering guardrails, agent commit attribution rules, and mandatory pre-PR verification gate for all coding agents. |
 | `.github/workflows/ci.yml` | Runs `static_check.js`, `gisttest.js`, `gist_pages_test.js`, and `check_feedback.js` on every pull request. |
 | `.github/workflows/pages.yml` | Builds `_site/` with `build_rel.py`, wraps `_site/index.html` for mobile viewports (`CW-012`), runs the verification gate, and deploys to GitHub Pages on every push to `main`. |
 
@@ -191,29 +192,36 @@ Check one tab at a time (`check_feedback.js loire`), run tabs in parallel (`--jo
 
 ## Working on it
 
-1. Branch from the latest `main`. Cowork branches are `cowork/…` and Claude Code branches are
-   `code/…`. Never commit straight to `main`.
-2. Change the sources: `build/`, `tabs/` or the pipeline. Never change built output.
-3. Build, then run the regression check and `gisttest.js` if you touched the sync. Fix every
-   failure.
-4. Add a `## CW-nnn` / `## CC-nnn` entry to `handoff/CHANGELOG.md` (asked / changed / why /
-   files / limits / published) and a plain-English note in `handoff/notes/`. Update `PRIMER.md`
-   and `SOURCES.md` where they're affected.
-5. Open a pull request. After merging, GitHub Pages deploys by itself. Publish the claude.ai
+1. Branch from the latest `origin/main`. Use agent branch prefixes (`code/…` Claude Code,
+   `cowork/…` Cowork, `ag/…` Antigravity, or `docs/…`). Never commit straight to `main`.
+2. Read `AGENTS.md` before editing. Change only tracked sources (`build/`, `tabs/`, or the
+   pipeline) — never hand-edit built output.
+3. Build, then run the regression check and Gist sync tests. Fix every failure.
+4. Identify your agent and instance on every commit (author/committer + `Co-Authored-By:` +
+   `Claude-Session:` / `Agent-Instance:` trailer; see `AGENTS.md`).
+5. Add a `## CW-nnn` / `## CC-nnn` / `## AG-nnn` entry to `handoff/CHANGELOG.md` (asked /
+   changed / why / files / limits / published) and a plain-English note in `handoff/notes/`.
+   Update `PRIMER.md` and `SOURCES.md` where they're affected.
+6. Open a pull request. After merging, GitHub Pages deploys by itself. Publish the claude.ai
    artifact from a build of the merged `main` (steps in `handoff/PRIMER.md`, "How to update the
    artifact").
 
-### Two copies, one repository
+### Multiple agent instances, one repository (GitHub-only handoffs)
 
-Two Claude sessions work on the atlas, and each publishes its own claude.ai copy:
+All coding agent instances collaborate exclusively through this GitHub repository (branches,
+pull requests, `handoff/CHANGELOG.md`, and `handoff/notes/`). **Offline zip handoffs
+(`handoff.py`, `handoff/packages/`, `handoff/state.json`, `handoff/log_page.html`) are
+deprecated and retired.**
 
-- Claude Code publishes `8FxjUAy9…`.
-- Cowork publishes `8eZ1U8…`.
+- Claude Code publishes `8FxjUAy9…` (`CC-` changelog prefix, `code/…` branches).
+- Cowork publishes `8eZ1U8…` (`CW-` changelog prefix, `cowork/…` branches).
+- Antigravity and other coding agents contribute via pull requests (`AG-` changelog prefix,
+  `ag/…` or `docs/…` branches).
 
-Both send their changes here as pull requests, and changelog IDs carry the session prefix
-(`CC-` / `CW-`) so numbers never collide. The history before this repository existed (zip
-"handoff packages", C001–C050) is in the first commits and in the tags
-`handoff-2026-11-25-full` and `handoff-2026-11-26-incremental`.
+Every agent identifies itself and its session/instance on every commit so history and reviews
+stay traceable across instances. The pre-repo history (legacy zip "handoff packages",
+C001–C050) remains preserved in the earliest commits and in tags `handoff-2026-11-25-full` and
+`handoff-2026-11-26-incremental`.
 
 ### House rules
 
@@ -232,7 +240,7 @@ See `.gitignore`.
 | Built pages (`/*.html`, `_site/`) | About 80 MB per build. `build_rel.py` rebuilds them exactly. |
 | `build/*/raw/stage.pkl`, `build/loire/raw/aoc.pkl` | Intermediate files (87 MB in total), only needed to rerun the data scripts. |
 | Raw downloads (Overture parquet, DEM tiles) | Hundreds of MB, and they can be fetched again (see `handoff/SOURCES.md`). |
-| `handoff/packages/`, `handoff/objects/` | The old zip packages and their content store. |
+| `handoff/packages/`, `handoff/objects/` | Deprecated offline zip handoff folders (kept ignored so stale local directories stay untracked). |
 | Checker reports, `*.bak`, `__pycache__/` | Generated output and old copies. |
 
 Base map and data bundles (up to about 13 MB each) are ordinary tracked files. Nothing is near
