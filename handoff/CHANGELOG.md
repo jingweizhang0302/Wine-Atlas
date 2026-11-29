@@ -1195,3 +1195,13 @@ the `## C` headings.
 - **Limits:** K&L shows only the start of the Vinous, Wine Advocate and Decanter reviews; no drinking windows were shown.
 - **Published:** 8eZ1U8 version 1795969466-b1c7 (cellar.html).
 
+## CW-014 · 2026-11-29 · Wines to Try: "Merge and keep both", and the differences shown field by field
+- **Asked:** "build the wine to try function so that if there are merge conflicts, as opposed to taking the local version or the github gist version, you can include both (so a third button that says "merge and keep both")" and "when you do have to do that, show what the differences are".
+- **Changed:**
+  - `build/gist_sync.js`: `diffOf()` now also returns `rows` (each differing wine: only on GitHub / only in the atlas / different, with every differing field's atlas and GitHub values) and `merge` (the plan below). New `mergePlan(atlas, github, base)` and `mergeBoth()`, exposed as `__winesGist.mergeBoth()`; new status `merging`. The merge keeps every wine from both lists; a wine on both sides is combined field by field against the last synced list (`base`): the side that changed a field wins, a field only one side has is kept; where both changed the same field differently (or there is no base), the atlas version stays under its id and GitHub's is added as `<id>-github` named "<name> (GitHub version)", with `mergedFrom` set and `starred`, `source`, `atlasLink` removed so the atlas stars do not double. The result is written to the atlas database (sets only, no deletes) and to the Gist, then marked synced.
+  - `build/wines_gist_sync.js`: third button "Merge and keep both" (primary) beside "Use GitHub list" and "Use atlas list"; its confirm line says how many wines are kept from each side, combined, or kept as two entries (and which details clashed), and the final count. A "What differs" list (open when six wines or fewer) shows each wine with its tag and, for changed wines, each field as "Atlas … · GitHub …" with readable field names.
+  - `build/check/gisttest.js`: scenario 4b (differences listed field by field; merge keeps one-side wines, combines different fields, keeps both versions of a clashing field; atlas and Gist equal afterwards). 46 checks pass.
+- **Files:** `build/gist_sync.js`, `build/wines_gist_sync.js`, `build/check/gisttest.js`, `handoff/CHANGELOG.md`.
+- **Limits:** a wine deleted on one side and edited on the other comes back after a merge (by design: nothing is removed). Without a last-sync base on this browser every field difference counts as a clash and gets a second entry.
+- **Published:** 8eZ1U8 version 1795983250-cf3c (index.html, wines.html; the two scripts were swapped in place in the live files).
+

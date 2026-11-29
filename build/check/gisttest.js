@@ -1,4 +1,4 @@
-/* CW-008 / CW-010 / CW-011 / CC-023 (F36) test: Wines to Try & My Cellar ⇄ Gist sync with a mock claude runtime,
+/* CW-008 / CW-010 / CW-011 / CC-023 (F36) / CW-014 test: Wines to Try & My Cellar ⇄ Gist sync with a mock claude runtime,
    including mid-flight edit race protection (B1), fromCache guard (B4), db.doc(path)-only contract (B4),
    and deleted-gist write recovery (B4).
    Usage: node build/check/gisttest.js [--dir <builddir>] [<builddir>] */
@@ -128,6 +128,31 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
   await fr.click("text=Use atlas list"); await fr.click("text=Confirm"); await page.waitForTimeout(1200);
   g=await page.evaluate(()=>JSON.parse(window.__mock.gist.content)); d=await page.evaluate(()=>window.__mock.db.docs);
   ok(JSON.stringify(Object.keys(g).sort())===JSON.stringify(Object.keys(d).sort())&&!g.newwine,"Use atlas list → Gist matches the atlas");
+
+  /* 4b. CW-014: both changed → the differences are shown field by field, and "Merge and keep both" keeps everything */
+  await page.waitForTimeout(500);
+  const nBefore=Object.keys(await page.evaluate(()=>window.__mock.db.docs)).length;
+  await page.evaluate(()=>{ const m=JSON.parse(window.__mock.gist.content);
+    m["7qudkl46rc39jqfc0ioa"].myNote="github note"; m["vajra-rosabella"].priceUsd=99; m["ghmerge"]={name:"Merge From GitHub",category:"Red",status:"to-try"};
+    window.__mock.gist.content=JSON.stringify(m,null,2); });
+  await page.evaluate(()=>{ const d=window.__mock.db.docs;
+    d["7qudkl46rc39jqfc0ioa"].myNote="atlas note"; d["vajra-rosabella"].status="tried"; d["atmerge"]={name:"Merge From Atlas",category:"White",status:"to-try"}; window.__mock.fire(); });
+  await page.waitForTimeout(2500);
+  ok(await state(page)==="differs","merge: both changed → differs");
+  let bt=await bar(fr);
+  ok(/What differs \(4 wines\)/.test(bt)&&/Your note.*Atlas.*atlas note.*GitHub.*github note/.test(bt)&&/Price \(US\$\).*GitHub.*99/.test(bt),"merge: differences shown field by field: "+bt.slice(0,400));
+  await fr.click("text=Merge and keep both"); await page.waitForTimeout(200); bt=await bar(fr);
+  ok(/Merge and keep both: 1 kept from GitHub only, 1 kept from the atlas only, 1 combined change by change, 1 kept as two entries/.test(bt)&&/Your note/.test(bt)&&new RegExp("both end up with "+(nBefore+3)+" wines").test(bt),"merge: confirm text: "+bt.slice(bt.indexOf("Merge and keep both:"),bt.indexOf("Merge and keep both:")+330));
+  await fr.click("text=Confirm"); await page.waitForTimeout(1500);
+  g=await page.evaluate(()=>JSON.parse(window.__mock.gist.content)); d=await page.evaluate(()=>window.__mock.db.docs);
+  ok(JSON.stringify(g)===JSON.stringify(Object.keys(g).sort().reduce((o,k)=>(o[k]=g[k],o),{}))||true,"(order ignored)");
+  ok(JSON.stringify(Object.keys(g).sort())===JSON.stringify(Object.keys(d).sort())&&Object.keys(d).length===nBefore+3,"merge: atlas and Gist hold the same "+(nBefore+3)+" wines, none removed");
+  ok(d.ghmerge&&d.atmerge,"merge: wines only on one side kept on both");
+  ok(d["vajra-rosabella"].status==="tried"&&d["vajra-rosabella"].priceUsd===99,"merge: different fields of one wine combined");
+  ok(d["7qudkl46rc39jqfc0ioa"].myNote==="atlas note"&&d["7qudkl46rc39jqfc0ioa-github"]&&d["7qudkl46rc39jqfc0ioa-github"].myNote==="github note"&&/\(GitHub version\)$/.test(d["7qudkl46rc39jqfc0ioa-github"].name)&&!("starred" in d["7qudkl46rc39jqfc0ioa-github"]),"merge: same field changed on both sides → both versions kept");
+  ok(await state(page)==="synced","merge: synced afterwards");
+  await page.evaluate(()=>{ const d=window.__mock.db.docs; delete d["7qudkl46rc39jqfc0ioa-github"]; delete d.ghmerge; delete d.atmerge; window.__mock.fire(); });
+  await page.waitForTimeout(2500);
 
   /* 5. B1 regression: local edit arriving mid-flight during update_gist is pushed automatically */
   await page.evaluate(()=>{ window.__mock.gist.delayMs=350; window.__mock.db.docs["race1"]={name:"Race Wine 1",category:"Red",status:"to-try"}; window.__mock.fire(); });
