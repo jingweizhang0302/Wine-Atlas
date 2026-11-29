@@ -1106,4 +1106,4 @@ the `## C` headings.
 - **Changed:** no code. Built `main` 78a963a (through PR #30, CW-012) with `python3 build/build_rel.py` and published all 13 pages to 8FxjUAy9 as version 64 (version id 1795912692-a134), on top of v63 (main 83d7460 + PR #21). Capabilities carried forward unchanged (db with the three cellar rules, user). Project folder `/mnt/project-files/wine-atlas/` synced to the same commit (49 changed files copied; older files `main` lacks left in place).
 - **Checked:** `node build/check/check_feedback.js`: all 12 tabs pass, 0 failures. `node build/check/gisttest.js .`: all pass.
 - **Limits:** 8FxjUAy9 does not declare the `mcp` capability for the "GitHub Gists" connector (CW-008), so on this copy the Gist sync bar reports "unavailable" and My Cellar is not copied to the Gist; everything else works from the atlas database. Adding it means publishing with an explicit `capabilities` that keeps the three cellar db rules. CC-023 to CC-025 are left for the CC-022 audit plan.
-- **Published:** 8FxjUAy9 v64, 2026-11-29 01:10 UTC.
+- **Published:** 8FxjUAy9 v64, 2026-11-29 00:37 UTC.
