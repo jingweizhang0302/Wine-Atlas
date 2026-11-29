@@ -1187,3 +1187,11 @@ the `## C` headings.
 - **Files:** `.gitignore`, `build/cellar_purchases.py`, `cellartracker/ct-push-prices.js`, `build/check/rules.js`, `build/check/check_feedback.js`, `README.md`, `handoff/notes/CC-029-cellar-purchases.md`.
 - **Numbering:** first drafted as CC-028 / F33; renumbered CC-029 / F39 (F40 added later in the same PR) after rebasing on main, which had used CC-028 (publish-record merge) and F33-F38 (CC-023).
 - **Published:** 8FxjUAy9 v66 (29 Nov 02:20 UTC) showed the receipt records on the page; v67 (04:30 UTC) removed them; republished from this branch rebased on main (see the PR).
+
+## CW-013 · 2026-11-29 · My Cellar: 2015 Le Ragnaie Brunello critics from K&L
+- **Asked:** "Update the critic's review for 2015 le ragnaie" (with the K&L product page 1474404; K&L blocks automated reading, so the owner sent screenshots of its Professional Reviews section).
+- **Changed:** `tabs/cellar-critics.json` entry `3330481` (and the built `build/original/cellar.html`): James Suckling 96 kept; added Vinous 94 (Apr 2020), Wine Advocate 93 (Jan 2020), Wine & Spirits 93 (Apr 2020), Wine Spectator 93 (Jun 2020, initials BS), Wine Enthusiast 92 (May 2020, initials KO), Decanter 91 (Feb 2020); new summary line; K&L page added to the sources. Reviewer names are left out where K&L does not print them (initials only for Wine Spectator and Wine Enthusiast). Notes are paraphrased, with one short quote each.
+- **Files:** `tabs/cellar-critics.json`, `build/original/cellar.html`, `handoff/CHANGELOG.md`.
+- **Limits:** K&L shows only the start of the Vinous, Wine Advocate and Decanter reviews; no drinking windows were shown.
+- **Published:** 8eZ1U8 version 1795969466-b1c7 (cellar.html).
+
