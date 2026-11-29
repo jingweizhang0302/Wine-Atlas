@@ -97,17 +97,20 @@
   const setCel=o=>{ Object.assign(S.cellar,o); emit(); };
   async function cellarSync(){
     if(celBusy||!celReady()||!mcp) return;
-    const val={cellar:cel.cellar,cellarMeta:cel.cellarMeta,cellarLog:cel.cellarLog}, c=canon(val);
-    S.cellar.rows=Object.keys(cel.cellar).length;
+    const val=JSON.parse(JSON.stringify({cellar:cel.cellar,cellarMeta:cel.cellarMeta,cellarLog:cel.cellarLog})), c=canon(val);
+    S.cellar.rows=Object.keys(val.cellar).length;
     if(celRemote===undefined){ setCel({status:"waiting"}); return; }      /* the Gist is read by check() first */
     if(c===celRemote){ setCel({status:"synced",error:"",at:new Date().toISOString()}); return; }
-    if(!Object.keys(cel.cellar).length){ setCel({status:"synced",error:""}); return; }   /* never blank the Gist from an empty view */
+    if(!Object.keys(val.cellar).length){ setCel({status:"synced",error:""}); return; }   /* never blank the Gist from an empty view */
     celBusy=true; setCel({status:"pushing"});
     try{
       const id=await findGist(); if(!id){ const e=new Error("No Gist to write to."); e.code="no_gist"; throw e; }
       await call("update_gist",{gist_id:id,filename:CFILE,content:JSON.stringify(val,null,2)});
       celRemote=c; setCel({status:"synced",error:"",at:new Date().toISOString()});
-    }catch(e){ setCel({status:"error",error:(e&&e.message)||String(e)}); }
+    }catch(e){
+      if(e&&e.code==="tool_error"){ gistId=""; ls.set(K_ID,""); }
+      setCel({status:"error",error:(e&&e.message)||String(e)});
+    }
     celBusy=false;
     if(celReady()&&canon({cellar:cel.cellar,cellarMeta:cel.cellarMeta,cellarLog:cel.cellarLog})!==celRemote&&S.cellar.status==="synced") cellarSync();
   }

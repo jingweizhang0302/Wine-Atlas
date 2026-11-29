@@ -24,7 +24,33 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright OS dependencies (on cache hit)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
 
       - name: Build Wine Atlas
         run: |
@@ -42,8 +68,17 @@ jobs:
               head = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
                       '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
                       '</head><body>\n')
-              open(p, 'w', encoding='utf-8').write(head + s + '\n</body></html>')
+              s = head + s + '\n</body></html>'
+              open(p, 'w', encoding='utf-8').write(s)
+          assert s.lstrip().lower().startswith('<!doctype html>') and 'name="viewport"' in s
           EOF
+
+      - name: Pre-deploy verification gate (F35, F36, F38 & quick feedback check)
+        run: |
+          node build/check/static_check.js --dir _site --check-git
+          node build/check/gisttest.js --dir _site
+          node build/check/gist_pages_test.js --dir _site
+          node build/check/check_feedback.js --dir _site --out /tmp/pages_check --quick --jobs 3
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

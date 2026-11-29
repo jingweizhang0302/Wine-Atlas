@@ -189,5 +189,6 @@
     }
   }, true);
 
-  G.onState(render);
+  const unsub = G.onState(render);
+  if(typeof unsub === "function") window.addEventListener("pagehide", () => { try{ unsub(); }catch(e){} }, { once: true });
 })();

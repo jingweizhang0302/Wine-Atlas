@@ -1,7 +1,18 @@
 {
   "private": true,
   "description": "Wine Atlas build tools",
+  "scripts": {
+    "build": "python3 -I build/build_rel.py",
+    "check": "node build/check/check_feedback.js",
+    "check:quick": "node build/check/check_feedback.js --quick",
+    "check:static": "node build/check/static_check.js --check-git",
+    "test:gist": "node build/check/gisttest.js",
+    "test:gist-pages": "node build/check/gist_pages_test.js"
+  },
   "dependencies": {
     "acorn": "8.14.0"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
   }
 }
