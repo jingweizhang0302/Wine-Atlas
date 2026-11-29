@@ -125,7 +125,8 @@ flowchart LR
   a new copy.
 - **Purchase prices** (CC-029) were read from the owner's Gmail receipts and written into
   CellarTracker with `cellartracker/ct-push-prices.js` (only with the owner's yes), so they reach
-  the atlas as the CellarTracker price. The receipt records themselves are kept out of the repo
+  the atlas as the CellarTracker price. By default the script also sets each record's store and
+  purchase date from the receipt, where the receipt clearly is that purchase. The receipt records themselves are kept out of the repo
   (`.gitignore`, owner's choice); `build/cellar_purchases.py` rebuilds them where the orders file exists.
 - **Static data** is built into the pages: base maps, outlines, terrain, registry plots,
   producers, critics' scores and vintages. It comes from the sources in
