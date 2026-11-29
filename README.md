@@ -123,6 +123,10 @@ flowchart LR
   inside the owner's signed-in tab. Answers to other cellar questions come from the
   database. `data/cellar-export.json` is a JSON backup of the cellar collections, used to seed
   a new copy.
+- **Purchase prices** (CC-029) were read from the owner's Gmail receipts and written into
+  CellarTracker with `cellartracker/ct-push-prices.js` (only with the owner's yes), so they reach
+  the atlas as the CellarTracker price. The receipt records themselves are kept out of the repo
+  (`.gitignore`, owner's choice); `build/cellar_purchases.py` rebuilds them where the orders file exists.
 - **Static data** is built into the pages: base maps, outlines, terrain, registry plots,
   producers, critics' scores and vintages. It comes from the sources in
   [Data and licences](#data-and-licences).
