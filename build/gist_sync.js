@@ -7,7 +7,7 @@
    - when the atlas list changes and GitHub has not changed since the last sync, writes the whole
      list to the Gist (debounced);
    - when only GitHub changed, or both changed, it does nothing on its own and offers a choice
-     (bring GitHub's list into the atlas, or send the atlas list to GitHub) through
+     (bring GitHub's list into the atlas, send the atlas list to GitHub, or merge and keep both, CW-014) through
      window.__winesGist, which the Wines to Try page shows (build/wines_gist_sync.js).
    My Cellar (CW-010): the atlas's cellar, cellarMeta and cellarLog collections are copied one way into
    a second file of the same Gist, wine-atlas-cellar.json ({cellar:{id:data}, cellarMeta:{...},
@@ -40,11 +40,52 @@
   const cel={cellar:null,cellarMeta:null,cellarLog:null};   /* atlas cellar collections, null until first snapshot */
   let celRemote=undefined, celTimer=null, celBusy=false;    /* canon of the Gist's cellar file; undefined = not read yet */
 
-  function diffOf(a,b){            /* what b has that a lacks, and so on, by wine id */
-    const add=[],remove=[],change=[]; const nm=(m,id)=>(m[id]&&m[id].name)||id;
-    Object.keys(b).forEach(id=>{ if(!(id in a)) add.push(nm(b,id)); else if(!same(a[id],b[id])) change.push(nm(b,id)); });
-    Object.keys(a).forEach(id=>{ if(!(id in b)) remove.push(nm(a,id)); });
-    return {add,remove,change};
+  /* CW-014: the differences, wine by wine and field by field (a = atlas, b = GitHub), so the owner
+     can see what differs before choosing; `rows` carries the detail, add/remove/change the names */
+  function diffOf(a,b){
+    const add=[],remove=[],change=[],rows=[]; const nm=(m,id)=>(m[id]&&m[id].name)||id;
+    Object.keys(b).forEach(id=>{
+      if(!(id in a)){ add.push(nm(b,id)); rows.push({id,name:nm(b,id),kind:"github-only"}); }
+      else if(!same(a[id],b[id])){ change.push(nm(b,id));
+        const ks=[...new Set([...Object.keys(a[id]||{}),...Object.keys(b[id]||{})])].filter(k=>!same((a[id]||{})[k],(b[id]||{})[k])).sort();
+        rows.push({id,name:nm(a,id),kind:"different",fields:ks.map(k=>({f:k,atlas:(a[id]||{})[k],github:(b[id]||{})[k]}))}); } });
+    Object.keys(a).forEach(id=>{ if(!(id in b)){ remove.push(nm(a,id)); rows.push({id,name:nm(a,id),kind:"atlas-only"}); } });
+    return {add,remove,change,rows,merge:mergePlan(a,b,baseMap())};
+  }
+  const baseMap=()=>{ try{ const m=base?JSON.parse(base):null; return m&&typeof m==="object"?m:null; }catch(e){ return null; } };
+  /* CW-014: "Merge and keep both". Nothing is dropped from either list:
+     - a wine only in the atlas or only on GitHub is kept;
+     - a wine on both sides is combined field by field: where one side still has the value of the last
+       sync (base) and the other changed it, the change wins; where only one side has a field, it is kept;
+     - where both sides changed the same field differently (or there is no last sync to tell which side
+       changed it), the atlas version stays under its id and GitHub's version is kept beside it as a
+       second entry "<name> (GitHub version)", so both are on the list and the owner can delete one. */
+  function mergePlan(a,b,B){
+    const out={}, kept={atlas:[],github:[]}, combined=[], both=[]; B=B||{};
+    const ids=[...new Set([...Object.keys(a),...Object.keys(b)])];
+    for(const id of ids){
+      const x=a[id], y=b[id];
+      if(x&&!y){ out[id]=x; kept.atlas.push((x&&x.name)||id); continue; }
+      if(y&&!x){ out[id]=y; kept.github.push((y&&y.name)||id); continue; }
+      if(same(x,y)){ out[id]=x; continue; }
+      const bv=B[id]||null, m={}, clash=[];
+      for(const k of new Set([...Object.keys(x),...Object.keys(y)])){
+        const xv=x[k], yv=y[k];
+        if(same(xv,yv)){ if(xv!==undefined) m[k]=xv; continue; }
+        if(!(k in y)&&!(bv&&k in bv)){ m[k]=xv; continue; }            /* added in the atlas only */
+        if(!(k in x)&&!(bv&&k in bv)){ m[k]=yv; continue; }            /* added on GitHub only */
+        if(bv&&same(xv,bv[k])){ if(yv!==undefined) m[k]=yv; continue; } /* only GitHub changed it */
+        if(bv&&same(yv,bv[k])){ if(xv!==undefined) m[k]=xv; continue; } /* only the atlas changed it */
+        clash.push(k); if(xv!==undefined) m[k]=xv;
+      }
+      out[id]=m;
+      if(!clash.length){ combined.push((x&&x.name)||id); continue; }
+      let cid=id+"-github", n=2; while(cid in a||cid in b||cid in out) cid=id+"-github"+(n++);
+      const copy=JSON.parse(JSON.stringify(y)); delete copy.starred; delete copy.source; delete copy.atlasLink;
+      copy.name=((y&&y.name)||id)+" (GitHub version)"; copy.mergedFrom=id;
+      out[cid]=copy; both.push({name:(x&&x.name)||id,fields:clash});
+    }
+    return {out,kept,combined,both,count:Object.keys(out).length};
   }
   function fail(e,what){
     const code=(e&&e.code)||"upstream_error";
@@ -146,6 +187,18 @@
     }catch(e){ fail(e,"Writing the atlas list to the Gist"); }
     finally{ busy=false; scheduleIfDirty(); }
   }
+  async function mergeBoth(){
+    if(busy||!local) return; busy=true; clearTimeout(timer); set({status:"merging"});
+    try{
+      const r=await readRemote(), plan=mergePlan(local,r,baseMap()), out=plan.out, col=db.collection(COLL);
+      const docRef=id=>typeof db.doc==="function"?db.doc(COLL+"/"+id):col.doc(id);
+      for(const id of Object.keys(out)) if(!(id in local)||!same(local[id],out[id])) await docRef(id).set(JSON.parse(JSON.stringify(out[id])));
+      await writeRemote(out);
+      local=JSON.parse(JSON.stringify(out)); S.count=Object.keys(local).length;
+      remote=out; markSynced(out);
+    }catch(e){ fail(e,"Merging the two lists"); }
+    finally{ busy=false; scheduleIfDirty(); }
+  }
   async function useGitHub(){
     if(busy||!local) return; busy=true; clearTimeout(timer); set({status:"pulling"});
     try{
@@ -162,7 +215,7 @@
   window.__winesGist={
     getState:()=>JSON.parse(JSON.stringify(S)),
     onState(fn){ subs.add(fn); try{ fn(JSON.parse(JSON.stringify(S))); }catch(e){} return ()=>subs.delete(fn); },
-    check:()=>check(), useAtlas:()=>useAtlas(), useGitHub:()=>useGitHub()
+    check:()=>check(), useAtlas:()=>useAtlas(), useGitHub:()=>useGitHub(), mergeBoth:()=>mergeBoth()
   };
 
   (async()=>{
