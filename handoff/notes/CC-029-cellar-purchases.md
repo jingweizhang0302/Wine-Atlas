@@ -18,7 +18,7 @@ records (read from their email) out of GitHub.
 - Since v1.2 the script also sets the **store and purchase date** by default, but only where the
   receipt clearly is that purchase (same wine, size and bottle count, no other candidate, and the
   record's store is Unknown or the same seller). `plan({details:false})` is the old price-only run.
-  Second run, 29 Nov: store and date being written to 75 records (results to follow in this PR).
+  Second run, 29 Nov: 72 CellarTracker purchase records saved between 04:58 and 07:56 UTC and every one re-read with the intended store and date, price, bottle count and remaining bottles unchanged, no duplicates (170 records before and after): 55 got a store (KL Wine 16, Williams Selyem 13, Young Inglewood Vineyards 9, Benchmark Wine Group 7, Total Wine 7, Ridge Vineyards 6, and 9 others), 17 only had their date corrected. Of the 75 planned, 3 K&L auction lots kept their date (receipt dated after CellarTracker's pending delivery date, nothing else to change) and the 2018 Rauzan-Ségla got its store (SommPicks) but kept its date. Almost every save was answered with 429 and taken anyway; the run waited and re-read the export each time. 66 records are still under Unknown (no receipt that clearly matches). The atlas database and the Gist have no store or date fields, so they did not change.
 - The atlas database and the Gist were brought in line with CellarTracker afterwards. My Cellar still
   shows Paid from the CellarTracker price; that price now comes from the receipts.
 
