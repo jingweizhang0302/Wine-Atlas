@@ -1108,3 +1108,11 @@ the `## C` headings.
 - **Limits:** 8FxjUAy9 does not declare the `mcp` capability for the "GitHub Gists" connector (CW-008), so on this copy the Gist sync bar reports "unavailable" and My Cellar is not copied to the Gist; everything else works from the atlas database. Adding it means publishing with an explicit `capabilities` that keeps the three cellar db rules. CC-023 to CC-025 are left for the CC-022 audit plan.
 - **Files:** `handoff/CHANGELOG.md`, `handoff/notes/CC-026-publish-v64.md` (new).
 - **Published:** 8FxjUAy9 v64, 2026-11-29 00:37 UTC.
+
+## CC-027 · 2026-11-29 · claude.ai atlas connected to the GitHub Gist (v65)
+- **Asked:** "sync github gist" (after CC-026 noted the Gist sync was off on 8FxjUAy9).
+- **Changed:** no code. Republished 8FxjUAy9 as version 65 (version id 1795912879-60c3) with the `mcp` capability for "GitHub Gists" (`list_gists`, `get_gist`, `update_gist`), restated next to `db` (the three cellar rules, unchanged) and `user`. Pages unchanged from v64 (main 78a963a).
+- **Checked:** before the sync went live, compared the atlas database with the private Gist (`wine-atlas-wines.json`, `wine-atlas-cellar.json`): the 15 wines and 146 cellar rows match exactly (keys sorted), so the first open finds them in sync and nothing is overwritten. `list_gists` returns the shape `build/gist_sync.js` reads (`id`, `files[name]`).
+- **Limits:** the sync runs only when Jonathan opens the atlas on claude.ai and allows the connector the first time. Both claude.ai copies (8FxjUAy9 and 8eZ1U8) now write the same Gist: wines ask before overwriting a changed Gist, but the cellar copy is one way, so if the two copies' cellar databases ever differ, whichever is opened last wins the Gist file.
+- **Files:** `handoff/CHANGELOG.md`.
+- **Published:** 8FxjUAy9 v65, 2026-11-29 00:48 UTC.
