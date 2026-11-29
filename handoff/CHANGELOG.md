@@ -1105,7 +1105,8 @@ the `## C` headings.
 - **Asked:** "git pull and republish based on the latest repo"
 - **Changed:** no code. Built `main` 78a963a (through PR #30, CW-012) with `python3 build/build_rel.py` and published all 13 pages to 8FxjUAy9 as version 64 (version id 1795912692-a134), on top of v63 (main 83d7460 + PR #21). Capabilities carried forward unchanged (db with the three cellar rules, user). Project folder `/mnt/project-files/wine-atlas/` synced to the same commit (49 changed files copied; older files `main` lacks left in place).
 - **Checked:** `node build/check/check_feedback.js`: all 12 tabs pass, 0 failures. `node build/check/gisttest.js .`: all pass.
-- **Limits:** 8FxjUAy9 does not declare the `mcp` capability for the "GitHub Gists" connector (CW-008), so on this copy the Gist sync bar reports "unavailable" and My Cellar is not copied to the Gist; everything else works from the atlas database. Adding it means publishing with an explicit `capabilities` that keeps the three cellar db rules. CC-023 to CC-025 are left for the CC-022 audit plan.
+- **Limits:** 8FxjUAy9 does not declare the `mcp` capability for the "GitHub Gists" connector (CW-008), so on this copy the Gist sync bar reports "unavailable" and My Cellar is not copied to the Gist; everything else works from the atlas database. Adding it means publishing with an explicit `capabilities` that keeps the three cellar db rules (done in CC-027). CC-023 to CC-025 were not yet on `main` at publish time; they have since landed (PRs #32–#34) but are not in v64.
+- **Files:** `handoff/CHANGELOG.md`, `handoff/notes/CC-026-publish-v64.md` (new).
 - **Published:** 8FxjUAy9 v64, 2026-11-29 00:37 UTC.
 
 ## CC-023 · 2026-11-29 · Regression test suite (F33–F38), Playwright tooling & CI/Pages gates
@@ -1152,5 +1153,18 @@ the `## C` headings.
 - **Limits:** none.
 - **Published:** deploys to GitHub Pages on merge to `main`.
 
+## CC-027 · 2026-11-29 · claude.ai atlas connected to the GitHub Gist (v65)
+- **Asked:** "sync github gist" (after CC-026 noted the Gist sync was off on 8FxjUAy9).
+- **Changed:** no code. Republished 8FxjUAy9 as version 65 (version id 1795912879-60c3) with the `mcp` capability for "GitHub Gists" (`list_gists`, `get_gist`, `update_gist`), restated next to `db` (the three cellar rules, unchanged) and `user`. Pages unchanged from v64 (main 78a963a).
+- **Checked:** before the sync went live, compared the atlas database with the private Gist (`wine-atlas-wines.json`, `wine-atlas-cellar.json`): the 15 wines and 146 cellar rows match exactly (keys sorted), so the first open finds them in sync and nothing is overwritten. `list_gists` returns the shape `build/gist_sync.js` reads (`id`, `files[name]`).
+- **Limits:** the sync runs only when Jonathan opens the atlas on claude.ai and allows the connector the first time. Both claude.ai copies (8FxjUAy9 and 8eZ1U8) now write the same Gist: wines ask before overwriting a changed Gist, but the cellar copy is one way, so if the two copies' cellar databases ever differ, whichever is opened last wins the Gist file.
+- **Files:** `handoff/CHANGELOG.md`, `handoff/notes/CC-027-gist-connector-v65.md` (new).
+- **Published:** 8FxjUAy9 v65, 2026-11-29 00:48 UTC.
 
-
+## CC-028 · 2026-11-28 · Merge the CC-026/CC-027 publish records into `main`
+- **Asked:** "address any differences on those branches and propose any changes", then "open the PR".
+- **Changed:** no code. Merged `claude/project-thread-dsmx5c` (CC-026 note and `Files:` line, CC-027 entry) into `main`, resolving the CHANGELOG conflict by keeping every entry (CC-026, CC-023, CC-024, CC-025, CC-027). Corrected the CC-026 entry and note, which said CC-023 to CC-025 were still pending and that 8FxjUAy9 had no Gist connector. Added the missing plain-English note for CC-027.
+- **Checked:** `code/perf-and-search` and `code/region-core-refactor` were compared file by file with `main`: every file on them matches a version already in `main`'s history (squash merges `ed5c75a`, `8a2c58d`), so they hold no unmerged work.
+- **Limits:** the claude.ai copy 8FxjUAy9 (v65) is still built from `main` 78a963a and lacks CC-023 to CC-025 until it is republished.
+- **Files:** `handoff/CHANGELOG.md`, `handoff/notes/CC-026-publish-v64.md`, `handoff/notes/CC-027-gist-connector-v65.md` (new).
+- **Published:** nothing to publish (documentation only).
