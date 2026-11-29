@@ -6,18 +6,66 @@ B=os.path.dirname(os.path.abspath(__file__))+'/'        # wine-atlas/build/
 R=os.path.dirname(B.rstrip('/'))+'/'                     # wine-atlas/
 OUT=(sys.argv[1].rstrip('/')+'/') if len(sys.argv)>1 else R
 os.makedirs(OUT,exist_ok=True)
+sys.path.insert(0,B); import xidx
 css=open(B+'addon.css').read(); js=open(B+'addon.js').read(); vint=open(B+'vint.js').read()
+PW_OLD='''function plotWines(p){
+  const d=DATA.find(x=>x.s===p.app)||mapSites[p.v];
+  const VPW={"meursault|Le Tesson":"Les Tessons","meursault|Les Narvaux-Dessous":"Les Narvaux","meursault|Les Narvaux Dessus":"Les Narvaux","meursault|Les Vireuils Dessus":"Les Vireuils","meursault|Les Vireuils Dessous":"Les Vireuils"}, alias=VPW[mapSites[p.v].s+"|"+p.nm];
+  const key=kfold(alias||p.nm), ap=kfold(d.n.replace(" & Flagey-Échezeaux",""));
+  const out=[], seen={};
+  Object.keys(W).forEach(n=>W[n].forEach(w=>{
+    if(w[1]!=="v") return;
+    const f=kfold(w[0]); if(f.indexOf(ap)!==0) return;
+    const rest=f.slice(ap.length); if(rest.length<5) return;
+    if((key.indexOf(rest)===0||rest.indexOf(key)===0) && !seen[n]){ seen[n]=1; out.push({n, w:w[0]}); }
+  }));
+  return out.sort((a,b)=>a.n.localeCompare(b.n));
+}'''
+PW_NEW='''let PW_V=null; const PW_MEMO=new Map(), VPW_MAP={"meursault|Le Tesson":"Les Tessons","meursault|Les Narvaux-Dessous":"Les Narvaux","meursault|Les Narvaux Dessus":"Les Narvaux","meursault|Les Vireuils Dessus":"Les Vireuils","meursault|Les Vireuils Dessous":"Les Vireuils"};
+function plotWines(p){
+  if(!p) return [];
+  let r=PW_MEMO.get(p); if(r) return r;
+  if(!PW_V){ PW_V=[]; Object.keys(W).forEach(n=>W[n].forEach(w=>{ if(w[1]==="v") PW_V.push([n,w[0],kfold(w[0])]); })); }
+  const d=DATA.find(x=>x.s===p.app)||mapSites[p.v];
+  const alias=VPW_MAP[mapSites[p.v].s+"|"+p.nm];
+  const key=kfold(alias||p.nm), ap=kfold(d.n.replace(" & Flagey-Échezeaux",""));
+  const out=[], seen={};
+  for(let i=0;i<PW_V.length;i++){
+    const [n,w0,f]=PW_V[i];
+    if(f.indexOf(ap)!==0) continue;
+    const rest=f.slice(ap.length); if(rest.length<5) continue;
+    if((key.indexOf(rest)===0||rest.indexOf(key)===0) && !seen[n]){ seen[n]=1; out.push({n, w:w0}); }
+  }
+  r=out.sort((a,b)=>a.n.localeCompare(b.n)); PW_MEMO.set(p,r); return r;
+}
+plotWines.__memo=1;'''
 for pg,other in [('burgundy','chablis'),('chablis','burgundy')]:
     s=open(B+'original/%s.html'%pg).read()
     ter=open(B+'ter_%s.js'%pg).read()
     ter+=open(B+'reg_%s.js'%pg).read()+open(B+'basemap/osm_%s.js'%pg).read()
     x=json.load(open(B+'idx_%s.json'%other))
-    xs='const XIDX='+json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'
+    xs='const XIDX='+json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'+xidx.js_for(pg,order_first=(other,))
     block='<style>\n'+css+'</style>\n<script>\n'+ter+vint+xs+js+open(B+'multiapp.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()+'</script>\n'
     # speed (v11): kfold() re-folded every wine name for every plot on each render; memoise it
     kf='const kfold=s=>s.normalize("NFD")'
     assert s.count(kf)==1, 'kfold'
     s=s.replace(kf,'const KFM=new Map(), kfold=s=>{ let r=KFM.get(s); if(r===undefined){ r=kfold0(s); KFM.set(s,r); } return r; }, kfold0=s=>s.normalize("NFD")')
+    # startup speed (CC-024): pre-index & memoise plotWines before any renderMap() runs, skip redundant
+    # early renderMap()/buildScale() calls (osm_addon.js runs DRAW=null; renderMap() synchronously at the end
+    # of the page), and defer below-the-fold village cards/charts to the next task with synchronous flush hooks.
+    assert s.count(PW_OLD)==1, 'plotWines '+pg
+    s=s.replace(PW_OLD,PW_NEW,1)
+    for a_,b_ in [
+      ('buildRail();\nrenderMap();\nsetVB(HOME,false);\ninfoDefault();\nrender();',
+       'buildRail();\nsetVB(HOME,false);\ninfoDefault();\nlet __initDone=false;\nfunction __flushInit(){ if(__initDone) return; __initDone=true; render(); buildVillageRank(); }'),
+      ('if(location.hash){\n  const el=document.getElementById(location.hash.slice(1));',
+       'if(location.hash){\n  __flushInit();\n  const el=document.getElementById(location.hash.slice(1));'),
+      ('function openResults(origin){','function openResults(origin){\n  __flushInit();'),
+      ('function jumpVillage(slug){','function jumpVillage(slug){\n  __flushInit();'),
+      ('function pinOnMap(kind,slug,name){','function pinOnMap(kind,slug,name){\n  __flushInit();'),
+      ('\nbuildScale(); buildVillageRank();\n/* Map, chart','\nsetTimeout(__flushInit,0);\n/* Map, chart'),
+    ]:
+        assert s.count(a_)==1, ('startup',pg,a_[:30]); s=s.replace(a_,b_,1)
     # smoothness (v11): a region click re-drew the cards, chart and legend below the map before
     # the map could start moving. Move the map first; re-draw the rest once the move is over.
     rc='''  stay(()=>{ render(); renderMap(); markSel(); buildRail(); buildScale(); buildVillageRank();
@@ -211,14 +259,25 @@ assert s.count('</script>\n<script>')==1, 'gist_sync anchor'
 s=s.replace('</script>\n<script>','</script>\n<script>\n'+gist_sync_js+'\n</script>\n<script>',1)
 # end Gist sync block
 open(OUT+'index.html','w').write(s); print('index',len(s))
-import subprocess
-subprocess.run([sys.executable,B+'bordeaux/build.py',OUT],check=True)
-subprocess.run([sys.executable,B+'oldworld/build.py',OUT],check=True)
-subprocess.run([sys.executable,B+'jura/build.py',OUT],check=True)
-subprocess.run([sys.executable,B+'rhone/build.py',OUT],check=True)
-subprocess.run([sys.executable,B+'loire/build.py',OUT],check=True)
-subprocess.run([sys.executable,B+'piedmont/build.py',OUT],check=True)   # Piedmont block
-subprocess.run([sys.executable,B+'rioja/build.py',OUT],check=True)      # Rioja block
+import concurrent.futures, subprocess, tempfile
+SUB_BUILDS=[
+    'bordeaux/build.py',
+    'oldworld/build.py',
+    'jura/build.py',
+    'rhone/build.py',
+    'loire/build.py',
+    'piedmont/build.py',   # Piedmont block
+    'rioja/build.py',      # Rioja block
+]
+with tempfile.NamedTemporaryFile('w',suffix='.json',encoding='utf-8',delete=True) as xf:
+    json.dump(xidx.all_indices(),xf,ensure_ascii=False,separators=(',',':')); xf.flush()
+    env=dict(os.environ,WINE_ATLAS_XIDXS_CACHE=xf.name)
+    def _run_sub(rel):
+        r=subprocess.run([sys.executable,B+rel,OUT],env=env,capture_output=True,text=True,check=True)
+        return r.stdout
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(8,len(SUB_BUILDS))) as pool:
+        for out_txt in pool.map(_run_sub,SUB_BUILDS):
+            if out_txt: sys.stdout.write(out_txt)
 
 import shutil
 # Wines to Try (CC-021): append the Private Gist sync UI (no-op inside claude.ai)

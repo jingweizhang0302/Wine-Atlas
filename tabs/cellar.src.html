@@ -569,7 +569,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     L.append(ul);
   }
   $("#fq").value=flt.q;
-  $("#fq").addEventListener("input",e=>{ flt.q=e.target.value; save(); render(); });
+  let fqT=null;
+  $("#fq").addEventListener("input",e=>{ flt.q=e.target.value; save(); clearTimeout(fqT); if(!flt.q) render(); else fqT=setTimeout(render,60); });
   render();
   /* the cellar comes only from a live source (CW-010): the atlas database on claude.ai, or, on the
      GitHub Pages copy, the private Gist once it is connected (build/gist_db.js). No copy is baked in. */

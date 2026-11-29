@@ -7,8 +7,8 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'      # build/piedmont/
 B=os.path.dirname(D.rstrip('/'))+'/'                   # build/
 R=os.path.dirname(B.rstrip('/'))+'/'                   # wine-atlas/
 OUT=(sys.argv[1].rstrip('/')+'/') if len(sys.argv)>1 else R
-def esc(o): return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-xs='const XIDXS=['+','.join('["%s","%s",%s]'%(t,n,esc(json.load(open(B+'idx_%s.json'%t)))) for t,n in [('burgundy','Burgundy Atlas'),('chablis','Chablis Atlas')])+'];\n'
+sys.path.insert(0,B); import xidx
+xs=xidx.js_for('piedmont')
 js=open(D+'pie_data.js').read()+'\n'+open(D+'osm_piedmont.js').read()+'\n'+xs+open(D+'page.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()
 assert '</script' not in js.lower()
 s=open(D+'page.html').read(); assert s.count('<!--DATA-->')==1

@@ -5,8 +5,9 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'      # build/bordeaux/
 B=os.path.dirname(D.rstrip('/'))+'/'                   # build/
 R=os.path.dirname(B.rstrip('/'))+'/'                   # wine-atlas/
 OUT=(sys.argv[1].rstrip('/')+'/') if len(sys.argv)>1 else R
+sys.path.insert(0,B); import xidx
 def esc(o): return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-xs='const XIDXS=['+','.join('["%s","%s",%s]'%(t,n,esc(json.load(open(B+'idx_%s.json'%t)))) for t,n in [('burgundy','Burgundy Atlas'),('chablis','Chablis Atlas')])+'];\n'
+xs=xidx.js_for('bordeaux')
 def _ma():
     import importlib.util
     sp=importlib.util.spec_from_file_location('wineinfo_ma',D+'wineinfo.py'); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m)

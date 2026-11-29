@@ -1125,3 +1125,17 @@ the `## C` headings.
 - **Limits:** full non-`--quick` `F09` label sweep runs selectively in CI when map or label sources change to keep PR checks fast (~3 min).
 - **Published:** CI active on PRs; Pages gate active on `main`.
 
+## CC-024 · 2026-11-29 · Startup CPU optimization, parallel build, cellar search debounce & 10-region search
+
+- **Asked:** "look for areas for optimization, refactor where needed, propose all changes and build a regression testing plan" (approved Phase 3 of the full-repo audit).
+- **Changed:**
+  - `build/build_rel.py`, `build/addon.js`, `build/basemap/osm_addon.js`, `tabs/shell.html`, `tabs/build.js` (O1): pre-index `"v"`-level wines and memoize `plotWines(p)` before any `renderMap()` runs (eliminating ~21.6M unmemoized string scans across 3 startup `renderMap()` passes on Burgundy), drop redundant early `renderMap()` and duplicate `buildScale()` calls, defer below-the-fold `render(); buildVillageRank()` via `__flushInit()` with synchronous flush hooks (`location.hash`, `openResults`, `jumpVillage`, `pinOnMap`), and add Google Fonts `preconnect` links to `shell.html` and `tabs/build.js`.
+  - `build/build_rel.py`, `build/xidx.py` (O3): run the 7 regional `build.py` subprocesses concurrently via `ThreadPoolExecutor` with a shared `WINE_ATLAS_XIDXS_CACHE` index file.
+  - `tabs/cellar.src.html` (O4): debounce `#fq` text search input by `60 ms` (with immediate synchronous render when cleared) so fast typing does not rebuild 146 cellar rows on every keystroke.
+  - `build/xidx.py` (new), `build/addon.js`, `build/build_rel.py`, `build/{bordeaux,jura,loire,rhone,piedmont,rioja}/build.py` (O5): expand cross-atlas `XIDXS` search from 2–3 hardcoded tabs to all 9 dedicated regional map tabs plus Old World map-only regions & AOCs (`Champagne`, `Alsace`, `Tuscany`, `Ribera del Duero`, `Priorat`, etc.).
+- **Why / context:** Phase 3 of the approved full-repository audit and regression plan (`CC-022`–`CC-025`).
+- **Files:** `build/xidx.py`, `build/build_rel.py`, `build/addon.js`, `build/basemap/osm_addon.js`, `build/{bordeaux,jura,loire,rhone,piedmont,rioja}/build.py`, `tabs/{shell.html,build.js,cellar.src.html}`, `build/original/{index,burgundy,chablis,wines,cellar}.html`, `README.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-024-perf-and-search.md`.
+- **Limits:** none.
+- **Published:** deploys to GitHub Pages on merge to `main`.
+
+
