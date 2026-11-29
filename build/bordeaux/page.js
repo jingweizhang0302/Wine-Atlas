@@ -1,33 +1,8 @@
 /* ===== Bordeaux Atlas (Nov 2026) =====
    Regions -> appellations -> châteaux, with each château's vines drawn plot by plot from the
-   French land registry. Built to sit beside the Burgundy and Chablis pages: the same base map
-   code (osm_addon.js, appended after this script) paints the streets in workers behind the SVG,
-   so this page keeps the globals it relies on: svgMap, vbCur, vbAnim, applyVB, setVB, HOME,
-   VBW, ZC, ZM, MULTIREG, mapSites, renderMap, queueLabels, drag, pinch. */
-const $=s=>document.querySelector(s);
-const H=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const F=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[’']/g," ").replace(/\bst\b/g,"saint").replace(/[^a-z0-9]+/g," ").trim();
-const fmt=v=>v>=100?Math.round(v).toLocaleString("en"):v>=10?v.toFixed(1):v.toFixed(2);
-const B=BDX, APPS=B.apps, CH=B.ch, PL=B.plots, SOIL=B.soil, UNITS=B.units;
-const REG=B.regions, REGI={}; REG.forEach((r,i)=>REGI[r[0]]=i);
-const TAB="bordeaux";
-/* ---------- geometry ---------- */
-function dpath(s){
-  if(!s) return "";
-  let out="";
-  for(const poly of s.split(" ")) for(const r of poly.split(";")){
-    const v=r.split(","); let x=+v[0], y=+v[1]; out+="M"+(x/100).toFixed(2)+" "+(y/100).toFixed(2);
-    for(let i=2;i<v.length;i+=2){ x+=+v[i]; y+=+v[i+1]; out+="L"+(x/100).toFixed(2)+" "+(y/100).toFixed(2); }
-    out+="Z"; }
-  return out;
-}
-const FRM=B.frame, PADF=10;
-const HOME=[FRM[0]-PADF,FRM[1]-PADF,FRM[2]-FRM[0]+2*PADF,FRM[3]-FRM[1]+2*PADF];
-const VBW=HOME[2], VBH=HOME[3], ZC=0.075, ZM=0.22, MULTIREG=false;
-const mapSites=[], TOWNS=[];
-let vbCur=HOME.slice(), vbAnim=null, drag=null, pinch=null, DRAW=null;
-const svgMap=$("#svgMap"), mapInfo=$("#mapInfo");
-/* ---------- classification ---------- */
+   French land registry. Uses build/region_core.js for shared map/pan/zoom/drawer/WS-CT/search/deep-link logic. */
+initRegionData(BDX,{tab:"bordeaux",coverFallback:[-455,-205,1420,1240]});
+
 const CLS={"1":"1855 · First growth","2":"1855 · Second growth","3":"1855 · Third growth","4":"1855 · Fourth growth","5":"1855 · Fifth growth",
   "1G":"1855 · First growth · Graves cru classé","G":"Graves cru classé (1959)","SP":"1855 Sauternes · Premier cru supérieur",
   "S1":"1855 Sauternes · First growth","S2":"1855 Sauternes · Second growth","SA":"Premier grand cru classé A (2022)","SB":"Premier grand cru classé B (2022)",
@@ -35,151 +10,56 @@ const CLS={"1":"1855 · First growth","2":"1855 · Second growth","3":"1855 · T
 const CLSS={"1":"First growth","2":"Second growth","3":"Third growth","4":"Fourth growth","5":"Fifth growth","1G":"First growth","G":"Cru classé","SP":"Premier cru supérieur","S1":"Premier cru","S2":"Deuxième cru","SA":"1er GCC A","SB":"1er GCC B","SX":"Unclassified","PO":"Pomerol","CB":"Unclassified"};
 const CORD={"1":0,"1G":0,"SP":0,"SA":1,"PO":2,"SX":1,"2":3,"S1":3,"SB":3,"G":4,"3":5,"S2":6,"4":7,"5":8,"CB":9};
 const KEY1=new Set(["1","1G","SP","SA","SX"]);
+const TIER={icon:"First-growth level",s2:"Super second",rb:"Right Bank star",up:"Plays above its classification",cl:"Classed growth",cb:"Good value",sx:"Top Sauternes",sc:"Classed Sauternes"};
+const TIERX={icon:"Priced and judged with the first growths",s2:"A classed growth that trades and scores just below the first growths",rb:"One of the most sought-after Pomerol or Saint-Émilion wines",up:"Its standing today is above its official rank",cl:"In line with its official rank",cb:"A reliable wine for the price",sx:"Among the leading sweet wines after Yquem",sc:"A classed Sauternes or Barsac"};
+const SOILX={"Petrus":"Not on this map: Petrus sits on a small dome of dense blue clay (smectite) that breaks through the gravel, too small for a 1:50,000 sheet to show.",
+  "Château Cheval Blanc":"Cheval Blanc is known for its mix of gravel and clay on the Pomerol side of Saint-Émilion; the map shows the gravel terraces only broadly.",
+  "Château Ausone":"Ausone's vines are on the limestone slope and terraces below the town; the map's limestone and colluvium units match that broadly."};
 const bankOf=ci=>{ const a=APPS[CH[ci].a]; return a.k==="sauternes"||a.k==="barsac"?"sweet":(a.r==="stem"||a.r==="pomerol"?"right":"left"); };
-/* ---------- owner colours: neighbours in one appellation never share a colour ---------- */
-const PAL=["#8E2A3B","#2F6F8F","#C27C2C","#4F7D3A","#7A4E9A","#C0506A","#2E8A7A","#8F6A2E","#4867B0","#A33E86","#6B8E23","#D0613A","#5C5C9E","#3E7F5F"];
-const PALD=["#E07A8C","#6FB1D4","#E8A65C","#8DBF6E","#B48AD6","#F08AA2","#5FC2B0","#D2A766","#8CA6EE","#E07CC4","#A9CC5A","#F29A72","#A0A0E0","#79C29B"];
-const COL=new Array(CH.length);
-APPS.forEach((a,ai)=>{ CH.map((c,i)=>[i,c]).filter(([i,c])=>c.a===ai).sort((p,q)=>q[1].ha-p[1].ha).forEach(([i],k)=>COL[i]=k%PAL.length); });
-const dark=()=>{ const t=document.documentElement.dataset.theme; return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches); };
-const chCol=ci=>(dark()?PALD:PAL)[COL[ci]||0];
-const soilVar=k=>`var(--s${k})`;
-/* ---------- state ---------- */
-const S={reg:null, app:null, sel:null, mode:"own", geo:false};
-/* ---------- the map ---------- */
-const NS="http://www.w3.org/2000/svg";
+const conf=h=>h==="n"?`<span class="conf c-n" title="The château's own name is in the registered company's name">named in register</span>`:h==="o"?`<span class="conf c-o" title="The registered company is this château's known owner, under another name">owner's company</span>`:`<span class="conf c-x">not found in register</span>`;
+function short(n){ return n.replace(/^Château /,"").replace(/ & .*$/,"").replace(/ \(.*\)$/,""); }
+function setTS(){ const w=svgMap.getBoundingClientRect().width||600, hh=svgMap.getBoundingClientRect().height||860;
+  const sc=Math.min(w/VBW,hh/VBH); svgMap.style.setProperty("--ts",(1/sc).toFixed(4)); }
+function appBox(ai){ const a=APPS[ai]; if(a.k==="haut-medoc"||a.k==="graves"){ const bs=CH.filter(c=>c.a===ai&&c.bb).map(c=>c.bb); if(bs.length) return uni(bs); } return a.bb; }
+
 function buildMap(){
   let h=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="1" height="1" patternTransform="rotate(45)"><rect id="hatchR" width=".3" height="1" fill="var(--unk)"/></pattern></defs>`;
   h+=`<rect class="sky" x="-2000" y="-2000" width="5000" height="5000"/>`;
-  /* geology (off unless asked for): one path per soil family */
   const gd=SOIL.map(()=>[]); B.geol.forEach(([u,s])=>{ gd[UNITS[u][2]].push(dpath(s)); });
   h+=`<g id="gGeo" style="display:none">`+gd.map((d,k)=>d.length?`<path class="geo" style="fill:${soilVar(k)}" d="${d.join("")}"/>`:"").join("")+`</g>`;
-  /* appellations: the big two (Haut-Médoc, Graves) underneath */
   const ord=APPS.map((a,i)=>i).sort((i,j)=>APPS[j].ha-APPS[i].ha);
-  /* v19: one all-embracing area per region, shown on the overview; click one to go in */
   const RGO=["graves","medoc","stem","pessac","pomerol"];
   h+=`<g id="gReg">`+RGO.map(k=>{ const r=B.rg.find(x=>x.k===k); return r?`<path class="rga" data-reg="${k}" d="${dpath(r.g)}"/>`:""; }).join("")+`</g>`;
   h+=`<g id="gAoc">`+ord.map(i=>`<path class="aoc" data-app="${i}" d="${dpath(APPS[i].g)}"/>`).join("")+`</g>`;
-  h+=`<g id="gPlots">`;
-  h+=`<g id="gUnk">`+Object.entries(B.unk).map(([k,s])=>`<path class="unk" data-k="${k}" d="${dpath(s)}"/>`).join("")+`</g>`;
+  h+=`<g id="gPlots"><g id="gUnk">`+Object.entries(B.unk).map(([k,s])=>`<path class="unk" data-k="${k}" d="${dpath(s)}"/>`).join("")+`</g>`;
   h+=`<g id="gOth">`+Object.entries(B.other).map(([k,s])=>`<path class="oth" data-k="${k}" d="${dpath(s)}"/>`).join("")+`</g>`;
-  /* château plots: one path per château (owner colours) and one per château and soil family (soil colours) */
   const byC=CH.map(()=>[]), byCS=CH.map(()=>({}));
   PL.forEach(p=>{ const d=dpath(p[4]); byC[p[0]].push(d); const sk=p[2]>=0?UNITS[p[2]][2]:5; (byCS[p[0]][sk]=byCS[p[0]][sk]||[]).push(d); });
   h+=`<g id="gOwn">`+byC.map((d,i)=>d.length?`<path class="chp" data-ch="${i}" d="${d.join("")}"/>`:"").join("")+`</g>`;
   h+=`<g id="gSoil" style="display:none">`+byCS.map((o,i)=>Object.entries(o).map(([k,d])=>`<path class="chp" data-ch="${i}" data-sk="${k}" style="fill:${soilVar(k)}" d="${d.join("")}"/>`).join("")).join("")+`</g>`;
-  /* labels */
   h+=`<g class="labs" id="gLabC">`+CH.map((c,i)=>c.xy?`<text class="lc${KEY1.has(c.c)||c.n==="Petrus"?" k1":""}" data-ch="${i}" x="${c.xy[0]}" y="${c.xy[1]}" text-anchor="middle">${H(c.lab||short(c.n))}</text>`:"").join("")+`</g></g>`;
   h+=`<g class="labs" id="gLab">`+B.rg.map(r=>`<text class="lr" data-reg="${r.k}" x="${r.xy[0]}" y="${r.xy[1]}" text-anchor="middle">${H(r.n)}</text>`).join("")+APPS.map((a,i)=>{ if(a.k==="haut-medoc"||a.k==="graves") return ""; const b=a.bb;
-      return `<text class="la" data-app="${i}" x="${((b[0]+b[2])/2).toFixed(1)}" y="${((b[1]+b[3])/2).toFixed(1)}" text-anchor="middle">${H(a.n.replace(" Grand Cru",""))}</text>`; }).join("")
-    +`</g>`;
-  svgMap.innerHTML=h;
-  paintOwners();
+      return `<text class="la" data-app="${i}" x="${((b[0]+b[2])/2).toFixed(1)}" y="${((b[1]+b[3])/2).toFixed(1)}" text-anchor="middle">${H(a.n.replace(" Grand Cru",""))}</text>`; }).join("")+`</g>`;
+  svgMap.innerHTML=h; paintOwners();
 }
-function short(n){ return n.replace(/^Château /,"").replace(/ & .*$/,"").replace(/ \(.*\)$/,""); }
-function paintOwners(){ svgMap.querySelectorAll("#gOwn .chp").forEach(p=>p.style.fill=chCol(+p.dataset.ch)); }
-function setTS(){ const w=svgMap.getBoundingClientRect().width||600, hh=svgMap.getBoundingClientRect().height||860;
-  const sc=Math.min(w/VBW,hh/VBH); svgMap.style.setProperty("--ts",(1/sc).toFixed(4)); }
-/* ---------- view box: animated moves ---------- */
-/* v24: keep the visible area inside the base-map data (FARB in bmap.py, cut by the fetch box) */
-const COVER=OSMB.C||[-455,-205,1420,1240];   /* v36: OSMB.C, the box the base-map data fills */
-function clampVB(v){ const r=svgMap.getBoundingClientRect(), asp=(r.width||600)/(r.height||860);
-  const vw=Math.max(v[2],v[3]*asp), vh=Math.max(v[3],v[2]/asp);
-  const ax=(cx,w,lo,hi)=>w>=hi-lo?(lo+hi)/2:Math.max(lo+w/2,Math.min(hi-w/2,cx));
-  v[0]=ax(v[0]+v[2]/2,vw,COVER[0],COVER[2])-v[2]/2; v[1]=ax(v[1]+v[3]/2,vh,COVER[1],COVER[3])-v[3]/2; return v; }
-function applyVB(v){
-  clampVB(v);
-  svgMap.setAttribute("viewBox",v.join(" "));
-  svgMap.style.setProperty("--mz",(v[2]/VBW).toFixed(4));
-  svgMap.classList.toggle("zoomed",v[2]<VBW*ZC); svgMap.classList.toggle("midz",v[2]<VBW*ZM);
-  queueLabels();
-}
-function setVB(to,animate){
-  const from=vbCur.slice(); cancelAnimationFrame(vbAnim);
-  if(!animate){ vbCur=to; applyVB(to); return; }
-  let t0=null; const step=now=>{ if(t0===null) t0=now; const k=Math.min(1,(now-t0)/420), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-    vbCur=to.map((v,j)=>from[j]+(v-from[j])*e); applyVB(vbCur); if(k<1) vbAnim=requestAnimationFrame(step); };
-  vbAnim=requestAnimationFrame(step);
-}
-/* the hatch is drawn in map units, so it is resized to stay a few pixels wide at any zoom */
-let lqT=null;
-function queueLabels(){ clearTimeout(lqT); lqT=setTimeout(()=>{ const r=document.getElementById("hatchR"), p=document.getElementById("hatch"); if(!r||!p) return;
-  const sc=Math.min((svgMap.clientWidth||600)/vbCur[2],(svgMap.clientHeight||860)/vbCur[3]), u=4.5/sc;
-  p.setAttribute("width",u.toFixed(4)); p.setAttribute("height",u.toFixed(4)); r.setAttribute("width",(u*.3).toFixed(4)); r.setAttribute("height",u.toFixed(4)); },60); }
-function renderMap(){ classes(); }
-/* fit a box [x0,y0,x1,y1] into the map's shape, with a margin */
-function fitBox(b,pad){ pad=pad==null?.08:pad; let w=b[2]-b[0], h=b[3]-b[1]; w=Math.max(w,4); h=Math.max(h,4);
-  const cx=(b[0]+b[2])/2, cy=(b[1]+b[3])/2, r=(svgMap.clientWidth||600)/(svgMap.clientHeight||860);
-  w*=1+2*pad; h*=1+2*pad; if(w/h>r) h=w/r; else w=h*r; return [cx-w/2,cy-h/2,w,h]; }
-const uni=bs=>bs.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],[1e9,1e9,-1e9,-1e9]);
-function appBox(ai){ const a=APPS[ai]; if(a.k==="haut-medoc"||a.k==="graves"){ const bs=CH.filter(c=>c.a===ai&&c.bb).map(c=>c.bb); if(bs.length) return uni(bs); } return a.bb; }
-function regBox(rk){ const bs=[]; APPS.forEach((a,i)=>{ if(a.r===rk) bs.push(appBox(i)); }); return uni(bs); }
-/* ---------- pan and zoom ---------- */
-function toMap(cx,cy){ const r=svgMap.getBoundingClientRect(), v=vbCur, sc=Math.min(r.width/v[2],r.height/v[3]);
-  const ox=(r.width-v[2]*sc)/2, oy=(r.height-v[3]*sc)/2; return [v[0]+(cx-r.left-ox)/sc, v[1]+(cy-r.top-oy)/sc, sc]; }
-const MINW=VBW/700, MAXW=HOME[2]*1.4;   /* v24: the thin far base map covers this much */
-function zoomAt(cx,cy,f){ cancelAnimationFrame(vbAnim); const [mx,my]=toMap(cx,cy), v=vbCur;
-  let w=v[2]*f; w=Math.max(MINW,Math.min(MAXW,w)); const k=w/v[2]; vbCur=[mx-(mx-v[0])*k,my-(my-v[1])*k,v[2]*k,v[3]*k]; applyVB(vbCur); }
-svgMap.addEventListener("wheel",e=>{ e.preventDefault(); zoomAt(e.clientX,e.clientY,Math.exp((e.ctrlKey?2.5:1)*e.deltaY*(e.deltaMode===1?0.05:0.0016))); },{passive:false});
-const ptrs=new Map(); let moved=0, downT=null;
-svgMap.addEventListener("pointerdown",e=>{ svgMap.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]); moved=0; downT=e.target;
-  cancelAnimationFrame(vbAnim);
-  if(ptrs.size===1){ drag={x:e.clientX,y:e.clientY,v:vbCur.slice()}; svgMap.classList.add("drag"); }
-  if(ptrs.size===2){ const p=[...ptrs.values()]; pinch={d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),m:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]}; drag=null; } });
-svgMap.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pinch&&ptrs.size===2){ const p=[...ptrs.values()], d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]), m=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2];
-    const [,,sc]=toMap(m[0],m[1]); vbCur=[vbCur[0]-(m[0]-pinch.m[0])/sc,vbCur[1]-(m[1]-pinch.m[1])/sc,vbCur[2],vbCur[3]]; applyVB(vbCur);
-    zoomAt(m[0],m[1],pinch.d/d); pinch={d,m}; moved+=10; return; }
-  if(drag){ const r=svgMap.getBoundingClientRect(), sc=Math.min(r.width/drag.v[2],r.height/drag.v[3]); const dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
-    if(moved>3){ vbCur=[drag.v[0]-dx/sc,drag.v[1]-dy/sc,drag.v[2],drag.v[3]]; applyVB(vbCur); } } });
-const endPtr=e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
-  if(ptrs.size<2) pinch=null;
-  if(ptrs.size===0){ const wasDrag=drag; drag=null; svgMap.classList.remove("drag"); if(moved<=3&&wasDrag&&e.type==="pointerup") clickAt(downT); applyVB(vbCur); }
-  else if(ptrs.size===1){ const p=[...ptrs.values()][0]; drag={x:p[0],y:p[1],v:vbCur.slice()}; } };
-svgMap.addEventListener("pointerup",endPtr); svgMap.addEventListener("pointercancel",endPtr);
-$("#zin").onclick=()=>{ const r=svgMap.getBoundingClientRect(); smoothZoom(r.left+r.width/2,r.top+r.height/2,0.5); };
-$("#zout").onclick=()=>{ const r=svgMap.getBoundingClientRect(); smoothZoom(r.left+r.width/2,r.top+r.height/2,2); };
-function smoothZoom(cx,cy,f){ const [mx,my]=toMap(cx,cy), v=vbCur; let w=Math.max(MINW,Math.min(MAXW,v[2]*f)); const k=w/v[2];
-  setVB([mx-(mx-v[0])*k,my-(my-v[1])*k,v[2]*k,v[3]*k],true); }
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.sel!==null){ unpin(); } });
-function clickAt(t){
-  const c=t&&t.closest&&t.closest("[data-ch]"); if(c){ pin(+c.dataset.ch,false); return; }
-  const rg=t&&t.closest&&t.closest(".rga"); if(rg&&rg.dataset.reg!==S.reg){ openReg(rg.dataset.reg,true); return; }
-  const a=t&&t.closest&&t.closest("[data-app]"); if(a){ openApp(+a.dataset.app,true); return; }
-  if(S.sel!==null){ unpin(); return; }
-  if(S.app!==null){ const ai=S.app; S.app=null; if(S.reg) openReg(S.reg,true); else goHome(); return; }
-  if(S.reg!==null) goHome();
-}
-/* ---------- hover: whose plot is this ---------- */
-const tip=document.createElement("div"); tip.className="maptip"; tip.hidden=true; $("#mapbox").appendChild(tip);
 function tipText(t){ if(!t||!t.closest) return null;
   const c=t.closest(".chp"); if(c){ const C=CH[+c.dataset.ch], sk=c.dataset.sk; return `<b>${H(C.n)}</b><small>${H(CLSS[C.c]||"")}${sk!=null?" · "+H(SOIL[sk][1]):""}</small>`; }
   if(t.closest(".oth")) return `<b>Another company's vines</b><small>not one of the châteaux in this atlas</small>`;
   const r=t.closest(".rga"); if(r&&r.dataset.reg!==S.reg){ const g=B.rg.find(x=>x.k===r.dataset.reg); return `<b>${H(g.n)}</b><small>click to see its appellations</small>`; }
   const a=t.closest(".aoc"); if(a){ const A=APPS[+a.dataset.app]; return `<b>${H(A.n)}</b><small>${S.app===+a.dataset.app?"appellation":"click to see its plots"}</small>`; }
   return null; }
-svgMap.addEventListener("pointermove",e=>{ if(e.pointerType==="touch"||drag||pinch){ tip.hidden=true; return; }
-  const h=tipText(e.target); if(!h){ tip.hidden=true; return; }
-  if(tip.innerHTML!==h) tip.innerHTML=h; tip.hidden=false;
-  const r=$("#mapbox").getBoundingClientRect(), w=tip.offsetWidth, x=e.clientX-r.left, y=e.clientY-r.top;
-  tip.style.left=Math.min(r.width-w-6,Math.max(6,x+14))+"px"; tip.style.top=Math.max(6,y-tip.offsetHeight-10)+"px"; });
-svgMap.addEventListener("pointerleave",()=>{ tip.hidden=true; });
-svgMap.addEventListener("pointerdown",()=>{ tip.hidden=true; });
-/* ---------- classes on the map: what is dimmed, what is picked ---------- */
 function classes(){
   const inReg=ai=>S.reg===null||APPS[ai].r===S.reg;
   svgMap.querySelectorAll(".aoc").forEach(p=>{ const ai=+p.dataset.app; p.classList.toggle("on",S.app===ai); p.classList.toggle("dim",!inReg(ai)||(S.app!==null&&S.app!==ai)); });
   svgMap.querySelectorAll(".la").forEach(p=>{ const ai=+p.dataset.app; p.style.display=(S.reg!==null&&S.app===null&&inReg(ai))||S.app===ai?"":"none"; });
   svgMap.querySelectorAll(".rga").forEach(p=>{ p.classList.toggle("cur",p.dataset.reg===S.reg); });
-  /* v20: plots outside the chosen appellation let clicks through to the greyed areas below, so another appellation or region is one click away */
   const ak=S.app!==null?APPS[S.app].k:null;
   svgMap.querySelectorAll(".oth").forEach(p=>p.classList.toggle("off",ak!==null&&p.dataset.k!==ak));
-  svgMap.querySelectorAll(".chp").forEach(p=>{ const c=CH[+p.dataset.ch]; p.classList.toggle("off",(S.app!==null&&!c.apps.some(x=>x[0]===S.app))||!inReg(c.a)); });
-  svgMap.classList.toggle("lvl-home",S.reg===null); svgMap.classList.toggle("lvl-reg",S.reg!==null&&S.app===null); svgMap.classList.toggle("lvl-app",S.app!==null);
   svgMap.querySelectorAll(".chp").forEach(p=>{ const ci=+p.dataset.ch, c=CH[ci];
+    p.classList.toggle("off",(S.app!==null&&!c.apps.some(x=>x[0]===S.app))||!inReg(c.a));
     p.classList.toggle("sel",S.sel===ci); p.classList.toggle("dim",(S.sel!==null&&S.sel!==ci)||!inReg(c.a)||(S.app!==null&&S.sel===null&&!c.apps.some(x=>x[0]===S.app))); });
+  svgMap.classList.toggle("lvl-home",S.reg===null); svgMap.classList.toggle("lvl-reg",S.reg!==null&&S.app===null); svgMap.classList.toggle("lvl-app",S.app!==null);
   svgMap.querySelectorAll(".lc").forEach(p=>{ const ci=+p.dataset.ch; p.classList.toggle("sel",S.sel===ci); p.style.display=inReg(CH[ci].a)?"":"none"; });
-  /* v17: no box round the selection; the château's own plots show it (owner's request) */
   $("#gOwn").style.display=S.mode==="own"?"":"none"; $("#gSoil").style.display=S.mode==="soil"?"":"none"; $("#gGeo").style.display=S.geo?"":"none";
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode)));
   $("#geoTog").setAttribute("aria-pressed",String(S.geo));
@@ -188,20 +68,13 @@ function classes(){
   $("#mapBack").hidden=S.reg===null&&S.app===null&&S.sel===null;
   $("#mapTitle").textContent=S.app!==null?APPS[S.app].n+", mapped":S.reg?REG[REGI[S.reg]][1]+", mapped":"Bordeaux, mapped";
 }
-/* ---------- navigation ---------- */
 function goHome(){ S.reg=null; S.app=null; S.sel=null; classes(); setVB(HOME.slice(),true); infoHome(); sync(); }
 function openReg(rk,animate){ S.reg=rk; S.app=null; S.sel=null; classes(); setVB(fitBox(regBox(rk),.05),animate); infoReg(rk); sync(); }
 function openApp(ai,animate){ S.app=ai; S.reg=APPS[ai].r; S.sel=null; classes(); setVB(fitBox(appBox(ai),.06),animate); infoApp(ai); sync(); }
-function pin(ci,fly){ const c=CH[ci]; S.sel=ci; if(S.app===null||!c.apps.some(x=>x[0]===S.app)) { S.app=c.a; } S.reg=APPS[S.app].r; classes(); infoCh(ci);
-  if(fly&&c.bb) setVB(fitBox(c.bb,.35),true);
-  else if(fly) setVB(fitBox(appBox(c.a),.06),true);
-  sync(); }
+function pin(ci,fly){ const c=CH[ci]; S.sel=ci; if(S.app===null||!c.apps.some(x=>x[0]===S.app)) S.app=c.a; S.reg=APPS[S.app].r; classes(); infoCh(ci);
+  if(fly&&c.bb) setVB(fitBox(c.bb,.35),true); else if(fly) setVB(fitBox(appBox(c.a),.06),true); sync(); }
 function unpin(){ const ai=S.app; S.sel=null; classes(); if(ai!==null) infoApp(ai); else infoHome(); sync(); }
-$("#mapBack").onclick=()=>goHome();
-/* ---------- the side pane ---------- */
-const conf=h=>h==="n"?`<span class="conf c-n" title="The château's own name is in the registered company's name">named in register</span>`:h==="o"?`<span class="conf c-o" title="The registered company is this château's known owner, under another name">owner's company</span>`:`<span class="conf c-x">not found in register</span>`;
-function soilBar(list,tot){ tot=tot||list.reduce((a,x)=>a+x[1],0)||1; return `<div class="sbar" aria-hidden="true">`+list.map(([k,v])=>`<span style="width:${(100*v/tot).toFixed(2)}%;background:${soilVar(k)}" title="${H(SOIL[k][1])}: ${fmt(v)} ha"></span>`).join("")+`</div>`; }
-function soilKey(list){ const tot=list.reduce((a,x)=>a+x[1],0)||1; return `<ul class="key">`+list.map(([k,v])=>`<li><span class="sw" style="background:${soilVar(k)}"></span><span class="nm">${H(SOIL[k][1])}</span><span class="ha">${fmt(v)} ha · ${Math.round(100*v/tot)}%</span></li>`).join("")+`</ul>`; }
+
 function infoHome(){
   const tot=CH.reduce((a,c)=>a+c.ha,0), np=PL.length;
   mapInfo.innerHTML=`<h3>Bordeaux</h3><p class="sub">${CH.filter(c=>c.np).length} châteaux · ${np.toLocaleString("en")} plots · ${fmt(tot)} ha of their vines on record</p>`
@@ -217,59 +90,16 @@ function infoReg(rk){
      return `<li data-app="${i}" style="cursor:pointer"><span class="sw" style="background:var(--accent);opacity:.25"></span><span class="nm">${H(a.n)} <small>${n} châteaux</small></span><span class="ha">${fmt(ha)} ha</span></li>`; }).join("")+`</ul>`
    +`<h5>Soil under the châteaux' vines</h5>`+soilKey(soilSum(ci=>APPS[CH[ci].a].r===rk));
 }
-function soilSum(test,ai){ const m={}; PL.forEach(p=>{ if(!test(p[0])) return; if(ai!=null&&p[6]!==ai) return; const k=p[2]>=0?UNITS[p[2]][2]:5; m[k]=(m[k]||0)+p[1]; });
-  return Object.entries(m).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1]); }
-/* ---------- v22: the wine itself ---------- */
-const TIER={icon:"First-growth level",s2:"Super second",rb:"Right Bank star",up:"Plays above its classification",cl:"Classed growth",cb:"Good value",sx:"Top Sauternes",sc:"Classed Sauternes"};
-const TIERX={icon:"Priced and judged with the first growths",s2:"A classed growth that trades and scores just below the first growths",rb:"One of the most sought-after Pomerol or Saint-Émilion wines",up:"Its standing today is above its official rank",cl:"In line with its official rank",cb:"A reliable wine for the price",sx:"Among the leading sweet wines after Yquem",sc:"A classed Sauternes or Barsac"};
-const fmtN=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+" million":Math.round(n).toLocaleString("en");
-const qq=s=>encodeURIComponent(s);
-const ascB=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[Œœ]/g,"oe").replace(/[Ææ]/g,"ae");
-const CTSTOPB=new Set(["chateau","clos","domaine","de","du","des","la","le","les","l","d","et"]);
-/* v29: the auction choice is kept in memory too (storage can be blocked in the viewer), and picked up
-   from the other tabs' frames when they change it */
-let WSA=null;
-const WSAUCT=()=>{ if(WSA!==null) return WSA; try{ return localStorage.getItem("atlas-ws-auction")==="1"; }catch(e){ return false; } };
-window.addEventListener("storage",e=>{ if(e.key==="atlas-ws-auction") setWsAuctionB(e.newValue==="1",true); });
-function wsB(gv,app){ const q=ascB(gv+" "+app).toLowerCase().replace(/[^a-z0-9]+/g,"+").replace(/^\+|\+$/g,"");
-  return "https://www.wine-searcher.com/find/"+q+"/1/usa-ca/-/"+(WSAUCT()?"ndtpe":"ndpe"); }
-function ctB(gv,app){ const w=ascB(gv+" "+app).toLowerCase().replace(/[^a-z0-9]+/g," ").split(" ").filter(x=>x&&!CTSTOPB.has(x));
-  const seen=new Set(), q=w.filter(x=>!seen.has(x)&&seen.add(x));
-  return "https://www.cellartracker.com/list.asp?fInStock=0&Table=List&iUserOverride=0&szSearch="+encodeURIComponent(q.join(" ")); }
-function setWsAuctionB(on,fromOther){ WSA=!!on; if(!fromOther){ try{ localStorage.setItem("atlas-ws-auction",on?"1":"0"); }catch(e){} }
-  document.querySelectorAll("a.wl-ws").forEach(a=>{ a.href=a.href.replace(/\/1\/usa-ca\/-\/nd(t?)pe$/,"/1/usa-ca/-/"+(on?"ndtpe":"ndpe")); });
-  document.querySelectorAll("[data-wsauct]").forEach(c=>{ c.checked=!!on; }); }
-document.addEventListener("change",e=>{ const c=e.target.closest&&e.target.closest("[data-wsauct]"); if(c) setWsAuctionB(c.checked); });
-/* outside links (Wine-Searcher, CellarTracker): the viewer only opens new windows for links in the top
-   page, so hand the click to the parent page and open it from there, as the Burgundy page does */
-document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[href]"); if(!a) return;
-  const h=a.getAttribute("href")||""; if(h.charAt(0)==="#"||!/^https?:/i.test(a.href)||window.parent===window) return;
-  try{ if(new URL(a.href).origin===location.origin) return; }catch(err){ return; }
-  try{ const pd=window.parent.document, x=pd.createElement("a"); x.href=a.href; x.target="_blank"; x.rel="noopener noreferrer";
-    x.style.display="none"; pd.body.appendChild(x); e.preventDefault(); x.click(); x.remove(); }catch(err){} },true);
-function wlB(gv,app){ const n=H(gv);
-  return `<span class="wl"><a class="wl-ws" href="${wsB(gv,app)}" target="_blank" rel="noopener noreferrer" title="Search Wine-Searcher for ${n}" aria-label="Wine-Searcher: ${n}">WS</a><a class="wl-ct" href="${ctB(gv,app)}" target="_blank" rel="noopener noreferrer" title="Search CellarTracker for ${n}" aria-label="CellarTracker: ${n}">CT</a></span>`; }
-/* v28: critics' scores by vintage (Wine Enthusiast), newest first; a range is a barrel-sample score */
-function scoreStrip(w){ const sc=w.sc; if(!sc) return `<h5 class="sch">Critic's scores by vintage</h5><p class="note">Wine Enthusiast has not published reviews of this wine, so no scores are shown.</p>`;
-  const ys=Object.keys(sc).sort((a,b)=>b-a); if(!ys.length) return "";
-  const band=v=>{ const n=Array.isArray(v)?(v[0]+v[1])/2:v; return n>=97?"s5":n>=95?"s4":n>=93?"s3":n>=90?"s2":"s1"; };
-  const cell=y=>{ const v=sc[y], rng=Array.isArray(v), t=rng?v[0]+"–"+v[1]:String(v);
-    return `<li class="${band(v)}${rng?" rg":""}" title="${y}: ${t} points${rng?" (barrel sample, before bottling)":""}"><span class="sy">${y}</span><b>${t}</b></li>`; };
-  return `<h5 class="sch">Critic's scores by vintage</h5><ul class="scores">${ys.map(cell).join("")}</ul>`
-   +`<p class="note">Wine Enthusiast (100-point scale), the grand vin only. Filled: 97 or more; outlined: 95–96. A range such as 96–98 was scored from the barrel before bottling. Years missing were not reviewed there.</p>`; }
 function wineBlock(c){ const w=c.w; if(!w||!w.gv) return "";
   const appN=(APPS[c.a]&&APPS[c.a].n)||"";
   let h=`<h5>The wine</h5><p><b>${H(w.gv)}</b> <small class="note">the grand vin</small> ${wlB(w.gv,appN)}</p><dl class="facts">`;
   if(w.p) h+=`<dt>Price</dt><dd>about $${w.p.toLocaleString("en")} a bottle <small class="note">(recent vintage, rough retail)</small></dd>`;
   if(w.gb||w.tb) h+=`<dt>Bottles</dt><dd>${w.gb?`about ${fmtN(w.gb)} of the grand vin a year`:""}${w.gb&&w.tb?"; ":""}${w.tb?`${w.gb?"all wines ":""}roughly ${fmtN(w.tb)} a year <small class="note">(estimate from its registered vines)</small>`:""}</dd>`;
-  h+=`</dl>`+scoreStrip(w)
-   +`<p class="note">Tier, price and bottle counts are our rough estimates from general trade knowledge, not live data. </p><label class="wsopt"><input type="checkbox" data-wsauct ${WSAUCT()?"checked":""}> Include auctions in Wine-Searcher results</label><p class="wsnote">WS searches Wine-Searcher for California sellers, leaving out "by request" and in-bond offers; CT searches CellarTracker.</p>`;
-  return h; }
+  return h+`</dl>`+scoreStripGrid(w,"Wine Enthusiast has not published reviews of this wine, so no scores are shown.","Wine Enthusiast (100-point scale), the grand vin only. Filled: 97 or more; outlined: 95–96. A range such as 96–98 was scored from the barrel before bottling. Years missing were not reviewed there.")+WS_FOOT(); }
 function infoApp(ai){
   const a=APPS[ai];
   const rows=CH.map((c,i)=>[i,(c.apps.find(x=>x[0]===ai)||[0,0])[1]]).filter(r=>r[1]>0).sort((p,q)=>q[1]-p[1]);
-  const mine=rows.reduce((s,r)=>s+r[1],0), oth=(B.othha||{})[a.k]||0, unk=(B.unkha||{})[a.k]||0;
-  const missing=CH.map((c,i)=>[c,i]).filter(([c])=>c.a===ai&&!c.np);
+  const oth=(B.othha||{})[a.k]||0, unk=(B.unkha||{})[a.k]||0, missing=CH.map((c,i)=>[c,i]).filter(([c])=>c.a===ai&&!c.np);
   let h=`<h3>${H(a.n)}</h3><p class="sub">${H(REG[REGI[a.r]][1])} · appellation area ${a.ha.toLocaleString("en")} ha (INAO delimitation)</p>`;
   if(a.bot) h+=`<p><b>Roughly ${fmtN(a.bot)} bottles a year</b> <small class="note">(estimate: about ${a.mha.toLocaleString("en")} ha of mapped vineyard × a typical yield${a.k==="st-emilion"?"; Saint-Émilion and Saint-Émilion Grand Cru together":a.k==="haut-medoc"?"; only part of Haut-Médoc is mapped, so the true figure is higher":""})</small></p>`;
   if(S.mode==="own"){
@@ -283,37 +113,9 @@ function infoApp(ai){
   if(missing.length) h+=`<h5>Not found in the register</h5><p class="note">${missing.map(([c])=>H(c.n)).join(", ")}. ${missing.length>1?"Their":"Its"} land is held under a name we could not tie to ${missing.length>1?"them":"it"}, or privately.</p>`;
   mapInfo.innerHTML=h;
 }
-function profileSVG(len,pts){
-  /* as the Burgundy atlas draws it, at one vertical exaggeration for every château. Bordeaux is
-     gentle country, so ×10 rather than Burgundy's ×2: a 5 m rise over 400 m still shows. */
-  const P=pts.split(",").map(s=>s.split(":").map(Number)); if(P.length<3||!len) return "";
-  const EX=10, W=300, pad=2, zs=P.map(p=>p[1]), z0=Math.min(...zs), z1=Math.max(...zs), zr=Math.max(z1-z0,0.5);
-  const iw=W-2*pad, kx=iw/len; let ih=zr*kx*EX, ex=EX; const MAXH=W*0.9;
-  if(ih>MAXH){ ih=MAXH; ex=ih/(zr*kx); }
-  const Hh=Math.max(ih,3)+2*pad, x=d=>pad+d*kx, y=z=>pad+(z1-z)/zr*ih;
-  /* drawn from its high end */
-  const hiFirst=P[0][1]>=P[P.length-1][1], Q=hiFirst?P:P.map(p=>[len-p[0],p[1]]).reverse();
-  const line=Q.map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+y(p[1]).toFixed(1)).join(""), base=(Hh-pad).toFixed(1);
-  const area=line+`L${x(Q[Q.length-1][0]).toFixed(1)} ${base}L${x(Q[0][0]).toFixed(1)} ${base}Z`;
-  const drop=z1-z0, pxPerM=(ih/W)*230/Math.max(drop,0.5), GAP=15, step=[1,2,5,10,20,25,50].find(st=>st*pxPerM>=GAP)||50;
-  let ticks="", grid=""; const pct=z=>(y(z)/Hh*100).toFixed(2)+"%";
-  if(drop*pxPerM<GAP) ticks=`<span class="tp-y" style="top:50%">−${Math.max(1,Math.round(drop))} m</span>`;
-  else { for(let d=0; d<=drop+1e-6; d+=step){ const z=z1-d; ticks+=`<span class="tp-y" style="top:${pct(z)}">${d?"−"+d+" m":"0 m"}</span>`; if(d) grid+=`<line x1="${pad}" x2="${W-pad}" y1="${y(z).toFixed(1)}" y2="${y(z).toFixed(1)}" class="tp-g"/>`; }
-    /* a fall smaller than one step still gets its foot marked */
-    if(drop<step&&drop*pxPerM>=GAP) ticks+=`<span class="tp-y" style="top:${pct(z0)}">−${drop.toFixed(drop<10?1:0)} m</span>`; }
-  const grade=(100*drop/len).toFixed(1);
-  return `<figure class="tprof"><div class="tp-box"><div class="tp-ax" aria-hidden="true">${ticks}</div><svg viewBox="0 0 ${W} ${Hh.toFixed(1)}" role="img" aria-label="Elevation profile, ${z1.toFixed(0)} m down to ${z0.toFixed(0)} m over ${len} m">${grid}<path d="${area}" class="tp-a"/><path d="${line}" class="tp-l"/></svg></div>`
-   +`<div class="tp-lab"><span>top · ${z1.toFixed(0)} m</span><span>${z0.toFixed(0)} m · foot</span></div>`
-   +`<figcaption>${drop.toFixed(drop<10?1:0)} m of fall over ${len} m (about ${grade}%) across the château's largest block of vines, top to bottom. Heights ×${ex===EX?EX+", the same for every château":ex.toFixed(1)}.</figcaption></figure>`;
-}
-const ASP=a=>a==null?"flat":["north","north-east","east","south-east","south","south-west","west","north-west"][Math.round(a/45)%8];
 function vintMini(ci){ const bk=bankOf(ci), rows=B.vint[bk].filter(r=>r[0]>=2012).slice(0,12);
   return `<div class="vml">${bk==="left"?"Left Bank reds":bk==="right"?"Right Bank reds":"Sauternes and Barsac"} · Wine Spectator</div><div class="vmc">`
    +rows.map(r=>`<button type="button" class="vc sm ${band(r[1])}" data-vy="${r[0]}" data-bank="${bk}" title="${r[0]}: ${r[1]} · ${H(r[2])}">${String(r[0]).slice(2)}</button>`).join("")+`</div>`; }
-/* where the 1:50,000 map is known to miss what the château is famous for */
-const SOILX={"Petrus":"Not on this map: Petrus sits on a small dome of dense blue clay (smectite) that breaks through the gravel, too small for a 1:50,000 sheet to show.",
-  "Château Cheval Blanc":"Cheval Blanc is known for its mix of gravel and clay on the Pomerol side of Saint-Émilion; the map shows the gravel terraces only broadly.",
-  "Château Ausone":"Ausone's vines are on the limestone slope and terraces below the town; the map's limestone and colluvium units match that broadly."};
 function infoCh(ci){
   const c=CH[ci], a=APPS[c.a];
   let h=`<h3>${H(c.n)}</h3><p class="sub">${H(a.n)} · ${H(REG[REGI[a.r]][1])}</p><p><span class="badge">${H(CLS[c.c]||"")}</span>${c.w&&c.w.t?` <span class="tier t-${c.w.t}" title="${H(TIERX[c.w.t])}">${H(TIER[c.w.t])}</span>`:""}</p>`+wineBlock(c);
@@ -322,45 +124,23 @@ function infoCh(ci){
   h+=`<p>${conf(c.reg[0][1])}${c.split===2?` <span class="conf c-s" title="One company owns this estate and its sister estates, and the register does not say which plot is whose. We gave each plot to the nearest estate, sized to the published vineyard areas.">split inferred</span>`:c.split?` <span class="conf c-s" title="The company also owns other estates; only its plots in this estate's commune are shown here">split by commune</span>`:""} <b>${fmt(c.ha)} ha</b> of vines in ${c.np} plot${c.np>1?"s":""}</p>`
     +`<p class="note">Registered to ${c.reg.map(r=>`<b>${H(r[0])}</b>`).join(", ")}.${c.note?" "+H(c.note):""}</p>`;
   if(c.apps.length>1) h+=`<p class="note">By appellation: ${c.apps.map(([ai,ha])=>`${ai>=0?H(APPS[ai].n):"outside the appellations"} ${fmt(ha)} ha`).join(" · ")}.</p>`;
-  /* soil */
   h+=`<h5>Soil and gravel</h5>`+soilBar(c.soil,c.ha);
   const g=c.units.find(u=>UNITS[u[0]][2]<=3), top=c.units[0];
   const unit=u=>{ const U=UNITS[u[0]]; return `<div class="gtype"><b>${H(SOIL[U[2]][1])} · ${fmt(u[1])} ha</b><small>BRGM unit ${H(U[0])}: ${H(U[1])}</small></div>`; };
   if(g){ h+=`<p class="note"><b>Gravel type.</b> ${g===top?"Most of the vines are on":"The main gravel is"} the unit below.</p>`+unit(g); if(top&&top!==g) h+=`<p class="note">The largest unit overall:</p>`+unit(top); }
   else if(top){ h+=`<p class="note"><b>No gravel terrace</b> under these vines on the 1:50,000 map. The main unit:</p>`+unit(top); }
-  h+=soilKey(c.soil);
-  if(SOILX[c.n]) h+=`<p class="note">${H(SOILX[c.n])}</p>`;
-  h+=`<p class="note">From the BRGM 1:50,000 geological map: good for the broad terrace or rock under a plot, too coarse for features a few dozen metres across.</p>`;
-  /* terrain */
+  h+=soilKey(c.soil)+(SOILX[c.n]?`<p class="note">${H(SOILX[c.n])}</p>`:"")+`<p class="note">From the BRGM 1:50,000 geological map: good for the broad terrace or rock under a plot, too coarse for features a few dozen metres across.</p>`;
   const t=c.ter;
-  if(t){ h+=`<h5>Lie of the land</h5><dl class="facts"><dt>Height</dt><dd>${Math.round(t.zmin)}–${Math.round(t.zmax)} m (mean ${Math.round(t.zmean)} m)</dd><dt>Slope</dt><dd>${t.grade}% on average, falling to the ${ASP(t.asp)}</dd><dt>Largest block</dt><dd>${c.blk} ha</dd></dl>`;
-    if(t.prof) h+=profileSVG(t.prof.len,t.prof.pts); }
-  h+=`<h5>Recent vintages</h5>`+vintMini(ci);
-  h+=`<p class="note" style="margin-top:12px"><button type="button" class="tlink" data-fly="${ci}">Zoom to its vines</button> · <button type="button" class="tlink" data-app="${c.a}">All of ${H(a.n)}</button></p>`;
+  if(t){ h+=`<h5>Lie of the land</h5><dl class="facts"><dt>Height</dt><dd>${Math.round(t.zmin)}–${Math.round(t.zmax)} m (mean ${Math.round(t.zmean)} m)</dd><dt>Slope</dt><dd>${t.grade}% on average, falling to the ${ASP(t.asp)}</dd><dt>Largest block</dt><dd>${c.blk} ha</dd></dl>`+(t.prof?profileSVG(t.prof.len,t.prof.pts):""); }
+  h+=`<h5>Recent vintages</h5>`+vintMini(ci)+`<p class="note" style="margin-top:12px"><button type="button" class="tlink" data-fly="${ci}">Zoom to its vines</button> · <button type="button" class="tlink" data-app="${c.a}">All of ${H(a.n)}</button></p>`;
   mapInfo.innerHTML=h;
 }
-mapInfo.addEventListener("click",e=>{
-  const k=e.target.closest("[data-ch]"); if(k){ pin(+k.dataset.ch,true); return; }
-  const f=e.target.closest("[data-fly]"); if(f){ const c=CH[+f.dataset.fly]; if(c.bb) setVB(fitBox(c.bb,.35),true); return; }
-  const ap=e.target.closest("[data-app]"); if(ap){ openApp(+ap.dataset.app,true); return; }
-  const r=e.target.closest("[data-reg]"); if(r){ openReg(r.dataset.reg,true); return; }
-});
-mapInfo.addEventListener("mouseover",e=>{ const k=e.target.closest("li[data-ch]"); svgMap.querySelectorAll(".chp.hov").forEach(p=>p.classList.remove("hov"));
-  if(k) svgMap.querySelectorAll(`.chp[data-ch="${k.dataset.ch}"]`).forEach(p=>p.classList.add("hov")); });
-/* ---------- chips and legend ---------- */
-$("#regChips").insertAdjacentHTML("beforeend",REG.map(([k,n])=>`<button class="chip" type="button" data-reg="${k}" aria-pressed="false">${H(n)}</button>`).join(""));
-$("#regChips").addEventListener("click",e=>{ const b=e.target.closest("[data-reg]"); if(!b) return; if(S.reg===b.dataset.reg&&S.app===null&&S.sel===null) goHome(); else openReg(b.dataset.reg,true); });
-function buildAppChips(){ const el=$("#appChips"); const list=APPS.map((a,i)=>[a,i]).filter(([a])=>S.reg===null||a.r===S.reg);
-  el.innerHTML=list.map(([a,i])=>{ const ha=CH.filter(c=>c.a===i).reduce((s,c)=>s+c.ha,0); if(!ha&&S.app!==i) return ""; return `<button class="chip" type="button" data-app="${i}" aria-pressed="${S.app===i}">${H(a.n)}<span class="ha">${fmt(ha)} ha</span></button>`; }).join(""); }
-$("#appChips").addEventListener("click",e=>{ const b=e.target.closest("[data-app]"); if(!b) return; const ai=+b.dataset.app; if(S.app===ai&&S.sel===null) openReg(APPS[ai].r,true); else openApp(ai,true); });
-document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ S.mode=b.dataset.mode; classes(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); });
-$("#geoTog").onclick=()=>{ S.geo=!S.geo; classes(); };
+function buildAppChips(){ const list=APPS.map((a,i)=>[a,i]).filter(([a])=>S.reg===null||a.r===S.reg);
+  $("#appChips").innerHTML=list.map(([a,i])=>{ const ha=CH.filter(c=>c.a===i).reduce((s,c)=>s+c.ha,0); if(!ha&&S.app!==i) return ""; return `<button class="chip" type="button" data-app="${i}" aria-pressed="${S.app===i}">${H(a.n)}<span class="ha">${fmt(ha)} ha</span></button>`; }).join(""); }
 function legend(){ const el=$("#mapLeg"), P=dark()?PALD:PAL;
   if(S.mode==="own") el.innerHTML=`<li><span class="swatch" style="background:${P[0]}"></span><span class="swatch" style="background:${P[1]}"></span><span class="swatch" style="background:${P[2]}"></span>A château's vines (one colour each)</li><li><span class="swatch" style="background:var(--oth)"></span>Other companies' vines</li><li><span class="swatch" style="background:repeating-linear-gradient(45deg,var(--unk) 0 1.5px,transparent 1.5px 4px);outline:1px solid var(--line-2)"></span>Vineyard, owner not public</li><li><span class="swatch" style="background:var(--aoc);outline:1px solid var(--aoc-line)"></span>Appellation (INAO)</li>`;
   else el.innerHTML=SOIL.map(([k,n],i)=>`<li><span class="swatch" style="background:${soilVar(i)}"></span>${H(n)}</li>`).join("")+`<li><span class="swatch" style="background:var(--oth)"></span>Other companies</li>`;
   if(S.geo) el.insertAdjacentHTML("beforeend",`<li>Geology map shown faintly under the plots, in the same soil colours</li>`); }
-/* ---------- vintages ---------- */
-function band(s){ const n=parseInt(s,10); if(!n) return "vb0"; return n>=97?"vb5":n>=94?"vb4":n>=91?"vb3":n>=88?"vb2":n>=85?"vb1":"vb0"; }
 const BANKS=[["left","Left Bank reds (Médoc, Pessac-Léognan)"],["right","Right Bank reds (Pomerol, St-Émilion)"],["sweet","Sauternes and Barsac"]];
 function vintSection(){ const ys=[...new Set(BANKS.flatMap(([k])=>B.vint[k].map(r=>r[0])))].filter(y=>y>=1995).sort((a,b)=>b-a);
   const cell=(k,y)=>{ const r=B.vint[k].find(x=>x[0]===y); return r?`<button type="button" class="vc ${band(r[1])}" data-vy="${y}" data-bank="${k}" title="${y}: ${r[1]} · ${H(r[2])}">${r[1]}</button>`:`<span class="vc vb0">–</span>`; };
@@ -370,61 +150,17 @@ function vintSection(){ const ys=[...new Set(BANKS.flatMap(([k])=>B.vint[k].map(
 function vdetail(y){ y=+y; const el=$("#vdet"); if(!el) return; document.querySelectorAll("#vintBody .vc.on").forEach(c=>c.classList.remove("on"));
   document.querySelectorAll(`#vintBody .vc[data-vy="${y}"]`).forEach(c=>c.classList.add("on"));
   const n=B.vint.notes[String(y)];
-  el.innerHTML=`<h3>${y}</h3><div class="vds">`+BANKS.map(([k,nm])=>{ const r=B.vint[k].find(x=>x[0]===y); return `<div><span>${H(nm)}</span>${r?`<b>${r[1]}</b> · ${H(r[2])}`:`<span class="vnone">not rated</span>`}</div>`; }).join("")+`</div>`
-   +(n?`<p>${H(n)}</p>`:`<p class="note">Scores only for this year.</p>`); }
+  el.innerHTML=`<h3>${y}</h3><div class="vds">`+BANKS.map(([k,nm])=>{ const r=B.vint[k].find(x=>x[0]===y); return `<div><span>${H(nm)}</span>${r?`<b>${r[1]}</b> · ${H(r[2])}`:`<span class="vnone">not rated</span>`}</div>`; }).join("")+`</div>`+(n?`<p>${H(n)}</p>`:`<p class="note">Scores only for this year.</p>`); }
 document.addEventListener("click",e=>{ const v=e.target.closest&&e.target.closest("[data-vy]"); if(!v) return; e.preventDefault(); vdetail(v.dataset.vy);
   if(!v.closest("#vintages")) $("#vintages").scrollIntoView({behavior:"smooth",block:"start"}); });
-/* ---------- the château list ---------- */
 function buildList(){ let h="";
   REG.forEach(([rk,rn])=>{ APPS.forEach((a,ai)=>{ if(a.r!==rk) return; const cs=CH.map((c,i)=>[c,i]).filter(([c])=>c.a===ai).sort((p,q)=>(CORD[p[0].c]-CORD[q[0].c])||(q[0].ha-p[0].ha));
     if(!cs.length) return;
     h+=`<div class="cgrp"><h3>${H(a.n)}</h3><div class="gsub">${H(rn)}</div>`+cs.map(([c,i])=>`<button type="button" class="crow" data-go="${i}"><span class="cn">${H(c.n)}</span><span class="cc">${H(CLSS[c.c]||"")}${c.w&&c.w.t&&c.w.t!=="cl"&&c.w.t!=="sc"?" · "+H(TIER[c.w.t]):""}${c.reg.length?"":" · not found in register"}</span><span class="ch">${c.np?fmt(c.ha)+" ha":"–"}</span>${c.np?soilBar(c.soil,c.ha):"<span></span>"}</button>`).join("")+`</div>`; }); });
   $("#clist").innerHTML=h; }
-/* v23: a row opens the château's panel in a drawer at the side, where you are; the map follows behind */
-document.body.insertAdjacentHTML("beforeend",`<div class="scrim" id="scrim"></div><aside class="drawer" id="cdrawer" role="dialog" aria-modal="true" aria-label="Château" aria-hidden="true"><div class="dw-hd"><button type="button" class="chip" id="dwMap">Show on the map</button><button type="button" class="dw-x" id="dwX" aria-label="Close">×</button></div><div class="dw-body mapinfo" id="dwBody"></div></aside>`);
-let dwFocus=null;
-function openDrawer(ci,origin){ pin(ci,true); $("#dwBody").innerHTML=mapInfo.innerHTML; $("#dwBody").scrollTop=0;
-  dwFocus=origin||null; $("#cdrawer").classList.add("open"); $("#cdrawer").setAttribute("aria-hidden","false"); $("#scrim").classList.add("open"); $("#dwX").focus({preventScroll:true}); }
-function closeDrawer(){ if(!$("#cdrawer").classList.contains("open")) return; $("#cdrawer").classList.remove("open"); $("#cdrawer").setAttribute("aria-hidden","true"); $("#scrim").classList.remove("open");
-  if(dwFocus&&document.contains(dwFocus)) dwFocus.focus({preventScroll:true}); dwFocus=null; }
-$("#dwX").onclick=closeDrawer; $("#scrim").onclick=closeDrawer;
-$("#dwMap").onclick=()=>{ closeDrawer(); $("#map").scrollIntoView({behavior:"smooth",block:"start"}); };
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#cdrawer").classList.contains("open")){ e.stopPropagation(); closeDrawer(); } },true);
-$("#clist").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(!b) return; openDrawer(+b.dataset.go,b); });
-/* ---------- search, here and in the other atlases ---------- */
-const IDX=[]; APPS.forEach((a,i)=>IDX.push({t:"ap",i,n:a.n,s:REG[REGI[a.r]][1]+" · appellation"}));
-REG.forEach(([k,n])=>IDX.push({t:"rg",k,n,s:"region"})); CH.forEach((c,i)=>{ IDX.push({t:"ch",i,n:c.n,s:(CLSS[c.c]||"")+" · "+APPS[c.a].n}); (c.aka||[]).forEach(n=>{ if(!F(c.n).includes(F(n))) IDX.push({t:"ch",i,n,s:"drawn with "+(c.lab||short(c.n))}); }); });
-IDX.forEach(x=>x.f=F(x.n));
-const XA=(typeof XIDXS!=="undefined"?XIDXS:[]).map(([tab,name,list])=>({tab,name,list:list.map(x=>({x,f:F(x[2])}))}));
-const XLAB={v:"village",c:"",d:"domaine",pl:""};
-function search(){ const q=F($("#q").value), el=$("#results"); $("#qclr").hidden=!$("#q").value; if(q.length<2){ el.hidden=true; el.innerHTML=""; return; }
-  const hits=IDX.filter(x=>x.f.includes(q)).sort((a,b)=>(a.f.indexOf(q)?1:0)-(b.f.indexOf(q)?1:0)||a.f.length-b.f.length).slice(0,14);
-  let h=`<div class="rh">In the Bordeaux Atlas</div><div class="rl">`+(hits.length?hits.map(x=>`<button type="button" data-hit="${IDX.indexOf(x)}">${H(x.n)}<small>${H(x.s)}</small></button>`).join(""):`<span class="none">Nothing here by that name.</span>`)+`</div>`;
-  XA.forEach((A,ai)=>{ const xs=A.list.filter(o=>o.f.includes(q)).sort((a,b)=>(a.f.indexOf(q)?1:0)-(b.f.indexOf(q)?1:0)||a.f.length-b.f.length);
-    if(!xs.length) return; const top=xs.slice(0,8);
-    h+=`<div class="rh" style="margin-top:8px">Also in the ${H(A.name)}${xs.length>top.length?` (${xs.length}, best ${top.length} shown)`:""}</div><div class="rl">`+top.map(o=>`<button type="button" data-x="${ai}~${A.list.indexOf(o)}">${H(o.x[2])}<small>${H(o.x[3]||XLAB[o.x[0]]||"")}</small></button>`).join("")+`</div>`; });
-  el.innerHTML=h; el.hidden=false; }
-$("#q").addEventListener("input",search);
-$("#q").addEventListener("keydown",e=>{ if(e.key==="Enter"){ const b=$("#results [data-hit],#results [data-x]"); if(b){ e.preventDefault(); b.click(); } } else if(e.key==="Escape"){ $("#q").value=""; search(); } }); $("#qclr").onclick=()=>{ $("#q").value=""; search(); $("#q").focus(); };
-$("#results").addEventListener("click",e=>{ const b=e.target.closest("[data-hit]");
-  if(b){ const x=IDX[+b.dataset.hit]; if(x.t==="ch") pin(x.i,true); else if(x.t==="ap") openApp(x.i,true); else openReg(x.k,true); $("#results").hidden=true; $("#map").scrollIntoView({behavior:"smooth",block:"start"}); return; }
-  const o=e.target.closest("[data-x]"); if(o){ const [ai,j]=o.dataset.x.split("~").map(Number), A=XA[ai], x=A.list[j].x, p=par();
-    try{ if(x[0]==="d"){ if(p&&p.__goAtlas) p.__goAtlas(A.tab,x[2]); } else if(p&&p.__goPlace) p.__goPlace(A.tab,x[0],x[1],x[2]); }catch(err){} } });
-/* ---------- links: #tab=bordeaux&place=ch~pauillac~Château Latour ---------- */
-function par(){ try{ return window.parent!==window?window.parent:null; }catch(e){ return null; } }
-function placeNow(){ if(S.sel!==null){ const ai=typeof ctxApp==="function"?ctxApp(S.sel):CH[S.sel].a; return ["ch",APPS[ai].k,CH[S.sel].n]; } if(S.app!==null) return ["ap",APPS[S.app].k,APPS[S.app].n]; if(S.reg) return ["rg",S.reg,REG[REGI[S.reg]][1]]; return null; }
-function sync(){ const p=par(); try{ if(p&&p.__setPlace) p.__setPlace(TAB,placeNow()); }catch(e){} }
-window.__openPlace=(kind,slug,name)=>{
-  if(kind==="ch"){ const i=CH.findIndex(c=>c.n===name)>=0?CH.findIndex(c=>c.n===name):CH.findIndex(c=>F(c.n)===F(name)); if(i<0) return false; pin(i,true); return true; }
-  if(kind==="ap"){ const i=APPS.findIndex(a=>a.k===slug); if(i<0) return false; openApp(i,true); return true; }
-  if(kind==="rg"&&REGI[slug]!=null){ openReg(slug,true); return true; }
-  return false; };
-/* ---------- theme ---------- */
-const reTheme=()=>{ paintOwners(); legend(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); if($("#cdrawer").classList.contains("open")) $("#dwBody").innerHTML=mapInfo.innerHTML; };
-try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",reTheme); }catch(e){}
-try{ new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
-/* ---------- start ---------- */
-buildMap(); setTS(); try{ new ResizeObserver(()=>{ setTS(); queueLabels(); }).observe(svgMap); }catch(e){}
-/* v24: the base-map add-on (appended after this script) replaces applyVB; wrap its version too so the clamp holds */
-setTimeout(()=>{ const a=window.applyVB; if(typeof a==="function"&&!a.__cl){ const f=function(v){ clampVB(v); return a(v); }; f.__cl=1; window.applyVB=f; } },0);
-vbCur=HOME.slice(); applyVB(vbCur); classes(); infoHome(); vintSection(); vdetail(2022); buildList();
+
+bootRegion({
+  atlasTitle:"Bordeaux Atlas", drawerLabel:"Château",
+  profileEx:10, profileSubj:"the château's largest block of vines", profileSame:"the same for every château",
+  init(){ vbCur=HOME.slice(); applyVB(vbCur); classes(); infoHome(); vintSection(); vdetail(2022); buildList(); }
+});

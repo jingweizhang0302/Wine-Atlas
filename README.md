@@ -65,20 +65,21 @@ flowchart LR
 
 - **`index.html`** is the tab shell. Each tab is a page loaded in its own iframe. The shell owns
   the runtime (database, user, connectors) and the tab pages borrow it through
-  `window.parent`. A shim in `tabs/build.js` makes the database calls work from inside a frame.
+  `window.parent`. `tabs/shim.js` (inlined by `tabs/build.js`) makes database calls work from
+  inside a frame and cleans up listeners on `pagehide`.
 - **Region pages** (Bordeaux, Rhône, Loire, Jura, Piedmont, Rioja, Old World) are each built by
-  `build/<region>/build.py` from their own `page.html` and `page.js` plus the data files. The
-  later regions reuse the Bordeaux page's code, and the shared base map lives in
-  `build/basemap/osm_addon.js`.
+  `build/<region>/build.py` from their own `page.html` and `page.js` plus the data files. The six
+  producer/village map tabs inline the shared map engine (`build/region_core.js`) and base styles
+  (`build/region_base.css`) at build time, plus the shared base map in `build/basemap/osm_addon.js`.
 - **Burgundy and Chablis** start from the imported original atlas (`build/original/`). Add-ons
   are layered on top: `build/addon.js` and `addon.css`, terrain `ter_*.js`, vintages `vint.js`,
   registry plots `reg_*.js` and the search index `idx_*.json`. They work by wrapping the page's
-  own functions. `build_rel.py` asserts the three places where it edits the originals, so any
+  own functions. `build_rel.py` asserts every place where it edits the originals, so any
   mismatch fails loudly.
-- **My Cellar and Wines to Try** are written as `tabs/cellar.src.html` and `tabs/wines.src.html`.
-  `tabs/build.js` wraps them and adds the static extras: critics' scores
-  (`tabs/cellar-critics.json`), blends (`tabs/cellar-blends.json`) and market prices
-  (`data/cellar-market.json`).
+- **My Cellar and Wines to Try** are written as `tabs/cellar.src.html` and `tabs/wines.src.html`,
+  sharing theme tokens and base typography via `tabs/shared.css`. `tabs/build.js` wraps them and
+  adds the static extras: critics' scores (`tabs/cellar-critics.json`), blends
+  (`tabs/cellar-blends.json`) and market prices (`data/cellar-market.json`).
 
 ### Where the data lives
 
@@ -133,12 +134,13 @@ flowchart LR
 | `build/build_rel.py` | **The build.** Writes the 13 pages, running the 7 regional `build.py` scripts in parallel. |
 | `build/xidx.py` | Builds the shared 10-region cross-atlas search index (`XIDXS`) across all dedicated map tabs plus Old World map-only regions & AOCs. |
 | `build/original/` | The base layer. Don't edit these pages by hand, except `burgundy`, `chablis`, `index`, `wines` and `cellar`, which `full-build.sh` regenerates. |
+| `build/region_core.js`, `region_base.css` | Shared regional map engine and base styles inlined into the six regional map tabs at build time. |
 | `build/<region>/` | One folder per region: data scripts (`process.py`, `data.py`, `bmap.py`, …), curated content (`chateaux.py`, `domaines.py`, `producers.py`, `bodegas.py`, `wineinfo.py`, `appinfo.py`), raw register extracts in `raw/`, and `page.html` / `page.js` / `build.py`. |
 | `build/basemap/` | The shared canvas base map (`osm_addon.js`) and the base map data. |
 | `build/addon.*`, `ter_*`, `vint.*`, `reg_*`, `idx_*` | Burgundy and Chablis add-ons and their data. |
 | `build/gist_db.js`, `gist_sync.js`, `wines_gist*.js` | The Gist stand-in for GitHub Pages, and the sync engine and sync bar on claude.ai. |
 | `build/check/` | Tests: `check_feedback.js` (`--jobs <N>`) with `rules.js` (`F00`–`F38`), `static_check.js` (`F38`), `gist_pages_test.js` (`F35`), and `gisttest.js` (`F36`). |
-| `tabs/` | Sources for My Cellar and Wines to Try, the frame shim and wrapper (`build.js`), the shell template, and the seed wines. |
+| `tabs/` | Sources for My Cellar and Wines to Try, shared theme CSS (`shared.css`), frame runtime shim (`shim.js`), wrapper (`build.js`), shell template (`shell.html`), and seed wines. |
 | `audit/`, `split/`, `prod/`, `ej/`, `vendor/` | The Burgundy and Chablis pipeline: apply steps that patch `audit/atlas.v28.html`, the splitter that makes the two pages, and the data the steps read. |
 | `data/` | JSON snapshots: the cellar backup and market prices. |
 | `cellartracker/` | The CellarTracker helper script (see its header). |

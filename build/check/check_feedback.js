@@ -974,7 +974,7 @@ function checkStatic(t,fam){
   const f38=[...GLOBAL_HYGIENE];
   try{
     const s=fs.readFileSync(path.join(ATLAS,t.file),'utf8');
-    for(const m of ['/*@WINES_SEED@*/','/*@CELLAR_MARKET@*/null','/*@CELLAR_SNAP@*/null','<!--DATA-->','%%TITLE%%','%%NAME%%']){
+    for(const m of ['/*@WINES_SEED@*/','/*@CELLAR_MARKET@*/null','/*@CELLAR_SNAP@*/null','/*@REGION_BASE_CSS@*/','/*@SHARED_TAB_CSS@*/','<!--DATA-->','%%TITLE%%','%%NAME%%']){
       if(s.includes(m)) f38.push(`unreplaced marker ${m} in ${t.file}`);
     }
   }catch(e){ f38.push(t.file+' unreadable'); }

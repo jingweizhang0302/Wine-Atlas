@@ -1138,4 +1138,19 @@ the `## C` headings.
 - **Limits:** none.
 - **Published:** deploys to GitHub Pages on merge to `main`.
 
+## CC-025 · 2026-11-29 · Shared regional map engine (`region_core.js` / `region_base.css`) & shared tab CSS/shim
+
+- **Asked:** "refactor where needed, propose all changes and build a regression testing plan" (approved Phase 4 of the full-repo audit).
+- **Changed:**
+  - `build/region_core.js` (new), `build/region_base.css` (new), `build/{bordeaux,jura,loire,rhone,piedmont,rioja}/{page.js,page.html,build.py}` (R1): extract ~65% duplicated map geometry decoding (`dpath`), viewport clamping/animations (`clampVB`, `applyVB`, `setVB`), pan/pinch/wheel gestures, hover tooltip, Wine-Searcher/CellarTracker link & auction sync (`wsB`, `ctB`, `setWsAuctionB`), soil bars/keys, critic score strips (`scoreStripGrid`, `scoreStripList`), slope profiles (`profileSVG`), side drawer (`openDrawer`, `closeDrawer`), local + cross-atlas search, and deep-link sync (`placeNow`, `__openPlace`) into `build/region_core.js`, and ~250 lines of duplicated base styles into `build/region_base.css` (`/*@REGION_BASE_CSS@*/`), inlined at build time so every published `.html` file remains 100% self-contained.
+  - Retire `build/loire/mkpage.py` and `build/piedmont/{mkpage,mkhtml}.py` (superseded by first-class `region_core.js` + `region_base.css` composition).
+  - `tabs/shared.css` (new), `tabs/shim.js` (new), `tabs/{wines,cellar}.src.html`, `tabs/build.js` (R2): extract shared light/dark theme tokens and base typography (`/*@SHARED_TAB_CSS@*/`) into `tabs/shared.css` and the iframe runtime/link-routing shim into `tabs/shim.js`.
+  - `build/check/{static_check,check_feedback}.js` (F38): guard `/*@REGION_BASE_CSS@*/` and `/*@SHARED_TAB_CSS@*/` against unreplaced markers.
+  - `README.md`, `handoff/PRIMER.md`, `handoff/notes/CC-025-region-core-refactor.md` (new): document shared modules and retired generators.
+- **Why / context:** Phase 4 of the approved full-repository audit and regression plan (`CC-022`–`CC-025`), eliminating ~3,200 lines of duplicated regional JS/CSS so future fixes apply once instead of six times.
+- **Files:** `build/region_core.js`, `build/region_base.css`, `build/{bordeaux,jura,loire,rhone,piedmont,rioja}/{page.js,page.html,build.py}`, `tabs/{shared.css,shim.js,wines.src.html,cellar.src.html,build.js}`, `build/original/{wines,cellar}.html`, `build/check/{static_check,check_feedback}.js`, `README.md`, `handoff/{PRIMER.md,CHANGELOG.md}`, `handoff/notes/CC-025-region-core-refactor.md`, minus `build/loire/mkpage.py` and `build/piedmont/{mkpage,mkhtml}.py`.
+- **Limits:** none.
+- **Published:** deploys to GitHub Pages on merge to `main`.
+
+
 
