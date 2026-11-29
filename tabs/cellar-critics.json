@@ -4439,9 +4439,10 @@
 "none": "James Suckling has reviewed it, but the score is behind his site's paywall."
 },
 "3330481": {
-"s": "James Suckling 96: plush, classic Brunello for the cellar. Other critics praise it but their scores were not shown.",
+"s": "91 to 96 across seven critics: James Suckling 96, Vinous 94, then 93 from Wine Advocate, Wine Spectator and Wine & Spirits. A classic, balanced Brunello of red cherry, earth and spice, firm but ripe tannins, built to age.",
 "src": [
-"https://www.wineaccess.com/catalog/2015-le-ragnaie-brunello-di-montalcino_c1f97bed-0709-4e9f-b6bc-b2fb411d1537"
+"https://www.wineaccess.com/catalog/2015-le-ragnaie-brunello-di-montalcino_c1f97bed-0709-4e9f-b6bc-b2fb411d1537",
+"https://www.klwines.com/products/details/1474404"
 ],
 "rv": [
 {
@@ -4452,6 +4453,64 @@
 "q": "Fabulously plush, it's sensual on the nose",
 "g": "Plush, classic Brunello with vibrant acidity; one for the cellar.",
 "u": "https://www.wineaccess.com/catalog/2015-le-ragnaie-brunello-di-montalcino_c1f97bed-0709-4e9f-b6bc-b2fb411d1537"
+},
+{
+"p": "Vinous",
+"sc": "94",
+"q": "Then at once graceful and powerful",
+"g": "Red cherry, coffee, herbs and sweet spice; outstanding acid-tannin balance; among the top classic Brunellos of the vintage.",
+"d": "Apr 2020",
+"u": "https://www.klwines.com/products/details/1474404",
+"n": "Bright red-ruby. An expressive nose of red cherry, coffee, herbs and sweet spice. Graceful yet powerful on the palate, with excellent balance between acidity and tannin and spice layered over ripe cherry fruit. Long, youthfully chewy finish with above-average density and real complexity; the critic ranks it among the very best classic Brunellos of the year."
+},
+{
+"p": "Robert Parker's Wine Advocate",
+"sc": "93",
+"q": "This is textbook Brunello on all levels",
+"g": "Intense and deep: wild cherry opening to blue flowers, spice and potting soil.",
+"d": "Jan 2020",
+"u": "https://www.klwines.com/products/details/1474404",
+"n": "Impressive intensity and depth; a full-range expression of Sangiovese that starts with wild cherry and moves on to pressed blue flowers, spice and potting soil. The critic calls it textbook Brunello and is excited by the vintage."
+},
+{
+"p": "Wine & Spirits",
+"sc": "93",
+"q": "balanced and juicy",
+"g": "From four plots at different altitudes; tobacco, loamy earth, subtle spice; firm but approachable.",
+"d": "Apr 2020",
+"u": "https://www.klwines.com/products/details/1474404",
+"n": "Riccardo Campinoti blends fruit from four plots at different altitudes. Balanced and juicy, with tobacco, loamy earth and subtle spice. Firmly tannic, but its generous red-cherry fruit makes it more approachable than his single-vineyard wines."
+},
+{
+"p": "Wine Spectator",
+"sc": "93",
+"by": "BS",
+"inf": "the reviewer's initials as printed on K&L's page",
+"q": "An underlying mineral streak adds interest",
+"g": "Savory and earthy, bright cherry and plum, a mineral streak, long earthy-herbal finish.",
+"d": "Jun 2020",
+"u": "https://www.klwines.com/products/details/1474404",
+"n": "Savory, earthy character with bright cherry and plum fruit. A mineral streak runs underneath as it unfolds slowly to a long finish marked by earth and herbs."
+},
+{
+"p": "Wine Enthusiast",
+"sc": "92",
+"by": "KO",
+"inf": "the reviewer's initials as printed on K&L's page",
+"q": "full bodied and chewy",
+"g": "Truffle, scorched soil, tobacco, violet and leather; black cherry and raspberry jam; close-grained tannins.",
+"d": "May 2020",
+"u": "https://www.klwines.com/products/details/1474404",
+"n": "Earthy nose of truffle, scorched soil, tobacco, violet and new leather. Full-bodied and chewy, with mature black cherry, raspberry jam, clove and a touch of carob, wrapped in enveloping, fine-grained tannins."
+},
+{
+"p": "Decanter",
+"sc": "91",
+"q": "Balsamic and dusty earth notes",
+"g": "A blend across Le Ragnaie's sites; balsamic, dusty earth; welcome firmness.",
+"d": "Feb 2020",
+"u": "https://www.klwines.com/products/details/1474404",
+"n": "Brings together fruit from Le Ragnaie's spread of vineyards: the high plots (over 530 m) by the winery, a lower one (380 m) near Montalcino town, a warm site in Castelnuovo dell'Abate and a new parcel on the Montosoli hill. Balsamic and dusty-earth notes recall the Montalcino countryside, with welcome firmness on the palate (K&L shows only the start of this review)."
 }
 ]
 }
