@@ -121,15 +121,19 @@
 
   async function readCellar(g){
     const f = g && g.files && g.files[CELLAR_FILE];
-    if(!f) return {};
-    let raw = f.content || "";
-    if(f.truncated && f.raw_url){
-      const r = await fetch(f.raw_url, { cache: "no-store" });
-      if(!r.ok) throw new Error("Could not read truncated cellar file (" + r.status + ")");
-      raw = await r.text();
+    if(!f) return { data: {}, present: false };
+    try{
+      let raw = f.content || "";
+      if(f.truncated && f.raw_url){
+        const r = await fetch(f.raw_url, { cache: "no-store" });
+        if(!r.ok) return { data: {}, present: false };
+        raw = await r.text();
+      }
+      const parsed = JSON.parse(raw || "{}");
+      return { data: parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {}, present: true };
+    }catch(e){
+      return { data: {}, present: false };
     }
-    const parsed = JSON.parse(raw || "{}");
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
   }
 
   function emitCellar(){
@@ -159,8 +163,10 @@
       } else {
         docs = remote;
       }
-      cellar = await readCellar(g);
-      lastPullAt = cellarPulledAt = Date.now();
+      const cr = await readCellar(g);
+      cellar = cr.data;
+      lastPullAt = Date.now();
+      cellarPulledAt = cr.present ? lastPullAt : 0;
       lastSync = new Date().toISOString();
       status = "connected"; lastError = "";
       emitDocs();
@@ -251,12 +257,13 @@
         await patchGist(loaded);
       }
       docs = loaded;
-      cellar = await readCellar(target);
-      cellarPulledAt = Date.now();
+      const cr = await readCellar(target);
+      cellar = cr.data;
+      lastPullAt = Date.now();
+      cellarPulledAt = cr.present ? lastPullAt : 0;
       lsSet(K_TOK, token);
       lsSet(K_ID, gistId);
       lsSet(K_LOGIN, login);
-      lastPullAt = Date.now();
       lastSync = new Date().toISOString();
       status = "connected"; lastError = "";
       emitDocs();

@@ -94,5 +94,6 @@
       if(c!=="server_not_connected"&&c!=="needs_reauth") acts.append(btn("Try again",()=>G.check()));
     }
   }
-  G.onState(s=>{ if(s.status!=="github-newer"&&s.status!=="differs") confirmFor=""; render(s); });
+  const unsub=G.onState(s=>{ if(s.status!=="github-newer"&&s.status!=="differs") confirmFor=""; render(s); });
+  if(typeof unsub==="function") window.addEventListener("pagehide",()=>{ try{ unsub(); }catch(e){} },{once:true});
 })();

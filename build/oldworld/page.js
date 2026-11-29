@@ -86,8 +86,8 @@ function clamp(v){ let [x,y,w,h]=v; const maxW=aspectFit(HOME)[2]*1.4, minW=40;
 function zoomAt(f,px,py){ const r=wrap.getBoundingClientRect(); const ux=(px-r.left)/r.width, uy=(py-r.top)/r.height;
   const [x,y,w,h]=vb, nw=w*f, nh=h*f; vb=clamp([x+(w-nw)*ux,y+(h-nh)*uy,nw,nh]); apply(); }
 let anim=null;
-function flyTo(t){ t=clamp(aspectFit(t)); const s=vb.slice(), t0=performance.now(), D=420; cancelAnimationFrame(anim);
-  const step=n=>{ let u=Math.min(1,(n-t0)/D); u=1-Math.pow(1-u,3); vb=s.map((v,i)=>v+(t[i]-v)*u); apply(); if(u<1) anim=requestAnimationFrame(step); };
+function flyTo(t){ t=clamp(aspectFit(t)); const s=vb.slice(), D=420; let t0=null; cancelAnimationFrame(anim);
+  const step=n=>{ if(t0===null) t0=n; let u=Math.max(0,Math.min(1,(n-t0)/D)); u=1-Math.pow(1-u,3); vb=s.map((v,i)=>v+(t[i]-v)*u); apply(); if(u<1) anim=requestAnimationFrame(step); };
   anim=requestAnimationFrame(step); }
 /* pointer: pan, pinch, click */
 const pts=new Map(); let moved=0, last=null, pinch0=null;
@@ -204,9 +204,9 @@ function select(k,fly){
 }
 document.getElementById("px").onclick=()=>select(null);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&sel) select(null); });
-window.addEventListener("resize",()=>{ vb=clamp(aspectFit(vb)); apply(); });
+window.addEventListener("resize",()=>{ if(!wrap.clientWidth||!wrap.clientHeight) return; vb=clamp(aspectFit(vb)); apply(); });
 /* the map pane changes width when the region list is hidden or shown */
-if(window.ResizeObserver) new ResizeObserver(()=>{ vb=clamp(aspectFit(vb)); apply(); }).observe(wrap);
+if(window.ResizeObserver) new ResizeObserver(()=>{ if(!wrap.clientWidth||!wrap.clientHeight) return; vb=clamp(aspectFit(vb)); apply(); }).observe(wrap);
 /* links from the shell: #tab=oldworld&place=rg~<key>~<name> */
 window.__openPlace=(kind,slug)=>{ if(R[slug]) select(slug,true); };
 emptyPane(); home();

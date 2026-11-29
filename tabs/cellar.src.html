@@ -488,7 +488,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   function render(){
     const sync=$("#sync");
     if(!ready){ sync.textContent="Loading…"; return; }
-    if(failed){ $("#list").textContent=""; ["filters","viewbar","stats","count","src"].forEach(k=>{ const e=$("#"+k); if(e) e.hidden=true; });
+    if(failed){ $("#list").textContent=""; ["filters","viewbar","stats","count","src","log"].forEach(k=>{ const e=$("#"+k); if(e){ e.hidden=true; if(k==="log") e.textContent=""; } });
       sync.textContent=onGitHub()?"Connect your private Gist (on the Wines to Try tab) to see the cellar here."
         :failWhy==="nodb"?"Sign in to claude.ai to see the cellar."
         :"The cellar could not be loaded. Try again in a moment, or sign in to claude.ai."; return; }
@@ -582,7 +582,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     try{
       if(onGitHub()){
         const i=window.parent.__gistDb.cellarInfo?window.parent.__gistDb.cellarInfo():null;
-        if(i) t="Pulled from your private GitHub Gist ("+i.file+")"+(i.pulledAt?" · "+fmtAt(i.pulledAt):"");
+        if(i&&i.pulledAt) t="Pulled from your private GitHub Gist ("+i.file+") · "+fmtAt(i.pulledAt);
       } else if(ready&&!failed){
         const g=window.parent!==window&&window.parent.__winesGist?window.parent.__winesGist.getState().cellar:null;
         t="Live from the atlas database"+(g&&g.status==="synced"&&g.at?" · copied to your private GitHub Gist "+fmtAt(g.at):"");
@@ -590,11 +590,13 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     }catch(e){}
     p.textContent=t; p.hidden=!t;
   }
+  const srcUnsubs=[];
   try{
     const P=window.parent!==window?window.parent:null;
-    if(P&&P.__gistDb&&P.__gistDb.onCellar) P.__gistDb.onCellar(renderSrc);
-    if(P&&P.__winesGist) P.__winesGist.onState(()=>renderSrc());
+    if(P&&P.__gistDb&&P.__gistDb.onCellar){ const u=P.__gistDb.onCellar(renderSrc); if(typeof u==="function") srcUnsubs.push(u); }
+    if(P&&P.__winesGist){ const u=P.__winesGist.onState(()=>renderSrc()); if(typeof u==="function") srcUnsubs.push(u); }
   }catch(e){}
+  window.addEventListener("pagehide",()=>{ while(srcUnsubs.length){ try{ srcUnsubs.pop()(); }catch(e){} } },{once:true});
   let failWhy="";
   function fail(why){ clearTimeout(timer); ready=true; failed=true; failWhy=why||""; render(); }
   const timer=setTimeout(()=>{ if(!ready) fail("timeout"); },10000);

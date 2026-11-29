@@ -1,0 +1,88 @@
+name: Wine Atlas CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright OS dependencies (on cache hit)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Build Wine Atlas into _site
+        run: python3 -I build/build_rel.py _site
+
+      - name: Static data & clean-git check (F38)
+        run: node build/check/static_check.js --dir _site --check-git
+
+      - name: claude.ai Gist sync regression suite (F36)
+        run: node build/check/gisttest.js --dir _site
+
+      - name: GitHub Pages Private Gist DB regression suite (F35)
+        run: node build/check/gist_pages_test.js --dir _site
+
+      - name: Full-tab feedback & contrast check (F00–F34, F37–F38, --quick)
+        run: node build/check/check_feedback.js --dir _site --out _site_report --quick --jobs 3
+
+      - name: Full label-overlap pass (F09) when map/label files change
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" || true)
+          if echo "$CHANGED" | grep -Eq '^(build/(labels|addon|region_core|region_base)\.|build/basemap/|build/(bordeaux|jura|loire|rhone|piedmont|rioja|oldworld)/)'; then
+            echo "Map/label files changed; running full F09 label check on Bordeaux, Jura & Old World reference views..."
+            node build/check/check_feedback.js --dir _site --out _site_labels bordeaux jura oldworld --jobs 3
+          else
+            echo "No map/label source changes detected; skipping slow F09 sweep."
+          fi
+
+      - name: Upload feedback report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feedback-report
+          path: |
+            _site_report/report.md
+            _site_report/report.json
+            _site_labels/report.md

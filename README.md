@@ -136,26 +136,31 @@ flowchart LR
 | `build/basemap/` | The shared canvas base map (`osm_addon.js`) and the base map data. |
 | `build/addon.*`, `ter_*`, `vint.*`, `reg_*`, `idx_*` | Burgundy and Chablis add-ons and their data. |
 | `build/gist_db.js`, `gist_sync.js`, `wines_gist*.js` | The Gist stand-in for GitHub Pages, and the sync engine and sync bar on claude.ai. |
-| `build/check/` | Tests: `check_feedback.js` with `rules.js`, and `gisttest.js`. |
+| `build/check/` | Tests: `check_feedback.js` (`--jobs <N>`) with `rules.js` (`F00`–`F38`), `static_check.js` (`F38`), `gist_pages_test.js` (`F35`), and `gisttest.js` (`F36`). |
 | `tabs/` | Sources for My Cellar and Wines to Try, the frame shim and wrapper (`build.js`), the shell template, and the seed wines. |
 | `audit/`, `split/`, `prod/`, `ej/`, `vendor/` | The Burgundy and Chablis pipeline: apply steps that patch `audit/atlas.v28.html`, the splitter that makes the two pages, and the data the steps read. |
 | `data/` | JSON snapshots: the cellar backup and market prices. |
 | `cellartracker/` | The CellarTracker helper script (see its header). |
 | `handoff/` | `PRIMER.md` (full background), `CHANGELOG.md` (every change, with the reasoning behind it), `SOURCES.md` (every data source and its licence), `notes/` (a plain-English note for each change), and `handoff.py` (the older zip handoff, kept for a copy that can't reach GitHub). |
-| `.github/workflows/pages.yml` | Builds `_site/` with `build_rel.py` and deploys it to GitHub Pages on every push to `main`. |
+| `.github/workflows/ci.yml` | Runs `static_check.js`, `gisttest.js`, `gist_pages_test.js`, and `check_feedback.js` on every pull request. |
+| `.github/workflows/pages.yml` | Builds `_site/` with `build_rel.py`, wraps `_site/index.html` for mobile viewports (`CW-012`), runs the verification gate, and deploys to GitHub Pages on every push to `main`. |
 
 The built pages aren't tracked: `build_rel.py` reproduces the published pages byte for byte.
 
 ## Build and test
 
 ```sh
-python3 -I build/build_rel.py [outdir]                    # the 13 pages (default: repo root)
-node build/check/check_feedback.js [tab…] [--dir outdir]  # regression check, see below
-node build/check/gisttest.js outdir                       # Gist sync tests (mock database, user and connector)
+python3 -I build/build_rel.py [outdir]                                 # the 13 pages (default: repo root)
+node build/check/static_check.js --dir outdir --check-git              # <0.5 s static build & JSON hygiene (F38)
+node build/check/gisttest.js --dir outdir                              # claude.ai Gist sync tests (F36)
+node build/check/gist_pages_test.js --dir outdir                       # GitHub Pages Private Gist & CW-012 tests (F35)
+node build/check/check_feedback.js [tab…] [--dir outdir] [--jobs 3]    # full browser regression check (F00–F38)
 ```
 
+Equivalent npm scripts are defined in `package.json` (`npm run build`, `check:static`, `test:gist`, `test:gist-pages`, `check:quick`, `check`).
+
 The full pipeline, which also regenerates the Burgundy, Chablis, shell, Wines to Try and My
-Cellar base pages, needs Node with `npm install` (acorn), Playwright with Chromium, and Python
+Cellar base pages, needs Node with `npm install` (`acorn` + `playwright`), Chromium, and Python
 with shapely:
 
 ```sh
@@ -178,8 +183,8 @@ views and dark-theme contrast are correct. Rules apply by page family, so a new 
 from the shared code gets all the region rules automatically. When the owner asks for something
 new, add a rule in the same change so it holds on every tab from then on.
 
-The large region tabs take a few minutes each. Check one tab at a time (`check_feedback.js
-loire`), or use `--quick` to skip the label pass.
+Check one tab at a time (`check_feedback.js loire`), run tabs in parallel (`--jobs 4`), or use
+`--quick` to skip the label pass.
 
 ## Working on it
 

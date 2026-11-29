@@ -25,6 +25,7 @@ const flag=k=>{ const i=args.indexOf(k); if(i<0) return false; args.splice(i,1);
 const ATLAS=path.resolve(opt('--dir')||path.join(__dirname,'..','..'));
 const SRC=path.resolve(__dirname,'..','..');            /* the wine-atlas folder holding build/ and handoff/ */
 const OUT=path.resolve(opt('--out')||__dirname);
+const JOBS=Math.max(1,parseInt(opt('--jobs')||process.env.CHECK_JOBS||'3',10)||3);
 const QUICK=flag('--quick');
 const want=args.map(a=>a.replace(/\.html$/,''));
 
@@ -65,6 +66,7 @@ const CANVAS_HOOK=`(()=>{ const P=CanvasRenderingContext2D.prototype, f=P.fillTe
 async function openTab(ctx,tab,hash){
   const p=await ctx.newPage(); const errs=[];
   p.on('pageerror',e=>errs.push(e.message));
+  p.on('console',m=>{ if(m.type()==='error'&&!/Failed to load resource|ERR_|fonts\.g/i.test(m.text())) errs.push('console.error: '+m.text()); });
   const url=tab.inShell?`http://atlas.local/index.html#tab=${tab.key}${hash||''}`
     :`http://atlas.local/__shell__.html?page=${encodeURIComponent(tab.file+(hash?'#'+hash.slice(1):''))}&key=${tab.key}`;
   await p.goto(url,{waitUntil:'load'});
@@ -453,19 +455,87 @@ async function checkOverview(t,p,fr){
   put(t.key,'F07',!r.chipBad.length&&r.nG>0&&r.leg,r.chipBad.length?`uncoloured grape chips in ${r.chipBad.slice(0,5).join(', ')}`:`${r.nG} grape chips coloured white/red/both${r.leg?' with a legend':' but no legend'}`);
 }
 
-/* ---------- deep links (fresh load with #place=) ---------- */
+/* ---------- deep links & shell lifecycle (F18, F37) ---------- */
 async function checkDeepLink(ctx,t,fam){
-  let hash=null, test=null;
-  if(fam==='region'){ hash='ap'; }
-  else if(fam==='overview'){ hash='rg'; }
+  if(fam==='burgundy'){
+    const idx=JSON.parse(fs.readFileSync(path.join(SRC,'build',`idx_${t.key}.json`),'utf8')).filter(x=>x[0]==='c');
+    const [k,sl,nm]=idx[0];
+    const o=await openTab(ctx,t,`&place=${k}~${encodeURIComponent(sl)}~${encodeURIComponent(nm)}`);
+    if(!o.fr){ put(t.key,'F37',false,'fresh deep-link page did not load'); return; }
+    await sleep(1200);
+    const st=await o.p.evaluate(key=>{
+      const d=document.getElementById('d-'+key), x=d&&d.querySelector('.tx');
+      return {hash:location.hash, dRole:d&&d.getAttribute('role'), txTab:x?x.tabIndex:null, loading:!!document.getElementById('loading')};
+    },t.key);
+    const pinOk=await o.fr.evaluate(()=>typeof pinned!=='undefined'&&pinned!==null);
+    const bad=[];
+    if(!pinOk) bad.push(`fresh #place=${k}~${sl}~${nm} did not pin climat`);
+    if(!st.hash.includes('place=c~')) bad.push(`location.hash lost place= (${st.hash})`);
+    if(t.inShell&&(st.dRole!=='presentation'||st.txTab!==-1)) bad.push(`.dtab role=${st.dRole}, .tx tabIndex=${st.txTab}`);
+    if(st.loading) bad.push('#loading remained in DOM');
+    put(t.key,'F37',!bad.length,bad.join('; ')||`fresh #place=c~${sl}~${nm} pinned & preserved in hash; .dtab ARIA clean`);
+    await o.p.close();
+    return;
+  }
+  let hash=null;
+  if(fam==='region') hash='ap';
+  else if(fam==='overview') hash='rg';
   else return;
-  const probe=await openTab(ctx,t); const info=await probe.fr.evaluate(f=>f==="region"?[APPS[0].k,APPS[0].n]:[Object.keys(FRR)[0],FRR[Object.keys(FRR)[0]].name],fam); await probe.p.close();
-  const o=await openTab(ctx,t,`&place=${hash}~${encodeURIComponent(info[0])}~${encodeURIComponent(info[1])}`);
-  if(!o.fr){ put(t.key,'F18',false,'page did not load'); return; }
+  const probe=await openTab(ctx,t);
+  const info=await probe.fr.evaluate(f=>{
+    if(f!=='region'){ const k=Object.keys(FRR)[0]; return {ap:[k,FRR[k].name], multi:null}; }
+    const many=CH.map((c,i)=>[c,i]).filter(([c])=>(c.apps||[]).filter(x=>x[0]>=0&&x[1]>0).length>1);
+    let chTest=null;
+    if(many.length){
+      const [c,ci]=many[0], ai=c.apps.map(x=>x[0]).find(a=>a>=0&&a!==c.a);
+      if(ai!==undefined&&APPS[ai]) chTest={ci,ai,slug:APPS[ai].k,name:c.n,secondary:true};
+    }
+    if(!chTest&&CH.length){ const c=CH[0]; chTest={ci:0,ai:c.a,slug:APPS[c.a].k,name:c.n,secondary:false}; }
+    return {ap:[APPS[0].k,APPS[0].n], chTest};
+  },fam);
+  await probe.p.close();
+
+  const o=await openTab(ctx,t,`&place=${hash}~${encodeURIComponent(info.ap[0])}~${encodeURIComponent(info.ap[1])}`);
+  if(!o.fr){ put(t.key,'F18',false,'page did not load'); put(t.key,'F37',false,'page did not load'); return; }
   await sleep(1200);
   const ok=await o.fr.evaluate(f=>f==="region"?S.app===0:(document.querySelector("svg#map").classList.contains("has-sel")&&document.body.innerText.includes(FRR[Object.keys(FRR)[0]].name)),fam);
-  put(t.key,'F18',ok,ok?`#place=${hash}~${info[0]} opened ${info[1]}`:`#place=${hash}~${info[0]} did not open ${info[1]}`);
+  put(t.key,'F18',ok,ok?`#place=${hash}~${info.ap[0]} opened ${info.ap[1]}`:`#place=${hash}~${info.ap[0]} did not open ${info.ap[1]}`);
+
+  const f37=[];
+  if(fam==='overview'&&t.inShell){
+    /* Rapid tab switch: switch away to wines and immediately back to already-loaded oldworld; #loading must be gone */
+    const sw=await o.p.evaluate(async()=>{
+      const h0=location.hash;
+      window.__showTab('wines');
+      window.__showTab('oldworld');
+      await new Promise(r=>setTimeout(r,150));
+      return {h0, loading:!!document.getElementById('loading')};
+    });
+    if(!sw.h0.includes('place=rg~')) f37.push(`overview hash dropped place= (${sw.h0})`);
+    if(sw.loading) f37.push('#loading stuck after rapid tab switch');
+    put(t.key,'F37',!f37.length,f37.join('; ')||'overview deep-link hash preserved and #loading cleared across rapid tab switch');
+    await o.p.close();
+    return;
+  }
   await o.p.close();
+
+  if(fam==='region'&&info.chTest){
+    const ct=info.chTest;
+    const o2=await openTab(ctx,t,`&place=ch~${encodeURIComponent(ct.slug)}~${encodeURIComponent(ct.name)}`);
+    if(!o2.fr){ put(t.key,'F37',false,'producer deep link did not load'); return; }
+    await sleep(1300);
+    const st=await o2.p.evaluate(key=>{
+      const d=document.getElementById('d-'+key), x=d&&d.querySelector('.tx');
+      return {hash:decodeURIComponent(location.hash), dRole:d&&d.getAttribute('role'), txTab:x?x.tabIndex:null, loading:!!document.getElementById('loading')};
+    },t.key);
+    const r2=await o2.fr.evaluate(()=>({sel:S.sel, app:S.app, slug:S.app!==null&&APPS[S.app]?APPS[S.app].k:null}));
+    if(r2.sel!==ct.ci||r2.app!==ct.ai) f37.push(`wanted ci=${ct.ci} in ai=${ct.ai} (${ct.slug}), got ci=${r2.sel} in ai=${r2.app} (${r2.slug})`);
+    if(!st.hash.includes(`place=ch~${ct.slug}~`)) f37.push(`location.hash overwrote appellation slug (${st.hash}, wanted ch~${ct.slug}~)`);
+    if(t.inShell&&(st.dRole!=='presentation'||st.txTab!==-1)) f37.push(`.dtab role=${st.dRole}, .tx tabIndex=${st.txTab}`);
+    if(st.loading) f37.push('#loading remained in DOM');
+    put(t.key,'F37',!f37.length,f37.join('; ')||`#place=ch~${ct.slug}~${ct.name} (${ct.secondary?'secondary':'home'} appellation) preserved in hash; .dtab ARIA clean`);
+    await o2.p.close();
+  }
 }
 
 /* ---------- My Cellar: critics' scores on the list, notes in a pane (F23) ---------- */
@@ -625,7 +695,253 @@ async function checkCellar(browser,t,fr){
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }
 
-/* ---------- static: shell, publish list, build ---------- */
+/* ---------- F34 (CW-010, CW-011, CC-022 B6, CC-023): My Cellar live Gist / auth states & dark-mode delta contrast ---------- */
+async function checkCellarOffline(browser,t,fr){
+  const has=await fr.evaluate(()=>!!document.getElementById('critics-data'));
+  if(!has){ put(t.key,'F34',null,'not the My Cellar page'); return; }
+  const exp=JSON.parse(fs.readFileSync(path.join(SRC,'data/cellar-export.json'),'utf8'));
+  const CX=exp.collections||{};
+  const wantRows=(CX.cellar||[]).length;
+  const CEL={}; ['cellar','cellarMeta','cellarLog'].forEach(k=>{ CEL[k]={}; (CX[k]||[]).forEach(d=>CEL[k][d.id]=d.data); });
+  const seed=JSON.parse(fs.readFileSync(path.join(SRC,'tabs/seed.json'),'utf8'));
+  const bad=[];
+
+  /* (a) GitHub Pages disconnected: asks to connect private Gist, 0 rows, #src hidden */
+  {
+    const ctx=await browser.newContext({viewport:{width:1100,height:900}}); await serve(ctx,ATLAS,Object.keys(PAGES));
+    const o=await openTab(ctx,t);
+    try{
+      if(!o.fr) bad.push('Pages disconnected: cellar frame did not load');
+      else {
+        await sleep(700);
+        const a=await o.fr.evaluate(()=>({
+          rows:document.querySelectorAll('.vin.sub2').length,
+          sync:document.getElementById('sync')?.textContent||'',
+          srcHidden:!!document.getElementById('src')?.hidden
+        }));
+        if(a.rows!==0||!/Connect your private Gist/i.test(a.sync)) bad.push(`Pages disconnected: got rows=${a.rows}, sync="${a.sync}"`);
+        if(!a.srcHidden) bad.push('Pages disconnected: #src provenance note should be hidden');
+      }
+    } finally { if(o.p) await o.p.close(); await ctx.close(); }
+  }
+
+  /* (b) GitHub Pages connected: pulls wine-atlas-cellar.json, shows sync + #src provenance, and meets dark-mode .mk .dl contrast >= 4.5:1 */
+  {
+    const ctx=await browser.newContext({viewport:{width:1100,height:900},colorScheme:'dark'}); await serve(ctx,ATLAS,Object.keys(PAGES));
+    const cellarFile=JSON.stringify(CEL,null,2), seedFile=JSON.stringify(seed,null,2);
+    await ctx.route('https://api.github.com/**',r=>{
+      const u=new URL(r.request().url());
+      if(u.pathname==='/gists/g123') return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({id:'g123',files:{'wine-atlas-wines.json':{content:seedFile},'wine-atlas-cellar.json':{content:cellarFile}}})});
+      if(u.pathname==='/user') return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({login:'me'})});
+      r.fulfill({status:404,body:'{}'});
+    });
+    await ctx.addInitScript(()=>{ try{ localStorage.setItem('wine-atlas-gist-token','t'); localStorage.setItem('wine-atlas-gist-id','g123'); }catch(e){} });
+    const o=await openTab(ctx,t);
+    try{
+      if(!o.fr) bad.push('Pages connected: cellar frame did not load');
+      else {
+        await sleep(900);
+        const b=await o.fr.evaluate(()=>{
+          const relLum=rgb=>{ const m=(rgb||'').match(/[\d.]+/g); if(!m||m.length<3) return 0;
+            const [r,g,bl]=m.slice(0,3).map(v=>{ v=+v/255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); });
+            return 0.2126*r+0.7152*g+0.0722*bl; };
+          const ratio=(c1,c2)=>{ const x=relLum(c1), y=relLum(c2); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
+          const measure=()=>{
+            const card=document.querySelector('.wine'), bg=card?getComputedStyle(card).backgroundColor:'rgb(33,28,31)';
+            const up=document.querySelector('.mk .dl.up'), dn=document.querySelector('.mk .dl.dn');
+            return {up:up?ratio(getComputedStyle(up).color,bg):99, dn:dn?ratio(getComputedStyle(dn).color,bg):99};
+          };
+          const mediaDark=measure();
+          document.documentElement.dataset.theme='dark';
+          const attrDark=measure();
+          const srcEl=document.getElementById('src');
+          return {
+            rows:document.querySelectorAll('.vin.sub2').length,
+            sync:document.getElementById('sync')?.textContent||'',
+            src:srcEl&&!srcEl.hidden?srcEl.textContent:'',
+            mediaDark, attrDark
+          };
+        });
+        if(b.rows!==wantRows) bad.push(`Pages connected: ${b.rows} rows (expected ${wantRows})`);
+        if(!/Last updated from CellarTracker/i.test(b.sync)) bad.push(`Pages connected: missing CellarTracker sync line (${b.sync})`);
+        if(!/^Pulled from your private GitHub Gist \(wine-atlas-cellar\.json\) · .*\d/.test(b.src)) bad.push(`Pages connected: missing #src provenance (${b.src})`);
+        if(b.mediaDark.up<4.5||b.mediaDark.dn<4.5) bad.push(`prefers-color-scheme dark .dl contrast too low (up=${b.mediaDark.up.toFixed(2)}, dn=${b.mediaDark.dn.toFixed(2)})`);
+        if(b.attrDark.up<4.5||b.attrDark.dn<4.5) bad.push(`data-theme=dark .dl contrast too low (up=${b.attrDark.up.toFixed(2)}, dn=${b.attrDark.dn.toFixed(2)})`);
+      }
+    } finally { if(o.p) await o.p.close(); await ctx.close(); }
+  }
+
+  /* (c) Signed-out claude.ai mode: db resolves null -> sign-in message, 0 rows */
+  {
+    const ctx=await browser.newContext({viewport:{width:1100,height:900}}); await serve(ctx,ATLAS,Object.keys(PAGES));
+    await ctx.addInitScript(()=>{ if(window.top===window) window.claude={use:()=>Promise.resolve(null)}; });
+    const o=await openTab(ctx,t);
+    try{
+      if(!o.fr) bad.push('signed-out claude.ai: cellar frame did not load');
+      else {
+        await sleep(700);
+        const c=await o.fr.evaluate(()=>({
+          rows:document.querySelectorAll('.vin.sub2').length,
+          sync:document.getElementById('sync')?.textContent||''
+        }));
+        if(c.rows!==0||!/Sign in to claude\.ai to see the cellar/i.test(c.sync)) bad.push(`signed-out claude.ai: got rows=${c.rows}, sync="${c.sync}"`);
+      }
+    } finally { if(o.p) await o.p.close(); await ctx.close(); }
+  }
+  put(t.key,'F34',!bad.length,bad.join('; ')||`Pages disconnected/connected (${wantRows} Gist rows + #src note) and signed-out claude.ai states verified; dark .dl contrast ≥ 4.5:1`);
+}
+
+/* ---------- F33 (CW-009, CC-022 B6, CC-023): Wines to Try UI, filters, CRUD & dark-mode button contrast ---------- */
+async function checkWines(browser,t,fr){
+  const has=await fr.evaluate(()=>!!document.getElementById('addForm'));
+  if(!has){ put(t.key,'F33',null,'not the Wines to Try page'); return; }
+  const seed=JSON.parse(fs.readFileSync(path.join(SRC,'tabs/seed.json'),'utf8'));
+  const seedN=Object.keys(seed).length;
+  const ctx=await browser.newContext({viewport:{width:1100,height:900}}); await serve(ctx,ATLAS,Object.keys(PAGES));
+  await ctx.addInitScript(s=>{
+    if(window.top!==window) return;
+    const docs=JSON.parse(JSON.stringify(s)), subs=[];
+    const snap=()=>({docs:Object.keys(docs).map(id=>({id,data:()=>JSON.parse(JSON.stringify(docs[id]))}))});
+    const fire=()=>setTimeout(()=>subs.forEach(fn=>fn(snap())),10);
+    const docOps=id=>({
+      set:async d=>{ docs[id]=JSON.parse(JSON.stringify(d)); fire(); },
+      update:async d=>{ Object.assign(docs[id],d); fire(); },
+      delete:async()=>{ delete docs[id]; fire(); }
+    });
+    const col=n=>({
+      onSnapshot:fn=>{ if(n==='wines'){ subs.push(fn); setTimeout(()=>fn(snap()),15); } else setTimeout(()=>fn({docs:[]}),10); return ()=>{}; },
+      add:async d=>{ const id='t_'+Math.random().toString(36).slice(2,8); docs[id]=JSON.parse(JSON.stringify(d)); fire(); return {id}; }
+    });
+    window.claude={use:async k=>k==='db'?{collection:col,doc:p=>{ const [c,id]=String(p).split('/'); return c==='wines'?docOps(id):null; }}:k==='user'?{isOwner:async()=>false}:null};
+  },seed);
+
+  const o=await openTab(ctx,t);
+  const bad=[];
+  try{
+    if(!o.fr){ put(t.key,'F33',false,'wines frame did not load'); return; }
+    await sleep(600);
+    const ui=await o.fr.evaluate(async wantN=>{
+      const W=ms=>new Promise(r=>setTimeout(r,ms));
+      const out={n0:document.querySelectorAll('article.wine').length};
+      /* 1. Expand first card (render() mounts fresh DOM, so re-query after click) */
+      const hd=document.querySelector('article.wine button.head');
+      if(hd){ hd.click(); await W(80); }
+      const hdAfter=document.querySelector('article.wine button.head');
+      out.expanded=!!(hdAfter&&hdAfter.getAttribute('aria-expanded')==='true'&&document.querySelector('article.wine .body .mine'));
+
+      /* 2. Search & Country -> Region cascade + Clear */
+      const fq=document.getElementById('fq');
+      fq.value='vosne'; fq.dispatchEvent(new Event('input',{bubbles:true})); await W(60);
+      out.searchHits=document.querySelectorAll('article.wine').length;
+      document.getElementById('fclear')?.click(); await W(60);
+      out.afterClear=document.querySelectorAll('article.wine').length;
+      const fc=document.getElementById('f-country'), frg=document.getElementById('f-region');
+      const allRegs=frg?frg.options.length:0;
+      if(fc&&[...fc.options].some(x=>x.value==='Italy')){
+        fc.value='Italy'; fc.dispatchEvent(new Event('change',{bubbles:true})); await W(60);
+        out.itRegs=document.getElementById('f-region')?.options.length||0;
+        document.getElementById('fclear')?.click(); await W(60);
+      } else out.itRegs=1;
+      out.allRegs=allRegs;
+
+      /* 3. Add, save note, toggle tried, delete */
+      document.getElementById('newName').value='Checker Test Bottle';
+      const fm=document.getElementById('addForm'); (fm.requestSubmit?fm.requestSubmit():fm.submit());
+      await W(120);
+      out.afterAdd=document.querySelectorAll('article.wine').length;
+      const added=[...document.querySelectorAll('article.wine')].find(a=>a.textContent.includes('Checker Test Bottle'));
+      if(added){
+        const ta=added.querySelector('textarea'); if(ta) ta.value='crisp acidity';
+        const saveB=[...added.querySelectorAll('.mine .btn.ghost')].find(b=>/Save note/.test(b.textContent));
+        if(saveB){ saveB.click(); await W(100); }
+        const triedB=[...added.querySelectorAll('.mine .btn:not(.ghost)')][0];
+        if(triedB){ triedB.click(); await W(100); }
+      }
+      const added2=[...document.querySelectorAll('article.wine')].find(a=>a.textContent.includes('Checker Test Bottle'));
+      out.markedTried=!!(added2&&added2.classList.contains('tried')&&added2.querySelector('textarea')?.value==='crisp acidity');
+      if(added2){
+        const rem=[...added2.querySelectorAll('.mine .btn.ghost')].find(b=>/^Remove$/.test(b.textContent));
+        if(rem){ rem.click(); await W(60); }
+      }
+      const added3=[...document.querySelectorAll('article.wine')].find(a=>a.textContent.includes('Checker Test Bottle'));
+      const yes=added3&&[...added3.querySelectorAll('.mine .btn.ghost')].find(b=>/Yes, remove/.test(b.textContent));
+      if(yes){ yes.click(); await W(120); }
+      out.afterDel=document.querySelectorAll('article.wine').length;
+      return out;
+    },seedN);
+
+    if(ui.n0!==seedN) bad.push(`rendered ${ui.n0} seed cards (expected ${seedN})`);
+    if(!ui.expanded) bad.push('clicking a wine card header did not expand its study sheet');
+    if(!(ui.searchHits>0&&ui.searchHits<seedN)||ui.afterClear!==seedN) bad.push(`search/clear failed (hits=${ui.searchHits}, afterClear=${ui.afterClear})`);
+    if(ui.allRegs>2&&ui.itRegs>=ui.allRegs) bad.push(`Country -> Region cascade did not narrow Region options (${ui.itRegs} vs ${ui.allRegs})`);
+    if(ui.afterAdd!==seedN+1||!ui.markedTried||ui.afterDel!==seedN) bad.push(`CRUD failed (afterAdd=${ui.afterAdd}, tried=${ui.markedTried}, afterDel=${ui.afterDel})`);
+
+    /* 4. Theme contrast & hover/focus accent check across light, prefers-color-scheme:dark, and data-theme="dark" */
+    for(const mode of ['light','media-dark','attr-dark']){
+      if(mode==='light'){
+        await o.p.emulateMedia({colorScheme:'light'});
+        await o.fr.evaluate(()=>{ delete document.documentElement.dataset.theme; });
+      } else if(mode==='media-dark'){
+        await o.p.emulateMedia({colorScheme:'dark'});
+        await o.fr.evaluate(()=>{ delete document.documentElement.dataset.theme; });
+      } else {
+        await o.p.emulateMedia({colorScheme:'light'});
+        await o.fr.evaluate(()=>{ document.documentElement.dataset.theme='dark'; });
+      }
+      await sleep(80);
+      const pre=await o.fr.evaluate(()=>{
+        const relLum=rgb=>{ const m=(rgb||'').match(/[\d.]+/g); if(!m||m.length<3) return 0;
+          const [r,g,bl]=m.slice(0,3).map(v=>{ v=+v/255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); });
+          return 0.2126*r+0.7152*g+0.0722*bl; };
+        const ratio=(c1,c2)=>{ const x=relLum(c1), y=relLum(c2); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
+        const pri=document.getElementById('addBtn');
+        const gh=document.querySelector('.mine .btn.ghost');
+        const mine=document.querySelector('.mine');
+        const ps=getComputedStyle(pri), gs=getComputedStyle(gh), ms=getComputedStyle(mine);
+        return {
+          priRatio:ratio(ps.color,ps.backgroundColor),
+          ghRatio:ratio(gs.color,gs.backgroundColor),
+          distinctMineBg:gs.backgroundColor!==ms.backgroundColor,
+          restCol:gs.color,
+          restBorder:gs.borderColor,
+          accentRef:ps.backgroundColor
+        };
+      });
+      await o.fr.locator('.mine .btn.ghost').first().hover();
+      await sleep(50);
+      const hov=await o.fr.evaluate(()=>{
+        const gh=document.querySelector('.mine .btn.ghost'), gs=getComputedStyle(gh);
+        return {col:gs.color, border:gs.borderColor};
+      });
+      await o.p.mouse.move(1,1);
+      if(pre.priRatio<4.5) bad.push(`${mode}: .btn contrast ${pre.priRatio.toFixed(2)} < 4.5`);
+      if(pre.ghRatio<4.5) bad.push(`${mode}: .btn.ghost contrast ${pre.ghRatio.toFixed(2)} < 4.5`);
+      if(!pre.distinctMineBg) bad.push(`${mode}: .mine .btn.ghost has same background as .mine`);
+      if(hov.col===pre.restCol||hov.col!==pre.accentRef) bad.push(`${mode}: .btn.ghost:hover did not switch text to --accent (got ${hov.col}, rest ${pre.restCol})`);
+    }
+  } finally { if(o.p) await o.p.close(); await ctx.close(); }
+  put(t.key,'F33',!bad.length,bad.join('; ')||`${seedN} cards expand, search/cascade/clear & CRUD pass; .btn & .btn.ghost ≥ 4.5:1 contrast + accent hover in light & dark`);
+}
+
+/* ---------- static: shell, publish list, build & data hygiene (F19, F25, F28, F38) ---------- */
+const GLOBAL_HYGIENE=(()=>{
+  const bad=[];
+  try{
+    const rd=p=>JSON.parse(fs.readFileSync(path.join(SRC,p),'utf8'));
+    const exp=rd('data/cellar-export.json'), mkt=rd('data/cellar-market.json'), crit=rd('tabs/cellar-critics.json'), bl=rd('tabs/cellar-blends.json'), seed=rd('tabs/seed.json');
+    const rows=(exp.collections&&exp.collections.cellar)||[];
+    const rids=new Set(rows.map(r=>r.id)), iws=new Set(rows.map(r=>String(r.data&&r.data.iWine)).filter(Boolean));
+    if([...rids].some(id=>!(id in (mkt.prices||{})))||Object.keys(mkt.prices||{}).some(id=>!rids.has(id))) bad.push('cellar-market.json ID mismatch');
+    if([...iws].some(iw=>!(iw in (crit.wines||{})))) bad.push('cellar-critics.json missing iWine');
+    if([...iws].some(iw=>!(iw in (bl.wines||{})))) bad.push('cellar-blends.json missing iWine');
+    const chkU=(w,u)=>{ if(u&&!/^https?:\/\//i.test(String(u))) bad.push(`non-http URL in ${w}`); };
+    Object.entries(crit.wines||{}).forEach(([iw,c])=>{ (c.src||[]).forEach(u=>chkU('critics',u)); (c.rv||[]).forEach(r=>chkU('critics.rv',r.u)); (c.old||[]).forEach(r=>chkU('critics.old',r.u)); });
+    Object.entries(bl.wines||{}).forEach(([,b])=>(b.src||[]).forEach(u=>chkU('blends',u)));
+    Object.entries(seed||{}).forEach(([,w])=>{ (w.sources||[]).forEach(s=>chkU('seed',s&&s.url)); ((w.age&&w.age.sources)||[]).forEach(s=>chkU('seed.age',s&&s.url)); });
+  }catch(e){ bad.push('JSON read error: '+e.message); }
+  return bad;
+})();
+
 /* F25 (CC-007): every cellar row has a researched market price or an explicit "none found" */
 function checkCellarMarket(t){
   if(t.key!=='cellar') return;
@@ -653,27 +969,32 @@ function checkStatic(t,fam){
   if(t.key!=='index'&&!PRIMER.includes(t.file)) f.push(`${t.file} is not in PRIMER.md's publish list`);
   if(fam==='region'&&!BUILD_REL.includes(t.key)) f.push(`build_rel.py does not build or register ${t.key}`);
   put(t.key,'F19',!f.length,f.join('; ')||'in the shell, the publish list and the build');
+
+  /* F38: template marker & cross-dataset hygiene */
+  const f38=[...GLOBAL_HYGIENE];
+  try{
+    const s=fs.readFileSync(path.join(ATLAS,t.file),'utf8');
+    for(const m of ['/*@WINES_SEED@*/','/*@CELLAR_MARKET@*/null','/*@CELLAR_SNAP@*/null','<!--DATA-->','%%TITLE%%','%%NAME%%']){
+      if(s.includes(m)) f38.push(`unreplaced marker ${m} in ${t.file}`);
+    }
+  }catch(e){ f38.push(t.file+' unreadable'); }
+  put(t.key,'F38',!f38.length,f38.slice(0,4).join('; ')||'clean build markers and 1:1 JSON dataset / https URL hygiene');
 }
 
 (async()=>{
   const browser=await chromium.launch();
-  const ctx=await browser.newContext({viewport:{width:1400,height:900}});
-  await serve(ctx,ATLAS,Object.keys(PAGES));
-  await ctx.addInitScript(CANVAS_HOOK); await ctx.addInitScript(HELPERS);
-  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-  await serve(phone,ATLAS,Object.keys(PAGES)); await phone.addInitScript(HELPERS);
   const fams={};
-  for(const t of todo){
-    process.stdout.write(`checking ${t.key} … `);
+  let nextIdx=0;
+  const runOne=async(ctx,phone,t)=>{
     let o;
-    try{ o=await openTab(ctx,t); }catch(e){ put(t.key,'F00',false,'failed to open: '+e.message); console.log('failed'); continue; }
-    if(!o.fr){ put(t.key,'F00',false,'page never loaded in the shell frame'); await o.p.close(); console.log('failed'); continue; }
+    try{ o=await openTab(ctx,t); }catch(e){ put(t.key,'F00',false,'failed to open: '+e.message); console.log(`checked ${t.key} … failed`); return; }
+    if(!o.fr){ put(t.key,'F00',false,'page never loaded in the shell frame'); await o.p.close(); console.log(`checked ${t.key} … failed`); return; }
     const fam=await family(o.fr); fams[t.key]=fam;
     try{
       if(fam==='region') await checkRegion(t,o.p,o.fr);
       else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
       else if(fam==='overview') await checkOverview(t,o.p,o.fr);
-      else if(fam==='list') await checkCellar(browser,t,o.fr);
+      else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); }
       if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
     checkStatic(t,fam); checkCellarMarket(t);
@@ -681,11 +1002,30 @@ function checkStatic(t,fam){
     await o.p.close();
     if(fam==='region'||fam==='burgundy'||fam==='overview'){ try{ const q=await openTab(phone,t); if(q.fr){ await checkFill(t,q.p,q.fr,fam,'phone 390×844'); } await q.p.close(); }catch(e){ put(t.key,'F02',false,'phone check crashed: '+e.message.split('\n')[0]); } }
     try{ await checkDeepLink(ctx,t,fam); }catch(e){ put(t.key,'F18',false,'deep link check crashed: '+e.message.split('\n')[0]); }
-    /* rules that apply to this family but have no result yet count as a failure of the checker itself */
+    /* rules that apply to this family but have no result yet count as n/a */
     RULES.filter(r=>r.on.includes('*')||r.on.includes(fam)).forEach(r=>{ if(!results.some(x=>x.tab===t.key&&x.rule===r.id)) put(t.key,r.id,null,'not checked on this page type yet'); });
-    const mine=results.filter(x=>x.tab===t.key); console.log(`${fam}: ${mine.filter(x=>x.status==='pass').length} pass, ${mine.filter(x=>x.status==='fail').length} fail`);
-  }
+    const mine=results.filter(x=>x.tab===t.key); console.log(`checked ${t.key} (${fam}): ${mine.filter(x=>x.status==='pass').length} pass, ${mine.filter(x=>x.status==='fail').length} fail`);
+  };
+  const nWorkers=Math.min(JOBS,todo.length);
+  await Promise.all(Array.from({length:nWorkers},async()=>{
+    const ctx=await browser.newContext({viewport:{width:1400,height:900}});
+    await serve(ctx,ATLAS,Object.keys(PAGES));
+    await ctx.addInitScript(CANVAS_HOOK); await ctx.addInitScript(HELPERS);
+    const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+    await serve(phone,ATLAS,Object.keys(PAGES)); await phone.addInitScript(HELPERS);
+    try{
+      while(nextIdx<todo.length){
+        const t=todo[nextIdx++];
+        await runOne(ctx,phone,t);
+      }
+    } finally { await ctx.close(); await phone.close(); }
+  }));
   await browser.close();
+
+  /* sort results deterministically by tab order then rule order */
+  const tabOrd=Object.fromEntries(todo.map((t,i)=>[t.key,i]));
+  const ruleOrd=Object.fromEntries(RULES.map((r,i)=>[r.id,i]));
+  results.sort((a,b)=>(tabOrd[a.tab]??999)-(tabOrd[b.tab]??999)||(ruleOrd[a.rule]??999)-(ruleOrd[b.rule]??999));
 
   /* report */
   const when=new Date().toISOString().replace('T',' ').slice(0,16)+' UTC';
