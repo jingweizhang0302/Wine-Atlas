@@ -45,8 +45,9 @@ const SHIM=`<script>
       return; }
     try{ if(window.parent!==window&&window.parent.__showTab){ e.preventDefault(); window.parent.__showTab(t); } }catch(err){} },true); })();
 </script>`;
+const PRECONNECT=`<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`;
 const RESET=`<style>:root{box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>`;
-const doc=body=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${RESET}${SHIM}</head><body>\n${body}\n</body></html>`;
+const doc=body=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${PRECONNECT}${RESET}${SHIM}</head><body>\n${body}\n</body></html>`;
 if(!ONLY_CELLAR){
 let b=fs.readFileSync("tabs/split/burgundy.html","utf8"), c=fs.readFileSync("tabs/split/chablis.html","utf8");
 for(const [n,h] of [["burgundy",b],["chablis",c]]){ if(!h.includes("window.__cl||window.claude")) throw new Error(n+": no runtime hook"); fs.writeFileSync(path.join(OUT,n+".html"),doc(h)); }

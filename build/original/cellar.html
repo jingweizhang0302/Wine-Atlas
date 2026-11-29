@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style>:root{box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>
 /* a tab's page opened on its own (outside the tab bar) goes back to the tabbed page on that tab */
 (function(){ let inShell=false; try{ inShell=window.parent!==window&&!!window.parent.__showTab; }catch(e){}
   if(!inShell){ const n=(location.pathname.split("/").pop()||"").replace(/\.html$/,""); location.replace("index.html#tab="+n); }
@@ -606,7 +606,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     L.append(ul);
   }
   $("#fq").value=flt.q;
-  $("#fq").addEventListener("input",e=>{ flt.q=e.target.value; save(); render(); });
+  let fqT=null;
+  $("#fq").addEventListener("input",e=>{ flt.q=e.target.value; save(); clearTimeout(fqT); if(!flt.q) render(); else fqT=setTimeout(render,60); });
   render();
   /* the cellar comes only from a live source (CW-010): the atlas database on claude.ai, or, on the
      GitHub Pages copy, the private Gist once it is connected (build/gist_db.js). No copy is baked in. */

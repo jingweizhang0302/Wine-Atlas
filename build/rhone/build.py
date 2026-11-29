@@ -19,19 +19,16 @@ PAGES=[
   blurb="A wide plain of old river terraces, rolled pebbles, sand and limestone hills on both banks of the Rhône, from Montélimar down to Avignon. Grenache leads the blends, with Syrah and Mourvèdre; the Côtes du Rhône covers most of it, with the crus inside.",
   appnote="The Côtes du Rhône is drawn for the south only, from features of the same layer; vines inside a cru are counted in the cru. The Côtes du Rhône Villages and the other regional appellations are not drawn apart."),
 ]
-xs='const XIDXS=['+','.join('["%s","%s",%s]'%(t,n,esc(json.load(open(B+'idx_%s.json'%t)))) for t,n in [('burgundy','Burgundy Atlas'),('chablis','Chablis Atlas')])+'];\n'
+sys.path.insert(0,B); import xidx
 import wineinfo
 AI=dict(st=appinfo.ST,gr=appinfo.GR,note=appinfo.NOTE,top=wineinfo.TOP)
-from domaines import APPS, C
-ARG={x[0]:x[2] for x in APPS}; ANM={x[0]:x[1] for x in APPS}
-def sib(rk):   # the other Rhône page's appellations and domaines, for "Also in the ... Atlas" search results
-    return [['ap',k,n,'appellation'] for k,n,r,_ in APPS if r==rk]+[['ch',c['app'],c['name'],ANM[c['app']]] for c in C if ARG[c['app']]==rk]
+from domaines import APPS
 tail=open(B+'backnav.js').read()+'\n' if os.path.exists(B+'backnav.js') else ''
 for P in PAGES:
     pg={k:P[k] for k in ('tab','rk','name','other','title','blurb')}
     pg['otab']='srhone' if P['rk']=='north' else 'nrhone'; pg['onames']=[[k,n] for k,n,r,_ in APPS if r!=P['rk']]
-    ork='south' if P['rk']=='north' else 'north'; otab='srhone' if P['rk']=='north' else 'nrhone'
-    xsr=xs.replace('const XIDXS=[','const XIDXS=[["%s","%s",%s],'%(otab,P['other']+' Atlas',esc(sib(ork))),1)
+    otab='srhone' if P['rk']=='north' else 'nrhone'
+    xsr=xidx.js_for(P['tab'],order_first=(otab,))
     js=(open(D+'rh_%s.js'%P['rk']).read()+'\n'+open(D+'osm_%s.js'%P['rk']).read()+'\n'+xsr
         +'const PG='+esc(pg)+';\nconst AI='+esc(AI)+';\n'+open(D+'page.js').read()+'\n'+tail+(open(B+'labels.js').read()+'\n' if os.path.exists(B+'labels.js') else '')+open(B+'basemap/osm_addon.js').read())
     assert '</script' not in js.lower()

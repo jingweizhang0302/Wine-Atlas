@@ -387,6 +387,6 @@ self.onmessage=e=>{ const m=e.data;
    the start of the move and makes it jump; and vbCur follows the move frame by frame, so the
    base map canvas and a gesture that interrupts the move start from where the map really is. */
 (function(){
-  if(typeof window.plotWines==="function"){ const pw=window.plotWines, memo=new Map();
+  if(typeof window.plotWines==="function"&&!window.plotWines.__memo){ const pw=window.plotWines, memo=new Map();
     window.plotWines=function(p){ if(!p) return pw.apply(this,arguments); let r=memo.get(p); if(!r){ r=pw.apply(this,arguments); memo.set(p,r); } return r; }; }
 })();

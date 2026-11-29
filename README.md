@@ -130,7 +130,8 @@ flowchart LR
 
 | Path | What it is |
 |---|---|
-| `build/build_rel.py` | **The build.** It writes the 13 pages from everything below. |
+| `build/build_rel.py` | **The build.** Writes the 13 pages, running the 7 regional `build.py` scripts in parallel. |
+| `build/xidx.py` | Builds the shared 10-region cross-atlas search index (`XIDXS`) across all dedicated map tabs plus Old World map-only regions & AOCs. |
 | `build/original/` | The base layer. Don't edit these pages by hand, except `burgundy`, `chablis`, `index`, `wines` and `cellar`, which `full-build.sh` regenerates. |
 | `build/<region>/` | One folder per region: data scripts (`process.py`, `data.py`, `bmap.py`, …), curated content (`chateaux.py`, `domaines.py`, `producers.py`, `bodegas.py`, `wineinfo.py`, `appinfo.py`), raw register extracts in `raw/`, and `page.html` / `page.js` / `build.py`. |
 | `build/basemap/` | The shared canvas base map (`osm_addon.js`) and the base map data. |

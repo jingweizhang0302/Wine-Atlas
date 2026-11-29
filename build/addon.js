@@ -32,7 +32,7 @@ const R=(k,v)=>`<div class="mi-row"><span>${k}</span><span>${v}</span></div>`;
       const rings=d.map(poly=>poly[0].slice(0,-1)).filter(r=>r.length>=3);
       if(rings.length){ RF[k].rings=rings; RF[k].fixed=FIX[key]; changed=true; } }catch(e){}
   });
-  if(changed){ try{ DRAW=null; }catch(e){} try{ renderMap(); }catch(e){} }
+  if(changed){ try{ DRAW=null; }catch(e){} }
 })();
 /* ===== terrain ===== */
 const COMPASS=["north","north-east","east","south-east","south","south-west","west","north-west"];
@@ -388,26 +388,30 @@ document.addEventListener("click",e=>{
       const sec=document.getElementById("vintages"); if(sec) sec.scrollIntoView({behavior:"smooth",block:"start"}); }
     return; }
   const xg=e.target.closest&&e.target.closest("[data-xgo]");
-  if(xg){ e.preventDefault(); const p=par(), x=XIDX[+xg.dataset.xgo]; if(!x) return;
-    try{ if(x[0]==="d"){ if(p&&p.__goAtlas) p.__goAtlas(OTHER,x[2]); } else if(p&&p.__goPlace) p.__goPlace(OTHER,x[0],x[1],x[2]); }catch(err){} }
+  if(xg){ e.preventDefault(); const p=par(), parts=String(xg.dataset.xgo).split("~");
+    const [tab,x]=parts.length>1?(()=>{ const A=XA[+parts[0]], o=A&&A.list[+parts[1]]; return [A&&A.tab,o&&o.x]; })():[OTHER,XIDX[+xg.dataset.xgo]];
+    if(!x||!tab) return;
+    try{ if(x[0]==="d"){ if(p&&p.__goAtlas) p.__goAtlas(tab,x[2]); } else if(p&&p.__goPlace) p.__goPlace(tab,x[0],x[1],x[2]); }catch(err){} }
 },true);
 
-/* ===== search across both atlases ===== */
-const XF=XIDX.map(x=>F(x[2]));
-const KORD={v:0,c:1,d:2,pl:3}, KLAB={v:"village",c:"",d:"domaine",pl:""};
+/* ===== search across all atlases ===== */
+const XA=(typeof XIDXS!=="undefined"?XIDXS:[[OTHER,OTHER_NAME,XIDX]]).map(([tab,name,list])=>({tab,name,list:list.map(x=>({x,f:F(x[2])}))}));
+const KORD={v:0,ap:0,rg:0,c:1,ch:2,d:2,pl:3}, KLAB={v:"village",c:"",d:"domaine",pl:"",ap:"appellation",rg:"region",ch:""};
 const origSF=window.searchFeedback;
 window.searchFeedback=function(){
   origSF.apply(this,arguments);
   try{
     const el=document.getElementById("results"); if(!el) return;
     const q=F(state.q); if(q.length<2) return;
-    const hits=[]; XF.forEach((n,i)=>{ if(n.indexOf(q)>=0) hits.push(i); });
-    if(!hits.length) return;
-    hits.sort((a,b)=>(XF[a].indexOf(q)===0?0:1)-(XF[b].indexOf(q)===0?0:1)||KORD[XIDX[a][0]]-KORD[XIDX[b][0]]||XF[a].length-XF[b].length);
-    const top=hits.slice(0,8);
-    el.hidden=false;
-    el.insertAdjacentHTML("beforeend",`<div class="xatl"><span class="xl">Also in the ${OTHER_NAME}${hits.length>top.length?` (${hits.length}, best ${top.length} shown)`:""}:</span>`
-      + top.map(i=>{ const x=XIDX[i]; return `<button type="button" data-xgo="${i}">${H(x[2])}<small>${H(x[3]||KLAB[x[0]])}</small></button>`; }).join("")+`</div>`);
+    XA.forEach((A,ai)=>{
+      const hits=[]; A.list.forEach((o,j)=>{ if(o.f.indexOf(q)>=0) hits.push(j); });
+      if(!hits.length) return;
+      hits.sort((a,b)=>{ const oa=A.list[a], ob=A.list[b]; return (oa.f.indexOf(q)===0?0:1)-(ob.f.indexOf(q)===0?0:1)||(KORD[oa.x[0]]??3)-(KORD[ob.x[0]]??3)||oa.f.length-ob.f.length; });
+      const top=hits.slice(0,8);
+      el.hidden=false;
+      el.insertAdjacentHTML("beforeend",`<div class="xatl"><span class="xl">Also in the ${H(A.name)}${hits.length>top.length?` (${hits.length}, best ${top.length} shown)`:""}:</span>`
+        + top.map(j=>{ const x=A.list[j].x; return `<button type="button" data-xgo="${ai}~${j}">${H(x[2])}<small>${H(x[3]||KLAB[x[0]]||"")}</small></button>`; }).join("")+`</div>`);
+    });
   }catch(e){}
 };
 
