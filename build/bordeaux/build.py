@@ -12,8 +12,9 @@ def _ma():
     import importlib.util
     sp=importlib.util.spec_from_file_location('wineinfo_ma',D+'wineinfo.py'); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
     return 'const MA_TOP='+esc(getattr(m,'TOP',{}))+';\nconst MA_NAMES='+esc(getattr(m,'TOPNAME',{}))+';\n'+open(B+'multiapp.js').read()+'\n'   # v37 multi-appellation producers
-js=open(D+'bdx_data.js').read()+'\n'+open(D+'osm_bordeaux.js').read()+'\n'+xs+open(D+'page.js').read()+'\n'+_ma()+open(B+'backnav.js').read()+'\n'+open(B+'appinfo_data.js').read()+'\n'+open(B+'appinfo.js').read()+'\n'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()
+js=open(D+'bdx_data.js').read()+'\n'+open(D+'osm_bordeaux.js').read()+'\n'+xs+open(B+'region_core.js').read()+'\n'+open(D+'page.js').read()+'\n'+_ma()+open(B+'backnav.js').read()+'\n'+open(B+'appinfo_data.js').read()+'\n'+open(B+'appinfo.js').read()+'\n'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()
 assert '</script' not in js.lower()
-s=open(D+'page.html').read(); assert s.count('<!--DATA-->')==1
+s=open(D+'page.html').read(); assert s.count('/*@REGION_BASE_CSS@*/')==1 and s.count('<!--DATA-->')==1
+assert '/*@REGION_BASE_CSS@*/' in s, 'missing REGION_BASE_CSS marker'; s=s.replace('/*@REGION_BASE_CSS@*/',open(B+'region_base.css').read(),1)
 s=s.replace('<!--DATA-->','<script>\n'+js+'\n</script>')
 open(OUT+'bordeaux.html','w').write(s); print('bordeaux',len(s))

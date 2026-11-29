@@ -23,7 +23,7 @@ const PAGES = [
   "bordeaux.html", "nrhone.html", "srhone.html", "loire.html",
   "jura.html", "piedmont.html", "rioja.html", "cellar.html", "wines.html"
 ];
-const MARKERS = ["/*@WINES_SEED@*/", "/*@CELLAR_MARKET@*/null", "/*@CELLAR_SNAP@*/null", "<!--DATA-->", "%%TITLE%%", "%%NAME%%"];
+const MARKERS = ["/*@WINES_SEED@*/", "/*@CELLAR_MARKET@*/null", "/*@CELLAR_SNAP@*/null", "/*@REGION_BASE_CSS@*/", "/*@SHARED_TAB_CSS@*/", "<!--DATA-->", "%%TITLE%%", "%%NAME%%"];
 const missingPages = [], badMarkers = [];
 for(const f of PAGES){
   const p = path.join(DIR, f);

@@ -30,9 +30,10 @@ for P in PAGES:
     otab='srhone' if P['rk']=='north' else 'nrhone'
     xsr=xidx.js_for(P['tab'],order_first=(otab,))
     js=(open(D+'rh_%s.js'%P['rk']).read()+'\n'+open(D+'osm_%s.js'%P['rk']).read()+'\n'+xsr
-        +'const PG='+esc(pg)+';\nconst AI='+esc(AI)+';\n'+open(D+'page.js').read()+'\n'+tail+(open(B+'labels.js').read()+'\n' if os.path.exists(B+'labels.js') else '')+open(B+'basemap/osm_addon.js').read())
+        +'const PG='+esc(pg)+';\nconst AI='+esc(AI)+';\n'+open(B+'region_core.js').read()+'\n'+open(D+'page.js').read()+'\n'+tail+(open(B+'labels.js').read()+'\n' if os.path.exists(B+'labels.js') else '')+open(B+'basemap/osm_addon.js').read())
     assert '</script' not in js.lower()
-    s=open(D+'page.html').read(); assert s.count('<!--DATA-->')==1
+    s=open(D+'page.html').read(); assert s.count('/*@REGION_BASE_CSS@*/')==1 and s.count('<!--DATA-->')==1
+    assert '/*@REGION_BASE_CSS@*/' in s, 'missing REGION_BASE_CSS marker'; s=s.replace('/*@REGION_BASE_CSS@*/',open(B+'region_base.css').read(),1)
     for k in ('TITLE','NAME','SUB','APPNOTE'): s=s.replace('%%'+k+'%%',P[k.lower()] if k!='TITLE' else P['title'])
     assert '%%' not in s
     s=s.replace('<!--DATA-->','<script>\n'+js+'\n</script>')
