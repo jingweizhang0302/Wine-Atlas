@@ -1205,3 +1205,11 @@ the `## C` headings.
 - **Limits:** a wine deleted on one side and edited on the other comes back after a merge (by design: nothing is removed). Without a last-sync base on this browser every field difference counts as a clash and gets a second entry.
 - **Published:** 8eZ1U8 version 1795983250-cf3c (index.html, wines.html; the two scripts were swapped in place in the live files).
 
+
+## CC-030 · 2026-11-30 · Pull latest main into the project folder and republish 8FxjUAy9
+- **Asked:** "git pull", then "after repo is at the latest, rebuild and republish the latest".
+- **Changed:** nothing in the code. The project folder `/mnt/project-files/wine-atlas/` was copied up to main 759f389 (it was behind by CC-022 to CW-014: 65 tracked files differed or were missing; every folder copy matched an older git version, so no local edits were lost). Fresh `build_rel.py` build; static check 8/8, gisttest, gist_pages_test and check_feedback `--quick` all pass. Carries the CC-029 log-only results commit (7431024, from branch claude/project-thread-s4m5ar).
+- **Why / context:** the live 8FxjUAy9 still had a pre-CW-013 `cellar.html` and pre-CW-014 `wines.html`; this publish brings in the Le Ragnaie 2015 critics and Wines to Try "Merge and keep both".
+- **Files:** `handoff/CHANGELOG.md`.
+- **Limits:** the folder still holds files main has deleted (`handoff/handoff.py`, `handoff/state.json`, `split/mut/*`, some old build scripts); left in place, not deleted. The repo's pinned Playwright has no browser in the cloud container; the checks ran with the preinstalled one.
+- **Published:** 8FxjUAy9 version 69 (1796056638-0e1f), index.html + all 12 tab pages from main 759f389; capabilities carried forward (db cellar rules, mcp GitHub Gists, user).
