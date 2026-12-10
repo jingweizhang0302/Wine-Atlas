@@ -25,7 +25,7 @@ to Try**. Each region tab opens from the Old World map's region pane.
 | Jura | `jura` | Appellations, producers and register links. |
 | Piedmont | `piedmont` | Villages, crus (MGA) and producers. |
 | Rioja | `rioja` | Zones, bodegas, prices and Viñedos Singulares. |
-| My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends and market prices; search covers the shop each bottle was bought from. |
+| My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends and market prices; search covers the shop each bottle was bought from. "Check GitHub" on the page pulls the latest from the Gist and lists what each update changed. |
 | Wines to Try | `wines` | A running list of wines to try, with notes. Atlas "stars" on producers add to the same list. |
 
 All region tabs share one map engine: a canvas street base map from OpenStreetMap/Overture,

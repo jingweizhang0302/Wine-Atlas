@@ -1,4 +1,4 @@
-/* CW-008 / CW-010 / CW-011 / CC-023 (F36) / CW-014 / CW-015 (F41) / CW-016 (F42) test: Wines to Try & My Cellar ⇄ Gist sync with a mock claude runtime,
+/* CW-008 / CW-010 / CW-011 / CC-023 (F36) / CW-014 / CW-015 (F41) / CW-016 (F42) / CW-017 (F43) test: Wines to Try & My Cellar ⇄ Gist sync with a mock claude runtime,
    including mid-flight edit race protection (B1), fromCache guard (B4), db.doc(path)-only contract (B4),
    and deleted-gist write recovery (B4).
    Usage: node build/check/gisttest.js [--dir <builddir>] [<builddir>] */
@@ -113,6 +113,18 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
       const ph=await cf.evaluate(()=>document.getElementById("fq").placeholder);
       ok(/shop/.test(ph),"search box says it searches shops ("+ph+")");
       await cf.fill("#fq",""); await page.waitForTimeout(300);
+      /* CW-017 (F43): "Check GitHub" on My Cellar, and what each update changed */
+      const gh=()=>cf.evaluate(()=>{ const b=document.getElementById("gh"); return b&&!b.hidden?b.innerText.replace(/\s+/g," "):"(hidden)"; });
+      let g1=await gh();
+      ok(/Check GitHub/.test(g1)&&/In sync with your GitHub Gist · checked/.test(g1)&&/1 added/.test(g1)&&/1 removed/.test(g1)&&/Added 2022 Test Arbois/.test(g1)&&/Removed 1998 Château Gruaud Larose/.test(g1),"My Cellar: Check GitHub button and the last update listed: "+g1.slice(0,300));
+      await page.evaluate(()=>{ const m=JSON.parse(window.__mock.gist.cellar); m.cellar["wNEW1_750ml_c"].qty=2; m.cellar["wNEW1_750ml_c"].stores=["Less is More Wine","KL Wine"]; window.__mock.gist.cellar=JSON.stringify(m,null,2); });
+      await cf.click("#ghBtn"); await page.waitForTimeout(3500);
+      g1=await gh();
+      const dq=await page.evaluate(()=>window.__mock.db.cel.cellar["wNEW1_750ml_c"].qty);
+      ok(dq===2&&/1 changed/.test(g1)&&/Bottles: 1 → 2/.test(g1)&&/Shop: Less is More Wine → Less is More Wine, KL Wine/.test(g1),"Check GitHub on My Cellar brings the change in and lists it field by field: "+g1.slice(0,400));
+      await page.waitForTimeout(1000); await cf.click("#ghBtn"); await page.waitForTimeout(2500);
+      g1=await gh();
+      ok(/nothing new/.test(g1)&&/Recent updates/.test(g1),"Check GitHub with nothing new says so: "+g1.slice(0,160));
       await page.evaluate(()=>window.__showTab("wines")); await page.waitForTimeout(500); }
     /* both changed: the Gist wins (it is the master) */
     await page.evaluate(()=>{ const m=JSON.parse(window.__mock.gist.cellar); m.cellar["wNEW1_750ml_c"].price=80; window.__mock.gist.cellar=JSON.stringify(m,null,2); });
@@ -255,7 +267,8 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
   { await page.evaluate(()=>window.__showTab("cellar")); await page.waitForTimeout(1500);
     const cf=page.frames().find(f=>/cellar\.html/.test(f.url()));
     const src=await cf.evaluate(()=>{ const e=document.getElementById("src"); return e&&!e.hidden?e.textContent:""; });
-    ok(src==="Live from the atlas database","viewer: note says live from the database, no Gist ("+src+")"); }
+    ok(src==="Live from the atlas database","viewer: note says live from the database, no Gist ("+src+")");
+    ok(await cf.evaluate(()=>document.getElementById("gh").hidden),"viewer: no Check GitHub on My Cellar"); }
   ok((await page.evaluate(()=>window.__mock.gist.calls)).length===0,"viewer: no connector calls");
   await ctx.close();
 
@@ -277,8 +290,11 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
     if(!connected) ok(/Connect your private Gist/.test(txt.sync),"GitHub Pages, not connected: cellar asks to connect the Gist ("+txt.sync+")");
     else ok(/Last updated from CellarTracker/.test(txt.sync)&&/230/.test(txt.body),"GitHub Pages, connected: cellar shown from the Gist ("+txt.sync+")");
     if(connected){ const src=await cf.evaluate(()=>{ const e=document.getElementById("src"); return e&&!e.hidden?e.textContent:""; });
-      ok(/^Pulled from your private GitHub Gist \(wine-atlas-cellar\.json\) · .*\d/.test(src),"GitHub Pages: note says pulled from the Gist and when ("+src+")"); }
-    else { const h=await cf.evaluate(()=>document.getElementById("src").hidden); ok(h,"GitHub Pages, not connected: no source note"); }
+      ok(/^Pulled from your private GitHub Gist \(wine-atlas-cellar\.json\) · .*\d/.test(src),"GitHub Pages: note says pulled from the Gist and when ("+src+")");
+      const gp=await cf.evaluate(()=>{ const b=document.getElementById("gh"); return b&&!b.hidden?b.innerText.replace(/\s+/g," "):"(hidden)"; });
+      ok(/Check GitHub/.test(gp)&&/Read from your GitHub Gist · checked/.test(gp),"GitHub Pages, connected: Check GitHub on My Cellar ("+gp.slice(0,120)+")"); }
+    else { const h=await cf.evaluate(()=>document.getElementById("src").hidden); ok(h,"GitHub Pages, not connected: no source note");
+      const gh0=await cf.evaluate(()=>document.getElementById("gh").hidden); ok(gh0,"GitHub Pages, not connected: no Check GitHub"); }
     await c2.close();
   }
 

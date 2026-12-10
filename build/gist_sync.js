@@ -39,7 +39,9 @@
   const same=(a,b)=>canon(a)===canon(b);
 
   const S={status:"starting",error:"",errorCode:"",lastSync:ls.get(K_AT)||null,gistUrl:"",diff:null,count:0,
-    cellar:{status:"starting",rows:0,error:""}};
+    cellar:{status:"starting",rows:0,error:"",checkedAt:"",history:[]}};
+  const CC=window.__cellarChanges||null;                    /* CW-017: what each cellar update changed (build/cellar_changes.js) */
+  try{ if(CC) S.cellar.history=CC.history(); }catch(e){}
   const subs=new Set();
   const emit=()=>{ const s=JSON.parse(JSON.stringify(S)); subs.forEach(f=>{ try{ f(s); }catch(e){} }); };
   const set=o=>{ Object.assign(S,o); emit(); };
@@ -213,16 +215,20 @@
         /* the Gist has no cellar file yet, or only the atlas changed since the last sync: copy the atlas to the Gist */
         if(!Object.keys(val.cellar).length){ setCel({status:"synced",error:""}); return; }   /* never blank the Gist from an empty view */
         setCel({status:"pushing"});
+        const before=celRemoteVal;
         await writeCel(val); celRemote=c; celRemoteVal=val; markCel(c,"pushed");
+        if(CC&&before){ try{ setCel({history:CC.record(CC.diff(before,val),"pushed","the atlas")}); }catch(e){} }
       } else {
         /* the Gist changed (or there is no last sync here): the Gist is the master copy */
         const r=celRemoteVal;
         if(!Object.keys(r.cellar).length&&Object.keys(val.cellar).length){
           setCel({status:"error",error:"The Gist's cellar is empty, so the atlas keeps its "+Object.keys(val.cellar).length+" rows. Ask Claude to check "+CFILE+"."}); return; }
         setCel({status:"pulling"});
+        let ch=null; try{ ch=CC?CC.diff(val,r):null; }catch(e){}
         const n=await pullCel(val,r);
         CCOLS.forEach(k=>{ cel[k]=JSON.parse(JSON.stringify(r[k])); });
         celPulledAt=Date.now(); markCel(celRemote,"pulled",n);
+        if(CC&&ch){ try{ setCel({history:CC.record(ch,"pulled","GitHub Gist")}); }catch(e){} }
       }
     }catch(e){
       if(e&&e.code==="tool_error"){ gistId=""; ls.set(K_ID,""); }
@@ -239,6 +245,7 @@
     if(busy||!local) return; busy=true; lastCheck=Date.now(); clearTimeout(timer); set({status:"checking"});
     try{
       remote=await readRemote();
+      S.cellar.checkedAt=new Date().toISOString();              /* CW-017: shown under My Cellar's "Check GitHub" */
       const snap=JSON.parse(JSON.stringify(local)), L=canon(snap), R=canon(remote);
       if(L===R){ markSynced(snap); }
       else if(base&&R===base){ await writeRemote(snap); remote=snap; markSynced(snap); } /* only the atlas changed */

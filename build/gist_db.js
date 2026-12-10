@@ -164,6 +164,11 @@
         docs = remote;
       }
       const cr = await readCellar(g);
+      /* CW-017: note what changed since the copy this browser already had (none on a first connect) */
+      const CC = window.__cellarChanges, prev = cellar;
+      if(CC && cr.present && prev && prev.cellar && typeof prev.cellar === "object" && Object.keys(prev.cellar).length){
+        try{ CC.record(CC.diff(prev, cr.data), "pulled", "GitHub Gist"); }catch(e){}
+      }
       cellar = cr.data;
       lastPullAt = Date.now();
       cellarPulledAt = cr.present ? lastPullAt : 0;

@@ -245,11 +245,14 @@ for a_,b_ in [
 # db shim backed by a private GitHub Gist and preloaded with the 15 wines in tabs/seed.json.
 seed_json=json.dumps(json.load(open(R+'tabs/seed.json')),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 gist_js=open(B+'gist_db.js').read()
+# CW-017: the shared My Cellar change log goes first, so both gist_db.js and gist_sync.js can use it
+changes_js=open(B+'cellar_changes.js').read()
+assert '</script' not in changes_js.lower() and 'window.__cellarChanges=' in changes_js, 'cellar_changes'
 assert '/*@WINES_SEED@*/{}' in gist_js, 'gist seed marker'
 gist_js=gist_js.replace('/*@WINES_SEED@*/{}',seed_json,1)
 assert '</script' not in gist_js.lower(), 'gist_db script tag'
 assert s.count('<script>')==1, 'index script tag'
-s=s.replace('<script>','<script>\n'+gist_js+'\n</script>\n<script>',1)
+s=s.replace('<script>','<script>\n'+changes_js+'\n'+gist_js+'\n</script>\n<script>',1)
 # end Private Gist DB block
 # Gist sync inside claude.ai (CW-008): the shell keeps the artifact's `wines` collection and the same
 # private Gist the same, for the owner, through the "GitHub Gists" connector (capability mcp).

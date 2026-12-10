@@ -1241,3 +1241,16 @@ the `## C` headings.
 - **Limits:** the atlas database gets the shops when the owner next opens the claude.ai atlas (CW-015 pull). When refreshing from CellarTracker, rebuild `stores` from the purchase export too.
 - **Files:** `tabs/cellar.src.html`, `build/original/cellar.html`, `build/check/gisttest.js`, `README.md`, `handoff/CHANGELOG.md`, `handoff/notes/CW-015-cellar-gist-master.md`.
 - **Published:** 8eZ1U8 version 1796919841-c928 (cellar.html).
+
+## CW-017 · 2026-12-10 · My Cellar: "Check GitHub" on the page, and what each update changed
+- **Asked:** "can you also add a check github button on the my cellar page so I don't have to constantly go to wines to try to update? Also when update, show me what has been updated each time."
+- **Changed:**
+  - `build/cellar_changes.js` (new, inlined into index.html ahead of `gist_db.js` and `gist_sync.js` by `build_rel.py`): `window.__cellarChanges` with `diff(before, after)` (bottles added, removed, pending ones that arrived, bottles drunk from `cellarLog`, and each changed row with its fields as "Bottles: 1 → 2", "Shop: … → …", plus a new CellarTracker note), `record()` and `history()` (newest first, last 8 updates, localStorage `atlas-cellar-changes`, per browser; trims itself if storage is full). Empty updates are not recorded.
+  - `build/gist_sync.js` (claude.ai): records the diff on every pull from the Gist (and on the rare push from the atlas); state `cellar.history` and `cellar.checkedAt` (time of the last Gist read).
+  - `build/gist_db.js` (GitHub Pages): records the diff when a pull changes a cellar the browser already had (not on a first connect).
+  - `tabs/cellar.src.html` (+ `build/original/cellar.html`): under the CellarTracker line, a "Check GitHub" button (claude.ai: owner only, calls `__winesGist.check()`; GitHub Pages: once the Gist is connected, calls `__gistDb.sync()`), a status line ("In sync with your GitHub Gist · checked <time>", "Bringing in changes from GitHub…", "· nothing new" after a check that found nothing, or the error), and "Recent updates": up to 5, each a collapsible line "<time> · from GitHub: 2 added, 1 removed, 94 changed" listing every item (the newest opens when it has 12 items or fewer; changed rows capped at 60 with "and N more"). Text only (textContent), listeners removed on pagehide.
+  - `build/check/gisttest.js` F43: the button and the last update on claude.ai; a Gist change brought in from the cellar page's button and listed field by field; "nothing new"; hidden for viewers and on unconnected GitHub Pages; shown on connected GitHub Pages.
+- **Checked:** gisttest 64 pass (exit 0), gist_pages_test pass, check_feedback --quick ALL PASS.
+- **Limits:** the log lives in each browser, so a phone and a laptop each list the updates they themselves brought in. Updates before this version are not listed.
+- **Files:** `build/cellar_changes.js` (new), `build/build_rel.py`, `build/gist_sync.js`, `build/gist_db.js`, `tabs/cellar.src.html`, `build/original/cellar.html`, `build/check/gisttest.js`, `README.md`, `handoff/CHANGELOG.md`.
+- **Published:** 8eZ1U8 version 1796921123-8872 (index.html, cellar.html).

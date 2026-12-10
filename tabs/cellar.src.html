@@ -15,6 +15,19 @@
 .req .btn:disabled{opacity:.55;cursor:default}
 .req .st{font-size:12.5px;color:var(--ink-2)}
 .req .st.on{color:var(--warn);font-weight:500}
+/* CW-017: Check GitHub and what each update changed */
+.gh{margin-top:10px}
+.ghrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.gh .btn{color:var(--accent);border-color:var(--accent)}.gh .btn:disabled{opacity:.55;cursor:default}
+.gh .st{font-size:12.5px;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}.gh .st.err{color:var(--warn);font-weight:500}
+.ghh{margin:10px 0 0;font-size:12px;font-weight:600;color:var(--ink-3)}
+.ghup{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel)}
+.ghup>summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);font-weight:500;overflow-wrap:anywhere}
+.ghup ul{list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.ghup li{min-width:0;overflow-wrap:anywhere}
+.ghup .k{display:inline-block;font-size:10.5px;font-weight:600;border-radius:999px;padding:0 7px;margin-right:6px;border:1px solid var(--line-2);color:var(--ink-3);vertical-align:1px}
+.ghup .f{color:var(--ink-3)}
+.ghup .why{margin:6px 0 2px;font-size:12px;color:var(--ink-3)}
 /* summary tiles (CC-017): six tiles in even rows (6, 3+3 or 2+2+2) that wrap before they get too narrow, and the figure scales with
    the tile's own width, so nothing spills out at any size */
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -184,6 +197,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     <p class="sync" id="sync">Loading…</p>
     <p class="sync src" id="src" hidden></p>
     <div class="req" id="req" hidden><button class="btn" id="reqBtn" type="button">Request CellarTracker update</button><span class="st" id="reqSt" role="status"></span></div>
+    <div class="gh" id="gh" hidden><div class="ghrow"><button class="btn" id="ghBtn" type="button">Check GitHub</button><span class="st" id="ghSt" role="status" aria-live="polite"></span></div><div id="ghLog"></div></div>
   </header>
   <div class="stats" id="stats" hidden></div>
   <div class="filters" id="filters" hidden>
@@ -581,11 +595,78 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     }catch(e){}
     p.textContent=t; p.hidden=!t;
   }
+  /* CW-017: "Check GitHub" right here (it used to be only on Wines to Try), and what each update from
+     the Gist changed. claude.ai: the shell's sync (parent.__winesGist, build/gist_sync.js), owner only;
+     GitHub Pages: parent.__gistDb (build/gist_db.js) once the Gist is connected. The log itself is
+     parent.__cellarChanges (build/cellar_changes.js), kept in this browser. */
+  const ghRt=()=>{ try{ const P=window.parent!==window?window.parent:null; if(!P) return null;
+    if(P.__gistDb) return {kind:"pages",P}; if(P.__winesGist) return {kind:"claude",P}; }catch(e){} return null; };
+  let ghClicked=0;
+  const ghFmt=x=>{ const d=new Date(x); return isNaN(d)?"":d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); };
+  const fv=(f,v)=>{ if(v===undefined||v===null||v===""||(Array.isArray(v)&&!v.length)) return "none";
+    if(Array.isArray(v)) return v.join(", "); if((f==="price"||f==="marketPrice")&&!isNaN(+v)) return +v>0?money(+v):"none"; return String(v); };
+  function ghEntry(e,open){
+    const d=el("details","ghup"); if(open) d.open=true;
+    const parts=[[e.added,"added"],[e.delivered,"arrived"],[e.removed,"removed"],[e.drunk,"drunk"],[e.changed,"changed"]]
+      .filter(([a])=>a&&a.length).map(([a,w])=>a.length+" "+w);
+    d.append(el("summary",null,ghFmt(e.at)+" · "+(e.how==="pushed"?"copied from the atlas to GitHub":"from GitHub")+": "+parts.join(", ")));
+    const ul=el("ul");
+    const li=(tag,txt,extra)=>{ const x=el("li"); x.append(el("span","k",tag)," ",txt); if(extra) x.append(el("span","f"," "+extra)); ul.append(x); };
+    (e.added||[]).forEach(a=>li("Added",a.name,"("+a.bottles+(a.bottles===1?" bottle":" bottles")+(a.pending?", pending":"")+")"));
+    (e.delivered||[]).forEach(a=>li("Arrived",a.name,"("+a.bottles+(a.bottles===1?" bottle":" bottles")+")"));
+    (e.removed||[]).forEach(a=>li("Removed",a.name,a.pending?"(was pending)":""));
+    (e.drunk||[]).forEach(a=>li("Drunk",a.name,[a.qty>1?"×"+a.qty:"",a.date,a.how].filter(Boolean).join(" · ")));
+    const ch=e.changed||[], CAP=60;
+    ch.slice(0,CAP).forEach(c=>li("Changed",c.name,"— "+(c.fields||[]).map(x=>x.label+": "+fv(x.f,x.from)+" → "+fv(x.f,x.to)).join("; ")));
+    if(ch.length>CAP) ul.append(el("li","f","and "+(ch.length-CAP)+" more changed"));
+    d.append(ul);
+    if(e.reason) d.append(el("p","why","CellarTracker note: "+e.reason));
+    return d;
+  }
+  function renderGh(){
+    const box=$("#gh"); if(!box) return;
+    const rt=ghRt(), st=$("#ghSt"), b=$("#ghBtn"), L=$("#ghLog");
+    let show=false, txt="", err=false, working=false, at="";
+    try{
+      if(rt&&rt.kind==="claude"&&owner){
+        const g=rt.P.__winesGist.getState(), c=g.cellar||{};
+        show=g.status!=="off";
+        if(g.status==="unavailable"){ txt="GitHub sync is off: allow the GitHub Gists connector for this atlas."; err=true; }
+        else if(c.status==="pulling"){ txt="Bringing in changes from GitHub…"; working=true; }
+        else if(c.status==="pushing"){ txt="Copying the cellar to GitHub…"; working=true; }
+        else if(/^(checking|pushing|pulling|merging|starting)$/.test(g.status)||c.status==="waiting"||c.status==="starting"){ txt="Checking GitHub…"; working=true; }
+        else if(c.status==="error"){ txt="GitHub: "+(c.error||"the cellar could not be synced"); err=true; }
+        else if(g.status==="error"){ txt="GitHub check failed: "+(g.error||"try again"); err=true; }
+        else if(c.status==="synced"){ at=c.checkedAt||c.at||""; txt="In sync with your GitHub Gist"+(at?" · checked "+ghFmt(at):""); }
+        else txt="Checking GitHub…";
+      } else if(rt&&rt.kind==="pages"){
+        const g=rt.P.__gistDb.getState(); show=!!g.connected;
+        const i=rt.P.__gistDb.cellarInfo?rt.P.__gistDb.cellarInfo():null;
+        if(g.status==="syncing"){ txt="Checking GitHub…"; working=true; }
+        else if(g.status==="error"){ txt="GitHub check failed: "+(g.error||"try again"); err=true; }
+        else { at=i&&i.pulledAt||""; txt="Read from your GitHub Gist"+(at?" · checked "+ghFmt(at):""); }
+      }
+    }catch(e){ show=false; }
+    box.hidden=!show; if(!show){ L.textContent=""; st.textContent=""; return; }
+    let hist=[]; try{ const C=rt.P.__cellarChanges; hist=C&&C.history?C.history():[]; }catch(e){}
+    if(ghClicked&&!working&&!err&&at&&new Date(at)>=new Date(ghClicked)&&!(hist[0]&&new Date(hist[0].at)>=new Date(ghClicked))) txt+=" · nothing new";
+    st.textContent=txt; st.classList.toggle("err",err); b.disabled=working;
+    L.textContent="";
+    if(hist.length){
+      L.append(el("p","ghh",hist.length===1?"Last update":"Recent updates"));
+      const first=hist[0], cnt=["added","delivered","removed","drunk","changed"].reduce((s,k)=>s+((first[k]||[]).length),0);
+      hist.slice(0,5).forEach((e,i)=>L.append(ghEntry(e,i===0&&cnt<=12)));
+    }
+  }
+  $("#ghBtn").addEventListener("click",()=>{ const rt=ghRt(); if(!rt) return; ghClicked=Date.now();
+    try{ if(rt.kind==="claude") rt.P.__winesGist.check(); else { const r=rt.P.__gistDb.sync(); if(r&&r.catch) r.catch(()=>{}); } }catch(e){}
+    renderGh(); });
   const srcUnsubs=[];
   try{
     const P=window.parent!==window?window.parent:null;
-    if(P&&P.__gistDb&&P.__gistDb.onCellar){ const u=P.__gistDb.onCellar(renderSrc); if(typeof u==="function") srcUnsubs.push(u); }
-    if(P&&P.__winesGist){ const u=P.__winesGist.onState(()=>renderSrc()); if(typeof u==="function") srcUnsubs.push(u); }
+    if(P&&P.__gistDb&&P.__gistDb.onCellar){ const u=P.__gistDb.onCellar(()=>{ renderSrc(); renderGh(); }); if(typeof u==="function") srcUnsubs.push(u); }
+    if(P&&P.__gistDb&&P.__gistDb.onState){ const u=P.__gistDb.onState(()=>renderGh()); if(typeof u==="function") srcUnsubs.push(u); }
+    if(P&&P.__winesGist){ const u=P.__winesGist.onState(()=>{ renderSrc(); renderGh(); }); if(typeof u==="function") srcUnsubs.push(u); }
   }catch(e){}
   window.addEventListener("pagehide",()=>{ while(srcUnsubs.length){ try{ srcUnsubs.pop()(); }catch(e){} } },{once:true});
   let failWhy="";
@@ -610,7 +691,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       request=doc; }   /* show it at once; the live snapshot confirms it */
     catch(e){ reqErr="Could not record the request ("+[e&&e.code,e&&e.message].filter(Boolean).join(": ")+"). Ask Claude in chat instead."; }
     busy=false; renderReq(); });
-  (CL()&&CL().use?CL().use("user"):Promise.resolve(null)).then(u=>u&&u.isOwner?u.isOwner():false).then(v=>{ owner=!!v; renderReq(); }).catch(()=>{});
+  (CL()&&CL().use?CL().use("user"):Promise.resolve(null)).then(u=>u&&u.isOwner?u.isOwner():false).then(v=>{ owner=!!v; renderReq(); renderGh(); }).catch(()=>{});
   (CL()&&CL().use?CL().use("db"):Promise.resolve(null)).then(d=>{ db=d;
     if(!db){ fail("nodb"); return; }
     db.collection("cellar").onSnapshot(s=>{ clearTimeout(timer); ready=true; failed=false;
