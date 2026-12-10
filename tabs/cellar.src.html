@@ -554,8 +554,11 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   $("#fq").addEventListener("input",e=>{ flt.q=e.target.value; save(); clearTimeout(fqT); if(!flt.q) render(); else fqT=setTimeout(render,60); });
   render();
   /* the cellar comes only from a live source (CW-010): the atlas database on claude.ai, or, on the
-     GitHub Pages copy, the private Gist once it is connected (build/gist_db.js). No copy is baked in. */
+     GitHub Pages copy, the private Gist once it is connected (build/gist_db.js). No copy is baked in.
+     CW-015: the Gist is the master copy; on claude.ai the shell (build/gist_sync.js) keeps the
+     database in line with it while the owner has the atlas open. */
   const onGitHub=()=>{ try{ return !!(window.parent!==window&&window.parent.__gistDb); }catch(e){ return false; } };
+  const CFILE="wine-atlas-cellar.json";
   /* CW-011: say where the list comes from and when it was read */
   const fmtAt=x=>new Date(x).toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
   function renderSrc(){
@@ -567,7 +570,9 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
         if(i&&i.pulledAt) t="Pulled from your private GitHub Gist ("+i.file+") · "+fmtAt(i.pulledAt);
       } else if(ready&&!failed){
         const g=window.parent!==window&&window.parent.__winesGist?window.parent.__winesGist.getState().cellar:null;
-        t="Live from the atlas database"+(g&&g.status==="synced"&&g.at?" · copied to your private GitHub Gist "+fmtAt(g.at):"");
+        t=g&&g.status==="synced"&&g.at?"From your private GitHub Gist ("+CFILE+") · in sync "+fmtAt(g.at)
+          :g&&g.status==="pulling"?"Bringing the latest from your private GitHub Gist…"
+          :"Live from the atlas database";
       }
     }catch(e){}
     p.textContent=t; p.hidden=!t;

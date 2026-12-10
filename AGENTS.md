@@ -61,6 +61,7 @@ Bugs prevented: `B2` (empty snapshots wiping metadata/logs), `CW-010`/`CW-011` (
   2. `claude.ai` **signed-out / viewer** (no MCP, no owner writes, empty or denied cellar snapshots)
   3. **GitHub Pages disconnected** (read-only seed wines, cellar prompts to connect Gist, `#src` and `#log` hidden & cleared)
   4. **GitHub Pages connected** (live `gist_db.js`, including the edge case where `wine-atlas-wines.json` exists but `wine-atlas-cellar.json` is absent or malformed)
+- **The Gist's `wine-atlas-cellar.json` is the master copy of My Cellar (CW-015).** Update the cellar by writing that file (GitHub Gists connector), not the artifact database. In `build/gist_sync.js` the Gist wins whenever it changed or there is no last sync; the atlas may only write the file when the Gist is unchanged since the last sync, after re-reading it, and never from an empty view or over a file it could not parse.
 - **Reset *all* derived UI regions on disconnect / failure.**
   - Clearing the main list is not enough: also clear and hide secondary sections (`#log`, `#src`, `#req`, status banners) whenever transitioning to `failed` or disconnected.
 - **Never rely solely on `window.focus` for refresh.**

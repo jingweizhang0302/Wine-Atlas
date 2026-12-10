@@ -9,10 +9,19 @@
    - when only GitHub changed, or both changed, it does nothing on its own and offers a choice
      (bring GitHub's list into the atlas, send the atlas list to GitHub, or merge and keep both, CW-014) through
      window.__winesGist, which the Wines to Try page shows (build/wines_gist_sync.js).
-   My Cellar (CW-010): the atlas's cellar, cellarMeta and cellarLog collections are copied one way into
-   a second file of the same Gist, wine-atlas-cellar.json ({cellar:{id:data}, cellarMeta:{...},
-   cellarLog:{...}}), whenever they differ from it. The atlas is the cellar's only source (Claude
-   refreshes it from CellarTracker); the GitHub Pages copy only reads it.
+   My Cellar (CW-015, was a one-way copy since CW-010): the second file of the same Gist,
+   wine-atlas-cellar.json ({cellar:{id:data}, cellarMeta:{...}, cellarLog:{...}}), is the MASTER copy
+   of the cellar. Claude updates it from CellarTracker through the GitHub Gists connector; the atlas's
+   cellar, cellarMeta and cellarLog collections follow it. Compared with the last synced copy (base,
+   kept in this browser):
+   - the Gist changed (or there is no base yet, or both changed): the Gist wins and is brought into
+     the atlas database (changed documents set, missing ones deleted), so a stale atlas copy can never
+     overwrite it;
+   - only the atlas changed (e.g. Claude wrote to a private copy's database): the atlas is copied to
+     the Gist, as before;
+   - the Gist has no cellar file yet: the atlas copy seeds it.
+   Never blanks either side from an empty copy, and never writes over a cellar file it could not read.
+   The GitHub Pages copy reads the same file (build/gist_db.js).
    The Gist id is found at run time with list_gists, never written in this file (the atlas link is
    shared, and a private Gist is readable by anyone who has its address). */
 (function(){
@@ -38,7 +47,11 @@
   let db=null, mcp=null, local=null, remote=null, gistId=ls.get(K_ID), base=ls.get(K_BASE)||null;
   let timer=null, busy=false;
   const cel={cellar:null,cellarMeta:null,cellarLog:null};   /* atlas cellar collections, null until first snapshot */
-  let celRemote=undefined, celTimer=null, celBusy=false;    /* canon of the Gist's cellar file; undefined = not read yet */
+  let celRemote=undefined, celTimer=null, celBusy=false;    /* canon of the Gist's cellar file; null = no file; undefined = not read yet */
+  let celRemoteVal=null, celBad="", celPulledAt=0;          /* the Gist's cellar (parsed); why it could not be read */
+  const K_CBASE="atlas-cellar-gist-base";                    /* CW-015: canon of the cellar at the last sync in this browser */
+  let celBase=ls.get(K_CBASE)||null;
+  let lastCheck=0;
 
   /* CW-014: the differences, wine by wine and field by field (a = atlas, b = GitHub), so the owner
      can see what differs before choosing; `rows` carries the detail, add/remove/change the names */
@@ -113,8 +126,7 @@
     const f=g&&g.files&&g.files[FILE];
     if(!f||typeof f.content!=="string"||f.truncated){ const e=new Error("Could not read "+FILE+" from the Gist."); e.code="tool_error"; throw e; }
     S.gistUrl=g.html_url&&/^https:\/\//.test(g.html_url)?g.html_url:"";
-    const cf=g.files[CFILE];
-    try{ celRemote=cf&&typeof cf.content==="string"&&!cf.truncated?canon(JSON.parse(cf.content||"{}")):null; }catch(e){ celRemote=null; }
+    readCellarFile(g.files[CFILE]);
     const m=JSON.parse(f.content||"{}");
     return m&&typeof m==="object"&&!Array.isArray(m)?m:{};
   }
@@ -133,33 +145,98 @@
     set({status:"synced",error:"",errorCode:"",diff:null,count:Object.keys(local||map).length});
   }
 
-  /* My Cellar: one way, atlas → Gist */
+  /* My Cellar (CW-015): the Gist is the master copy; see the header */
   const celReady=()=>CCOLS.every(k=>cel[k]!==null);
   const setCel=o=>{ Object.assign(S.cellar,o); emit(); };
+  const snapCel=()=>JSON.parse(JSON.stringify({cellar:cel.cellar,cellarMeta:cel.cellarMeta,cellarLog:cel.cellarLog}));
+  const isMap=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+  /* the Gist file in the same shape as the atlas copy: exactly the three collections, each {id: data} */
+  function normCel(v){
+    if(!isMap(v)||!isMap(v.cellar)) throw new Error("no cellar object");
+    const out={};
+    for(const k of CCOLS){ const m=v[k]===undefined?{}:v[k]; if(!isMap(m)) throw new Error(k+" is not an object");
+      out[k]={}; for(const id of Object.keys(m)){ if(!isMap(m[id])) throw new Error(k+"/"+id+" is not an object"); out[k][id]=m[id]; } }
+    return out;
+  }
+  function readCellarFile(cf){
+    celBad=""; celRemoteVal=null;
+    if(!cf){ celRemote=null; return; }
+    if(typeof cf.content!=="string"||cf.truncated){ celRemote=null; celBad="Could not read "+CFILE+" from the Gist (too large for the connector)."; return; }
+    try{ celRemoteVal=normCel(JSON.parse(cf.content||"{}")); celRemote=canon(celRemoteVal); }
+    catch(e){ celRemote=null; celBad=CFILE+" in the Gist is not valid ("+((e&&e.message)||e)+"); the atlas keeps its copy and nothing is written."; }
+  }
+  function markCel(c,how,changed){
+    celBase=c; ls.set(K_CBASE,c);
+    setCel({status:"synced",error:"",how,changed:changed||0,at:new Date().toISOString(),rows:Object.keys((cel.cellar)||{}).length});
+  }
+  /* read the cellar file again just before writing it: the Gist is the master, so the atlas never
+     writes over a Gist copy it has not just seen */
+  async function rereadCel(){
+    const id=await findGist(); if(!id){ const e=new Error("No Gist to read."); e.code="no_gist"; throw e; }
+    const g=await call("get_gist",{gist_id:id});
+    readCellarFile(g&&g.files?g.files[CFILE]:null);
+  }
+  async function writeCel(val){
+    const id=await findGist(); if(!id){ const e=new Error("No Gist to write to."); e.code="no_gist"; throw e; }
+    await call("update_gist",{gist_id:id,filename:CFILE,content:JSON.stringify(val,null,2)});
+  }
+  /* bring the Gist's cellar into the atlas database: set what differs, delete what the Gist lacks;
+     cellarMeta last, so "Last updated from CellarTracker" moves only once the bottles are in */
+  async function pullCel(local,remote){
+    const ref=(k,id)=>typeof db.doc==="function"?db.doc(k+"/"+id):db.collection(k).doc(id);
+    let n=0;
+    for(const k of ["cellar","cellarLog","cellarMeta"]){
+      const L=local[k]||{}, R=remote[k]||{};
+      for(const id of Object.keys(R)) if(!(id in L)||!same(L[id],R[id])){ await ref(k,id).set(JSON.parse(JSON.stringify(R[id]))); n++; }
+      for(const id of Object.keys(L)) if(!(id in R)){ await ref(k,id).delete(); n++; }
+    }
+    return n;
+  }
   async function cellarSync(){
-    if(celBusy||!celReady()||!mcp) return;
-    const val=JSON.parse(JSON.stringify({cellar:cel.cellar,cellarMeta:cel.cellarMeta,cellarLog:cel.cellarLog})), c=canon(val);
+    if(celBusy||!celReady()||!mcp||!db) return;
+    const val=snapCel(), c=canon(val);
     S.cellar.rows=Object.keys(val.cellar).length;
     if(celRemote===undefined){ setCel({status:"waiting"}); return; }      /* the Gist is read by check() first */
-    if(c===celRemote){ setCel({status:"synced",error:"",at:new Date().toISOString()}); return; }
-    if(!Object.keys(val.cellar).length){ setCel({status:"synced",error:""}); return; }   /* never blank the Gist from an empty view */
-    celBusy=true; setCel({status:"pushing"});
+    if(celBad){ setCel({status:"error",error:celBad}); return; }         /* never write over a file we could not read */
+    if(c===celRemote){ if(celBase!==c||S.cellar.status!=="synced") markCel(c,S.cellar.how||"checked"); return; }
+    let atlasOnly=celRemote===null||(celBase&&celRemote===celBase);
+    if(atlasOnly&&Date.now()-celPulledAt<8000){ clearTimeout(celTimer); celTimer=setTimeout(cellarSync,3000); return; } /* let the snapshots of a pull settle first */
+    celBusy=true;
     try{
-      const id=await findGist(); if(!id){ const e=new Error("No Gist to write to."); e.code="no_gist"; throw e; }
-      await call("update_gist",{gist_id:id,filename:CFILE,content:JSON.stringify(val,null,2)});
-      celRemote=c; setCel({status:"synced",error:"",at:new Date().toISOString()});
+      if(atlasOnly){
+        await rereadCel();
+        if(celBad){ setCel({status:"error",error:celBad}); return; }
+        if(c===celRemote){ markCel(c,"checked"); return; }
+        atlasOnly=celRemote===null||(celBase&&celRemote===celBase);
+      }
+      if(atlasOnly){
+        /* the Gist has no cellar file yet, or only the atlas changed since the last sync: copy the atlas to the Gist */
+        if(!Object.keys(val.cellar).length){ setCel({status:"synced",error:""}); return; }   /* never blank the Gist from an empty view */
+        setCel({status:"pushing"});
+        await writeCel(val); celRemote=c; celRemoteVal=val; markCel(c,"pushed");
+      } else {
+        /* the Gist changed (or there is no last sync here): the Gist is the master copy */
+        const r=celRemoteVal;
+        if(!Object.keys(r.cellar).length&&Object.keys(val.cellar).length){
+          setCel({status:"error",error:"The Gist's cellar is empty, so the atlas keeps its "+Object.keys(val.cellar).length+" rows. Ask Claude to check "+CFILE+"."}); return; }
+        setCel({status:"pulling"});
+        const n=await pullCel(val,r);
+        CCOLS.forEach(k=>{ cel[k]=JSON.parse(JSON.stringify(r[k])); });
+        celPulledAt=Date.now(); markCel(celRemote,"pulled",n);
+      }
     }catch(e){
       if(e&&e.code==="tool_error"){ gistId=""; ls.set(K_ID,""); }
       setCel({status:"error",error:(e&&e.message)||String(e)});
+    }finally{
+      celBusy=false;
+      if(celReady()&&canon(snapCel())!==celRemote&&S.cellar.status==="synced"){ clearTimeout(celTimer); celTimer=setTimeout(cellarSync,1500); }
     }
-    celBusy=false;
-    if(celReady()&&canon({cellar:cel.cellar,cellarMeta:cel.cellarMeta,cellarLog:cel.cellarLog})!==celRemote&&S.cellar.status==="synced") cellarSync();
   }
   function onCellar(k,map){ cel[k]=map; clearTimeout(celTimer); celTimer=setTimeout(cellarSync,1500); }
 
   /* compare atlas (local), GitHub (remote) and the last synced list (base) */
   async function check(){
-    if(busy||!local) return; busy=true; clearTimeout(timer); set({status:"checking"});
+    if(busy||!local) return; busy=true; lastCheck=Date.now(); clearTimeout(timer); set({status:"checking"});
     try{
       remote=await readRemote();
       const snap=JSON.parse(JSON.stringify(local)), L=canon(snap), R=canon(remote);
@@ -235,6 +312,10 @@
         if(s&&s.metadata&&s.metadata.fromCache) return;
         const m={}; s.docs.forEach(d=>{ m[d.id]=d.data()||{}; }); onCellar(k,m);
       }, e=>setCel({status:"error",error:"Reading "+k+": "+((e&&e.message)||e)})));
+      /* CW-015: look at the Gist again when the owner comes back to the atlas, so a cellar Claude
+         updated in the Gist meanwhile comes in without a reload (focus alone is unreliable in frames) */
+      document.addEventListener("visibilitychange",()=>{
+        if(document.visibilityState==="visible"&&!busy&&Date.now()-lastCheck>60000&&(S.status==="synced"||S.status==="error")) check(); });
     }catch(e){ fail(e,"Starting the Gist sync"); }
   })();
 })();
