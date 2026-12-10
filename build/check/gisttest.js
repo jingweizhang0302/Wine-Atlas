@@ -1,4 +1,4 @@
-/* CW-008 / CW-010 / CW-011 / CC-023 (F36) / CW-014 test: Wines to Try & My Cellar ⇄ Gist sync with a mock claude runtime,
+/* CW-008 / CW-010 / CW-011 / CC-023 (F36) / CW-014 / CW-015 (F41) / CW-016 (F42) / CW-017 (F43) test: Wines to Try & My Cellar ⇄ Gist sync with a mock claude runtime,
    including mid-flight edit race protection (B1), fromCache guard (B4), db.doc(path)-only contract (B4),
    and deleted-gist write recovery (B4).
    Usage: node build/check/gisttest.js [--dir <builddir>] [<builddir>] */
@@ -25,7 +25,7 @@ const MOCK=`(()=>{ if(window.top!==window) return;
       return ()=>{}; },
     ...(STRICT_DOC?{}:{doc:docOps}),
     add:async d=>{ const id="n"+Math.random().toString(36).slice(2,8); db.docs[id]=JSON.parse(JSON.stringify(d)); fire(); return {id}; }});
-  const gist={id:"g123",content:JSON.stringify(SEED,null,2),cellar:null,calls:[],delayMs:0,failUpdateOnce:false};
+  const gist={id:"g123",content:JSON.stringify(SEED,null,2),cellar:__GCEL__,calls:[],delayMs:0,failUpdateOnce:false};
   const mcp={callTool:async(server,tool,input)=>{ gist.calls.push(tool+":"+(input&&input.filename||""));
     if(gist.delayMs) await new Promise(r=>setTimeout(r,gist.delayMs));
     if(server!=="GitHub Gists") throw {code:"not_in_manifest",message:"no"};
@@ -38,16 +38,19 @@ const MOCK=`(()=>{ if(window.top!==window) return;
       if(input.filename==="wine-atlas-cellar.json") gist.cellar=input.content; else gist.content=input.content;
       return {payload:{id:gist.id}}; }
     throw {code:"tool_error",message:"unknown tool"}; }};
+  /* CW-015: the cellar collections can be written too (owner), through db.doc(path) only */
+  db.cwrites=0;
+  const celOps=(c,id)=>({set:async d=>{ db.cel[c][id]=JSON.parse(JSON.stringify(d)); db.cwrites++; window.__cfire(); }, delete:async()=>{ delete db.cel[c][id]; db.cwrites++; window.__cfire(); }});
   window.__mock={db,gist,fire};
-  window.claude={use:n=>Promise.resolve(n==="db"?{collection:col,doc:p=>{ const [c,id]=String(p).split("/"); return c==="wines"?docOps(id):null; }}:n==="user"?{isOwner:async()=>OWNER,id:async()=>"me"}:n==="mcp"?mcp:null)};
+  window.claude={use:n=>Promise.resolve(n==="db"?{collection:col,doc:p=>{ const [c,id]=String(p).split("/"); return c==="wines"?docOps(id):db.cel[c]?celOps(c,id):null; }}:n==="user"?{isOwner:async()=>OWNER,id:async()=>"me"}:n==="mcp"?mcp:null)};
 })();`;
 const ok=(c,m)=>{ console.log((c?"PASS ":"FAIL ")+m); if(!c) process.exitCode=1; };
 async function open(browser,owner,opts){
-  const o=Object.assign({strictDoc:true,initCacheEmpty:false,preSeedBase:false},opts||{});
+  const o=Object.assign({strictDoc:true,initCacheEmpty:false,preSeedBase:false,gistCellar:null},opts||{});
   const ctx=await browser.newContext(); const page=await ctx.newPage();
   await ctx.route("https://atlas.test/**",r=>{ const f=path.join(DIR,new URL(r.request().url()).pathname.slice(1)||"index.html");
     fs.existsSync(f)?r.fulfill({body:fs.readFileSync(f),contentType:"text/html"}):r.fulfill({status:404,body:""}); });
-  await page.addInitScript(MOCK.replace("__SEED__",JSON.stringify(SEED)).replace("__OWNER__",String(owner)).replace("__CEL__",JSON.stringify(CEL)).replace("__STRICT_DOC__",String(o.strictDoc)).replace("__INIT_CACHE_EMPTY__",String(o.initCacheEmpty)));
+  await page.addInitScript(MOCK.replace("__SEED__",JSON.stringify(SEED)).replace("__OWNER__",String(owner)).replace("__CEL__",JSON.stringify(CEL)).replace("__STRICT_DOC__",String(o.strictDoc)).replace("__INIT_CACHE_EMPTY__",String(o.initCacheEmpty)).replace("__GCEL__",JSON.stringify(o.gistCellar)));
   if(!o.preSeedBase){
     try{ await page.addInitScript(()=>{ try{ localStorage.clear(); }catch(e){} }); }catch(e){}
   } else {
@@ -75,7 +78,7 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
   let gc=await page.evaluate(()=>window.__mock.gist.cellar&&JSON.parse(window.__mock.gist.cellar));
   ok(gc&&Object.keys(gc.cellar).length===146&&gc.cellarMeta.sync&&gc.cellarMeta.sync.bottles===230,"My Cellar copied to the Gist (146 rows, sync doc)");
   ok(JSON.stringify(JSON.parse(await page.evaluate(()=>window.__mock.gist.content)))===JSON.stringify(SEED),"wines file untouched by the cellar copy");
-  ok(/My Cellar copied to the Gist \(146 rows\)/.test(await bar(fr)),"bar shows the cellar copy: "+await bar(fr));
+  ok(/My Cellar in sync with the Gist \(146 rows\)/.test(await bar(fr)),"bar shows the cellar in sync: "+await bar(fr));
   await page.evaluate(()=>{ const c=window.__mock.db.cel.cellar; c["w1007_750ml_c"].qty=1; window.__cfire(); });
   await page.waitForTimeout(2500);
   gc=await page.evaluate(()=>JSON.parse(window.__mock.gist.cellar));
@@ -83,8 +86,69 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
   { await page.evaluate(()=>window.__showTab("cellar")); await page.waitForTimeout(1500);
     const cf=page.frames().find(f=>/cellar\.html/.test(f.url()));
     const src=await cf.evaluate(()=>{ const e=document.getElementById("src"); return e&&!e.hidden?e.textContent:""; });
-    ok(/^Live from the atlas database · copied to your private GitHub Gist .*\d/.test(src),"claude.ai owner: note says live from the database and when copied ("+src+")");
+    ok(/^From your private GitHub Gist \(wine-atlas-cellar\.json\) · in sync .*\d/.test(src),"claude.ai owner: note says the cellar comes from the Gist and when synced ("+src+")");
     await page.evaluate(()=>window.__showTab("wines")); await page.waitForTimeout(500); }
+
+  /* 1b. CW-015 (F41): the Gist is the master copy of My Cellar */
+  { const cstate=()=>page.evaluate(()=>window.__winesGist.getState().cellar);
+    /* the Gist changes (Claude added two bottles, one was drunk, the sync doc moved): brought into the atlas, Gist untouched */
+    const gBefore=await page.evaluate(()=>{ const m=JSON.parse(window.__mock.gist.cellar);
+      m.cellar["wNEW1_750ml_c"]={iWine:"NEW1",wine:"Test Arbois",vintage:"2022",qty:1,pending:0,price:76.5,size:"750ml",location:"Cellar",producer:"Test",country:"France",region:"Jura",color:"White",category:"Dry",source:"CellarTracker",stores:["Less is More Wine"]};
+      delete m.cellar["w199_750ml_c"]; m.cellarMeta.sync=Object.assign({},m.cellarMeta.sync,{bottles:230,syncedAt:"2026-12-10T06:35:00Z",reason:"test"});
+      window.__mock.gist.cellar=JSON.stringify(m,null,2); return window.__mock.gist.cellar; });
+    const w0=(await page.evaluate(()=>window.__mock.gist.calls)).filter(c=>c==="update_gist:wine-atlas-cellar.json").length;
+    await page.evaluate(()=>window.__winesGist.check()); await page.waitForTimeout(3500);
+    let dc=await page.evaluate(()=>window.__mock.db.cel);
+    ok(dc.cellar["wNEW1_750ml_c"]&&dc.cellar["wNEW1_750ml_c"].price===76.5&&!dc.cellar["w199_750ml_c"]&&dc.cellarMeta.sync.syncedAt==="2026-12-10T06:35:00Z","Gist change brought into the atlas: row added, row removed, sync doc updated");
+    ok((await page.evaluate(()=>window.__mock.gist.cellar))===gBefore&&(await page.evaluate(()=>window.__mock.gist.calls)).filter(c=>c==="update_gist:wine-atlas-cellar.json").length===w0,"pull from the Gist did not write the Gist back");
+    let cs=await cstate();
+    ok(cs.status==="synced"&&cs.how==="pulled"&&cs.changed===3,"cellar state: pulled, 3 documents changed ("+JSON.stringify(cs)+")");
+    ok(/My Cellar brought in from the Gist \(146 rows\)/.test(await bar(fr)),"bar says the cellar was brought in from the Gist: "+await bar(fr));
+    /* CW-016 (F42): My Cellar's search also matches the shop the bottles were bought from, and the row says it */
+    { await page.evaluate(()=>window.__showTab("cellar")); await page.waitForTimeout(1500);
+      const cf=page.frames().find(f=>/cellar\.html/.test(f.url()));
+      await cf.fill("#fq","less is more"); await page.waitForTimeout(400);
+      const t=await cf.evaluate(()=>document.getElementById("list").innerText);
+      ok(/Arbois/.test(t)&&/From Less is More Wine/.test(t)&&/1 wine/.test(t)&&!/Beaucastel/.test(t),"cellar search by shop: only the bottle bought there, with its shop shown");
+      const ph=await cf.evaluate(()=>document.getElementById("fq").placeholder);
+      ok(/shop/.test(ph),"search box says it searches shops ("+ph+")");
+      await cf.fill("#fq",""); await page.waitForTimeout(300);
+      /* CW-017 (F43): "Check GitHub" on My Cellar, and what each update changed */
+      const gh=()=>cf.evaluate(()=>{ const b=document.getElementById("gh"); return b&&!b.hidden?b.innerText.replace(/\s+/g," "):"(hidden)"; });
+      let g1=await gh();
+      ok(/Check GitHub/.test(g1)&&/In sync with your GitHub Gist · checked/.test(g1)&&/1 added/.test(g1)&&/1 removed/.test(g1)&&/Added 2022 Test Arbois/.test(g1)&&/Removed 1998 Château Gruaud Larose/.test(g1),"My Cellar: Check GitHub button and the last update listed: "+g1.slice(0,300));
+      await page.evaluate(()=>{ const m=JSON.parse(window.__mock.gist.cellar); m.cellar["wNEW1_750ml_c"].qty=2; m.cellar["wNEW1_750ml_c"].stores=["Less is More Wine","KL Wine"]; window.__mock.gist.cellar=JSON.stringify(m,null,2); });
+      await cf.click("#ghBtn"); await page.waitForTimeout(3500);
+      g1=await gh();
+      const dq=await page.evaluate(()=>window.__mock.db.cel.cellar["wNEW1_750ml_c"].qty);
+      ok(dq===2&&/1 changed/.test(g1)&&/Bottles: 1 → 2/.test(g1)&&/Shop: Less is More Wine → Less is More Wine, KL Wine/.test(g1),"Check GitHub on My Cellar brings the change in and lists it field by field: "+g1.slice(0,400));
+      await page.waitForTimeout(1000); await cf.click("#ghBtn"); await page.waitForTimeout(2500);
+      g1=await gh();
+      ok(/nothing new/.test(g1)&&/Recent updates/.test(g1),"Check GitHub with nothing new says so: "+g1.slice(0,160));
+      await page.evaluate(()=>window.__showTab("wines")); await page.waitForTimeout(500); }
+    /* both changed: the Gist wins (it is the master) */
+    await page.evaluate(()=>{ const m=JSON.parse(window.__mock.gist.cellar); m.cellar["wNEW1_750ml_c"].price=80; window.__mock.gist.cellar=JSON.stringify(m,null,2); });
+    /* the atlas then changes too, before it has re-read the Gist: it re-reads before pushing, sees the Gist changed, and takes the Gist's */
+    await page.evaluate(()=>{ window.__mock.db.cel.cellar["wNEW1_750ml_c"].price=70; window.__mock.db.cel.cellar["w1007_750ml_c"].qty=5; window.__cfire(); });
+    await page.waitForTimeout(9000);   /* a pull holds back pushes for 8 s while its snapshots settle */
+    dc=await page.evaluate(()=>window.__mock.db.cel);
+    ok(dc.cellar["wNEW1_750ml_c"].price===80&&dc.cellar["w1007_750ml_c"].qty===1,"both changed: the Gist's cellar wins over the atlas");
+    /* an empty cellar in the Gist never empties the atlas */
+    const keep=await page.evaluate(()=>{ const was=window.__mock.gist.cellar; const m=JSON.parse(was); m.cellar={}; window.__mock.gist.cellar=JSON.stringify(m); return was; });
+    await page.evaluate(()=>window.__winesGist.check()); await page.waitForTimeout(2500);
+    cs=await cstate(); dc=await page.evaluate(()=>window.__mock.db.cel);
+    ok(cs.status==="error"&&/empty/.test(cs.error)&&Object.keys(dc.cellar).length===146,"empty Gist cellar: atlas keeps its rows, error shown ("+cs.error+")");
+    /* a cellar file that is not valid JSON is never written over */
+    await page.evaluate(()=>{ window.__mock.gist.cellar="{not json"; });
+    const w1=(await page.evaluate(()=>window.__mock.gist.calls)).filter(c=>c==="update_gist:wine-atlas-cellar.json").length;
+    await page.evaluate(()=>window.__winesGist.check()); await page.waitForTimeout(2500);
+    cs=await cstate();
+    ok(cs.status==="error"&&/not valid/.test(cs.error)&&(await page.evaluate(()=>window.__mock.gist.cellar))==="{not json"&&(await page.evaluate(()=>window.__mock.gist.calls)).filter(c=>c==="update_gist:wine-atlas-cellar.json").length===w1,"invalid Gist cellar file: not overwritten, error shown");
+    /* put the good file back: in sync again, nothing to change */
+    await page.evaluate(k=>{ window.__mock.gist.cellar=k; },keep);
+    await page.evaluate(()=>window.__winesGist.check()); await page.waitForTimeout(2500);
+    cs=await cstate();
+    ok(cs.status==="synced","good Gist file back: cellar in sync again ("+cs.status+")"); }
 
   /* 2. atlas change → pushed to the Gist */
   await page.evaluate(()=>{ const d=window.__mock.db.docs; d["newwine"]={name:"Test Wine",category:"Red",status:"to-try"}; window.__mock.fire(); });
@@ -185,13 +249,26 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
   ok((await page.evaluate(()=>window.__winesGist.getState().cellar.status))==="synced"&&gc.cellar["w1007_750ml_c"].qty===2,"cellarSync recovers after stale gistId is cleared");
   await ctx.close();
 
+  /* 6b. CW-015 (F41): a copy of the atlas opened fresh (no last sync in this browser) whose cellar is older than
+     the Gist's takes the Gist's; it never overwrites the master (the two claude.ai copies case) */
+  { const G2=JSON.parse(JSON.stringify(CEL)); delete G2.cellar["w199_750ml_c"]; G2.cellar["w1007_750ml_c"].qty=1;
+    G2.cellarMeta.sync=Object.assign({},G2.cellarMeta.sync,{bottles:228,syncedAt:"2026-12-10T06:35:00Z"});
+    const gtext=JSON.stringify(G2,null,2);
+    ({page,fr,ctx}=await open(browser,true,{preSeedBase:true,gistCellar:gtext}));
+    await page.waitForTimeout(3000);
+    const dc=await page.evaluate(()=>window.__mock.db.cel), gnow=await page.evaluate(()=>window.__mock.gist.cellar);
+    ok(!dc.cellar["w199_750ml_c"]&&dc.cellar["w1007_750ml_c"].qty===1&&dc.cellarMeta.sync.bottles===228,"fresh copy with an older cellar: the Gist's cellar brought in");
+    ok(gnow===gtext,"fresh copy with an older cellar: the Gist was not overwritten");
+    await ctx.close(); }
+
   /* 7. viewer (not owner): no bar, no calls */
   ({page,fr,ctx}=await open(browser,false));
   ok(await bar(fr)==="(hidden)","viewer: bar hidden");
   { await page.evaluate(()=>window.__showTab("cellar")); await page.waitForTimeout(1500);
     const cf=page.frames().find(f=>/cellar\.html/.test(f.url()));
     const src=await cf.evaluate(()=>{ const e=document.getElementById("src"); return e&&!e.hidden?e.textContent:""; });
-    ok(src==="Live from the atlas database","viewer: note says live from the database, no Gist ("+src+")"); }
+    ok(src==="Live from the atlas database","viewer: note says live from the database, no Gist ("+src+")");
+    ok(await cf.evaluate(()=>document.getElementById("gh").hidden),"viewer: no Check GitHub on My Cellar"); }
   ok((await page.evaluate(()=>window.__mock.gist.calls)).length===0,"viewer: no connector calls");
   await ctx.close();
 
@@ -213,8 +290,11 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
     if(!connected) ok(/Connect your private Gist/.test(txt.sync),"GitHub Pages, not connected: cellar asks to connect the Gist ("+txt.sync+")");
     else ok(/Last updated from CellarTracker/.test(txt.sync)&&/230/.test(txt.body),"GitHub Pages, connected: cellar shown from the Gist ("+txt.sync+")");
     if(connected){ const src=await cf.evaluate(()=>{ const e=document.getElementById("src"); return e&&!e.hidden?e.textContent:""; });
-      ok(/^Pulled from your private GitHub Gist \(wine-atlas-cellar\.json\) · .*\d/.test(src),"GitHub Pages: note says pulled from the Gist and when ("+src+")"); }
-    else { const h=await cf.evaluate(()=>document.getElementById("src").hidden); ok(h,"GitHub Pages, not connected: no source note"); }
+      ok(/^Pulled from your private GitHub Gist \(wine-atlas-cellar\.json\) · .*\d/.test(src),"GitHub Pages: note says pulled from the Gist and when ("+src+")");
+      const gp=await cf.evaluate(()=>{ const b=document.getElementById("gh"); return b&&!b.hidden?b.innerText.replace(/\s+/g," "):"(hidden)"; });
+      ok(/Check GitHub/.test(gp)&&/Read from your GitHub Gist · checked/.test(gp),"GitHub Pages, connected: Check GitHub on My Cellar ("+gp.slice(0,120)+")"); }
+    else { const h=await cf.evaluate(()=>document.getElementById("src").hidden); ok(h,"GitHub Pages, not connected: no source note");
+      const gh0=await cf.evaluate(()=>document.getElementById("gh").hidden); ok(gh0,"GitHub Pages, not connected: no Check GitHub"); }
     await c2.close();
   }
 

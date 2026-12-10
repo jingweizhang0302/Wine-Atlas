@@ -86,8 +86,9 @@
     const dot=el("span","gx-dot"); info.append(dot);
     const label=el("span"); info.append(label);
     row.append(info,acts); box.append(row);
-    /* My Cellar copy to the same Gist (CW-010) */
-    const c=s.cellar||{}, cTxt={synced:"My Cellar copied to the Gist ("+c.rows+" rows)",pushing:"Copying My Cellar to the Gist…",waiting:"",starting:""}[c.status];
+    /* My Cellar in the same Gist (CW-010; the Gist is the master copy since CW-015) */
+    const c=s.cellar||{}, cTxt={synced:c.how==="pulled"?"My Cellar brought in from the Gist ("+c.rows+" rows)":"My Cellar in sync with the Gist ("+c.rows+" rows)",
+      pushing:"Copying My Cellar to the Gist…",pulling:"Bringing My Cellar in from the Gist…",waiting:"",starting:""}[c.status];
     const cel=()=>{ if(cTxt) info.append(el("span",null,"· "+cTxt)); if(c.status==="error") box.append(el("p","gx-err","My Cellar copy: "+c.error)); };
     const link=()=>{ if(s.gistUrl){ const a=el("a","gx-link","Open Gist"); a.href=s.gistUrl; a.target="_blank"; a.rel="noopener noreferrer"; info.append(a); } };
 

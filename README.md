@@ -25,7 +25,7 @@ to Try**. Each region tab opens from the Old World map's region pane.
 | Jura | `jura` | Appellations, producers and register links. |
 | Piedmont | `piedmont` | Villages, crus (MGA) and producers. |
 | Rioja | `rioja` | Zones, bodegas, prices and Viñedos Singulares. |
-| My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends and market prices. |
+| My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends and market prices; search covers the shop each bottle was bought from. "Check GitHub" on the page pulls the latest from the Gist and lists what each update changed. |
 | Wines to Try | `wines` | A running list of wines to try, with notes. Atlas "stars" on producers add to the same list. |
 
 All region tabs share one map engine: a canvas street base map from OpenStreetMap/Overture,
@@ -85,14 +85,15 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  CT[CellarTracker<br/>owner's account] -->|Claude, only when asked| DB
+  CT[CellarTracker<br/>owner's account] -->|Claude, only when asked| GIST2
   subgraph CAI[claude.ai artifact]
     DB[(artifact database<br/>wines · cellar · cellarMeta<br/>cellarLog · cellarRequests)]
     SYNC[build/gist_sync.js<br/>owner only]
   end
   DB <--> SYNC
   SYNC <-->|"GitHub Gists connector<br/>wines: two-way, asks on conflict"| GIST[(Owner's private Gist<br/>wine-atlas-wines.json)]
-  SYNC -->|"cellar: one way"| GIST2[(same Gist<br/>wine-atlas-cellar.json)]
+  GIST2[(same Gist<br/>wine-atlas-cellar.json<br/>master copy of the cellar)] -->|"cellar: Gist wins"| SYNC
+  SYNC -.->|"only if the Gist is unchanged<br/>since the last sync"| GIST2
   subgraph GHP[GitHub Pages copy]
     GDB[build/gist_db.js<br/>stand-in for the database]
   end
@@ -100,17 +101,24 @@ flowchart LR
   GIST2 -->|read-only| GDB
 ```
 
-- **On claude.ai** the artifact database is the record. `wines` holds Wines to Try and the
-  atlas stars. `cellar`, `cellarMeta` and `cellarLog` hold My Cellar: anyone with access can
-  read them, only the owner can write. `cellarRequests` holds the page's "Request
-  CellarTracker update" button presses.
+- **On claude.ai** the artifact database holds what the pages show. `wines` holds Wines to Try
+  and the atlas stars. `cellar`, `cellarMeta` and `cellarLog` hold My Cellar: anyone with access
+  can read them, only the owner can write. Since CW-015 they follow the Gist (below).
+  `cellarRequests` holds the page's "Request CellarTracker update" button presses.
 - **The owner's private GitHub Gist** holds a second copy so the GitHub Pages site can show the
   same data:
   - Wines to Try (`wine-atlas-wines.json`) syncs both ways. `build/gist_sync.js` compares the
     atlas, the Gist and the last synced list. When only one side changed, it copies that side
     across. When both changed, it asks the owner on the Wines to Try page.
-  - My Cellar (`wine-atlas-cellar.json`) copies one way, from the atlas to the Gist, whenever
-    the owner has the atlas open. CellarTracker is its only source.
+  - My Cellar (`wine-atlas-cellar.json`) is the **master copy** of the cellar (CW-015). Claude
+    writes CellarTracker changes straight into this file with the GitHub Gists connector. Whenever
+    the owner has the atlas open (and again when they come back to it), `build/gist_sync.js`
+    compares the file, the atlas database and the last synced copy: if the Gist changed (or the
+    browser has no last sync yet, or both changed), the Gist wins and is brought into the
+    database; only if the atlas changed and the Gist did not is the atlas copied to the Gist (it
+    re-reads the Gist first). It never empties either side from an empty copy and never writes
+    over a cellar file it could not read. So both claude.ai copies (8eZ1U8, 8FxjUAy9) follow the
+    Gist, and a stale copy can no longer overwrite it.
   - The calls go through the owner's claude.ai "GitHub Gists" connector. The page never sees
     a token, and the Gist id is never written into the pages.
 - **On GitHub Pages** there is no `window.claude`, so `build/gist_db.js` stands in for the
@@ -120,8 +128,9 @@ flowchart LR
     writes the wines and reads the cellar.
 - **CellarTracker** is contacted only when the owner asks: to refresh, to add bottles or to
   record bottles drunk. Claude does this with `cellartracker/cellartracker-helper.js`, run
-  inside the owner's signed-in tab. Answers to other cellar questions come from the
-  database. `data/cellar-export.json` is a JSON backup of the cellar collections, used to seed
+  inside the owner's signed-in tab, then writes the result into the Gist's
+  `wine-atlas-cellar.json` (CW-015); the atlas brings it in the next time the owner opens it.
+  Answers to other cellar questions come from the Gist copy. `data/cellar-export.json` is a JSON backup of the cellar collections, used to seed
   a new copy.
 - **Purchase prices** (CC-029) were read from the owner's Gmail receipts and written into
   CellarTracker with `cellartracker/ct-push-prices.js` (only with the owner's yes), so they reach

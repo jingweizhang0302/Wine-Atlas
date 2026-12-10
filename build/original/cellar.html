@@ -72,6 +72,19 @@ h1{font-family:var(--font-display);font-size:30px;letter-spacing:-.02em;margin:0
 .req .btn:disabled{opacity:.55;cursor:default}
 .req .st{font-size:12.5px;color:var(--ink-2)}
 .req .st.on{color:var(--warn);font-weight:500}
+/* CW-017: Check GitHub and what each update changed */
+.gh{margin-top:10px}
+.ghrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.gh .btn{color:var(--accent);border-color:var(--accent)}.gh .btn:disabled{opacity:.55;cursor:default}
+.gh .st{font-size:12.5px;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}.gh .st.err{color:var(--warn);font-weight:500}
+.ghh{margin:10px 0 0;font-size:12px;font-weight:600;color:var(--ink-3)}
+.ghup{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel)}
+.ghup>summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);font-weight:500;overflow-wrap:anywhere}
+.ghup ul{list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.ghup li{min-width:0;overflow-wrap:anywhere}
+.ghup .k{display:inline-block;font-size:10.5px;font-weight:600;border-radius:999px;padding:0 7px;margin-right:6px;border:1px solid var(--line-2);color:var(--ink-3);vertical-align:1px}
+.ghup .f{color:var(--ink-3)}
+.ghup .why{margin:6px 0 2px;font-size:12px;color:var(--ink-3)}
 /* summary tiles (CC-017): six tiles in even rows (6, 3+3 or 2+2+2) that wrap before they get too narrow, and the figure scales with
    the tile's own width, so nothing spills out at any size */
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -241,11 +254,12 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     <p class="sync" id="sync">Loading…</p>
     <p class="sync src" id="src" hidden></p>
     <div class="req" id="req" hidden><button class="btn" id="reqBtn" type="button">Request CellarTracker update</button><span class="st" id="reqSt" role="status"></span></div>
+    <div class="gh" id="gh" hidden><div class="ghrow"><button class="btn" id="ghBtn" type="button">Check GitHub</button><span class="st" id="ghSt" role="status" aria-live="polite"></span></div><div id="ghLog"></div></div>
   </header>
   <div class="stats" id="stats" hidden></div>
   <div class="filters" id="filters" hidden>
     <label for="fq"><span class="sr">Search the cellar</span>
-      <input id="fq" type="search" placeholder="Search by wine, producer, vintage, appellation, region or grape" autocomplete="off"></label>
+      <input id="fq" type="search" placeholder="Search by wine, producer, vintage, appellation, region, grape or shop" autocomplete="off"></label>
     <div class="fsel" id="fsel"></div>
     <div class="vfilt" id="vfilt" role="group" aria-label="Vintage">
       <div class="vhead"><span class="lab">Vintage</span>
@@ -291,6 +305,9 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     const m=MARKET&&MARKET.prices&&MARKET.prices[r.id]; if(!m) return null;
     return Object.assign({source:MARKET.source,date:MARKET.date},m); };
   const vy=v=>(v==="1001"||!v)?"NV":v;
+  /* CW-016: the shops the bottles still in the cellar were bought from (CellarTracker purchases with bottles
+     remaining; "Unknown" left out), kept on each row as `stores` in the Gist file; searched and shown on the row */
+  const shops=r=>Array.isArray(r.stores)?r.stores.filter(x=>typeof x==="string"&&x.trim()).slice(0,6):[];
   const colourOf=r=>{ const c=(r.color||"").toLowerCase(), cat=(r.category||"").toLowerCase();
     if(/fortified/.test(cat)) return "Fortified"; if(/dessert|sweet/.test(cat)) return "Sweet";
     if(/ros/.test(c)) return "Rosé"; if(/white/.test(c)) return "White"; if(/red/.test(c)) return "Red"; return c?r.color:"Other"; };
@@ -437,7 +454,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       if(flt.status==="cellar"&&!(+r.qty>0)) return false;
       if(flt.status==="pending"&&!(+r.pending>0)) return false;
       if(!vintageOk(r)) return false;
-      if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,blendText(r),r.location].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
+      if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,blendText(r),r.location,shops(r).join(" ")].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
       return true; });
   }
   function buildFilters(){
@@ -479,6 +496,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     row.append(el("span","n",n(r)+(n(r)===1?" bottle":" bottles")+(r.size&&r.size!=="750ml"?" · "+r.size:"")));
     if(+r.pending>0) row.append(el("span","tag",(+r.qty>0?r.pending+" pending":"Pending")));
     if(+r.qty>0&&r.location) row.append(el("span","m",r.location+(r.bin?" · bin "+r.bin:"")));
+    if(shops(r).length) row.append(el("span","m shop","From "+shops(r).join(", ")));
     if(r.begin||r.end) row.append(el("span","m","Drink "+(r.begin||"…")+"–"+(r.end||"…")));
     const right=el("span","p");
     right.append(el("span",null,+r.price>0?"Paid "+money(+r.price):"Paid —"));
@@ -611,8 +629,11 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   $("#fq").addEventListener("input",e=>{ flt.q=e.target.value; save(); clearTimeout(fqT); if(!flt.q) render(); else fqT=setTimeout(render,60); });
   render();
   /* the cellar comes only from a live source (CW-010): the atlas database on claude.ai, or, on the
-     GitHub Pages copy, the private Gist once it is connected (build/gist_db.js). No copy is baked in. */
+     GitHub Pages copy, the private Gist once it is connected (build/gist_db.js). No copy is baked in.
+     CW-015: the Gist is the master copy; on claude.ai the shell (build/gist_sync.js) keeps the
+     database in line with it while the owner has the atlas open. */
   const onGitHub=()=>{ try{ return !!(window.parent!==window&&window.parent.__gistDb); }catch(e){ return false; } };
+  const CFILE="wine-atlas-cellar.json";
   /* CW-011: say where the list comes from and when it was read */
   const fmtAt=x=>new Date(x).toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
   function renderSrc(){
@@ -624,16 +645,85 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
         if(i&&i.pulledAt) t="Pulled from your private GitHub Gist ("+i.file+") · "+fmtAt(i.pulledAt);
       } else if(ready&&!failed){
         const g=window.parent!==window&&window.parent.__winesGist?window.parent.__winesGist.getState().cellar:null;
-        t="Live from the atlas database"+(g&&g.status==="synced"&&g.at?" · copied to your private GitHub Gist "+fmtAt(g.at):"");
+        t=g&&g.status==="synced"&&g.at?"From your private GitHub Gist ("+CFILE+") · in sync "+fmtAt(g.at)
+          :g&&g.status==="pulling"?"Bringing the latest from your private GitHub Gist…"
+          :"Live from the atlas database";
       }
     }catch(e){}
     p.textContent=t; p.hidden=!t;
   }
+  /* CW-017: "Check GitHub" right here (it used to be only on Wines to Try), and what each update from
+     the Gist changed. claude.ai: the shell's sync (parent.__winesGist, build/gist_sync.js), owner only;
+     GitHub Pages: parent.__gistDb (build/gist_db.js) once the Gist is connected. The log itself is
+     parent.__cellarChanges (build/cellar_changes.js), kept in this browser. */
+  const ghRt=()=>{ try{ const P=window.parent!==window?window.parent:null; if(!P) return null;
+    if(P.__gistDb) return {kind:"pages",P}; if(P.__winesGist) return {kind:"claude",P}; }catch(e){} return null; };
+  let ghClicked=0;
+  const ghFmt=x=>{ const d=new Date(x); return isNaN(d)?"":d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); };
+  const fv=(f,v)=>{ if(v===undefined||v===null||v===""||(Array.isArray(v)&&!v.length)) return "none";
+    if(Array.isArray(v)) return v.join(", "); if((f==="price"||f==="marketPrice")&&!isNaN(+v)) return +v>0?money(+v):"none"; return String(v); };
+  function ghEntry(e,open){
+    const d=el("details","ghup"); if(open) d.open=true;
+    const parts=[[e.added,"added"],[e.delivered,"arrived"],[e.removed,"removed"],[e.drunk,"drunk"],[e.changed,"changed"]]
+      .filter(([a])=>a&&a.length).map(([a,w])=>a.length+" "+w);
+    d.append(el("summary",null,ghFmt(e.at)+" · "+(e.how==="pushed"?"copied from the atlas to GitHub":"from GitHub")+": "+parts.join(", ")));
+    const ul=el("ul");
+    const li=(tag,txt,extra)=>{ const x=el("li"); x.append(el("span","k",tag)," ",txt); if(extra) x.append(el("span","f"," "+extra)); ul.append(x); };
+    (e.added||[]).forEach(a=>li("Added",a.name,"("+a.bottles+(a.bottles===1?" bottle":" bottles")+(a.pending?", pending":"")+")"));
+    (e.delivered||[]).forEach(a=>li("Arrived",a.name,"("+a.bottles+(a.bottles===1?" bottle":" bottles")+")"));
+    (e.removed||[]).forEach(a=>li("Removed",a.name,a.pending?"(was pending)":""));
+    (e.drunk||[]).forEach(a=>li("Drunk",a.name,[a.qty>1?"×"+a.qty:"",a.date,a.how].filter(Boolean).join(" · ")));
+    const ch=e.changed||[], CAP=60;
+    ch.slice(0,CAP).forEach(c=>li("Changed",c.name,"— "+(c.fields||[]).map(x=>x.label+": "+fv(x.f,x.from)+" → "+fv(x.f,x.to)).join("; ")));
+    if(ch.length>CAP) ul.append(el("li","f","and "+(ch.length-CAP)+" more changed"));
+    d.append(ul);
+    if(e.reason) d.append(el("p","why","CellarTracker note: "+e.reason));
+    return d;
+  }
+  function renderGh(){
+    const box=$("#gh"); if(!box) return;
+    const rt=ghRt(), st=$("#ghSt"), b=$("#ghBtn"), L=$("#ghLog");
+    let show=false, txt="", err=false, working=false, at="";
+    try{
+      if(rt&&rt.kind==="claude"&&owner){
+        const g=rt.P.__winesGist.getState(), c=g.cellar||{};
+        show=g.status!=="off";
+        if(g.status==="unavailable"){ txt="GitHub sync is off: allow the GitHub Gists connector for this atlas."; err=true; }
+        else if(c.status==="pulling"){ txt="Bringing in changes from GitHub…"; working=true; }
+        else if(c.status==="pushing"){ txt="Copying the cellar to GitHub…"; working=true; }
+        else if(/^(checking|pushing|pulling|merging|starting)$/.test(g.status)||c.status==="waiting"||c.status==="starting"){ txt="Checking GitHub…"; working=true; }
+        else if(c.status==="error"){ txt="GitHub: "+(c.error||"the cellar could not be synced"); err=true; }
+        else if(g.status==="error"){ txt="GitHub check failed: "+(g.error||"try again"); err=true; }
+        else if(c.status==="synced"){ at=c.checkedAt||c.at||""; txt="In sync with your GitHub Gist"+(at?" · checked "+ghFmt(at):""); }
+        else txt="Checking GitHub…";
+      } else if(rt&&rt.kind==="pages"){
+        const g=rt.P.__gistDb.getState(); show=!!g.connected;
+        const i=rt.P.__gistDb.cellarInfo?rt.P.__gistDb.cellarInfo():null;
+        if(g.status==="syncing"){ txt="Checking GitHub…"; working=true; }
+        else if(g.status==="error"){ txt="GitHub check failed: "+(g.error||"try again"); err=true; }
+        else { at=i&&i.pulledAt||""; txt="Read from your GitHub Gist"+(at?" · checked "+ghFmt(at):""); }
+      }
+    }catch(e){ show=false; }
+    box.hidden=!show; if(!show){ L.textContent=""; st.textContent=""; return; }
+    let hist=[]; try{ const C=rt.P.__cellarChanges; hist=C&&C.history?C.history():[]; }catch(e){}
+    if(ghClicked&&!working&&!err&&at&&new Date(at)>=new Date(ghClicked)&&!(hist[0]&&new Date(hist[0].at)>=new Date(ghClicked))) txt+=" · nothing new";
+    st.textContent=txt; st.classList.toggle("err",err); b.disabled=working;
+    L.textContent="";
+    if(hist.length){
+      L.append(el("p","ghh",hist.length===1?"Last update":"Recent updates"));
+      const first=hist[0], cnt=["added","delivered","removed","drunk","changed"].reduce((s,k)=>s+((first[k]||[]).length),0);
+      hist.slice(0,5).forEach((e,i)=>L.append(ghEntry(e,i===0&&cnt<=12)));
+    }
+  }
+  $("#ghBtn").addEventListener("click",()=>{ const rt=ghRt(); if(!rt) return; ghClicked=Date.now();
+    try{ if(rt.kind==="claude") rt.P.__winesGist.check(); else { const r=rt.P.__gistDb.sync(); if(r&&r.catch) r.catch(()=>{}); } }catch(e){}
+    renderGh(); });
   const srcUnsubs=[];
   try{
     const P=window.parent!==window?window.parent:null;
-    if(P&&P.__gistDb&&P.__gistDb.onCellar){ const u=P.__gistDb.onCellar(renderSrc); if(typeof u==="function") srcUnsubs.push(u); }
-    if(P&&P.__winesGist){ const u=P.__winesGist.onState(()=>renderSrc()); if(typeof u==="function") srcUnsubs.push(u); }
+    if(P&&P.__gistDb&&P.__gistDb.onCellar){ const u=P.__gistDb.onCellar(()=>{ renderSrc(); renderGh(); }); if(typeof u==="function") srcUnsubs.push(u); }
+    if(P&&P.__gistDb&&P.__gistDb.onState){ const u=P.__gistDb.onState(()=>renderGh()); if(typeof u==="function") srcUnsubs.push(u); }
+    if(P&&P.__winesGist){ const u=P.__winesGist.onState(()=>{ renderSrc(); renderGh(); }); if(typeof u==="function") srcUnsubs.push(u); }
   }catch(e){}
   window.addEventListener("pagehide",()=>{ while(srcUnsubs.length){ try{ srcUnsubs.pop()(); }catch(e){} } },{once:true});
   let failWhy="";
@@ -658,7 +748,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       request=doc; }   /* show it at once; the live snapshot confirms it */
     catch(e){ reqErr="Could not record the request ("+[e&&e.code,e&&e.message].filter(Boolean).join(": ")+"). Ask Claude in chat instead."; }
     busy=false; renderReq(); });
-  (CL()&&CL().use?CL().use("user"):Promise.resolve(null)).then(u=>u&&u.isOwner?u.isOwner():false).then(v=>{ owner=!!v; renderReq(); }).catch(()=>{});
+  (CL()&&CL().use?CL().use("user"):Promise.resolve(null)).then(u=>u&&u.isOwner?u.isOwner():false).then(v=>{ owner=!!v; renderReq(); renderGh(); }).catch(()=>{});
   (CL()&&CL().use?CL().use("db"):Promise.resolve(null)).then(d=>{ db=d;
     if(!db){ fail("nodb"); return; }
     db.collection("cellar").onSnapshot(s=>{ clearTimeout(timer); ready=true; failed=false;
