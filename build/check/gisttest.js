@@ -1,4 +1,4 @@
-/* CW-008 / CW-010 / CW-011 / CC-023 (F36) / CW-014 / CW-015 (F41) test: Wines to Try & My Cellar ⇄ Gist sync with a mock claude runtime,
+/* CW-008 / CW-010 / CW-011 / CC-023 (F36) / CW-014 / CW-015 (F41) / CW-016 (F42) test: Wines to Try & My Cellar ⇄ Gist sync with a mock claude runtime,
    including mid-flight edit race protection (B1), fromCache guard (B4), db.doc(path)-only contract (B4),
    and deleted-gist write recovery (B4).
    Usage: node build/check/gisttest.js [--dir <builddir>] [<builddir>] */
@@ -93,7 +93,7 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
   { const cstate=()=>page.evaluate(()=>window.__winesGist.getState().cellar);
     /* the Gist changes (Claude added two bottles, one was drunk, the sync doc moved): brought into the atlas, Gist untouched */
     const gBefore=await page.evaluate(()=>{ const m=JSON.parse(window.__mock.gist.cellar);
-      m.cellar["wNEW1_750ml_c"]={iWine:"NEW1",wine:"Test Arbois",vintage:"2022",qty:1,pending:0,price:76.5,size:"750ml",location:"Cellar",producer:"Test",country:"France",region:"Jura",color:"White",category:"Dry",source:"CellarTracker"};
+      m.cellar["wNEW1_750ml_c"]={iWine:"NEW1",wine:"Test Arbois",vintage:"2022",qty:1,pending:0,price:76.5,size:"750ml",location:"Cellar",producer:"Test",country:"France",region:"Jura",color:"White",category:"Dry",source:"CellarTracker",stores:["Less is More Wine"]};
       delete m.cellar["w199_750ml_c"]; m.cellarMeta.sync=Object.assign({},m.cellarMeta.sync,{bottles:230,syncedAt:"2026-12-10T06:35:00Z",reason:"test"});
       window.__mock.gist.cellar=JSON.stringify(m,null,2); return window.__mock.gist.cellar; });
     const w0=(await page.evaluate(()=>window.__mock.gist.calls)).filter(c=>c==="update_gist:wine-atlas-cellar.json").length;
@@ -104,6 +104,16 @@ const state=p=>p.evaluate(()=>window.__winesGist.getState().status);
     let cs=await cstate();
     ok(cs.status==="synced"&&cs.how==="pulled"&&cs.changed===3,"cellar state: pulled, 3 documents changed ("+JSON.stringify(cs)+")");
     ok(/My Cellar brought in from the Gist \(146 rows\)/.test(await bar(fr)),"bar says the cellar was brought in from the Gist: "+await bar(fr));
+    /* CW-016 (F42): My Cellar's search also matches the shop the bottles were bought from, and the row says it */
+    { await page.evaluate(()=>window.__showTab("cellar")); await page.waitForTimeout(1500);
+      const cf=page.frames().find(f=>/cellar\.html/.test(f.url()));
+      await cf.fill("#fq","less is more"); await page.waitForTimeout(400);
+      const t=await cf.evaluate(()=>document.getElementById("list").innerText);
+      ok(/Arbois/.test(t)&&/From Less is More Wine/.test(t)&&/1 wine/.test(t)&&!/Beaucastel/.test(t),"cellar search by shop: only the bottle bought there, with its shop shown");
+      const ph=await cf.evaluate(()=>document.getElementById("fq").placeholder);
+      ok(/shop/.test(ph),"search box says it searches shops ("+ph+")");
+      await cf.fill("#fq",""); await page.waitForTimeout(300);
+      await page.evaluate(()=>window.__showTab("wines")); await page.waitForTimeout(500); }
     /* both changed: the Gist wins (it is the master) */
     await page.evaluate(()=>{ const m=JSON.parse(window.__mock.gist.cellar); m.cellar["wNEW1_750ml_c"].price=80; window.__mock.gist.cellar=JSON.stringify(m,null,2); });
     /* the atlas then changes too, before it has re-read the Gist: it re-reads before pushing, sees the Gist changed, and takes the Gist's */

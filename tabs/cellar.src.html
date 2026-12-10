@@ -188,7 +188,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   <div class="stats" id="stats" hidden></div>
   <div class="filters" id="filters" hidden>
     <label for="fq"><span class="sr">Search the cellar</span>
-      <input id="fq" type="search" placeholder="Search by wine, producer, vintage, appellation, region or grape" autocomplete="off"></label>
+      <input id="fq" type="search" placeholder="Search by wine, producer, vintage, appellation, region, grape or shop" autocomplete="off"></label>
     <div class="fsel" id="fsel"></div>
     <div class="vfilt" id="vfilt" role="group" aria-label="Vintage">
       <div class="vhead"><span class="lab">Vintage</span>
@@ -234,6 +234,9 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     const m=MARKET&&MARKET.prices&&MARKET.prices[r.id]; if(!m) return null;
     return Object.assign({source:MARKET.source,date:MARKET.date},m); };
   const vy=v=>(v==="1001"||!v)?"NV":v;
+  /* CW-016: the shops the bottles still in the cellar were bought from (CellarTracker purchases with bottles
+     remaining; "Unknown" left out), kept on each row as `stores` in the Gist file; searched and shown on the row */
+  const shops=r=>Array.isArray(r.stores)?r.stores.filter(x=>typeof x==="string"&&x.trim()).slice(0,6):[];
   const colourOf=r=>{ const c=(r.color||"").toLowerCase(), cat=(r.category||"").toLowerCase();
     if(/fortified/.test(cat)) return "Fortified"; if(/dessert|sweet/.test(cat)) return "Sweet";
     if(/ros/.test(c)) return "Rosé"; if(/white/.test(c)) return "White"; if(/red/.test(c)) return "Red"; return c?r.color:"Other"; };
@@ -380,7 +383,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       if(flt.status==="cellar"&&!(+r.qty>0)) return false;
       if(flt.status==="pending"&&!(+r.pending>0)) return false;
       if(!vintageOk(r)) return false;
-      if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,blendText(r),r.location].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
+      if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,blendText(r),r.location,shops(r).join(" ")].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
       return true; });
   }
   function buildFilters(){
@@ -422,6 +425,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     row.append(el("span","n",n(r)+(n(r)===1?" bottle":" bottles")+(r.size&&r.size!=="750ml"?" · "+r.size:"")));
     if(+r.pending>0) row.append(el("span","tag",(+r.qty>0?r.pending+" pending":"Pending")));
     if(+r.qty>0&&r.location) row.append(el("span","m",r.location+(r.bin?" · bin "+r.bin:"")));
+    if(shops(r).length) row.append(el("span","m shop","From "+shops(r).join(", ")));
     if(r.begin||r.end) row.append(el("span","m","Drink "+(r.begin||"…")+"–"+(r.end||"…")));
     const right=el("span","p");
     right.append(el("span",null,+r.price>0?"Paid "+money(+r.price):"Paid —"));

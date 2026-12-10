@@ -27,7 +27,8 @@ not update My Cellar there. The owner asked to make the private Gist the master 
 
 ## How Claude updates the cellar now
 1. CellarTracker work as before (`cellartracker/cellartracker-helper.js` in the owner's tab).
-2. Rebuild the changed rows with the usual id scheme `w<iWine>_<size>_<c|p>` and fields; update
+2. Rebuild the changed rows with the usual id scheme `w<iWine>_<size>_<c|p>` and fields (including `stores`,
+   CW-016: shop names from the purchase export for purchases with bottles remaining, "Unknown" left out); update
    `cellarMeta.sync` (bottles, rows, reason, syncedAt).
 3. `get_gist` → edit `wine-atlas-cellar.json` → `update_gist` with the whole file (compact JSON is
    fine) → `get_gist` again and compare.
