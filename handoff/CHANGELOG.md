@@ -1254,3 +1254,10 @@ the `## C` headings.
 - **Limits:** the log lives in each browser, so a phone and a laptop each list the updates they themselves brought in. Updates before this version are not listed.
 - **Files:** `build/cellar_changes.js` (new), `build/build_rel.py`, `build/gist_sync.js`, `build/gist_db.js`, `tabs/cellar.src.html`, `build/original/cellar.html`, `build/check/gisttest.js`, `README.md`, `handoff/CHANGELOG.md`.
 - **Published:** 8eZ1U8 version 1796921123-8872 (index.html, cellar.html).
+
+## CC-031 · 2026-12-10 · Unmerged Cowork branch brought in (PR #42) and 8FxjUAy9 republished
+- **Asked:** "git pull", then "pull in the branches that have not been merged to main", then "the branch has been merged, git pull again and republish".
+- **Changed:** No code. The only branch with commits not on `main` was `cowork/cellar-gist-master` (CW-015 to CW-017); this session opened PR #42 for it, the owner merged it (`main` 4eae887). Project folder synced to 4eae887. 8FxjUAy9 republished from a build of 4eae887 (index.html, cellar.html, wines.html changed; the other 10 pages were byte-identical and kept), so it now follows the Gist cellar like 8eZ1U8 (resolves the CW-015 "Limits" note). Capabilities carried forward unchanged (db cellar rules, mcp GitHub Gists, user).
+- **Checked:** fresh build of the branch and of 4eae887 (identical): `static_check.js --check-git` 8/8, `gisttest.js` 64 pass, `gist_pages_test.js` pass, `check_feedback.js --quick` ALL PASS (12 tabs); CI `regression` green on PR #42.
+- **Files:** `handoff/CHANGELOG.md` (log only; rides along with the next real PR).
+- **Published:** 8FxjUAy9 version 1796930421-84f8 (v70), 10 Dec 19:20 UTC.
