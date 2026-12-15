@@ -23,7 +23,7 @@ to Try**. Each region tab opens from the Old World map's region pane.
 | Northern / Southern Rhône | `nrhone` / `srhone` | Appellations, domaines, top wines, grapes and styles. |
 | Loire | `loire` | Appellations along the Loire, with producers and wine facts. |
 | Jura | `jura` | Appellations, producers and register links. |
-| Piedmont | `piedmont` | Villages, crus (MGA) and producers. |
+| Piedmont | `piedmont` | Villages, all 241 Barolo and Barbaresco crus (MGAs) drawn, and producers. |
 | Rioja | `rioja` | Zones, bodegas, prices and Viñedos Singulares. |
 | My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends and market prices; search covers the shop each bottle was bought from. "Check GitHub" on the page pulls the latest from the Gist and lists what each update changed. |
 | Wines to Try | `wines` | A running list of wines to try, with notes. Atlas "stars" on producers add to the same list. |
@@ -131,7 +131,7 @@ flowchart LR
   inside the owner's signed-in tab, then writes the result into the Gist's
   `wine-atlas-cellar.json` (CW-015); the atlas brings it in the next time the owner opens it.
   Answers to other cellar questions come from the Gist copy. `data/cellar-export.json` is a JSON backup of the cellar collections, used to seed
-  a new copy.
+  a new copy; each PR refreshes it from the Gist (last: 2026-12-15, CW-018).
 - **Purchase prices** (CC-029) were read from the owner's Gmail receipts and written into
   CellarTracker with `cellartracker/ct-push-prices.js` (only with the owner's yes), so they reach
   the atlas as the CellarTracker price. By default the script also sets each record's store and

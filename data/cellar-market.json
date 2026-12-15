@@ -60,7 +60,7 @@
    "method": "avg-only",
    "note": "one $40 snippet ignored"
   },
-  "w141082_750ml_p": {
+  "w141082_750ml_c": {
    "price": 491,
    "avg": 491,
    "listings": 0,
@@ -184,7 +184,7 @@
    "none": true,
    "reason": "only a Vivino figure found, which is not used"
   },
-  "w2658251_750ml_p": {
+  "w2658251_750ml_c": {
    "price": 129,
    "listings": 9,
    "method": "both",
@@ -552,13 +552,17 @@
    "method": "avg-only",
    "note": "per 750 ml; usually sold in 500 ml"
   },
-  "w4793952_500ml_p": {
+  "w4793952_500ml_c": {
    "price": 22,
    "median": 22,
    "listings": 1,
    "method": "single",
    "per": "per 500ml",
    "note": "shops $20–43"
+  },
+  "w4826209_750ml_c": {
+   "none": true,
+   "reason": "not priced yet: added to the cellar in December 2026, after the 27 Nov price research"
   },
   "w4883177_750ml_c": {
    "price": 221,
@@ -638,7 +642,7 @@
    "listings": 8,
    "method": "both"
   },
-  "w5019172_750ml_p": {
+  "w5019172_750ml_c": {
    "price": 74,
    "avg": 79,
    "median": 70,
@@ -734,14 +738,6 @@
    "listings": 0,
    "method": "avg-only"
   },
-  "w5470455_750ml_c": {
-   "price": 115,
-   "avg": 135,
-   "median": 110,
-   "listings": 1,
-   "method": "both",
-   "note": "shops $110–118"
-  },
   "w5504827_750ml_c": {
    "none": true,
    "reason": "no price for this bottling and vintage in Google results"
@@ -769,7 +765,7 @@
    "method": "range",
    "note": "shops $55–80"
   },
-  "w5523591_750ml_p": {
+  "w5523591_750ml_c": {
    "price": 23,
    "median": 23,
    "listings": 2,
@@ -892,6 +888,10 @@
    "method": "single",
    "note": "winery futures price; not yet in shops"
   },
+  "w5790275_750ml_c": {
+   "none": true,
+   "reason": "not priced yet: added to the cellar in December 2026, after the 27 Nov price research"
+  },
   "w5845462_750ml_c": {
    "price": 146,
    "avg": 84,
@@ -943,7 +943,7 @@
    "method": "single",
    "note": "shops $25–28"
   },
-  "w608869_750ml_p": {
+  "w608869_750ml_c": {
    "price": 141,
    "avg": 141,
    "median": 50,
@@ -987,7 +987,7 @@
    "listings": 10,
    "method": "both"
   },
-  "w90083_750ml_p": {
+  "w90083_750ml_c": {
    "price": 180,
    "avg": 180,
    "listings": 0,

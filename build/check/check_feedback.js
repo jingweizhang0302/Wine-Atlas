@@ -279,6 +279,26 @@ async function checkRegion(t,p,fr){
     if(mu.noTw.length) f.push(`${mu.noTw.length} of ${mu.n} have no top wines by appellation: ${list(mu.noTw)}`);
     if(!mu.stay.ok) f.push(`${mu.stay.name} opened from ${mu.stay.app} does not stay in ${mu.stay.app}`);
     put(t.key,'F20',!f.length,f.join('; ')||`${mu.n} multi-appellation producers list their appellations and top wines; ${mu.stay.name} stays in ${mu.stay.app}`); }
+  /* F44 (CW-018): Piedmont draws every official cru (MGA), lists the full count per village, and a cru opens its own panel */
+  const cr44=await fr.evaluate(async()=>{ if(typeof MGA==="undefined") return {none:true};
+    const o={n:MGA.mga.length,vm:Object.values(MGA.vm).reduce((s,v)=>s+v.length,0),bad:[]}, w=ms=>new Promise(r=>setTimeout(r,ms));
+    const unmapped=Object.entries(MGA.vm).flatMap(([k,v])=>v.filter(n=>cruIdx(n,k)<0).map(n=>k+":"+n)); if(unmapped.length) o.bad.push(`village list names with no outline: ${unmapped.slice(0,5).join(", ")}`);
+    const k="b-barolo", ai=APPS.findIndex(a=>a.k===k); if(ai<0){ o.bad.push("no Barolo village (b-barolo)"); return o; }
+    openApp(ai,false); await w(500);
+    const want=MGA.mga.filter(m=>m[1].includes(k)).length, shown=__ck.svgOf().querySelectorAll(".cru.show").length;
+    if(shown!==want) o.bad.push(`Barolo village shows ${shown} cru outlines, wants ${want}`);
+    const chips=mapInfo.querySelectorAll(".tags.crus b.mg[data-cru]"); if(chips.length!==MGA.vm[k].length) o.bad.push(`Barolo panel lists ${chips.length} crus, wants ${MGA.vm[k].length}`);
+    if(!mapInfo.querySelector(".tags.crus b.mg.kn")) o.bad.push("no best-known cru in bold (b.cr44.kn)");
+    const chip=[...chips].find(b=>/^Cannubi$/.test(b.textContent))||chips[0];
+    if(chip){ const nm=chip.textContent; chip.click(); await w(400); const h=mapInfo.querySelector("h3");
+      if(!(h&&h.textContent===nm&&S.cru===+chip.dataset.cru)) o.bad.push(`clicking the ${nm} chip did not open its cru panel`);
+      if(!__ck.svgOf().querySelector(`.cru.csel[data-cru="${chip.dataset.cru}"]`)) o.bad.push(`${nm} is not highlighted on the map (.cru.csel)`); }
+    const ci=CH.findIndex(c=>c.crus.some(x=>MGA.mga.some(m=>cruKey(m[0])===cruKey(x[0])&&m[1].some(kk=>(c.apps||[]).some(a=>a[0]>=0&&APPS[a[0]]&&APPS[a[0]].k===kk)||APPS[c.a].k===kk))));
+    if(ci>=0){ pin(ci,false); await w(400); if(S.cru!==null) o.bad.push("picking a producer did not clear the cru selection");
+      if(!__ck.svgOf().querySelector(".cru.pick")) o.bad.push(`picking ${CH[ci].n} highlights none of its crus (.cru.pick)`); o.pick=CH[ci].n; }
+    if(typeof goHome==="function") goHome(); return o; });
+  if(cr44.none) put(t.key,'F44',null,'no cru (MGA) layer on this page');
+  else put(t.key,'F44',!cr44.bad.length&&cr44.n>=241,cr44.bad.join('; ')||(cr44.n<241?`only ${cr44.n} crus drawn, wants 241`:`${cr44.n} crus drawn (${cr44.vm} village listings); Barolo village shows and lists all its crus; a cru chip opens its panel; ${cr44.pick} highlights its crus`));
 
   /* F14 no selection box; F15 hover names; F16 grey but clickable */
   const off=await frameBox(p,t.key);

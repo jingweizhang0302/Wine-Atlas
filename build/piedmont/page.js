@@ -18,7 +18,7 @@ const VILL=rk=>rk==="barolo"||rk==="barbaresco", DPRE={barolo:"Barolo",barbaresc
 function short(n){ return n.replace(/ \(.*\)$/,""); }
 function setTS(){ const w=svgMap.getBoundingClientRect().width||600; svgMap.style.setProperty("--ts",(VBW/w).toFixed(4));
   svgMap.style.setProperty("--lk",(1.3*VBW/w).toFixed(4)); }
-function declutter(){ regionDeclutter(t=>t.classList.contains("lr")?3e6:t.classList.contains("la")?2e6:t.classList.contains("sel")?1e6:(10-(CORD[(CH[+t.dataset.ch]||{}).c]||5))*10+((CH[+t.dataset.ch]||{}).crus||[]).length); }
+function declutter(){ regionDeclutter(t=>t.classList.contains("lr")?3e6:t.classList.contains("la")?2e6:t.classList.contains("sel")?1e6:t.classList.contains("lm")?(t.classList.contains("csel")?1.5e6:1+(MGA.mga[+t.dataset.cru][5]||0)/1e4):(10-(CORD[(CH[+t.dataset.ch]||{}).c]||5))*10+((CH[+t.dataset.ch]||{}).crus||[]).length); }
 
 function wineInfo(a){ const st=a.st||"", gr=a.gr||[];
   return `<h5>Wines and grapes</h5><p class="stl">`+[...st].map((c,j)=>`<span class="stb s${c}" data-wstyle="${c}"><i class="gd ${c}"></i>${STN[c]}${j===0&&st.length>1?" <small>main</small>":""}</span>`).join("")+`</p>`
@@ -33,19 +33,23 @@ function buildMap(){
   const ord=APPS.map((a,i)=>i).sort((i,j)=>APPS[j].ha-APPS[i].ha);
   h+=`<g id="gAoc">`+ord.map(i=>`<path class="aoc" data-app="${i}" d="${dpath(APPS[i].g)}"/>`).join("")+`</g>`;
   h+=`<g id="gPlots"><g id="gUnk">`+Object.entries(B.unk).map(([k,s])=>`<path class="unk vine" data-k="${k}" d="${dpath(s)}"/>`).join("")+`</g>`;
+  h+=`<g id="gCru">`+MGA.mga.map((m,i)=>`<path class="cru" data-cru="${i}" d="${dpath(m[2])}"/>`).join("")+`</g>`;
   h+=`<g id="gOwn">`+CH.map((c,i)=>`<circle class="chp wm" data-ch="${i}" cx="${c.xy[0]}" cy="${c.xy[1]}" r="1"/>`).join("")+`</g>`;
   h+=`<g class="labs" id="gLabC">`+CH.map((c,i)=>`<text class="lc${KEY1.has(c.c)?" k1":""}" data-ch="${i}" x="${c.xy[0]}" y="${c.xy[1]}" dy="-1.1em" text-anchor="middle">${H(c.lab||c.n)}</text>`).join("")+`</g></g>`;
   h+=`<g class="labs" id="gLab">`+B.rg.map(r=>`<text class="lr" data-reg="${r.k}" x="${r.xy[0]}" y="${r.xy[1]}" text-anchor="middle">${H(r.n)}</text>`).join("")
+    +MGA.mga.map((m,i)=>`<text class="lm" data-cru="${i}" x="${m[3][0]}" y="${m[3][1]}" text-anchor="middle">${H(m[0])}</text>`).join("")
     +APPS.map((a,i)=>`<text class="la" data-app="${i}" x="${a.xy[0]}" y="${a.xy[1]}" text-anchor="middle">${H(a.n.replace(" (village)",""))}</text>`).join("")+`</g>`;
   svgMap.innerHTML=h; paintOwners();
 }
 function tipText(t){ if(!t||!t.closest) return null;
   const c=t.closest(".chp"); if(c){ const C=CH[+c.dataset.ch]; return `<b>${H(C.n)}</b><small>${H(CLSS[C.c]||"")} · winery at ${H(C.town)}</small>`; }
+  const cu=t.closest(".cru"); if(cu){ const m=MGA.mga[+cu.dataset.cru], ps=cruProducers(m[0]);
+    return `<b>${H(m[0])}</b><small>Cru (MGA) · ${H(cruVill(m))}${ps.length?` · ${ps.length} producer${ps.length>1?"s":""} here bottle it`:""}</small>`; }
   const v=t.closest(".vine"); if(v){ const ai=APPS.findIndex(a=>a.k===v.dataset.k), A=APPS[ai];
     const ps=S.sel!==null&&CH[S.sel].apps.some(x=>x[0]===ai)?[S.sel]:CH.map((c,i)=>i).filter(i=>CH[i].apps.some(x=>x[0]===ai));
     return `<b>Vineyard · ${H(A.n)}</b><small>${ps.length?(S.sel!==null&&ps[0]===S.sel?H(CH[S.sel].n)+" bottles "+CH[S.sel].crus.filter(x=>x[1]===ai).map(x=>H(x[0])).join(", ")+" here":ps.length+" producer"+(ps.length>1?"s":"")+" in this atlas bottle crus here"):"owner not public"}</small>`; }
   const r=t.closest(".rga"); if(r&&r.dataset.reg!==S.reg){ const g=B.rg.find(x=>x.k===r.dataset.reg); return `<b>${H(g.n)}</b><small>click to see its ${g.k==="barolo"||g.k==="barbaresco"?"villages":"vineyards"}</small>`; }
-  const a=t.closest(".aoc"); if(a){ const A=APPS[+a.dataset.app]; return `<b>${H(A.n)}</b><small>${S.app===+a.dataset.app?(A.crus.length?A.crus.length+" main crus listed":"appellation area"):"click to see its vineyards"}</small>`; }
+  const a=t.closest(".aoc"); if(a){ const A=APPS[+a.dataset.app]; return `<b>${H(A.n)}</b><small>${S.app===+a.dataset.app?((MGA.vm[A.k]||[]).length?(MGA.vm[A.k]||[]).length+" crus (MGAs) drawn":A.crus.length?A.crus.length+" main crus listed":"appellation area"):"click to see its vineyards"}</small>`; }
   return null; }
 function classes(){
   const inReg=ai=>S.reg===null||APPS[ai].r===S.reg;
@@ -58,6 +62,14 @@ function classes(){
   const ak=S.app!==null?APPS[S.app].k:null;
   svgMap.querySelectorAll(".vine").forEach(p=>{ const ai=APPS.findIndex(a=>a.k===p.dataset.k);
     p.classList.toggle("off",ak!==null&&p.dataset.k!==ak&&!(selA&&selA.has(ai))); p.classList.toggle("selv",!!(selA&&selA.has(ai))); });
+  { const pickN=S.sel!==null?new Set(CH[S.sel].crus.map(x=>cruKey(x[0]))):null;
+    svgMap.querySelectorAll(".cru").forEach(p=>{ const i=+p.dataset.cru, m=MGA.mga[i], inV=ak!==null&&m[1].includes(ak);
+      const pk=!!(pickN&&pickN.has(cruKey(m[0]))&&(m[1].some(k=>selA&&selA.has(APPS.findIndex(a=>a.k===k)))));
+      p.classList.toggle("show",inV||pk||S.cru===i); p.classList.toggle("faint",!inV&&!pk&&S.cru!==i&&S.reg!==null&&m[4]===S.reg);
+      p.classList.toggle("pick",pk); p.classList.toggle("csel",S.cru===i); });
+    svgMap.querySelectorAll(".lm").forEach(p=>{ const i=+p.dataset.cru, m=MGA.mga[i];
+      const pk=!!(pickN&&pickN.has(cruKey(m[0]))&&(m[1].some(k=>selA&&selA.has(APPS.findIndex(a=>a.k===k)))));
+      p.classList.toggle("show",(ak!==null&&m[1].includes(ak)&&S.sel===null)||pk||S.cru===i); p.classList.toggle("csel",S.cru===i); }); }
   svgMap.classList.toggle("lvl-home",S.reg===null); svgMap.classList.toggle("lvl-reg",S.reg!==null&&S.app===null); svgMap.classList.toggle("lvl-app",S.app!==null);
   svgMap.querySelectorAll(".chp").forEach(p=>{ const ci=+p.dataset.ch, c=CH[ci];
     p.classList.toggle("sel",S.sel===ci); p.classList.toggle("off",!inRegC(c));
@@ -82,8 +94,8 @@ function infoHome(){
   mapInfo.innerHTML=`<h3>Piedmont</h3><p class="sub">${REG.length} areas · ${APPS.length} village and appellation areas · ${CH.length} producers · about ${fmt(tot)} ha of mapped vineyard</p>`
    +`<h5>Areas</h5><ul class="key">`+REG.map(([k,n])=>{ const r=B.rg.find(x=>x.k===k), nc=CH.filter(c=>APPS[c.a].r===k).length;
       return `<li data-reg="${k}" style="cursor:pointer"><span class="sw" style="background:var(--accent);opacity:.25"></span><span class="nm">${H(n)} <small>${nc} producers</small></span><span class="ha">${fmt(r.mha)} ha</span></li>`; }).join("")+`</ul>`
-   +`<h5>How to read it</h5><p class="note">Areas first: click Barolo or Barbaresco to see its villages, then a village for its crus and the producers who bottle them. The green ground is vineyard (OpenStreetMap). Each dot is a producer's winery; click one for its wines, its crus and where they are.</p>`
-   +`<p class="note">Italy has no public register of who owns which vineyard, so unlike the French tabs this page cannot draw each estate's plots. The crus (MGAs) each producer bottles are public, on its labels, and the village areas they sit in are drawn. The official cru outlines are not published as open data, so the crus are listed, not drawn.</p>`;
+   +`<h5>How to read it</h5><p class="note">Areas first: click Barolo or Barbaresco to see its villages, then a village for its crus (drawn and named) and the producers who bottle them; click a cru for its own panel. The green ground is vineyard (OpenStreetMap). Each dot is a producer's winery; click one for its wines, its crus and where they are.</p>`
+   +`<p class="note">Italy has no public register of who owns which vineyard, so unlike the French tabs this page cannot draw each estate's plots. The crus (MGAs) each producer bottles are public, on its labels. In Barolo and Barbaresco every official cru is drawn, traced from the Consorzio's and Enogea's MGA maps: pick a village to see its crus, and a producer to see the crus it bottles.</p>`;
 }
 function infoReg(rk){
   const apps=APPS.map((a,i)=>[a,i]).filter(([a])=>a.r===rk), r=B.rg.find(x=>x.k===rk);
@@ -110,7 +122,10 @@ function infoApp(ai){
   if(a.how==="p") h+=`<p class="note"><span class="conf c-s">approximate area</span> Only part of this commune is in ${H(REG[REGI[a.r]][1])}; the area drawn is its vineyard next to the fully included villages, so the edge is an estimate.</p>`;
   if(a.bot) h+=`<p><b>Roughly ${fmtN(a.bot)} bottles a year</b> <small class="note">(estimate: about ${a.mha.toLocaleString("en")} ha of mapped vineyard × a typical yield; it includes the other wines these vineyards make)</small></p>`;
   h+=wineInfo(a);
-  if(a.crus&&a.crus.length) h+=`<h5>Its best-known crus (MGAs)</h5><div class="tags crus">`+a.crus.map(n=>`<b>${H(n)}</b>`).join("")+`</div><p class="note">The main crus only, not the full official list. Their outlines are not published as open data, so they are not drawn.</p>`;
+  const vm=MGA.vm[a.k]||[];
+  if(vm.length){ const kn=new Set((a.crus||[]).map(cruKey));
+    h+=`<h5>Its ${vm.length} crus (MGAs)</h5><div class="tags crus">`+vm.map(n=>`<b class="mg${kn.has(cruKey(n))?" kn":""}" data-cru="${cruIdx(n,a.k)}">${H(n)}</b>`).join("")+`</div><p class="note">The full official list${a.k==="b-monforte"?" (the labeled map names 10 of the 11 it counts here)":""}; the best-known are in bold. Click one, or its outline on the map. Outlines are traced from the Consorzio's and Enogea's MGA maps and fitted to this map, so their edges are approximate.${a.how==="p"?" Crus can run past this village's estimated edge.":""}</p>`; }
+  else if(a.crus&&a.crus.length) h+=`<h5>Its best-known crus</h5><div class="tags crus">`+a.crus.map(n=>`<b>${H(n)}</b>`).join("")+`</div>`;
   h+=`<h5>Producers with crus here</h5>`+(rows.length?`<ul class="key">`+rows.map(([i,cs])=>`<li data-ch="${i}"><span class="sw" style="background:${chCol(i)};border-radius:50%"></span><span class="nm">${H(CH[i].lab||CH[i].n)} <small>${cs.map(H).join(", ")}</small></span><span class="ha">${H(CLSS[CH[i].c]||"")}</span></li>`).join("")+`</ul>`:`<p class="note">None of the producers in this atlas bottles a cru from here.</p>`);
   const t=a.ter;
   if(t){ h+=`<h5>Lie of the land</h5><dl class="facts">${a.zr?`<dt>Vineyards</dt><dd>${a.zr[0]}–${a.zr[1]} m above sea level</dd>`:""}<dt>Largest block</dt><dd>${a.blk} ha, ${Math.round(t.zmin)}–${Math.round(t.zmax)} m, ${t.grade}% on average, falling to the ${ASP(t.asp)}</dd></dl>`;
@@ -128,7 +143,7 @@ function infoCh(ci){
     const gv=(c.w&&c.w.gv)||"", fn=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     const wn=(n,ai)=>{ const b=n.replace(/ \(.*\)$/,""); if(gv&&fn(gv).includes(fn(b))) return gv; const p=DPRE[APPS[ai].r]; return p?p+" "+b:b; };
     h+=`<h5>Top wines${vs.length>1?" by village":""}</h5><dl class="facts tw">`+vs.map(ai=>`<dt>${H(APPS[ai].n)}</dt><dd>${byV[ai].map(n=>H(wn(n,ai))).join(" · ")}</dd>`).join("")+`</dl>`
-     +`<p class="note">From its labels: the main cru bottlings, not a full record of the vines it owns. Italy has no public register of vineyard owners, so its plots are not drawn; the villages of its crus are highlighted on the map.${vs.length>1?" Click a village to see the producer there.":""}</p>`; }
+     +`<p class="note">From its labels: the main cru bottlings, not a full record of the vines it owns. Italy has no public register of vineyard owners, so its plots are not drawn; the crus it bottles are highlighted on the map, and their villages outlined.${vs.length>1?" Click a village to see the producer there.":""}</p>`; }
   h+=`<h5>About it</h5><p class="note">${H(c.note)}${c.pha?` About <b>${c.pha} ha</b> of vines <small>(published estate size, rough)</small>.`:""}</p>`;
   const t=a.ter;
   if(t&&VILL(a.r)) h+=`<h5>Lie of the land in ${H(a.n)}</h5><dl class="facts">${a.zr?`<dt>Vineyards</dt><dd>${a.zr[0]}–${a.zr[1]} m</dd>`:""}<dt>Largest block</dt><dd>${a.blk} ha, ${t.grade}% on average, falling to the ${ASP(t.asp)}</dd></dl>`
@@ -139,7 +154,7 @@ function infoCh(ci){
 function buildAppChips(){ const list=APPS.map((a,i)=>[a,i]).filter(([a])=>S.reg===null||a.r===S.reg);
   $("#appChips").innerHTML=list.map(([a,i])=>{ const ha=APPHA[i]; return `<button class="chip" type="button" data-app="${i}" aria-pressed="${S.app===i}">${H(a.n)}${ha?`<span class="ha">${fmt(ha)} ha</span>`:""}</button>`; }).join(""); }
 function legend(){ const el=$("#mapLeg"), P=dark()?PALD:PAL;
-  el.innerHTML=`<li><span class="swatch" style="background:${P[0]};border-radius:50%"></span><span class="swatch" style="background:${P[1]};border-radius:50%"></span>A producer's winery (one colour each)</li><li><span class="swatch" style="background:var(--vine)"></span>Vineyard (OpenStreetMap), owner not public</li><li><span class="swatch" style="background:var(--aoc);outline:1px solid var(--aoc-line)"></span>Village or appellation area</li>`; }
+  el.innerHTML=`<li><span class="swatch" style="background:${P[0]};border-radius:50%"></span><span class="swatch" style="background:${P[1]};border-radius:50%"></span>A producer's winery (one colour each)</li><li><span class="swatch" style="background:var(--vine)"></span>Vineyard (OpenStreetMap), owner not public</li><li><span class="swatch" style="background:var(--aoc);outline:1px solid var(--aoc-line)"></span>Village or appellation area</li><li><span class="swatch" style="background:transparent;outline:1px solid var(--accent)"></span>Cru (MGA), traced from the official maps</li>`; }
 function critSection(){ const rows=CH.map((c,i)=>[c,i]).filter(([c])=>c.w&&c.w.sc&&c.w.sc.length).sort((p,q)=>q[0].w.sc.length-p[0].w.sc.length);
   if(!rows.length){ $("#vintBody").innerHTML=`<p class="note">No published scores.</p>`; return; }
   $("#vintBody").innerHTML=`<div class="crit">`+rows.map(([c,i])=>{ const L=c.w.sc.slice().sort((a,b)=>b[0]-a[0]||b[2]-a[2]), best=Math.max(...L.map(x=>x[2]));
@@ -153,11 +168,34 @@ function buildList(){ let h="";
     h+=`<div class="cgrp"><h3>${H(a.n)}</h3><div class="gsub">${H(rn)}</div>`+cs.map(([c,i])=>`<button type="button" class="crow" data-go="${i}"><span class="cn">${H(c.n)}</span><span class="cc">${H(CLSS[c.c]||"")}${c.w&&c.w.t&&!SAME[c.c+c.w.t]?" · "+H(TIER[c.w.t]):""} · ${H(c.w.gv)}</span><span class="ch">${c.w.p?"$"+c.w.p.toLocaleString("en"):"–"}</span><span class="cr">${c.crus.slice(0,4).map(x=>H(x[0].replace(/ \(.*\)$/,""))).join(" · ")}${c.crus.length>4?" …":""}</span></button>`).join("")+`</div>`; }); });
   $("#clist").innerHTML=h; }
 
+/* ---------- MGA crus ---------- */
+S.cru=null;
+function cruKey(n){ return String(n).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s*\((part|in [^)]*|[^)]*)\)\s*$/,"").replace(/[’']/g,"'").replace(/\s*-\s*/g,"-").replace(/^s\. ?/,"san ").trim(); }
+function cruIdx(n,k){ const key=cruKey(n); let j=MGA.mga.findIndex(m=>cruKey(m[0])===key&&m[1].includes(k)); if(j<0) j=MGA.mga.findIndex(m=>cruKey(m[0])===key); return j; }
+function cruVill(m){ return m[1].length?m[1].map(k=>{ const a=APPS.find(x=>x.k===k); return a?a.n.replace(" (village)",""):k; }).join(" and "):"Cherasco (not drawn on this page)"; }
+function cruProducers(n){ const key=cruKey(n); return CH.map((c,i)=>[c,i]).filter(([c])=>c.crus.some(x=>cruKey(x[0])===key)).map(([c,i])=>i); }
+function infoCru(i){ const m=MGA.mga[i], ps=cruProducers(m[0]), others=MGA.mga.map((x,j)=>[x,j]).filter(([x,j])=>j!==i&&cruKey(x[0])===cruKey(m[0]));
+  const vl=m[1].map(k=>APPS.findIndex(a=>a.k===k)).filter(x=>x>=0);
+  let h=`<h3>${H(m[0])}</h3><p class="sub">Cru (MGA) of ${H(REG[REGI[m[4]]][1])} · in ${vl.length?vl.map(ai=>`<a href="#" data-app="${ai}">${H(APPS[ai].n.replace(" (village)",""))}</a>`).join(" and "):"Cherasco"} · about ${fmt(Math.round(m[5]||0))} ha as drawn</p>`;
+  if(others.length) h+=`<p class="note">The cru carries on into ${others.map(([x,j])=>`<a href="#" data-cru="${j}">${H(cruVill(x))}</a>`).join(" and ")}, drawn there separately.</p>`;
+  h+=`<h5>Producers here who bottle it</h5>`+(ps.length?`<ul class="key">`+ps.map(ci=>`<li data-ch="${ci}"><span class="sw" style="background:${chCol(ci)};border-radius:50%"></span><span class="nm">${H(CH[ci].lab||CH[ci].n)} <small>${H(CH[ci].town||"")}</small></span><span class="ha">${H(CLSS[CH[ci].c]||"")}</span></li>`).join("")+`</ul>`:`<p class="note">None of the ${CH.length} producers in this atlas lists it among its main crus.</p>`);
+  h+=`<p class="note">Outline traced from the Consorzio's and Enogea's MGA maps and fitted to this map, so its edge is approximate (often by 50 to 100 m). The area is measured on the drawing, so it is a rough guide only.</p>`;
+  mapInfo.innerHTML=h; }
+function selectCru(i){ const m=MGA.mga[i]; if(!m) return; const ks=m[1].map(k=>APPS.findIndex(a=>a.k===k)).filter(x=>x>=0);
+  const ai=ks.includes(S.app)?S.app:(ks[0]!=null?ks[0]:null); const flyV=ai!==S.app;
+  S.sel=null; S.cru=i; if(ai!==null){ S.app=ai; S.reg=APPS[ai].r; } else { S.reg=m[4]; }
+  classes(); infoCru(i); if(flyV&&ai!==null) setVB(fitBox(appBox(ai),.06),true); sync(); }
+["goHome","openReg","openApp","pin","unpin"].forEach(fn=>{ const o=window[fn]; if(typeof o!=="function") return; window[fn]=function(){ S.cru=null; return o.apply(this,arguments); }; });
+
 bootRegion({
   atlasTitle:"Piedmont Atlas", drawerLabel:"Producer",
   profileEx:2, profileSubj:"the producer's largest block of vines", profileSame:"the same everywhere on this page",
   onQueueLabels(sc){ svgMap.querySelectorAll("#gOwn .wm").forEach(c=>c.setAttribute("r",((c.classList.contains("sel")?7:4.5)/sc).toFixed(4))); },
-  onInfoClick(e){ const pa=e.target.closest("[data-pinapp]"); if(pa){ const [ci,ai]=pa.dataset.pinapp.split("~").map(Number); pin(ci,true,ai); return true; } return false; },
+  onInfoClick(e){ const pa=e.target.closest("[data-pinapp]"); if(pa){ const [ci,ai]=pa.dataset.pinapp.split("~").map(Number); pin(ci,true,ai); return true; }
+    const cu=e.target.closest("[data-cru]"); if(cu&&+cu.dataset.cru>=0){ e.preventDefault(); selectCru(+cu.dataset.cru); return true; }
+    if(e.target.closest("a[data-app]")) e.preventDefault(); return false; },
+  onMapClick(t){ const cu=t&&t.closest&&t.closest(".cru"); if(cu&&!(t.closest("[data-ch]"))){ const i=+cu.dataset.cru; if(S.cru===i){ S.cru=null; classes(); infoApp(S.app); sync(); } else selectCru(i); return true; }
+    if(S.cru!==null&&!(t&&t.closest&&t.closest("[data-ch]"))){ S.cru=null; classes(); if(S.app!==null) infoApp(S.app); else infoHome(); sync(); return true; } return false; },
   init(){
     const dw=document.getElementById("dwBody");
     if(dw) dw.addEventListener("click",e=>{ const pa=e.target.closest("[data-pinapp]"); if(pa){ const [ci,ai]=pa.dataset.pinapp.split("~").map(Number); pin(ci,true,ai); dw.innerHTML=mapInfo.innerHTML; dw.scrollTop=0; } });
