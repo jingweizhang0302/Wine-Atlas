@@ -1183,6 +1183,18 @@ function checkStatic(t,fam){
               if(!mRes||mRes.suspended||!(mRes.canvasMB>0)) bad.push(`tab did not resume (suspended=${mRes&&mRes.suspended}, canvasMB=${mRes&&mRes.canvasMB})`);
             }
             put(t.key,'F46',!bad.length,bad.length?bad.join('; '):`phone: ${m0.workers} worker, ${m0.canvasMB} MB canvas, OSMB.L/DOM freed, suspend→0 MB→resume ok`);
+            /* F47 (CC-035): a worker that fails after OSMB.L was freed hands its copy back, and the page paints the base map itself */
+            if(m0.workers>=1){
+              const ok=await q.fr.evaluate(()=>typeof window.__osmFallback==='function').catch(()=>false);
+              if(!ok) put(t.key,'F47',false,'no __osmFallback hook on this page');
+              else {
+                await q.fr.evaluate(()=>window.__osmFallback());
+                let st=null; for(let i=0;i<30;i++){ await sleep(200); st=await q.fr.evaluate(()=>({mode:window.__osmMode(),L:typeof OSMB!=='undefined'&&!!OSMB.L})).catch(()=>null); if(st&&st.mode==='page') break; }
+                await q.fr.evaluate(()=>window.__osmRefresh(true)).catch(()=>{}); await sleep(600);
+                const mb=await q.fr.evaluate(()=>window.__osmStats().canvasMB).catch(()=>0);
+                put(t.key,'F47',!!(st&&st.mode==='page'&&st.L&&mb>0),st?`after a worker failure: mode=${st.mode}, data back on the page=${st.L}, canvas ${mb} MB`:'fallback check crashed');
+              }
+            }
           }
         } } await q.p.close(); }catch(e){ put(t.key,'F02',false,'phone check crashed: '+e.message.split('\n')[0]); } }
     try{ await checkDeepLink(ctx,t,fam); }catch(e){ put(t.key,'F18',false,'deep link check crashed: '+e.message.split('\n')[0]); }
