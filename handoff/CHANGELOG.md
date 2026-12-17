@@ -1332,3 +1332,12 @@ the `## C` headings.
 - **Limits:** measured in Chromium iPhone 13 emulation, not physical iOS WebKit; background region tab iframes still keep their DOM/JS heap (~25–50 MB each) until closed with `×` (a further optional trade-off would auto-unload background region iframes on phones).
 - **Files:** `build/basemap/osm_addon.js`, `build/build_rel.py`, `build/{bordeaux,jura,loire,piedmont,rhone,rioja}/build.py`, `build/region_core.js`, `build/addon.css`, `build/region_base.css`, `build/check/{rules.js,check_feedback.js}`, `handoff/CHANGELOG.md`, `handoff/notes/AG-001-phone-memory-optimization.md`.
 - **Published:** not yet (PR on `ag/phone-memory-perf`).
+
+## CC-035 · 2026-12-17 · Base map keeps painting after a worker fails (AG-001 follow-up)
+- **Asked:** "git pull and verify the changes that antigravity made", then, after the review found one regression, "yes, open pr for it".
+- **Found:** AG-001 passes the whole gate (static 8/8, both Gist suites, all 12 tabs, F46 on all 9 map tabs). One regression: AG-001 sets `OSMB.L = null` once the workers have the base map, but `fallback()` (a worker reporting `fail`, e.g. an OffscreenCanvas it could not allocate, or `onerror`) still relied on `startLocal()` reading `OSMB.L`. With it gone, `startLocal()` did nothing, the workers were terminated, and `send()` built a job with no strips that never finished: the base map stopped updating for the rest of the visit (`__osmMode()` = "0 workers"). Before AG-001 the page took over painting ("page").
+- **Changed:** `build/basemap/osm_addon.js`: the worker answers a new `raw` message with its copy of the data; `fallback()` asks a worker still running for it (the one that sent `fail` still has it), puts it back in `OSMB.L` and paints on the page; if no worker answers within 4 s, or none is left, the overview already on show stays and nothing hangs. `send()` no longer starts a job with no workers. `__osmFallback()` lets the checks trigger the path.
+- **Checks:** new rule F47 (phone context of `check_feedback.js`): after `__osmFallback()` every map tab ends up in "page" mode with the data back and a painted canvas.
+- **Limits:** a worker that crashes outright with no other worker left (one worker on phones) cannot hand the data back; the page then keeps the overview picture instead of repainting closer views.
+- **Files:** `build/basemap/osm_addon.js`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`.
+- **Published:** not yet.

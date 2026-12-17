@@ -224,13 +224,14 @@
       stroke("T",col.rail,1.1,.7,[5,2.5]);
       roads.forEach(r=>stroke(r[0],col.road,r[2]));
     }
-    return {init,paint,trim};
+    return {init,paint,trim,raw:()=>RAW};
   }
   const WORKER_SRC=`const core=(${CORE.toString()})();
 self.onmessage=e=>{ const m=e.data;
   try{
     if(m.t==="init"){ const DB=core.init(m.L,m.lowMem); self.postMessage({t:"ready",DB}); return; }
     if(m.t==="trim"){ core.trim(); return; }
+    if(m.t==="raw"){ self.postMessage({t:"raw",L:core.raw()}); return; }
     if(m.t==="paint"){ const t0=performance.now(), oc=new OffscreenCanvas(m.W,m.H); core.paint(oc.getContext("2d"),m.W,m.H,m.w,m.col);
       const bm=oc.transferToImageBitmap(); oc.width=0; oc.height=0;
       self.postMessage({t:"done",id:m.id,part:m.part,bm,ms:performance.now()-t0},[bm]); }
@@ -299,15 +300,29 @@ self.onmessage=e=>{ const m=e.data;
             if(window.frameElement&&window.frameElement.hidden){ suspended=true; workers.forEach(w=>{ try{ w.postMessage({t:"trim"}); }catch(err){} }); }
             else if(!suspended) refresh(true); } return; }
         if(m.t==="fail"){ fallback(); return; }
+        if(m.t==="raw"){ if(m.L&&!OSMB.L) OSMB.L=m.L; toLocal(); return; }
         if(m.t==="done"){ ST.paint.push(m.ms);
           if(suspended||!job||m.id!==job.id){ try{ m.bm.close(); }catch(e){} return; }
           job.parts[m.part]=m.bm; if(--job.left) return;
           const j=job; job=null; j.cb(j.parts); pump(); } };
-      wk.onerror=()=>fallback();
+      wk.onerror=()=>{ wk.__dead=1; fallback(); };
       wk.postMessage({t:"init",L:OSMB.L,lowMem}); workers.push(wk); }
     try{ URL.revokeObjectURL(u); }catch(e){}
   }catch(e){ startLocal(); }
-  function fallback(){ if(core) return; try{ workers.forEach(w=>w.terminate()); }catch(e){} workers=[]; ST.workers=0; job=null; queued=null; startLocal(); if(ready&&!suspended) refresh(true); }
+  /* paint on the page from now on */
+  let rescue=null;
+  function toLocal(){ if(core) return; clearTimeout(rescue); rescue=null;
+    try{ workers.forEach(w=>w.terminate()); }catch(e){} workers=[]; ST.workers=0; job=null; queued=null;
+    startLocal(); if(!core){ ready=false; return; }   /* no data left to paint from: the overview already on show stays */
+    if(!suspended) refresh(true); }
+  /* CC-035: a worker failed. AG-001 frees OSMB.L once the workers have it, so before painting on the page
+     ask a worker that is still running for its copy back (the one that sent "fail" still has it); 4 s at most */
+  function fallback(){ if(core||rescue) return;
+    const live=OSMB.L?null:workers.find(w=>!w.__dead);
+    if(!live){ toLocal(); return; }
+    job=null; queued=null; rescue=setTimeout(toLocal,4000);
+    try{ live.postMessage({t:"raw"}); }catch(e){ toLocal(); } }
+  window.__osmFallback=()=>fallback();   /* for the checks (F47) */
   /* one picture in the works at a time; a newer request replaces one still waiting */
   function pump(){ if(suspended||!queued||job) return; const q=queued; queued=null; send(q); }
   /* the strips: whole canvas rows, so the pieces meet without a seam */
@@ -316,6 +331,7 @@ self.onmessage=e=>{ const m=e.data;
     if(suspended) return;
     const W=q.W, H=q.H, w=q.w;
     if(core){ const c=document.createElement("canvas"); c.width=W; c.height=H; core.paint(c.getContext("2d"),W,H,w,colours()); q.cb([{src:c,y:0}]); c.width=0; c.height=0; return; }
+    if(rescue||!workers.length) return;   /* CC-035: changing over to the page; refresh(true) paints once it has */
     const S=strips(H,H<240?1:workers.length), id=++jobId, col=colours();
     job={id,left:S.length,parts:[],cb:bms=>q.cb(bms.map((bm,i)=>({src:bm,y:S[i][0]})))};
     S.forEach(([y,h],i)=>workers[i].postMessage({t:"paint",id,part:i,W,H:h,w:{R:[w.R[0],w.R[1]+y/w.ps,w.R[2],h/w.ps],ps:w.ps,mz:w.mz,band:w.band},col}));
