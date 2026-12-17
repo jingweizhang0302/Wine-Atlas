@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Piedmont Atlas</title>
+<meta name="claude:search" content="An interactive wine map of Piedmont: Barolo and Barbaresco village by village with every official cru (MGA) drawn and named, plus Roero, Dogliani and Nizza. Pick an area, a village or a cru to see its producers, wines and terrain. A wine atlas page in the style of a vineyard map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -29,6 +30,20 @@
 .crow{grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) 56px minmax(0,1.2fr)!important}
 .crow .cr{font-size:11.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:620px){.crow{grid-template-columns:minmax(0,1fr) 56px!important}.crow .cr{display:none}}
+
+/* MGA (cru) outlines, traced from the Consorzio and Enogea MGA maps */
+.cru{display:none;fill:color-mix(in srgb,var(--accent) 6%,transparent);stroke:var(--accent-ink,var(--accent));stroke-opacity:.5;stroke-width:.7;vector-effect:non-scaling-stroke;cursor:pointer}
+.cru.show{display:inline}
+.cru.faint{display:inline;fill:none;stroke-opacity:.28;stroke-width:.5}
+.cru:hover{fill:color-mix(in srgb,var(--accent) 20%,transparent);stroke-opacity:.9}
+.cru.pick{fill:color-mix(in srgb,var(--accent) 24%,transparent);stroke-opacity:.95;stroke-width:1.2}
+.cru.csel{fill:color-mix(in srgb,var(--accent) 34%,transparent);stroke-opacity:1;stroke-width:2}
+.labs .lm{display:none;font-style:italic;font-size:calc(var(--mz,1)*var(--lk,1)*9.2px);stroke-width:calc(var(--mz,1)*var(--lk,1)*2.6px);fill:var(--accent-ink,var(--ink));font-weight:500}
+.labs .lm.show{display:inline}
+.labs .lm.csel{font-weight:700}
+.tags.crus b.mg{cursor:pointer;font-weight:400}
+.tags.crus b.mg.kn{font-weight:700}
+.tags.crus b.mg:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -73,7 +88,7 @@
     <div class="panel-hd"><h2>Where this comes from</h2></div>
     <ul class="srcs">
       <li><b>Village and appellation areas.</b> Commune outlines from OpenStreetMap (via Overture Maps). Barolo's and Barbaresco's villages are official subzones of the DOCGs (menzioni geografiche aggiuntive, MGA), so each is drawn as its commune: exact for Barolo, Castiglione Falletto, Serralunga d'Alba, Barbaresco, Neive and Treiso, which lie wholly inside, and close for La Morra, Monforte d'Alba and Verduno. Novello, Grinzane Cavour, Diano d'Alba, Roddi and the San Rocco Seno d'Elvio part of Alba are only partly inside: they are drawn as their vineyard next to the fully included villages, and their panels say the edge is approximate. Cherasco's small share of Barolo has no mapped vineyard and is left out. Roero, Dogliani and Nizza are drawn as the communes of their production zones.</li>
-      <li><b>Crus.</b> The official cru (MGA) outlines are not published as open data, so the crus are listed in each village's panel (the best-known ones, not the full list of 170 in Barolo and 66 in Barbaresco), not drawn.</li>
+      <li><b>Crus.</b> The official crus (menzioni geografiche aggiuntive) are not published as open data, so they are traced from maps: the Barolo commune's 37 from Enogea's map of Barolo (Alessandro Masnaghetti), the rest of Barolo DOCG from Enogea's map of all its MGAs (with each commune's count), and Barbaresco DOCG's from Enogea's labeled MGA map, checked against the Consorzio di Tutela's official MGA maps of both DOCGs. Each map was traced by colour, then fitted to this page with a single scale-and-shift per map, anchored on the Barolo commune (so cru edges can be out by 50 to 100 m, and crus can run past the simplified village edges). The lists are complete for every village; the best-known crus stay in bold. Cherasco's one MGA, Mantoetto, is drawn though its village is not.</li>
       <li><b>Vineyards.</b> OpenStreetMap (landuse=vineyard), via Overture Maps (release 2026-11-18). It is well mapped in the Langhe but not complete, and it counts every grape, not only the DOCG's.</li>
       <li><b>Producers.</b> Italy has no public register of who owns which vineyard (France's register of company-held land has no Italian equivalent), so producers are not drawn plot by plot. Each is a dot at its winery's town (several in one town sit on a small ring round it), tied to the villages of the crus it bottles under its own label. Cru lists, tier, top wine, price, estate size and bottle counts are our rough estimates from general trade knowledge (labels, producer sites), not live data.</li>
       <li><b>Critics' scores.</b> Wine Enthusiast's public ratings search, read on 26 November 2026; only reviews of the producer's top wine are kept (first page of results per search). Nine producers have none there.</li>
