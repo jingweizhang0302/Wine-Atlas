@@ -286,6 +286,8 @@ self.onmessage=e=>{ const m=e.data;
     canvasMB:+([OVC,...BUF,LBLC].reduce((s,c)=>s+c.width*c.height*4,0)/1048576).toFixed(2)
   });
   let jobId=0, job=null, queued=null;
+  let pendingW=null, gen=0, shownGen=0, ovPending=false, ovWant=null;
+  let rescue=null, rescueWk=null;
   function startLocal(){ if(!OSMB.L) return; workers=[]; core=CORE(); DB=core.init(OSMB.L,lowMem); ready=true; }
   try{
     if(typeof Worker==="undefined"||typeof OffscreenCanvas==="undefined") throw 0;
@@ -299,30 +301,46 @@ self.onmessage=e=>{ const m=e.data;
             try{ OSMB.L=null; }catch(err){}
             if(window.frameElement&&window.frameElement.hidden){ suspended=true; workers.forEach(w=>{ try{ w.postMessage({t:"trim"}); }catch(err){} }); }
             else if(!suspended) refresh(true); } return; }
-        if(m.t==="fail"){ fallback(); return; }
-        if(m.t==="raw"){ if(m.L&&!OSMB.L) OSMB.L=m.L; toLocal(); return; }
+        if(m.t==="fail"){ fallback(wk); return; }
+        if(m.t==="raw"){
+          if(core) return;
+          if(m.L&&!OSMB.L){ OSMB.L=m.L; toLocal(); return; }
+          if(OSMB.L){ toLocal(); return; }
+          /* AG-002: worker had no data yet; try the next untried live worker instead of giving up */
+          if(wk===rescueWk){ clearTimeout(rescue); rescue=null; rescueWk=null; fallback(wk); }
+          return;
+        }
         if(m.t==="done"){ ST.paint.push(m.ms);
           if(suspended||!job||m.id!==job.id){ try{ m.bm.close(); }catch(e){} return; }
           job.parts[m.part]=m.bm; if(--job.left) return;
           const j=job; job=null; j.cb(j.parts); pump(); } };
-      wk.onerror=()=>{ wk.__dead=1; fallback(); };
+      wk.onerror=()=>{ wk.__dead=1;
+        /* AG-002: if the worker currently rescuing raw data dies mid-rescue, fail over immediately */
+        if(rescue&&wk===rescueWk){ clearTimeout(rescue); rescue=null; rescueWk=null; }
+        fallback(wk); };
       wk.postMessage({t:"init",L:OSMB.L,lowMem}); workers.push(wk); }
     try{ URL.revokeObjectURL(u); }catch(e){}
   }catch(e){ startLocal(); }
   /* paint on the page from now on */
-  let rescue=null;
-  function toLocal(){ if(core) return; clearTimeout(rescue); rescue=null;
-    try{ workers.forEach(w=>w.terminate()); }catch(e){} workers=[]; ST.workers=0; job=null; queued=null;
+  function toLocal(){ if(core) return; clearTimeout(rescue); rescue=null; rescueWk=null;
+    try{ workers.forEach(w=>w.terminate()); }catch(e){} workers=[]; ST.workers=0;
+    job=null; queued=null; pendingW=null; ovPending=false; ovWant=null;
     startLocal(); if(!core){ ready=false; return; }   /* no data left to paint from: the overview already on show stays */
     if(!suspended) refresh(true); }
-  /* CC-035: a worker failed. AG-001 frees OSMB.L once the workers have it, so before painting on the page
-     ask a worker that is still running for its copy back (the one that sent "fail" still has it); 4 s at most */
-  function fallback(){ if(core||rescue) return;
-    const live=OSMB.L?null:workers.find(w=>!w.__dead);
+  /* CC-035 + AG-002: a worker failed. AG-001 frees OSMB.L once the workers have it, so before painting on the page
+     ask a live untried worker for its copy back (preferring a sibling over the one that errored); if that worker
+     dies mid-rescue or returns empty, immediately fail over to the next live worker; 4 s timeout per attempt. */
+  function fallback(failedWk){ if(core||rescue) return;
+    const live=OSMB.L?null:(workers.find(w=>!w.__dead&&!w.__rawTried&&w!==failedWk)||workers.find(w=>!w.__dead&&!w.__rawTried));
     if(!live){ toLocal(); return; }
-    job=null; queued=null; rescue=setTimeout(toLocal,4000);
-    try{ live.postMessage({t:"raw"}); }catch(e){ toLocal(); } }
-  window.__osmFallback=()=>fallback();   /* for the checks (F47) */
+    live.__rawTried=1; rescueWk=live;
+    job=null; queued=null; pendingW=null; ovPending=false; ovWant=null;
+    rescue=setTimeout(()=>{ rescue=null; rescueWk=null; fallback(live); },4000);
+    try{ live.postMessage({t:"raw"}); }catch(e){ clearTimeout(rescue); rescue=null; rescueWk=null; live.__dead=1; fallback(live); } }
+  window.__osmFallback=opts=>{
+    if(opts&&opts.failFirst&&workers.length>1){ const w0=workers[0]; fallback(); if(rescueWk===w0){ try{ w0.terminate(); }catch(e){} if(w0.onerror) w0.onerror(); } return; }
+    fallback();
+  };   /* for the checks (F47) */
   /* one picture in the works at a time; a newer request replaces one still waiting */
   function pump(){ if(suspended||!queued||job) return; const q=queued; queued=null; send(q); }
   /* the strips: whole canvas rows, so the pieces meet without a seam */
@@ -440,7 +458,6 @@ self.onmessage=e=>{ const m=e.data;
       if(need!==ovShown){ ovShown=need; OVC.style.display=need?"":"none"; } }
   }
   /* the newest picture asked for: requests older than it are dropped when they arrive */
-  let pendingW=null, gen=0, shownGen=0, ovPending=false, ovWant=null;
   function paintOV(){
     const sc=Math.min(SB.w/HOME[2],SB.h/HOME[3]), dpr=Math.min(DPR_CAP,window.devicePixelRatio||1);
     const R=[DB[0]-2,DB[1]-2,DB[2]-DB[0]+4,DB[3]-DB[1]+4];
@@ -520,6 +537,7 @@ self.onmessage=e=>{ const m=e.data;
     else if(!window.frameElement||!window.frameElement.hidden) window.__osmResume(); };
   document.addEventListener("visibilitychange",onVis);
   window.addEventListener("pagehide",()=>{
+    try{ clearTimeout(rescue); rescue=null; rescueWk=null; }catch(e){}
     try{ document.removeEventListener("visibilitychange",onVis); }catch(e){}
     try{ window.__osmSuspend(); }catch(e){}
     try{ workers.forEach(w=>w.terminate()); workers=[]; }catch(e){}
