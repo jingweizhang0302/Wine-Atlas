@@ -1158,9 +1158,33 @@ function checkStatic(t,fam){
     put(t.key,'F00',fam!=='unknown'&&!o.errs.length,fam==='unknown'?'page fits no known contract (see rules.js)':o.errs.length?`script errors: ${o.errs.slice(0,3).join(' | ')}`:`loads cleanly (${fam} page)`);
     await o.p.close();
     if(fam==='region'||fam==='burgundy'||fam==='overview'){ try{ const q=await openTab(phone,t); if(q.fr){ await checkFill(t,q.p,q.fr,fam,'phone 390×844');
-        /* F46 (CC-034): on a phone the base map is painted by one worker (each holds the whole map, ~240 MB in Burgundy) */
-        if(fam!=='overview'){ const w=await q.fr.evaluate(()=>window.__osmStats?window.__osmStats().workers:null).catch(()=>null);
-          put(t.key,'F46',w===null?null:w<=1,w===null?'no base map workers on this page':w<=1?`phone: ${w} base map worker`:`phone: ${w} base map workers, want 1`); } } await q.p.close(); }catch(e){ put(t.key,'F02',false,'phone check crashed: '+e.message.split('\n')[0]); } }
+        /* F46 (CC-034 + AG-001): phone memory invariants — 1 worker, freed OSMB.L & data script DOM,
+           bounded canvas memory (no BARE copies, unused buffers released), and tab-switch suspend/resume */
+        if(fam!=='overview'){
+          const m0=await q.fr.evaluate(()=>{
+            const st=window.__osmStats?window.__osmStats():null;
+            return st?{workers:st.workers,canvasMB:st.canvasMB,suspended:st.suspended,osmbLNull:(typeof OSMB==='undefined'||OSMB.L===null),bundles:document.querySelectorAll('script[data-wa-bundle]').length}:null;
+          }).catch(()=>null);
+          if(!m0){ put(t.key,'F46',null,'no base map stats on this page'); }
+          else {
+            const bad=[];
+            if(m0.workers>1) bad.push(`workers=${m0.workers} (want <=1)`);
+            if(m0.workers>=1&&!m0.osmbLNull) bad.push('main-thread OSMB.L not freed after worker init');
+            if(m0.bundles>0) bad.push(`${m0.bundles} data <script> bundle node(s) still in DOM`);
+            if(m0.canvasMB>30) bad.push(`canvasMB=${m0.canvasMB} MB (want <=30 MB)`);
+            if(t.inShell){
+              await q.p.evaluate(()=>{ if(window.__showTab) window.__showTab('oldworld'); });
+              await sleep(250);
+              const mHid=await q.fr.evaluate(()=>window.__osmStats?window.__osmStats():null).catch(()=>null);
+              if(!mHid||!mHid.suspended||mHid.canvasMB>0) bad.push(`hidden tab did not suspend (suspended=${mHid&&mHid.suspended}, canvasMB=${mHid&&mHid.canvasMB})`);
+              await q.p.evaluate(k=>{ if(window.__showTab) window.__showTab(k); },t.key);
+              await sleep(1400);
+              const mRes=await q.fr.evaluate(()=>window.__osmStats?window.__osmStats():null).catch(()=>null);
+              if(!mRes||mRes.suspended||!(mRes.canvasMB>0)) bad.push(`tab did not resume (suspended=${mRes&&mRes.suspended}, canvasMB=${mRes&&mRes.canvasMB})`);
+            }
+            put(t.key,'F46',!bad.length,bad.length?bad.join('; '):`phone: ${m0.workers} worker, ${m0.canvasMB} MB canvas, OSMB.L/DOM freed, suspend→0 MB→resume ok`);
+          }
+        } } await q.p.close(); }catch(e){ put(t.key,'F02',false,'phone check crashed: '+e.message.split('\n')[0]); } }
     try{ await checkDeepLink(ctx,t,fam); }catch(e){ put(t.key,'F18',false,'deep link check crashed: '+e.message.split('\n')[0]); }
     /* rules that apply to this family but have no result yet count as n/a */
     RULES.filter(r=>r.on.includes('*')||r.on.includes(fam)).forEach(r=>{ if(!results.some(x=>x.tab===t.key&&x.rule===r.id)) put(t.key,r.id,null,'not checked on this page type yet'); });

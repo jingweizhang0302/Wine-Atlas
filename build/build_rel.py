@@ -41,11 +41,12 @@ function plotWines(p){
 plotWines.__memo=1;'''
 for pg,other in [('burgundy','chablis'),('chablis','burgundy')]:
     s=open(B+'original/%s.html'%pg).read()
-    ter=open(B+'ter_%s.js'%pg).read()
-    ter+=open(B+'reg_%s.js'%pg).read()+open(B+'basemap/osm_%s.js'%pg).read()
+    ter=open(B+'ter_%s.js'%pg).read()+'\n'+open(B+'reg_%s.js'%pg).read()
+    osm=open(B+'basemap/osm_%s.js'%pg).read()
     x=json.load(open(B+'idx_%s.json'%other))
     xs='const XIDX='+json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'+xidx.js_for(pg,order_first=(other,))
-    block='<style>\n'+css+'</style>\n<script>\n'+ter+vint+xs+js+open(B+'multiapp.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()+'</script>\n'
+    assert '</script' not in ter.lower() and '</script' not in osm.lower()
+    block='<style>\n'+css+'</style>\n<script data-wa-bundle="1">\n'+ter+'\n'+osm+'\n</script>\n<script>\n'+vint+xs+js+open(B+'multiapp.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()+'</script>\n'
     # speed (v11): kfold() re-folded every wine name for every plot on each render; memoise it
     kf='const kfold=s=>s.normalize("NFD")'
     assert s.count(kf)==1, 'kfold'
@@ -225,12 +226,15 @@ for a_,b_ in [
    '    const x=document.createElement("button"); x.className="tx"; x.tabIndex=-1; x.dataset.close=t; x.textContent="×"; x.title="Close the "+tname(t)+" tab"; x.setAttribute("aria-label",x.title);\n'
    '    w.append(b,x); NAV.insertBefore(w,document.getElementById("t-cellar")); }   /* opened tabs sit between Old World and My Cellar, newest last */\n'
    '  function closeTab(t){ const w=document.getElementById("d-"+t); if(!w) return; w.remove();\n'
-   '    if(frames[t]){ frames[t].remove(); delete frames[t]; }\n'
+   '    if(frames[t]){ clearTimeout(frames[t].__slow); clearInterval(frames[t].__ready); try{ frames[t].contentWindow.__osmSuspend&&frames[t].contentWindow.__osmSuspend(); }catch(e){} frames[t].remove(); delete frames[t]; }\n'
    '    if(cur===t){ if(place&&place.tab===t) place=null; show("oldworld"); } }\n'
    '  window.__closeTab=closeTab;\n'
    '  const main=document.getElementById("main"), frames={}; let cur=null;'),
-  ('    const f=frame(tab);\n    Object.keys(frames)',
-   '    addTab(tab); const f=frame(tab);\n    Object.keys(frames)'),
+  ('    const f=frame(tab);\n    Object.keys(frames).forEach(k=>frames[k].hidden=k!==tab);',
+   '    addTab(tab); const f=frame(tab);\n'
+   '    Object.keys(frames).forEach(k=>{ const fr=frames[k], hide=k!==tab, was=fr.hidden; fr.hidden=hide;\n'
+   '      if(hide&&!was){ try{ fr.contentWindow.__osmSuspend&&fr.contentWindow.__osmSuspend(); }catch(e){} }\n'
+   '      if(!hide&&was){ try{ fr.contentWindow.__osmResume&&fr.contentWindow.__osmResume(); }catch(e){} } });'),
   ('    if(focus) document.getElementById("t-"+tab).focus();','    if(focus){ const fb=document.getElementById("t-"+tab); if(fb) fb.focus(); }'),
   ('  document.querySelector("nav").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b) show(b.dataset.tab); });',
    '  document.querySelector("nav").addEventListener("click",e=>{ const x=e.target.closest("[data-close]"); if(x){ closeTab(x.dataset.close); return; } const b=e.target.closest("[data-tab]"); if(b) show(b.dataset.tab); });'),
@@ -281,7 +285,7 @@ for a_,b_ in [
    '      const fn=(w.location.pathname||"").split("/").pop(); if(fn&&fn!==PAGES[tab]&&Object.values(PAGES).includes(fn)) return false;   /* another tab\'s page */\n'
    '      return !(w.__nestedShell||typeof w.__showTab==="function"||d.querySelector("nav #t-oldworld")); }catch(e){ return false; } }\n'
    '  /* a fresh frame in place of the old one (a new frame adds no browser history, unlike a new src) */\n'
-   '  function reload(tab){ const f=frames[tab]; if(!f) return; const tries=+(f.dataset.tries||0); clearTimeout(f.__slow); clearInterval(f.__ready); f.remove(); delete frames[tab];\n'
+   '  function reload(tab){ const f=frames[tab]; if(!f) return; const tries=+(f.dataset.tries||0); clearTimeout(f.__slow); clearInterval(f.__ready); try{ f.contentWindow.__osmSuspend&&f.contentWindow.__osmSuspend(); }catch(e){} f.remove(); delete frames[tab];\n'
    '    const g=frame(tab,tries+1); g.hidden=cur!==tab; clearLoading(); }\n'),
   ('  function frame(tab){\n    if(frames[tab]) return frames[tab];\n    const f=document.createElement("iframe"); f.id="f-"+tab; f.title=TITLE[tab]; f.src=PAGES[tab];\n',
    '  function frame(tab,tries){\n    if(frames[tab]) return frames[tab];\n'

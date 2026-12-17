@@ -97,7 +97,7 @@ main{padding-block:22px 60px;display:grid;grid-template-columns:minmax(0,1fr);ga
 #svgMap{display:block;width:100%;height:72vh;max-height:820px;min-height:420px;cursor:grab;user-select:none;-webkit-user-select:none}
 #svgMap.drag{cursor:grabbing}
 @media (max-width:860px){#svgMap{height:62vh;min-height:360px}}
-.mapbox .osmcv{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform;z-index:0}
+.mapbox .osmcv{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:0}
 .mapbox.osmc #svgMap{position:relative;z-index:1}
 #svgMap .sky{fill:var(--plain);fill-opacity:0}
 .mapbox .approx{position:absolute;left:8px;bottom:6px;right:8px;z-index:2;font-size:10.5px;color:var(--ink-3);pointer-events:auto;text-shadow:0 0 3px var(--plain),0 0 3px var(--plain)}

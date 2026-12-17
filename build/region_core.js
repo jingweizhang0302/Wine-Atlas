@@ -84,7 +84,9 @@ function paintOwners(){ svgMap.querySelectorAll("#gOwn .chp").forEach(p=>p.style
 const homeVB=()=>HOME.slice();
 
 /* ---------- view box & animated moves ---------- */
-function clampVB(v){ const r=svgMap.getBoundingClientRect(), asp=(r.width||600)/(r.height||860);
+let __svgSz=null;
+try{ new ResizeObserver(()=>{ const w=svgMap.clientWidth, h=svgMap.clientHeight; if(w>0&&h>0) __svgSz=[w,h]; }).observe(svgMap); }catch(e){}
+function clampVB(v){ const w=__svgSz?__svgSz[0]:(svgMap.clientWidth||600), h=__svgSz?__svgSz[1]:(svgMap.clientHeight||860), asp=w/h;
   const vw=Math.max(v[2],v[3]*asp), vh=Math.max(v[3],v[2]/asp);
   const ax=(cx,w,lo,hi)=>w>=hi-lo?(lo+hi)/2:Math.max(lo+w/2,Math.min(hi-w/2,cx));
   v[0]=ax(v[0]+v[2]/2,vw,COVER[0],COVER[2])-v[2]/2; v[1]=ax(v[1]+v[3]/2,vh,COVER[1],COVER[3])-v[3]/2; return v; }
@@ -135,18 +137,24 @@ svgMap.addEventListener("wheel",e=>{ e.preventDefault(); zoomAt(e.clientX,e.clie
 const ptrs=new Map(); let moved=0, downT=null;
 svgMap.addEventListener("pointerdown",e=>{ svgMap.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]); moved=0; downT=e.target;
   cancelAnimationFrame(vbAnim);
-  if(ptrs.size===1){ drag={x:e.clientX,y:e.clientY,v:vbCur.slice()}; svgMap.classList.add("drag"); }
-  if(ptrs.size===2){ const p=[...ptrs.values()]; pinch={d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),m:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]}; drag=null; } });
+  const r=svgMap.getBoundingClientRect();
+  if(ptrs.size===1){ drag={x:e.clientX,y:e.clientY,v:vbCur.slice(),r}; svgMap.classList.add("drag"); }
+  if(ptrs.size===2){ const p=[...ptrs.values()]; pinch={d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),m:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],r}; drag=null; } });
 svgMap.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&ptrs.size===2){ const p=[...ptrs.values()], d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]), m=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2];
-    const [,,sc]=toMap(m[0],m[1]); vbCur=[vbCur[0]-(m[0]-pinch.m[0])/sc,vbCur[1]-(m[1]-pinch.m[1])/sc,vbCur[2],vbCur[3]]; applyVB(vbCur);
-    zoomAt(m[0],m[1],pinch.d/d); pinch={d,m}; moved+=10; return; }
-  if(drag){ const r=svgMap.getBoundingClientRect(), sc=Math.min(r.width/drag.v[2],r.height/drag.v[3]); const dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+    const r=pinch.r||svgMap.getBoundingClientRect(), v=vbCur, sc=Math.min(r.width/v[2],r.height/v[3]);
+    const pv=[v[0]-(m[0]-pinch.m[0])/sc, v[1]-(m[1]-pinch.m[1])/sc, v[2], v[3]];
+    if(d>1){ const ox=(r.width-pv[2]*sc)/2, oy=(r.height-pv[3]*sc)/2, mx=pv[0]+(m[0]-r.left-ox)/sc, my=pv[1]+(m[1]-r.top-oy)/sc;
+      const w=Math.max(MINW,Math.min(MAXW,pv[2]*(pinch.d/d))), k=w/pv[2];
+      vbCur=[mx-(mx-pv[0])*k, my-(my-pv[1])*k, pv[2]*k, pv[3]*k]; }
+    else vbCur=pv;
+    applyVB(vbCur); pinch={d,m,r}; moved+=10; return; }
+  if(drag){ const r=drag.r||svgMap.getBoundingClientRect(), sc=Math.min(r.width/drag.v[2],r.height/drag.v[3]); const dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
     if(moved>3){ vbCur=[drag.v[0]-dx/sc,drag.v[1]-dy/sc,drag.v[2],drag.v[3]]; applyVB(vbCur); } } });
 const endPtr=e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
   if(ptrs.size<2) pinch=null;
   if(ptrs.size===0){ const wasDrag=drag; drag=null; svgMap.classList.remove("drag"); if(moved<=3&&wasDrag&&e.type==="pointerup") clickAt(downT); applyVB(vbCur); }
-  else if(ptrs.size===1){ const p=[...ptrs.values()][0]; drag={x:p[0],y:p[1],v:vbCur.slice()}; } };
+  else if(ptrs.size===1){ const p=[...ptrs.values()][0]; drag={x:p[0],y:p[1],v:vbCur.slice(),r:svgMap.getBoundingClientRect()}; } };
 svgMap.addEventListener("pointerup",endPtr); svgMap.addEventListener("pointercancel",endPtr);
 $("#zin").onclick=()=>{ const r=svgMap.getBoundingClientRect(); smoothZoom(r.left+r.width/2,r.top+r.height/2,0.5); };
 $("#zout").onclick=()=>{ const r=svgMap.getBoundingClientRect(); smoothZoom(r.left+r.width/2,r.top+r.height/2,2); };
