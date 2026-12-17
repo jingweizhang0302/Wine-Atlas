@@ -556,6 +556,20 @@ async function checkDeepLink(ctx,t,fam){
     if(t.inShell&&(st.dRole!=='presentation'||st.txTab!==-1)) bad.push(`.dtab role=${st.dRole}, .tx tabIndex=${st.txTab}`);
     if(st.loading) bad.push('#loading still showing');
     put(t.key,'F37',!bad.length,bad.join('; ')||`fresh #place=c~${sl}~${nm} pinned & preserved in hash; .dtab ARIA clean`);
+    /* F47 desktop part (AG-002): on multi-worker desktop, if the first rescuing worker dies mid-rescue,
+       fallback() must immediately fail over to a surviving sibling worker without waiting 4 s or hanging */
+    let f47Desk=null;
+    if(fam==='region'||fam==='burgundy'){
+      f47Desk=await o.fr.evaluate(async()=>{
+        if(!window.__osmStats||!window.__osmFallback||window.__osmStats().workers<2) return null;
+        const t0=performance.now();
+        window.__osmFallback({failFirst:true});
+        for(let i=0;i<20;i++){ await new Promise(r=>setTimeout(r,120)); if(window.__osmMode()==='page') break; }
+        const ms=Math.round(performance.now()-t0), mode=window.__osmMode(), L=typeof OSMB!=='undefined'&&!!OSMB.L;
+        if(mode==='page'){ try{ window.__osmRefresh(true); }catch(e){} await new Promise(r=>setTimeout(r,400)); }
+        return {ok:mode==='page'&&L&&ms<3000&&window.__osmStats().canvasMB>0, mode, L, ms, mb:window.__osmStats().canvasMB};
+      }).catch(()=>({ok:false,err:'desktop failFirst check crashed'}));
+    }
     await o.p.close();
     return;
   }
@@ -596,6 +610,20 @@ async function checkDeepLink(ctx,t,fam){
     if(!sw.h0.includes('place=rg~')) f37.push(`overview hash dropped place= (${sw.h0})`);
     if(sw.loading) f37.push('#loading still showing after rapid tab switch');
     put(t.key,'F37',!f37.length,f37.join('; ')||'overview deep-link hash preserved and #loading cleared across rapid tab switch');
+    /* F47 desktop part (AG-002): on multi-worker desktop, if the first rescuing worker dies mid-rescue,
+       fallback() must immediately fail over to a surviving sibling worker without waiting 4 s or hanging */
+    let f47Desk=null;
+    if(fam==='region'||fam==='burgundy'){
+      f47Desk=await o.fr.evaluate(async()=>{
+        if(!window.__osmStats||!window.__osmFallback||window.__osmStats().workers<2) return null;
+        const t0=performance.now();
+        window.__osmFallback({failFirst:true});
+        for(let i=0;i<20;i++){ await new Promise(r=>setTimeout(r,120)); if(window.__osmMode()==='page') break; }
+        const ms=Math.round(performance.now()-t0), mode=window.__osmMode(), L=typeof OSMB!=='undefined'&&!!OSMB.L;
+        if(mode==='page'){ try{ window.__osmRefresh(true); }catch(e){} await new Promise(r=>setTimeout(r,400)); }
+        return {ok:mode==='page'&&L&&ms<3000&&window.__osmStats().canvasMB>0, mode, L, ms, mb:window.__osmStats().canvasMB};
+      }).catch(()=>({ok:false,err:'desktop failFirst check crashed'}));
+    }
     await o.p.close();
     return;
   }
@@ -1156,6 +1184,20 @@ function checkStatic(t,fam){
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
     checkStatic(t,fam); checkCellarMarket(t); checkCellarPurchases(t);
     put(t.key,'F00',fam!=='unknown'&&!o.errs.length,fam==='unknown'?'page fits no known contract (see rules.js)':o.errs.length?`script errors: ${o.errs.slice(0,3).join(' | ')}`:`loads cleanly (${fam} page)`);
+    /* F47 desktop part (AG-002): on multi-worker desktop, if the first rescuing worker dies mid-rescue,
+       fallback() must immediately fail over to a surviving sibling worker without waiting 4 s or hanging */
+    let f47Desk=null;
+    if(fam==='region'||fam==='burgundy'){
+      f47Desk=await o.fr.evaluate(async()=>{
+        if(!window.__osmStats||!window.__osmFallback||window.__osmStats().workers<2) return null;
+        const t0=performance.now();
+        window.__osmFallback({failFirst:true});
+        for(let i=0;i<20;i++){ await new Promise(r=>setTimeout(r,120)); if(window.__osmMode()==='page') break; }
+        const ms=Math.round(performance.now()-t0), mode=window.__osmMode(), L=typeof OSMB!=='undefined'&&!!OSMB.L;
+        if(mode==='page'){ try{ window.__osmRefresh(true); }catch(e){} await new Promise(r=>setTimeout(r,400)); }
+        return {ok:mode==='page'&&L&&ms<3000&&window.__osmStats().canvasMB>0, mode, L, ms, mb:window.__osmStats().canvasMB};
+      }).catch(()=>({ok:false,err:'desktop failFirst check crashed'}));
+    }
     await o.p.close();
     if(fam==='region'||fam==='burgundy'||fam==='overview'){ try{ const q=await openTab(phone,t); if(q.fr){ await checkFill(t,q.p,q.fr,fam,'phone 390×844');
         /* F46 (CC-034 + AG-001): phone memory invariants — 1 worker, freed OSMB.L & data script DOM,
@@ -1183,7 +1225,8 @@ function checkStatic(t,fam){
               if(!mRes||mRes.suspended||!(mRes.canvasMB>0)) bad.push(`tab did not resume (suspended=${mRes&&mRes.suspended}, canvasMB=${mRes&&mRes.canvasMB})`);
             }
             put(t.key,'F46',!bad.length,bad.length?bad.join('; '):`phone: ${m0.workers} worker, ${m0.canvasMB} MB canvas, OSMB.L/DOM freed, suspend→0 MB→resume ok`);
-            /* F47 (CC-035): a worker that fails after OSMB.L was freed hands its copy back, and the page paints the base map itself */
+            /* F47 (CC-035 + AG-002): a worker that fails after OSMB.L was freed hands its copy back, and the page paints
+               the base map itself; on multi-worker desktop, a worker dying mid-rescue fails over immediately to a sibling */
             if(m0.workers>=1){
               const ok=await q.fr.evaluate(()=>typeof window.__osmFallback==='function').catch(()=>false);
               if(!ok) put(t.key,'F47',false,'no __osmFallback hook on this page');
@@ -1192,7 +1235,10 @@ function checkStatic(t,fam){
                 let st=null; for(let i=0;i<30;i++){ await sleep(200); st=await q.fr.evaluate(()=>({mode:window.__osmMode(),L:typeof OSMB!=='undefined'&&!!OSMB.L})).catch(()=>null); if(st&&st.mode==='page') break; }
                 await q.fr.evaluate(()=>window.__osmRefresh(true)).catch(()=>{}); await sleep(600);
                 const mb=await q.fr.evaluate(()=>window.__osmStats().canvasMB).catch(()=>0);
-                put(t.key,'F47',!!(st&&st.mode==='page'&&st.L&&mb>0),st?`after a worker failure: mode=${st.mode}, data back on the page=${st.L}, canvas ${mb} MB`:'fallback check crashed');
+                const phoneOk=!!(st&&st.mode==='page'&&st.L&&mb>0);
+                const deskOk=!f47Desk||f47Desk.ok;
+                const deskMsg=f47Desk?(f47Desk.ok?`; desktop mid-rescue failover ${f47Desk.ms} ms ok`:`; desktop mid-rescue failover failed (${JSON.stringify(f47Desk)})`):'';
+                put(t.key,'F47',phoneOk&&deskOk,st?`phone fallback: mode=${st.mode}, L=${st.L}, canvas ${mb} MB${deskMsg}`:'fallback check crashed');
               }
             }
           }

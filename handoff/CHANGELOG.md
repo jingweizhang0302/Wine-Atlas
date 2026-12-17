@@ -1341,3 +1341,19 @@ the `## C` headings.
 - **Limits:** a worker that crashes outright with no other worker left (one worker on phones) cannot hand the data back; the page then keeps the overview picture instead of repainting closer views.
 - **Files:** `build/basemap/osm_addon.js`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`.
 - **Published:** not yet.
+
+## AG-002 · 2026-12-17 · Base map worker fallback failover & state cleanup (CC-035 follow-up)
+- **Asked:** after reviewing PR #47 (`CC-035`): "does the logic of the latest pr make sense?" → "can you fix those bugs?"
+- **Found:** four edge cases in `CC-035`'s `fallback()` / `toLocal()` rescue path in `build/basemap/osm_addon.js`:
+  1. If the worker chosen to rescue `OSMB.L` died (`wk.onerror`) mid-rescue, `fallback()` returned early (`if (core || rescue) return;`) instead of trying another surviving worker, stalling for 4 s and failing to recover on multi-worker desktop even when healthy sibling workers remained.
+  2. If a worker replied `{ t: "raw", L: null }` (not yet initialized), `toLocal()` terminated all workers instead of asking the next untried live worker.
+  3. `fallback()` and `toLocal()` cleared `job`/`queued` but left `pendingW`, `ovPending`, and `ovWant` stale if fallback fired mid-paint.
+  4. `pagehide` did not clear a pending `rescue` timeout.
+- **Changed:** `build/basemap/osm_addon.js`:
+  - Track `rescueWk` and per-worker `__rawTried`; prefer a healthy sibling (`w !== failedWk`) when picking a rescue worker.
+  - When `rescueWk` dies (`wk.onerror`), replies with empty `L`, throws on `postMessage`, or hits the 4 s timeout, immediately clear `rescue` and fail over to the next untried live worker (falling into `toLocal()` immediately once none remain).
+  - Hoist `pendingW`/`ovPending`/`ovWant` declarations before `toLocal()` and reset them in both `fallback()` and `toLocal()`; clear `rescue` on `pagehide`.
+- **Checks:** extended rule `F47` (`rules.js` + `check_feedback.js`) to test desktop mid-rescue failover (`window.__osmFallback({ failFirst: true })`, terminating the first rescue worker and firing `onerror` so a sibling must recover within 3 s) alongside the existing phone fallback check.
+- **Limits:** if the lone worker on a phone dies outright (hard process/OOM crash) after `OSMB.L` was freed, keeping `ready = false` with the existing overview canvas remains intentional so the main thread does not re-allocate 6–10 MB during an OOM.
+- **Files:** `build/basemap/osm_addon.js`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`, `handoff/notes/AG-002-fallback-rescue-fixes.md`.
+- **Published:** not yet (branch `ag/cc035-fallback-fixes`).
