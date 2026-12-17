@@ -117,7 +117,8 @@
 #svgMap.midz .osm .opl.p2,#svgMap.zoomed .osm .opl.p2,#svgMap.zoomed .osm .opl.p3{display:inline}
 /* the base map canvas sits behind the SVG (osm_addon.js); the sky lets it show through */
 .mapbox.osmc{background:var(--plain)}
-.mapbox .osmcv{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform;z-index:0}
+.mapbox .osmcv{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:0}
+.vcard{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .mapbox.osmc #svgMap{position:relative;z-index:1}
 .mapbox.osmc .approx{z-index:2}
 #svgMap.osmc .sky{fill-opacity:0}   /* not fill:transparent: evenShade() reads the sky's fill as the ground colour */

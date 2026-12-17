@@ -13,10 +13,11 @@ AI=appinfo.build(J['apps'])
 PG=dict(tab='rioja',rk=None,name='Rioja',other='',title='Rioja Atlas',blurb='')
 sys.path.insert(0,B); import xidx
 xs=xidx.js_for('rioja')
-js=(data+'\n'+open(D+'osm_rioja.js').read()+'\n'+xs+'const PG='+esc(PG)+';\nconst AI='+esc(AI)+';\n'
+data_js=data+'\n'+open(D+'osm_rioja.js').read()
+js=(xs+'const PG='+esc(PG)+';\nconst AI='+esc(AI)+';\n'
     +open(B+'region_core.js').read()+'\n'+open(D+'page.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read())   # labels.js: town names give way to page labels
-assert '</script' not in js.lower()
+assert '</script' not in data_js.lower() and '</script' not in js.lower()
 s=open(D+'page.html').read(); assert s.count('/*@REGION_BASE_CSS@*/')==1 and s.count('<!--DATA-->')==1
 assert '/*@REGION_BASE_CSS@*/' in s, 'missing REGION_BASE_CSS marker'; s=s.replace('/*@REGION_BASE_CSS@*/',open(B+'region_base.css').read(),1)
-s=s.replace('<!--DATA-->','<script>\n'+js+'\n</script>')
+s=s.replace('<!--DATA-->','<script data-wa-bundle="1">\n'+data_js+'\n</script>\n<script>\n'+js+'\n</script>')
 open(OUT+'rioja.html','w').write(s); print('rioja',len(s))
