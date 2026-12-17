@@ -241,6 +241,73 @@ for a_,b_ in [
   ('  { const f=show(start||"burgundy");','  { const f=show(start||"oldworld");')]:
     assert s.count(a_)==1,('top',a_); s=s.replace(a_,b_)
 # end Top-bar block
+# Tab load guard block (CC-032): the owner (17 Dec) found that the Burgundy tab, opened from the Old World map
+# on claude.ai, now and then stayed blank or went back to the Old World map. Three weak spots in the shell:
+# 1. "Loading…" was removed for good once the first tab had loaded, so a big tab opened later (Burgundy is
+#    9 MB) showed an empty pane until it arrived. Now each tab shows "Loading <tab>…" until its own frame has
+#    loaded, with a "Try again" button if that takes more than 15 s.
+# 2. A frame that came back with the wrong page (this tab bar page itself, so the Old World map inside the
+#    Burgundy tab; an empty or unreadable error page) counted as loaded. Now each frame is checked when it
+#    loads and is loaded once more if it is wrong; a second failure says so, with "Try again". A tab bar page
+#    that finds itself inside one of its own tab frames hides itself and loads nothing.
+# 3. The viewer keeps the artifact's address in step with the page's #hash. A hashchange back to a hash this
+#    page wrote earlier (e.g. #tab=oldworld&place=rg~burgundy~Burgundy, written when Burgundy was picked on the
+#    Old World map) is an echo, not a new link, but it switched back to that tab. Now it is ignored and the
+#    current hash is written again.
+for a_,b_ in [
+  ('.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-3);font-size:14px}',
+   '.loading{position:absolute;inset:0;z-index:2;display:grid;place-items:center;align-content:center;gap:12px;background:var(--bg);color:var(--ink-3);font-size:14px;text-align:center;padding:16px}\n'
+   '.loading[hidden]{display:none}\n'
+   '.loading button{font:inherit;font-weight:600;color:var(--accent);background:var(--bar);border:1px solid var(--line);border-radius:999px;padding:8px 18px;min-height:40px;cursor:pointer}\n'
+   '.loading button:hover{border-color:var(--accent)}\n'
+   '.loading button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'),
+  ('(function(){\n  const PAGES={',
+   '(function(){\n'
+   '  /* CC-032: this tab bar page was loaded inside one of its own tab frames (a tab\'s file came back as this\n'
+   '     page): load nothing here; the tab bar around it sees the wrong page and loads that tab again */\n'
+   '  try{ if(window.parent!==window&&window.frameElement&&typeof window.parent.__showTab==="function"){ document.body.style.visibility="hidden"; window.__nestedShell=1; return; } }catch(e){}\n'
+   '  const PAGES={'),
+  ('  function clearLoading(){ const l=document.getElementById("loading"); if(l&&frames[cur]&&frames[cur].dataset.loaded) l.remove(); }\n',
+   '  /* CC-032: one "Loading <tab>…" panel, shown for the tab in front until its own frame has loaded */\n'
+   '  const LOAD=document.getElementById("loading");\n'
+   '  function clearLoading(){ if(!LOAD) return; const f=frames[cur];\n'
+   '    const st=!f||f.dataset.loaded?"":f.dataset.failed?"failed":f.dataset.slow?"slow":"loading";\n'
+   '    LOAD.hidden=!st; if(LOAD.dataset.state===st&&LOAD.dataset.tab===cur) return; LOAD.dataset.state=st; LOAD.dataset.tab=cur||"";\n'
+   '    LOAD.textContent=""; if(!st) return;\n'
+   '    const p=document.createElement("div"); p.textContent=st==="failed"?"The "+tname(cur)+" tab did not load.":(st==="slow"?"Still loading ":"Loading ")+tname(cur)+"…"; LOAD.appendChild(p);\n'
+   '    if(st!=="loading"){ const b=document.createElement("button"); b.type="button"; b.dataset.retry=cur; b.textContent="Try again"; LOAD.appendChild(b); } }\n'
+   '  /* a frame holds its tab\'s page when it is readable (same site), not empty, and not this tab bar page */\n'
+   '  function pageOk(f){ try{ const w=f.contentWindow, d=w.document; if(!d||!d.body||!d.body.childElementCount) return false;\n'
+   '      return !(w.__nestedShell||typeof w.__showTab==="function"||d.querySelector("nav #t-oldworld")); }catch(e){ return false; } }\n'
+   '  /* a fresh frame in place of the old one (a new frame adds no browser history, unlike a new src) */\n'
+   '  function reload(tab){ const f=frames[tab]; if(!f) return; const tries=+(f.dataset.tries||0); clearTimeout(f.__slow); f.remove(); delete frames[tab];\n'
+   '    const g=frame(tab); g.dataset.tries=String(tries+1); g.hidden=cur!==tab; clearLoading(); }\n'),
+  ('    f.addEventListener("load",()=>{ f.dataset.loaded="1"; clearLoading(); },{once:true});\n',
+   '    f.addEventListener("load",()=>{ clearTimeout(f.__slow); if(frames[tab]!==f) return;\n'
+   '      if(pageOk(f)){ delete f.dataset.slow; f.dataset.loaded="1"; clearLoading(); return; }\n'
+   '      if(+(f.dataset.tries||0)<1){ reload(tab); return; }   /* the wrong page: load it once more */\n'
+   '      f.dataset.failed="1"; clearLoading(); },{once:true});\n'
+   '    f.__slow=setTimeout(()=>{ if(frames[tab]===f&&!f.dataset.loaded){ f.dataset.slow="1"; clearLoading(); } },15000);\n'),
+  ('  window.__closeTab=closeTab;\n',
+   '  window.__closeTab=closeTab;\n'
+   '  document.getElementById("main").addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-retry]"); if(!b) return;\n'
+   '    const t=b.dataset.retry; if(frames[t]){ frames[t].dataset.tries="0"; reload(t); } });\n'),
+  ('    try{ history.replaceState(null,"","#tab="+tab+(place&&place.tab===tab?"&place="+place.raw:"")); }catch(e){}\n',
+   '    setHash("#tab="+tab+(place&&place.tab===tab?"&place="+place.raw:""));\n'),
+  ('    try{ history.replaceState(null,"","#tab="+tab+(place?"&place="+place.raw:"")); }catch(e){} };\n',
+   '    setHash("#tab="+tab+(place?"&place="+place.raw:"")); };\n'),
+  ('  let place=null;\n',
+   '  let place=null;\n'
+   '  /* CC-032: every hash this page writes, so that an echo of an old one (the viewer handing back a hash it\n'
+   '     was given earlier) is not taken for a new link and does not switch tabs */\n'
+   '  let myHash=null; const wrote=new Set();\n'
+   '  function setHash(h){ myHash=h; wrote.add(h); try{ history.replaceState(null,"",h); }catch(e){} }\n'
+   '  function echo(){ const h=location.hash; if(myHash===null||h===myHash||!wrote.has(h)) return false; setHash(myHash); return true; }\n'),
+  ('  window.addEventListener("hashchange",()=>{ const t=',
+   '  window.addEventListener("hashchange",()=>{ if(echo()) return; const t='),
+]:
+    assert s.count(a_)==1,('load guard',a_[:50]); s=s.replace(a_,b_)
+# end Tab load guard block
 # Private Gist DB fallback (CC-021): outside claude.ai (e.g. GitHub Pages), provides a window.claude
 # db shim backed by a private GitHub Gist and preloaded with the 15 wines in tabs/seed.json.
 seed_json=json.dumps(json.load(open(R+'tabs/seed.json')),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
