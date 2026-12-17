@@ -1286,3 +1286,26 @@ the `## C` headings.
 - **Limits:** cru edges are approximate (often 50–100 m) and areas are measured on the drawing; Monforte lists 10 of its 11 MGAs (the source map names only 10); Mantoetto (Cherasco) is drawn though its village is not. The tracing scripts are not in the repo: `mga.json` is the source of truth (format in `handoff/notes/CW-018-piedmont-mga-crus.md`). Market, critics and blends for the two new cellar wines are still to research.
 - **Files:** `build/piedmont/{build.py,page.html,page.js,mga.json}`, `build/check/{rules.js,check_feedback.js,gisttest.js}`, `data/cellar-export.json`, `data/cellar-market.json`, `tabs/cellar-critics.json`, `tabs/cellar-blends.json`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md,SOURCES.md}`, `handoff/notes/CW-018-piedmont-mga-crus.md`.
 - **Published:** piedmont.html on 8eZ1U8 (artifact 3dee373d…), version 1797374025-ea51. Not yet republished: 8FxjUAy9, and cellar.html with the new market/critics/blends entries.
+
+## CC-033 · 2026-12-17 · Tab bar: no Old World page in the Burgundy tab on iPhone; "Loading…" clears sooner
+- **Asked:** after CC-032 went live: "it now shows loading burgundy", then "it showed loading burgundy but then still loaded the full map view", with an iPhone screenshot of the GitHub Pages site: the Burgundy tab selected, the Old World page inside it.
+- **Found:**
+  - The Burgundy frame held `oldworld.html`. CC-032 only rejected the tab bar page, an empty page or an unreadable one, so another tab's page passed. The likeliest way it got there: the tab frames had no `name`, and Safari (like Firefox) puts the pages of a reloaded or restored browser tab back into unnamed frames by their order, so the second frame made could get the page the second frame had before.
+  - The "Loading <tab>…" panel waited for the frame's `load` event, which also waits for every font, image and frame the page asks for; a page that was already on screen stayed covered.
+- **Changed:** `build/build_rel.py`, Tab load guard block:
+  - each tab frame gets a name of its own, `wa-<tab>` (`wa-<tab>-<n>` when it is loaded again);
+  - a frame showing another tab's page (its file name is another tab's) counts as the wrong page and is loaded again in a fresh frame, as for the tab bar page;
+  - the panel clears once the frame's page has been read in (`readyState` not "loading", checked every 250 ms), not at `load`.
+- **Checks:** F45 adds two cases: the real Burgundy page asks for an image that never arrives (the panel must clear within 12 s), and the new Jura frame is pointed at `oldworld.html` (must end on `jura.html`, frame named `wa-jura…`). Both fail on the CC-032 build and pass now.
+- **Limits:** Safari itself is not in the test browsers, so the frame-order cause is inferred from the screenshot and known browser behaviour; the wrong-page check catches it whatever put it there.
+- **Files:** `build/build_rel.py`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`, `handoff/notes/CC-032-tab-load-guard.md`.
+- **Published:** not yet (PR).
+
+## CC-034 · 2026-12-17 · Phones: Burgundy no longer runs out of memory
+- **Asked:** after CC-033: "it is being run on chrome on iphone and it's not restored, it's a new page load that has this issue" (the Burgundy tab showing the Old World page, on a fresh load).
+- **Found:** the Burgundy tab takes the page from about 170 MB to about 1.15 GB in Chromium (1.3 GB with an iPhone 13's screen), almost all of it outside JavaScript: the base map (`build/basemap/osm_addon.js`) starts up to three painting workers (`hardwareConcurrency − 1`, so three on an iPhone), and each decodes and keeps its own copy of the whole base map, about 240 MB each in Burgundy. Loire, Bordeaux and Piedmont are similar. That is more than iOS lets one page use, so iOS closes the page and Chrome loads it again. A reload that comes back on `#tab=burgundy` makes the Burgundy frame first, and the browser can put back the page the first frame had before (Old World): the screenshot. On claude.ai the reload drops `#tab=` and lands on Old World ("routes back to the main map"); during the crash and reload the tab is blank ("not load").
+- **Changed:** `build/basemap/osm_addon.js`: one worker on touch-first devices (`pointer:coarse`) and on devices that report 4 GB or less (`navigator.deviceMemory`); three as before elsewhere. `__osmStats().workers` reports the count. In iPhone 13 emulation the Burgundy tab now peaks around 840 MB (was 1.3 GB), Loire around 680 MB.
+- **Checks:** new rule F46 (phone context of `check_feedback.js`): every map tab runs one base map worker on a phone.
+- **Limits:** about 840 MB is still a lot for a phone; the remaining cost is the main page's own copy of the base map and the Burgundy map itself. Opening several map tabs on a phone adds them up, since tabs stay loaded until closed with ×. Measured in Chromium, not on an iPhone.
+- **Files:** `build/basemap/osm_addon.js`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`.
+- **Published:** not yet (PR #45).

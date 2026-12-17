@@ -277,17 +277,29 @@ for a_,b_ in [
    '    const p=document.createElement("div"); p.textContent=st==="failed"?"The "+tname(cur)+" tab did not load.":(st==="slow"?"Still loading ":"Loading ")+tname(cur)+"…"; LOAD.appendChild(p);\n'
    '    if(st!=="loading"){ const b=document.createElement("button"); b.type="button"; b.dataset.retry=cur; b.textContent="Try again"; LOAD.appendChild(b); } }\n'
    '  /* a frame holds its tab\'s page when it is readable (same site), not empty, and not this tab bar page */\n'
-   '  function pageOk(f){ try{ const w=f.contentWindow, d=w.document; if(!d||!d.body||!d.body.childElementCount) return false;\n'
+   '  function pageOk(f,tab){ try{ const w=f.contentWindow, d=w.document; if(!d||w.location.href==="about:blank"||!d.body||!d.body.childElementCount) return false;\n'
+   '      const fn=(w.location.pathname||"").split("/").pop(); if(fn&&fn!==PAGES[tab]&&Object.values(PAGES).includes(fn)) return false;   /* another tab\'s page */\n'
    '      return !(w.__nestedShell||typeof w.__showTab==="function"||d.querySelector("nav #t-oldworld")); }catch(e){ return false; } }\n'
    '  /* a fresh frame in place of the old one (a new frame adds no browser history, unlike a new src) */\n'
-   '  function reload(tab){ const f=frames[tab]; if(!f) return; const tries=+(f.dataset.tries||0); clearTimeout(f.__slow); f.remove(); delete frames[tab];\n'
-   '    const g=frame(tab); g.dataset.tries=String(tries+1); g.hidden=cur!==tab; clearLoading(); }\n'),
+   '  function reload(tab){ const f=frames[tab]; if(!f) return; const tries=+(f.dataset.tries||0); clearTimeout(f.__slow); clearInterval(f.__ready); f.remove(); delete frames[tab];\n'
+   '    const g=frame(tab,tries+1); g.hidden=cur!==tab; clearLoading(); }\n'),
+  ('  function frame(tab){\n    if(frames[tab]) return frames[tab];\n    const f=document.createElement("iframe"); f.id="f-"+tab; f.title=TITLE[tab]; f.src=PAGES[tab];\n',
+   '  function frame(tab,tries){\n    if(frames[tab]) return frames[tab];\n'
+   '    /* CC-033: a name of its own for each frame. Safari (and Firefox) put back the pages a reloaded or restored tab\n'
+   '       had in its frames by the frames\' order when they have no name, so the Burgundy frame could come up with the\n'
+   '       Old World page (owner\'s iPhone, 17 Dec) */\n'
+   '    const f=document.createElement("iframe"); f.id="f-"+tab; f.name="wa-"+tab+(tries?"-"+tries:""); if(tries) f.dataset.tries=String(tries); f.title=TITLE[tab]; f.src=PAGES[tab];\n'),
   ('    f.addEventListener("load",()=>{ f.dataset.loaded="1"; clearLoading(); },{once:true});\n',
-   '    f.addEventListener("load",()=>{ clearTimeout(f.__slow); if(frames[tab]!==f) return;\n'
-   '      if(pageOk(f)){ delete f.dataset.slow; f.dataset.loaded="1"; clearLoading(); return; }\n'
+   '    f.addEventListener("load",()=>{ clearTimeout(f.__slow); clearInterval(f.__ready); if(frames[tab]!==f||f.dataset.loaded) return;\n'
+   '      if(pageOk(f,tab)){ delete f.dataset.slow; f.dataset.loaded="1"; clearLoading(); return; }\n'
    '      if(+(f.dataset.tries||0)<1){ reload(tab); return; }   /* the wrong page: load it once more */\n'
    '      f.dataset.failed="1"; clearLoading(); },{once:true});\n'
-   '    f.__slow=setTimeout(()=>{ if(frames[tab]===f&&!f.dataset.loaded){ f.dataset.slow="1"; clearLoading(); } },15000);\n'),
+   '    f.__slow=setTimeout(()=>{ if(frames[tab]===f&&!f.dataset.loaded){ f.dataset.slow="1"; clearLoading(); } },15000);\n'
+   '    /* CC-033: the page is usable once it has been read in (DOMContentLoaded), well before "load", which also\n'
+   '       waits for every font, image and frame it asks for (on claude.ai that can take long, or not come at all) */\n'
+   '    const ready=()=>{ if(frames[tab]!==f||f.dataset.loaded){ clearInterval(f.__ready); return; }\n'
+   '      try{ if(f.contentDocument.readyState!=="loading"&&pageOk(f,tab)){ clearInterval(f.__ready); clearTimeout(f.__slow); delete f.dataset.slow; f.dataset.loaded="1"; clearLoading(); } }catch(e){} };\n'
+   '    f.__ready=setInterval(ready,250);\n'),
   ('  window.__closeTab=closeTab;\n',
    '  window.__closeTab=closeTab;\n'
    '  document.getElementById("main").addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-retry]"); if(!b) return;\n'

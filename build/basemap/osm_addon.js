@@ -119,7 +119,12 @@ self.onmessage=e=>{ const m=e.data;
   try{
     if(typeof Worker==="undefined"||typeof OffscreenCanvas==="undefined") throw 0;
     const u=URL.createObjectURL(new Blob([WORKER_SRC],{type:"text/javascript"}));
-    const N=Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1));
+    /* CC-034: each worker holds its own copy of the whole base map, about 240 MB in Burgundy. Three of them took
+       the Burgundy tab past 1.1 GB, more than a phone browser lets a page use: iOS closed the page and Chrome
+       loaded it again (the owner's "not load / back to the main map", 17 Dec). Phones and tablets (a touch
+       screen as the main pointer) and devices that say they have 4 GB or less get one worker. */
+    let lowMem=false; try{ lowMem=matchMedia("(pointer:coarse)").matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4); }catch(e){}
+    const N=lowMem?1:Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1)); ST.workers=N;
     for(let i=0;i<N;i++){ const wk=new Worker(u);
       wk.onmessage=e=>{ const m=e.data;
         if(m.t==="ready"){ DB=m.DB; if(++nReady===workers.length){ ready=true; refresh(true); } return; }
