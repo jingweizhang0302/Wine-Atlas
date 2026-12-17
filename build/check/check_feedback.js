@@ -455,6 +455,53 @@ async function checkOverview(t,p,fr){
   put(t.key,'F07',!r.chipBad.length&&r.nG>0&&r.leg,r.chipBad.length?`uncoloured grape chips in ${r.chipBad.slice(0,5).join(', ')}`:`${r.nG} grape chips coloured white/red/both${r.leg?' with a legend':' but no legend'}`);
 }
 
+/* ---------- tab loading in the shell (F45, CC-032) ---------- */
+/* The owner (17 Dec): the Burgundy tab, opened from the Old World map on claude.ai, now and then stayed blank or
+   went back to the Old World map. Each way it can go wrong is staged here: the tab's file comes back as the tab bar
+   page once, a tab's file comes back empty, and the viewer hands back an old #hash. */
+async function checkTabLoad(browser,t){
+  if(!PAGES.burgundy||!PAGES.chablis){ put(t.key,'F45',null,'needs the Burgundy and Chablis tabs'); return; }
+  const ctx=await browser.newContext({viewport:{width:1300,height:850}}); await serve(ctx,ATLAS,Object.keys(PAGES));
+  const bad=[]; let wrongOnce=true, chablisEmpty=true;
+  await ctx.route('**/burgundy.html',r=>{ if(!wrongOnce) return r.fallback(); wrongOnce=false;
+    r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:fs.readFileSync(path.join(ATLAS,'index.html'))}); });
+  await ctx.route('**/chablis.html',r=>chablisEmpty?r.fulfill({status:502,contentType:'text/html',body:''}):r.fallback());
+  const p=await ctx.newPage();
+  const st=()=>p.evaluate(()=>{ const l=document.getElementById('loading'), sel=document.querySelector('nav [aria-selected="true"]');
+    const fr=k=>{ const f=document.getElementById('f-'+k); if(!f) return null; let nested=null; try{ nested=!!f.contentDocument.querySelector('nav [data-tab="oldworld"]'); }catch(e){}
+      return {loaded:!!f.dataset.loaded, hidden:f.hidden, nested}; };
+    return {hash:location.hash, cur:sel&&sel.dataset.tab, load:l&&!l.hidden?l.textContent:'', retry:!!document.querySelector('#loading [data-retry]'), burgundy:fr('burgundy'), chablis:fr('chablis')}; });
+  const until=async(fn,ms)=>{ for(let i=0;i<ms/150;i++){ const s=await st(); if(fn(s)) return s; await sleep(150); } return st(); };
+  try{
+    await p.goto('http://atlas.local/index.html#tab=oldworld',{waitUntil:'load'});
+    let ow=null; for(let i=0;i<60&&!ow;i++){ ow=p.frames().find(f=>/\/oldworld\.html/.test(f.url())); if(!ow) await sleep(150); }
+    await ow.waitForLoadState('load'); await sleep(600);
+    /* pick Burgundy on the map (the shell writes #tab=oldworld&place=rg~burgundy~…), then open its tab */
+    await ow.evaluate(()=>document.querySelector('.chip[data-k="burgundy"]').click()); await sleep(300);
+    const owHash=await p.evaluate(()=>location.hash);
+    await ow.evaluate(()=>document.querySelector('.tb[data-open="burgundy"]').click());
+    const s0=await st();
+    if(!/Loading Burgundy/.test(s0.load)) bad.push(`no "Loading Burgundy…" while the tab loads (got "${s0.load}")`);
+    const s1=await until(s=>s.burgundy&&s.burgundy.loaded,30000);
+    if(!s1.burgundy||!s1.burgundy.loaded) bad.push('Burgundy never loaded after its file first came back as the tab bar page');
+    else if(s1.burgundy.nested) bad.push('the Burgundy tab shows the tab bar and Old World map inside itself');
+    if(s1.cur!=='burgundy') bad.push(`front tab is ${s1.cur}, want burgundy`);
+    if(s1.load) bad.push(`loading panel still showing: "${s1.load}"`);
+    /* the viewer hands back the hash written while Burgundy was picked on the map: stay on Burgundy */
+    if(/place=rg~burgundy/.test(owHash)){ await p.evaluate(h=>{ location.hash=h; },owHash); await sleep(500);
+      const s2=await st(); if(s2.cur!=='burgundy'||!/^#tab=burgundy/.test(s2.hash)) bad.push(`an echo of ${owHash} switched to ${s2.cur} (${s2.hash})`); }
+    else bad.push(`picking Burgundy on the map did not write place=rg~burgundy (${owHash})`);
+    /* a tab whose file comes back empty says so and offers Try again, which then loads it */
+    await p.evaluate(()=>window.__showTab('chablis'));
+    const s3=await until(s=>s.retry,8000);
+    if(!s3.retry||!/did not load/.test(s3.load)) bad.push(`an empty Chablis page shows "${s3.load}" with${s3.retry?'':' no'} Try again button`);
+    else { chablisEmpty=false; await p.click('#loading [data-retry]');
+      const s4=await until(s=>s.chablis&&s.chablis.loaded,30000);
+      if(!s4.chablis||!s4.chablis.loaded||s4.load) bad.push('Try again did not load Chablis'); }
+  } finally { await ctx.close(); }
+  put(t.key,'F45',!bad.length,bad.join('; ')||'Loading <tab>… shown until the tab loads; a tab whose file came back as the tab bar page is loaded again; an empty one offers Try again; an echoed old #hash does not switch tabs');
+}
+
 /* ---------- deep links & shell lifecycle (F18, F37) ---------- */
 async function checkDeepLink(ctx,t,fam){
   if(fam==='burgundy'){
@@ -465,14 +512,14 @@ async function checkDeepLink(ctx,t,fam){
     await sleep(1200);
     const st=await o.p.evaluate(key=>{
       const d=document.getElementById('d-'+key), x=d&&d.querySelector('.tx');
-      return {hash:location.hash, dRole:d&&d.getAttribute('role'), txTab:x?x.tabIndex:null, loading:!!document.getElementById('loading')};
+      return {hash:location.hash, dRole:d&&d.getAttribute('role'), txTab:x?x.tabIndex:null, loading:(l=>!!l&&!l.hidden)(document.getElementById('loading'))};
     },t.key);
     const pinOk=await o.fr.evaluate(()=>typeof pinned!=='undefined'&&pinned!==null);
     const bad=[];
     if(!pinOk) bad.push(`fresh #place=${k}~${sl}~${nm} did not pin climat`);
     if(!st.hash.includes('place=c~')) bad.push(`location.hash lost place= (${st.hash})`);
     if(t.inShell&&(st.dRole!=='presentation'||st.txTab!==-1)) bad.push(`.dtab role=${st.dRole}, .tx tabIndex=${st.txTab}`);
-    if(st.loading) bad.push('#loading remained in DOM');
+    if(st.loading) bad.push('#loading still showing');
     put(t.key,'F37',!bad.length,bad.join('; ')||`fresh #place=c~${sl}~${nm} pinned & preserved in hash; .dtab ARIA clean`);
     await o.p.close();
     return;
@@ -509,10 +556,10 @@ async function checkDeepLink(ctx,t,fam){
       window.__showTab('wines');
       window.__showTab('oldworld');
       await new Promise(r=>setTimeout(r,150));
-      return {h0, loading:!!document.getElementById('loading')};
+      return {h0, loading:(l=>!!l&&!l.hidden)(document.getElementById('loading'))};
     });
     if(!sw.h0.includes('place=rg~')) f37.push(`overview hash dropped place= (${sw.h0})`);
-    if(sw.loading) f37.push('#loading stuck after rapid tab switch');
+    if(sw.loading) f37.push('#loading still showing after rapid tab switch');
     put(t.key,'F37',!f37.length,f37.join('; ')||'overview deep-link hash preserved and #loading cleared across rapid tab switch');
     await o.p.close();
     return;
@@ -526,13 +573,13 @@ async function checkDeepLink(ctx,t,fam){
     await sleep(1300);
     const st=await o2.p.evaluate(key=>{
       const d=document.getElementById('d-'+key), x=d&&d.querySelector('.tx');
-      return {hash:decodeURIComponent(location.hash), dRole:d&&d.getAttribute('role'), txTab:x?x.tabIndex:null, loading:!!document.getElementById('loading')};
+      return {hash:decodeURIComponent(location.hash), dRole:d&&d.getAttribute('role'), txTab:x?x.tabIndex:null, loading:(l=>!!l&&!l.hidden)(document.getElementById('loading'))};
     },t.key);
     const r2=await o2.fr.evaluate(()=>({sel:S.sel, app:S.app, slug:S.app!==null&&APPS[S.app]?APPS[S.app].k:null}));
     if(r2.sel!==ct.ci||r2.app!==ct.ai) f37.push(`wanted ci=${ct.ci} in ai=${ct.ai} (${ct.slug}), got ci=${r2.sel} in ai=${r2.app} (${r2.slug})`);
     if(!st.hash.includes(`place=ch~${ct.slug}~`)) f37.push(`location.hash overwrote appellation slug (${st.hash}, wanted ch~${ct.slug}~)`);
     if(t.inShell&&(st.dRole!=='presentation'||st.txTab!==-1)) f37.push(`.dtab role=${st.dRole}, .tx tabIndex=${st.txTab}`);
-    if(st.loading) f37.push('#loading remained in DOM');
+    if(st.loading) f37.push('#loading still showing');
     put(t.key,'F37',!f37.length,f37.join('; ')||`#place=ch~${ct.slug}~${ct.name} (${ct.secondary?'secondary':'home'} appellation) preserved in hash; .dtab ARIA clean`);
     await o2.p.close();
   }
@@ -1068,7 +1115,7 @@ function checkStatic(t,fam){
     try{
       if(fam==='region') await checkRegion(t,o.p,o.fr);
       else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
-      else if(fam==='overview') await checkOverview(t,o.p,o.fr);
+      else if(fam==='overview'){ await checkOverview(t,o.p,o.fr); if(t.inShell) await checkTabLoad(browser,t); }
       else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkCtPush(browser,t); }
       if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }

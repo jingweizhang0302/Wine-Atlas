@@ -1254,3 +1254,20 @@ the `## C` headings.
 - **Limits:** the log lives in each browser, so a phone and a laptop each list the updates they themselves brought in. Updates before this version are not listed.
 - **Files:** `build/cellar_changes.js` (new), `build/build_rel.py`, `build/gist_sync.js`, `build/gist_db.js`, `tabs/cellar.src.html`, `build/original/cellar.html`, `build/check/gisttest.js`, `README.md`, `handoff/CHANGELOG.md`.
 - **Published:** 8eZ1U8 version 1796921123-8872 (index.html, cellar.html).
+
+## CC-032 · 2026-12-17 · Tab bar: Burgundy no longer stays blank or jumps back to the Old World map
+- **Asked:** "On the web app, when I click on burgundy tab from the main map, it would either not load or route back to the main map every now and then. It's not consistent. What's happening?"
+- **Found:** the tab switching works every time when served locally (headless Chromium, opened, closed and reopened repeatedly), so the trouble comes from how the page arrives in the claude.ai viewer. Three weak spots in the shell (`index.html`) turned a slow or bad arrival into what the owner saw, each reproduced with the previous build:
+  1. "Loading…" was removed for good once the first tab (Old World) had loaded, so Burgundy (9 MB, the largest tab after Loire) showed an empty pane until it arrived, with no sign it was coming ("not load").
+  2. Each frame counted as loaded as soon as anything arrived in it. When `burgundy.html` came back as the tab bar page itself, the Burgundy tab showed a second tab bar with the Old World map inside it ("route back to the main map"); an empty error page stayed blank.
+  3. The claude.ai viewer keeps the artifact's address in step with the page's `#hash`. Picking Burgundy on the map writes `#tab=oldworld&place=rg~burgundy~Burgundy`; a hashchange that brought that hash back after the Burgundy tab opened switched straight back to Old World.
+- **Changed:** `build/build_rel.py`, new "Tab load guard block" on the shell:
+  - one loading panel for the tab in front, "Loading Burgundy…" until that tab's own frame has loaded; after 15 s it reads "Still loading Burgundy…" with a "Try again" button;
+  - each frame is checked on load (readable, not empty, not the tab bar page); a wrong page gets a fresh frame once (a new frame, so no browser history entry); a second failure says "The Burgundy tab did not load." with "Try again";
+  - a tab bar page that finds itself inside one of its own tab frames hides itself and loads nothing (no second Old World map, no second Gist sync);
+  - every hash the shell writes is remembered; a hashchange back to an earlier one is treated as an echo: ignored, and the current hash written again. New deep links still work.
+  - `build/oldworld/page.js`: the "open tab" fallback no longer loads another tab's page into the Old World frame when the shell call fails (only when the page is open on its own).
+- **Checks:** new rule F45 (`rules.js`, `check_feedback.js` `checkTabLoad`, on the overview page): stages a Burgundy file that comes back as the tab bar page once, an echo of the Old World hash, and an empty Chablis page with Try again. F37's `#loading` checks now test that the panel is hidden rather than removed.
+- **Limits:** claude.ai itself could not be driven from the cloud session (the viewer refuses scripted clicks on claude.ai), so which of the three the owner hit is inferred from the symptoms, not seen. If Burgundy still misbehaves after publishing, the panel now says which state it is in, which narrows it down.
+- **Files:** `build/build_rel.py`, `build/oldworld/page.js`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`, `handoff/notes/CC-032-tab-load-guard.md`.
+- **Published:** not published (PR only).
