@@ -160,7 +160,7 @@ document.getElementById("nvscrim").onclick=()=>navShow(false);
 function tabExists(t){ try{ const P=window.parent; if(typeof P.__hasTab==="function") return !!P.__hasTab(t); return !!P.document.querySelector('nav [data-tab="'+t+'"]'); }catch(e){ return false; } }
 function openTab(k){ const f=R[k], P=window.parent;
   try{ if(f.place&&P.__goPlace){ P.__goPlace(f.tab,f.place[0],f.place[1],f.place[2]); return; } if(P.__showTab){ P.__showTab(f.tab); return; } }catch(e){}
-  location.href=f.tab+".html"; }
+  if(window.parent===window) location.href=f.tab+".html"; }   /* CC-032: inside the tab bar never load another tab's page into this frame */
 /* grape colour for the "Main grapes" chips, by the wine it makes in that region: white, red, or both.
    Grey and pink-skinned grapes (Pinot Gris, Gewürztraminer) make white wine, so they count as white. */
 const RED=new Set("Aglianico|Barbera|Bobal|Cabernet Franc|Cabernet Sauvignon|Callet|Cannonau|Carignan|Carignano|Cariñena|Cariñena (Samsó)|Cesanese|Cinsault|Corvina|Croatina (Bonarda)|Dolcetto|Fer Servadou|Frappato|Fumin|Gaglioppo|Gamay|Garnacha|Garnacha Tintorera|Graciano|Grenache|Hondarrabi Beltza|Lacrima|Lagrein|Lambrusco|Listán Negro|Magliocco|Malbec (Côt)|Manto Negro|Mazuelo|Mencía|Merlot|Monastrell|Mondeuse|Monica|Montepulciano|Mourvèdre|Nebbiolo|Nebbiolo (Chiavennasca)|Nebbiolo (Picotendro)|Negramoll|Negroamaro|Nerello Mascalese|Nero d'Avola|Nero di Troia|Nielluccio|Négrette|Petit Rouge|Petit Verdot|Piedirosso|Pinot Meunier|Pinot Nero|Pinot Noir|Poulsard|Primitivo|Refosco|Rondinella|Rossese|Sagrantino|Sangiovese|Schiava|Sciaccarellu|Syrah|Tannat|Tempranillo|Tempranillo (Cencibel)|Tempranillo (Ull de Llebre)|Teroldego|Tibouren|Tintilia|Trousseau".split("|"));
