@@ -29,3 +29,12 @@ three weak spots in the shell turned a slow or bad arrival into the two symptoms
 ## Checks
 Rule F45 in `check_feedback.js` stages each failure (wrong page once, echoed hash, empty page and
 Try again). F37 now checks that the loading panel is hidden, since it is no longer removed.
+
+## Follow-up (CC-033, same day)
+On the owner's iPhone (GitHub Pages) the Burgundy tab came up with the Old World page inside it,
+which the first fix let through because it only looked for the tab bar page. Now:
+- every tab frame has its own name (`wa-burgundy`), so Safari can't put a restored page into the
+  wrong frame by position;
+- a frame showing another tab's page is loaded again;
+- "Loading Burgundy…" goes away as soon as the page has been read in, instead of waiting for
+  every image and font.

@@ -483,9 +483,17 @@ async function checkTabLoad(browser,t){
   if(!PAGES.burgundy||!PAGES.chablis){ put(t.key,'F45',null,'needs the Burgundy and Chablis tabs'); return; }
   const ctx=await browser.newContext({viewport:{width:1300,height:850}}); await serve(ctx,ATLAS,Object.keys(PAGES));
   const bad=[]; let wrongOnce=true, chablisEmpty=true;
-  await ctx.route('**/burgundy.html',r=>{ if(!wrongOnce) return r.fallback(); wrongOnce=false;
+  /* CC-033: the real Burgundy page also asks for an image that never arrives, so its "load" event never fires
+     (on claude.ai the panel stayed on "Loading Burgundy…" over a page that was already there) */
+  await ctx.route('**/__never__.png',()=>{});
+  await ctx.route('**/burgundy.html',r=>{ if(!wrongOnce){ const b=fs.readFileSync(path.join(ATLAS,'burgundy.html'),'utf8'), i=b.lastIndexOf('</body>');
+      return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:i>0?b.slice(0,i)+'<img src="__never__.png" alt="" width="1" height="1">'+b.slice(i):b}); }
+    wrongOnce=false;
     r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:fs.readFileSync(path.join(ATLAS,'index.html'))}); });
   await ctx.route('**/chablis.html',r=>chablisEmpty?r.fulfill({status:502,contentType:'text/html',body:''}):r.fallback());
+  /* CC-033: the owner's iPhone showed the Old World page inside the Burgundy tab (Safari putting a restored page
+     into the wrong unnamed frame). Staged below as the new Jura frame being pointed at oldworld.html */
+
   const p=await ctx.newPage();
   const st=()=>p.evaluate(()=>{ const l=document.getElementById('loading'), sel=document.querySelector('nav [aria-selected="true"]');
     const fr=k=>{ const f=document.getElementById('f-'+k); if(!f) return null; let nested=null; try{ nested=!!f.contentDocument.querySelector('nav [data-tab="oldworld"]'); }catch(e){}
@@ -502,7 +510,8 @@ async function checkTabLoad(browser,t){
     await ow.evaluate(()=>document.querySelector('.tb[data-open="burgundy"]').click());
     const s0=await st();
     if(!/Loading Burgundy/.test(s0.load)) bad.push(`no "Loading Burgundy…" while the tab loads (got "${s0.load}")`);
-    const s1=await until(s=>s.burgundy&&s.burgundy.loaded,30000);
+    const t1=Date.now(), s1=await until(s=>s.burgundy&&s.burgundy.loaded,30000);
+    if(s1.burgundy&&s1.burgundy.loaded&&Date.now()-t1>12000) bad.push(`the loading panel took ${Math.round((Date.now()-t1)/1000)} s to clear (it should clear once the page is read in, not wait for every image)`);
     if(!s1.burgundy||!s1.burgundy.loaded) bad.push('Burgundy never loaded after its file first came back as the tab bar page');
     else if(s1.burgundy.nested) bad.push('the Burgundy tab shows the tab bar and Old World map inside itself');
     if(s1.cur!=='burgundy') bad.push(`front tab is ${s1.cur}, want burgundy`);
@@ -518,8 +527,14 @@ async function checkTabLoad(browser,t){
     else { chablisEmpty=false; await p.click('#loading [data-retry]');
       const s4=await until(s=>s.chablis&&s.chablis.loaded,30000);
       if(!s4.chablis||!s4.chablis.loaded||s4.load) bad.push('Try again did not load Chablis'); }
+    if(PAGES.jura){ await p.evaluate(()=>{ window.__showTab('jura'); document.getElementById('f-jura').src='oldworld.html'; });
+      let s5=null; for(let i=0;i<200;i++){ s5=await p.evaluate(()=>{ const f=document.getElementById('f-jura'); let path=null; try{ path=f.contentWindow.location.pathname; }catch(e){}
+          return {loaded:!!(f&&f.dataset.loaded), path, name:f&&f.name}; }); if(s5.loaded) break; await sleep(150); }
+      if(!s5.loaded) bad.push('Jura never loaded after its frame first landed on the Old World page');
+      else if(!/\/jura\.html$/.test(s5.path||'')) bad.push(`the Jura tab shows ${s5.path}`);
+      if(!/^wa-jura/.test(s5.name||'')) bad.push(`tab frames need a name of their own (got "${s5.name}")`); }
   } finally { await ctx.close(); }
-  put(t.key,'F45',!bad.length,bad.join('; ')||'Loading <tab>… shown until the tab loads; a tab whose file came back as the tab bar page is loaded again; an empty one offers Try again; an echoed old #hash does not switch tabs');
+  put(t.key,'F45',!bad.length,bad.join('; ')||'Loading <tab>… shown until the tab is read in (not held by an image that never arrives); a tab whose frame came back with the tab bar page or another tab page is loaded again, each frame named; an empty one offers Try again; an echoed old #hash does not switch tabs');
 }
 
 /* ---------- deep links & shell lifecycle (F18, F37) ---------- */
