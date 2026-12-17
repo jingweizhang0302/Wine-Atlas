@@ -1157,7 +1157,10 @@ function checkStatic(t,fam){
     checkStatic(t,fam); checkCellarMarket(t); checkCellarPurchases(t);
     put(t.key,'F00',fam!=='unknown'&&!o.errs.length,fam==='unknown'?'page fits no known contract (see rules.js)':o.errs.length?`script errors: ${o.errs.slice(0,3).join(' | ')}`:`loads cleanly (${fam} page)`);
     await o.p.close();
-    if(fam==='region'||fam==='burgundy'||fam==='overview'){ try{ const q=await openTab(phone,t); if(q.fr){ await checkFill(t,q.p,q.fr,fam,'phone 390×844'); } await q.p.close(); }catch(e){ put(t.key,'F02',false,'phone check crashed: '+e.message.split('\n')[0]); } }
+    if(fam==='region'||fam==='burgundy'||fam==='overview'){ try{ const q=await openTab(phone,t); if(q.fr){ await checkFill(t,q.p,q.fr,fam,'phone 390×844');
+        /* F46 (CC-034): on a phone the base map is painted by one worker (each holds the whole map, ~240 MB in Burgundy) */
+        if(fam!=='overview'){ const w=await q.fr.evaluate(()=>window.__osmStats?window.__osmStats().workers:null).catch(()=>null);
+          put(t.key,'F46',w===null?null:w<=1,w===null?'no base map workers on this page':w<=1?`phone: ${w} base map worker`:`phone: ${w} base map workers, want 1`); } } await q.p.close(); }catch(e){ put(t.key,'F02',false,'phone check crashed: '+e.message.split('\n')[0]); } }
     try{ await checkDeepLink(ctx,t,fam); }catch(e){ put(t.key,'F18',false,'deep link check crashed: '+e.message.split('\n')[0]); }
     /* rules that apply to this family but have no result yet count as n/a */
     RULES.filter(r=>r.on.includes('*')||r.on.includes(fam)).forEach(r=>{ if(!results.some(x=>x.tab===t.key&&x.rule===r.id)) put(t.key,r.id,null,'not checked on this page type yet'); });

@@ -1300,3 +1300,12 @@ the `## C` headings.
 - **Limits:** Safari itself is not in the test browsers, so the frame-order cause is inferred from the screenshot and known browser behaviour; the wrong-page check catches it whatever put it there.
 - **Files:** `build/build_rel.py`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`, `handoff/notes/CC-032-tab-load-guard.md`.
 - **Published:** not yet (PR).
+
+## CC-034 · 2026-12-17 · Phones: Burgundy no longer runs out of memory
+- **Asked:** after CC-033: "it is being run on chrome on iphone and it's not restored, it's a new page load that has this issue" (the Burgundy tab showing the Old World page, on a fresh load).
+- **Found:** the Burgundy tab takes the page from about 170 MB to about 1.15 GB in Chromium (1.3 GB with an iPhone 13's screen), almost all of it outside JavaScript: the base map (`build/basemap/osm_addon.js`) starts up to three painting workers (`hardwareConcurrency − 1`, so three on an iPhone), and each decodes and keeps its own copy of the whole base map, about 240 MB each in Burgundy. Loire, Bordeaux and Piedmont are similar. That is more than iOS lets one page use, so iOS closes the page and Chrome loads it again. A reload that comes back on `#tab=burgundy` makes the Burgundy frame first, and the browser can put back the page the first frame had before (Old World): the screenshot. On claude.ai the reload drops `#tab=` and lands on Old World ("routes back to the main map"); during the crash and reload the tab is blank ("not load").
+- **Changed:** `build/basemap/osm_addon.js`: one worker on touch-first devices (`pointer:coarse`) and on devices that report 4 GB or less (`navigator.deviceMemory`); three as before elsewhere. `__osmStats().workers` reports the count. In iPhone 13 emulation the Burgundy tab now peaks around 840 MB (was 1.3 GB), Loire around 680 MB.
+- **Checks:** new rule F46 (phone context of `check_feedback.js`): every map tab runs one base map worker on a phone.
+- **Limits:** about 840 MB is still a lot for a phone; the remaining cost is the main page's own copy of the base map and the Burgundy map itself. Opening several map tabs on a phone adds them up, since tabs stay loaded until closed with ×. Measured in Chromium, not on an iPhone.
+- **Files:** `build/basemap/osm_addon.js`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`.
+- **Published:** not yet (PR #45).
