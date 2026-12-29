@@ -83,6 +83,10 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .mk .dl{font-size:11.5px;font-family:var(--font-body)}.mk .dl.up{color:var(--ok)}.mk .dl.dn{color:var(--bad)}
 /* CT / WS links (CC-016): short, always at the right end of the market line, never wrapping below it */
 .acts{display:flex;gap:6px;flex-wrap:nowrap;flex:none;margin-left:auto}
+button.lk{background:none;font-family:inherit;line-height:inherit;cursor:pointer}
+.mapgo{font-family:inherit;font-size:13px;font-weight:600;line-height:1.35;color:var(--accent);background:var(--panel);border:1px solid var(--line-2);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left}
+.mapgo:hover{border-color:var(--accent)}
+.lk:focus-visible,.mapgo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lk .xa{font-size:10px;margin-left:2px;opacity:.75}
 .tag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--panel-2);color:var(--warn)}
 .log h2{font-family:var(--font-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
@@ -315,6 +319,18 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     if(b.n) sec.append(el("p","grn",b.n));
     return sec;
   }
+  /* where a wine is on the atlas maps (CC-037): the shell's build/cellar_places.js matches it; null when it has no map */
+  const maps=()=>{ try{ return window.parent!==window&&window.parent.__cellarPlaces||null; }catch(e){ return null; } };
+  const placeOf=r=>{ const M=maps(); try{ return M?M.match(r):null; }catch(e){ return null; } };
+  function mapBtn(p,cls,txt){ const b=el("button",cls,txt); b.type="button"; b.title="Show "+p.label+" on the "+p.tabName+" map"; b.setAttribute("aria-label",b.title);
+    b.addEventListener("click",()=>{ closePane(); maps().open(p); }); return b; }
+  function mapSection(r){ if(!maps()) return null;
+    const p=placeOf(r), sec=el("section","psec pmap"); sec.append(el("h3",null,"On the map"));
+    if(!p){ sec.append(el("p","grn","The atlas has no map of "+(r.country==="USA"&&r.region?r.region:r.country||"this region")+" yet.")); return sec; }
+    sec.append(mapBtn(p,"mapgo","Show "+p.label+" on the "+p.tabName+" map"));
+    if(p.level==="appellation") sec.append(el("p","grn","The map does not have "+(r.producer||"this producer")+", so this goes to the appellation."));
+    if(p.level==="region") sec.append(el("p","grn","This wine's producer and appellation are not on a detailed map, so this goes to the region."));
+    return sec; }
   let lastFocus=null;
   function closePane(){ $("#cpane").hidden=true; $("#cback").hidden=true; document.body.style.overflow="";
     if(lastFocus&&lastFocus.isConnected) lastFocus.focus(); }
@@ -323,7 +339,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     lastFocus=from||null; const c=crit(r)||{}, rv=sortRv(c.rv||[]);
     const h=$("#cpt"); h.textContent=""; h.append(el("span","y",vy(r.vintage)),r.wine);
     const B=$("#cpb"); B.textContent="";
-    B.append(blendSection(r)); B.append(el("h3","pch","Critics"));
+    B.append(blendSection(r)); { const ms=mapSection(r); if(ms) B.append(ms); } B.append(el("h3","pch","Critics"));
     if(rv.length){
       if(c.s){ const p=el("p","csum"); p.append(el("b",null,"Summary")); p.append(c.s); B.append(p); }
       const g=el("div","cglance"); rv.forEach(x=>{ const t=el("span","sc"+(keyIdx(x.p)>=0?" key":"")); t.append(abbr(x.p)+" "); t.append(el("b",null,x.sc)); g.append(t); }); B.append(g);
@@ -454,6 +470,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     const acts=el("span","acts");
     if(r.iWine){ const a=el("a","lk","CT"); a.append(el("span","xa","↗")); a.title="CellarTracker"; a.setAttribute("aria-label","CellarTracker (opens in a new tab)"); a.href="https://www.cellartracker.com/wine.asp?iWine="+encodeURIComponent(r.iWine); a.target="_blank"; a.rel="noopener noreferrer"; acts.append(a); }
     const ws=el("a","lk","WS"); ws.append(el("span","xa","↗")); ws.title="Wine-Searcher"; ws.setAttribute("aria-label","Wine-Searcher (opens in a new tab)"); ws.href=wsUrl(r); ws.target="_blank"; ws.rel="noopener noreferrer"; acts.append(ws);
+    const mp=placeOf(r); if(mp) acts.append(mapBtn(mp,"lk","Map"));
     const row2=el("div","vin sub2 hasc"); row2.append(mk,acts);
     return [row,row2,critLine(r)];
   }
@@ -701,5 +718,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     db.collection("cellarRequests").onSnapshot(s=>{ let best=null; s.docs.forEach(x=>{ const d=x.data()||{}; if(d.requestedAt&&(!best||d.requestedAt>best.requestedAt)) best=d; }); if(best) request=best; renderReq(); },()=>{});
     db.collection("cellarLog").onSnapshot(s=>{ logs=s.docs.map(x=>x.data()||{}); renderLog(); },()=>{});
   }).catch(()=>fail("nodb"));
+  /* the maps' "In your cellar" lists open a wine here (CC-037): every filter is cleared, whatever filters there are */
+  window.__openCellar=q=>{ closePane(); Object.keys(flt).forEach(k=>{ if(k!=="sort"&&k!=="view") flt[k]=Array.isArray(flt[k])?[]:""; });
+    folds={}; saveF(); flt.q=String(q||""); $("#fq").value=flt.q; save(); buildFilters(); render(); window.scrollTo(0,0); };
 })();
 </script>

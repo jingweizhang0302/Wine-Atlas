@@ -171,7 +171,7 @@ const gcol=(g,k)=>(BOTH_IN[k]||[]).includes(g)?"b":RED.has(g)?"r":"w";
 const GLEG='<div class="gleg"><span><i class="gd w"></i>White</span><span><i class="gd r"></i>Red</span><span><i class="gd b"></i>Both white and red wine here</span></div>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function emptyPane(){ pbody.innerHTML='<div class="empty"><h2>The Old World</h2><p>The wine regions of France, Spain and Italy. Click a region on the map, or pick one from the list on the left, to see its grapes, styles and best-known appellations. Open a country in the list to zoom to it, or fold it away.</p><p>The regions with their own detailed atlas tab are listed first in the pane on the left; press <b style="color:var(--accent-ink)">TAB ↗</b> beside one to open its tab, or its name to see it here:</p><ul>'+
-  CHIP.filter(hasTab).map(k=>'<li>'+esc(R[k].name)+'</li>').join("")+'</ul><p>Burgundy is shown in two parts, as in the atlas: Chablis on its own, and the rest of Burgundy.</p></div>'; }
+  CHIP.filter(hasTab).map(k=>'<li>'+esc(R[k].name)+'</li>').join("")+'</ul><p>Burgundy is shown in two parts, as in the atlas: Chablis on its own, and the rest of Burgundy.</p></div>'; const e=pbody.querySelector(".empty"); e.insertBefore(mcSlot("owhome"),e.children[2]); mcFill(); }
 function render(k){ const f=R[k];
   let go="";
   if(f.tab){ const ok=tabExists(f.tab);
@@ -185,7 +185,11 @@ function render(k){ const f=R[k];
     '<div><dt>Appellations to know</dt><dd>'+f.aocs.map(a=>'<span class="nw">'+esc(a)+'</span>').join(" · ")+'</dd></div>'+
     (f.ha?'<div><dt>Under vine</dt><dd>'+esc(f.ha)+'</dd></div>':'')+'</dl>'+
     '<p class="foot">'+(f.note?esc(f.note)+' ':'')+'Vineyard area is a rounded, approximate figure. '+(CC(k)==="fr"?'The coloured area on the map covers '+G.reg[k].n+' communes named in the region\'s AOC areas.':'The coloured area on the map is the land inside '+G.reg[k].n+' protected designations of origin ('+(CC(k)==="es"?'DO, DOCa and Vino de Pago':'DOC and DOCG')+'), cut at the regional border, from the EU wine PDO inventory.')+'</p>';
+  pbody.querySelector(".blurb").before(mcSlot("ow~"+k)); mcFill();
   const g=document.getElementById("go"); if(g) g.onclick=()=>openTab(k); }
+/* "In your cellar" (CC-037): build/cellar_map.js fills these slots and draws the markers through window.__ow */
+function mcSlot(key){ const d=document.createElement("div"); d.className="mycel-slot"; d.dataset.mc=key; return d; }
+function mcFill(){ if(window.__cellarMap) window.__cellarMap.fill(); }
 function bboxOf(k){ const b=paths[k].getBBox(); return [b.x,b.y,b.width,b.height]; }
 function select(k,fly){
   sel=k||null; svg.classList.toggle("has-sel",!!sel); placeLabels.force=true; lastK=null;
@@ -210,4 +214,6 @@ if(window.ResizeObserver) new ResizeObserver(()=>{ if(!wrap.clientWidth||!wrap.c
 /* links from the shell: #tab=oldworld&place=rg~<key>~<name> */
 window.__openPlace=(kind,slug)=>{ if(R[slug]) select(slug,true); };
 emptyPane(); home();
+window.__ow={svg,wrap,select,fly:flyTo,name:k=>R[k]?R[k].name:k,centre:k=>G.reg[k]&&G.reg[k].c,
+  fit:b=>{ const w=b[2]-b[0], h=b[3]-b[1], m=Math.max(w,h)*0.35+20; return clamp(aspectFit([b[0]-m,b[1]-m,w+2*m,h+2*m])); }};
 })();

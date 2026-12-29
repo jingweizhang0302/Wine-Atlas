@@ -1085,6 +1085,79 @@ function checkCellarPurchases(t){
   if(/const BUYS=\{/.test(html)||/"merchant":/.test(html)||/mail\.google\.com/.test(html)) f.push(t.file+' bundles purchase records from Gmail');
   put(t.key,'F39',!f.length,f.slice(0,6).join('; ')||'Gmail purchase records are kept out of the repo and the page; Paid is the CellarTracker price');
 }
+/* F49 (CC-037): My Cellar on the maps. A made-up cellar with wines on every map stands in for the real one, so the check
+   does not depend on what the owner has today. */
+const F49_ROWS=[['France','Burgundy','Côte de Beaune','Puligny-Montrachet 1er Cru','Domaine Leflaive','Domaine Leflaive Puligny-Montrachet 1er Cru Les Pucelles'],
+  ['France','Burgundy','Côte de Nuits','La Tâche','Domaine de la Romanée-Conti','Domaine de la Romanée-Conti La Tâche'],
+  ['France','Burgundy','Chablis','Chablis Grand Cru','William Fèvre','William Fèvre Chablis Grand Cru Les Clos'],
+  ['France','Bordeaux','Médoc','Margaux','Château Palmer','Château Palmer'],
+  ['France','Bordeaux','Médoc','Margaux','Château Rauzan-Ségla','Château Rauzan-Ségla'],
+  ['France','Rhône','Northern Rhône','Hermitage','Domaine Jean-Louis Chave','Domaine Jean-Louis Chave Hermitage'],
+  ['France','Rhône','Southern Rhône','Châteauneuf-du-Pape','Château de Beaucastel','Château de Beaucastel Châteauneuf-du-Pape'],
+  ['France','Loire Valley','Anjou-Saumur','Saumur-Champigny','Clos Rougeard','Clos Rougeard Saumur-Champigny Les Poyeux'],
+  ['France','Jura','','Arbois','Domaine Jacques Puffeney','Domaine Jacques Puffeney Arbois Trousseau'],
+  ['Italy','Piedmont','Langhe','Barbaresco','Gaja','Gaja Barbaresco'],
+  ['Spain','La Rioja','','Rioja','R. López de Heredia','R. López de Heredia Rioja Viña Tondonia'],
+  ['USA','California','Napa Valley','Napa Valley','Château Montelena','Château Montelena Cabernet']]
+  .map(([country,region,subRegion,appellation,producer,wine],i)=>({id:'t'+i,data:{country,region,subRegion,appellation,producer,wine,vintage:String(2010+i),qty:2,pending:i===3?1:0,iWine:'',size:'750ml',price:0}}));
+async function checkCellarMap(browser,t,fam){
+  if(!t.inShell){ put(t.key,'F49',null,'not in the shell yet'); return; }
+  const bad=[]; let note='';
+  const mock=async(mode,dark)=>{ const ctx=await browser.newContext({viewport:{width:1200,height:950},colorScheme:dark?'dark':'light'}); await serve(ctx,ATLAS,Object.keys(PAGES));
+    await ctx.addInitScript(([rows,mode])=>{ if(window.parent!==window) return; const docs=n=>n==='cellar'?rows.map(d=>({id:d.id,data:()=>d.data})):[];
+      const db={collection:n=>({onSnapshot:(ok,no)=>{ setTimeout(()=>mode==='denied'&&no?no({code:'permission-denied'}):ok({docs:docs(n)}),50); return ()=>{}; },add:async()=>{}}),doc:()=>({set:async()=>{}})};
+      window.claude={use:async k=>k==='db'&&mode!=='nodb'?db:null}; },[F49_ROWS,mode]);
+    return {ctx,o:await openTab(ctx,t)}; };
+  const {ctx,o}=await mock('ok',true);
+  try{
+    if(!o.fr) bad.push('page did not load with the mock cellar');
+    else if(fam==='list'){
+      const r=await o.fr.evaluate(()=>document.getElementById('critics-data')?{rows:document.querySelectorAll('.vin.sub2').length,map:[...document.querySelectorAll('.acts button.lk')].map(b=>b.title)}:null);
+      if(!r){ put(t.key,'F49',null,'not the My Cellar page'); return; }
+      if(r.rows!==F49_ROWS.length||r.map.length!==F49_ROWS.length-1) bad.push(`${r.map.length} Map links on ${r.rows} rows, want one on each of the ${F49_ROWS.length-1} wines with a map`);
+      await o.fr.evaluate(()=>[...document.querySelectorAll('.acts button.lk')].find(b=>/Palmer/.test(b.title)).click()); await sleep(3500);
+      const hash=decodeURIComponent(o.p.url()); if(!/tab=bordeaux&place=ch~margaux~Château Palmer/.test(hash)) bad.push('the Map link went to '+hash.split('#')[1]);
+      const f=o.p.frames().find(x=>x.url().includes('bordeaux.html')), s=f&&await f.evaluate(()=>({slot:document.querySelector('#mapInfo .mycel')?.textContent||'',top:svgMap.getBoundingClientRect().top,h:innerHeight}));
+      if(!s||!/3 bottles/.test(s.slot)||!/2 bottles \+ 1 on order/.test(s.slot)) bad.push('the château opened from My Cellar does not list its bottles: "'+(s&&s.slot)+'"');
+      if(s&&(s.top<0||s.top>s.h*.6)) bad.push('the map is not in view after the Map link (top at '+Math.round(s.top)+')');
+      if(f){ await f.evaluate(()=>document.querySelector('#mapInfo .mc-row').click()); await sleep(600);
+        const b=await o.fr.evaluate(()=>({q:document.getElementById('fq').value,n:document.querySelectorAll('.vin.sub2').length})); if(!/Palmer 2013/.test(b.q)||b.n!==1) bad.push(`a bottle in the panel opens My Cellar with "${b.q}", ${b.n} rows`); }
+      note='Map link on every wine with a map, opens the château and its bottles, and the bottle leads back';
+    } else {
+      await sleep(400);
+      const s=await o.fr.evaluate(()=>window.__cellarMap&&window.__cellarMap.stats());
+      const want=fam==='overview'?23:t.key==='burgundy'?4:t.key==='bordeaux'?5:2;
+      if(!s) bad.push('no cellar layer (build/cellar_map.js) on this page');
+      else { if(s.bottles!==want||!s.pins.length) bad.push(`${s.bottles} bottles marked, want ${want}`); if(s.unplaced.length) bad.push('not on the map: '+s.unplaced.join(', '));
+        const pin=async()=>{ await o.fr.evaluate(()=>document.querySelector('.mc-layer').scrollIntoView({block:'center'})); await sleep(150);
+          return o.fr.evaluate(()=>{ const b=[...document.querySelectorAll('.mc-pin')].find(e=>{ if(e.style.display==='none') return false; const r=e.getBoundingClientRect(); return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.mc-pin')===e; }); if(!b) return null; const r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2,n:+b.textContent}; }); };
+        const box=await frameBox(o.p,t.key), vb=()=>o.fr.evaluate(()=>window.__ck.svgOf().getAttribute('viewBox')); await o.fr.evaluate(HELPERS);
+        /* a drag that starts on a marker pans the map and opens nothing */
+        const a=await pin(); if(!a) bad.push('no marker can be reached with the mouse');
+        else { const v0=await vb(), h0=o.p.url(), x=box.x+a.x, y=box.y+a.y; await o.p.mouse.move(x,y); await o.p.mouse.down(); for(let i=1;i<=6;i++) await o.p.mouse.move(x-i*8,y+i*4); await o.p.mouse.up(); await sleep(250);
+          const v1=await vb(); if(v1===v0) bad.push('a drag that starts on a marker does not pan the map'); if(o.p.url()!==h0) bad.push('a drag that starts on a marker opens its place');
+          await o.p.mouse.move(x+60,y+90); await sleep(150); if(await vb()!==v1) bad.push('the map follows the mouse after a drag from a marker has ended');
+          /* clicking markers ends at a place whose panel lists the bottles; a shared marker first goes to the appellation */
+          let ok=false; for(let i=0;i<4&&!ok;i++){ const q=await pin(); if(!q) break; await o.p.mouse.click(box.x+q.x,box.y+q.y); await sleep(1100);
+            const v=await vb(); await o.p.mouse.move(box.x+q.x+7,box.y+q.y+3); await sleep(80); if(await vb()!==v) bad.push('the map follows the mouse after a marker is clicked');
+            ok=await o.fr.evaluate(()=>[...document.querySelectorAll('.mycel')].some(m=>m.querySelector('.mc-row[data-mcq],.mc-row[data-mcp]')&&/^(ch|c|pl|ow)~/.test(m.parentElement.dataset.mc))); }
+          if(!ok) bad.push('clicking a marker does not open a place that lists its bottles'); }
+        const c=await o.fr.evaluate(()=>{ const L=c=>{ const m=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(x=>{ x/=255; return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4); }); return .2126*m[0]+.7152*m[1]+.0722*m[2]; };
+          const R=(e,b)=>{ const x=L(getComputedStyle(e).color), y=L(getComputedStyle(b||e).backgroundColor); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }, card=document.querySelector('.mycel'), q=card&&card.querySelector('.q'), p=document.querySelector('.mc-pin');
+          return {card:card?R(card):0,q:q?R(q,card):0,pin:p?R(p):0}; });
+        if(Math.min(c.card,c.q,c.pin)<4.5) bad.push('dark theme contrast below 4.5: '+JSON.stringify(c));
+        const tg=await o.fr.evaluate(async()=>{ const b=document.querySelector('.mc-tog'), n=()=>document.querySelectorAll('.mc-pin').length, a=n(); b.click(); const off=n(), pr=b.getAttribute('aria-pressed'); b.click(); return {a,off,pr,back:n()}; });
+        if(!tg.a||tg.off||tg.pr!=='false'||tg.back!==tg.a) bad.push('"My bottles" does not hide and show the markers: '+JSON.stringify(tg));
+        note=`${want} test bottles marked in ${s.pins.length} markers; click, drag, panel list and "My bottles" work`; } }
+    if(o.errs.length) bad.push('script errors: '+o.errs.slice(0,2).join(' | '));
+  } finally { await o.p.close(); await ctx.close(); }
+  /* the cellar cannot be read: nothing of it shows (one page of each kind of failure is enough) */
+  const mode={bordeaux:'denied',oldworld:'nodb',burgundy:'denied'}[t.key];
+  if(mode){ const m=await mock(mode,false); try{ const e=m.o.fr&&await m.o.fr.evaluate(()=>({pins:document.querySelectorAll('.mc-pin').length,tog:!!document.querySelector('.mc-tog:not([hidden])'),card:document.querySelectorAll('.mycel').length}));
+    if(!e||e.pins||e.tog||e.card) bad.push(`cellar not readable (${mode}): ${JSON.stringify(e)}, want nothing shown`); } finally { await m.o.p.close(); await m.ctx.close(); } }
+  put(t.key,'F49',!bad.length,bad.join('; ')||note);
+}
+
 /* F40: the CellarTracker push script (cellartracker/ct-push-prices.js) against a mock CellarTracker: by default it
    sets the store and purchase date from a receipt that clearly is that purchase; it never sets a date after the
    delivery date (CellarTracker refuses it); a save answered with 429 is checked against the export, not re-sent;
@@ -1182,6 +1255,7 @@ function checkStatic(t,fam){
       else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkCtPush(browser,t); }
       if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
+    if(fam!=='unknown') try{ await checkCellarMap(browser,t,fam); }catch(e){ put(t.key,'F49',false,'check crashed: '+e.message.split('\n')[0]); }
     checkStatic(t,fam); checkCellarMarket(t); checkCellarPurchases(t);
     put(t.key,'F00',fam!=='unknown'&&!o.errs.length,fam==='unknown'?'page fits no known contract (see rules.js)':o.errs.length?`script errors: ${o.errs.slice(0,3).join(' | ')}`:`loads cleanly (${fam} page)`);
     /* F47 desktop part (AG-002): on multi-worker desktop, if the first rescuing worker dies mid-rescue,

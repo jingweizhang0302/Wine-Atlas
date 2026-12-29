@@ -344,6 +344,14 @@ assert '</script' not in gist_sync_js.lower(), 'gist_sync script tag'
 assert s.count('</script>\n<script>')==1, 'gist_sync anchor'
 s=s.replace('</script>\n<script>','</script>\n<script>\n'+gist_sync_js+'\n</script>\n<script>',1)
 # end Gist sync block
+# My Cellar on the maps (CC-037): the shell matches every cellar bottle to a place on a map; the map pages
+# (cellar_map.js, added below) and My Cellar ask it through window.parent.__cellarPlaces.
+cp_js=open(B+'cellar_places.js').read()
+assert cp_js.count('/*@CELLAR_PLACES@*/{}')==1 and '</script' not in cp_js.lower(), 'cellar_places'
+cp_js=cp_js.replace('/*@CELLAR_PLACES@*/{}',json.dumps(xidx.places_index(),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'),1)
+assert s.count('</script>\n<script>\n'+gist_sync_js)==1, 'cellar_places anchor'
+s=s.replace('</script>\n<script>\n'+gist_sync_js,'</script>\n<script>\n'+cp_js+'\n</script>\n<script>\n'+gist_sync_js,1)
+# end My Cellar on the maps block
 open(OUT+'index.html','w').write(s); print('index',len(s))
 import concurrent.futures, subprocess, tempfile
 SUB_BUILDS=[
@@ -364,6 +372,12 @@ with tempfile.NamedTemporaryFile('w',suffix='.json',encoding='utf-8',delete=True
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(8,len(SUB_BUILDS))) as pool:
         for out_txt in pool.map(_run_sub,SUB_BUILDS):
             if out_txt: sys.stdout.write(out_txt)
+
+# My Cellar on the maps (CC-037): bottle markers and "In your cellar" on every map page
+cm_js=open(B+'cellar_map.js').read(); assert '</script' not in cm_js.lower()
+for pg in ('oldworld','burgundy','chablis','bordeaux','nrhone','srhone','loire','jura','piedmont','rioja'):
+    ms=open(OUT+pg+'.html').read(); mi=ms.rfind('</body>'); assert mi>0,('cellar map',pg)
+    open(OUT+pg+'.html','w').write(ms[:mi]+'<script>\n'+cm_js+'\n</script>\n'+ms[mi:])
 
 import shutil
 # Wines to Try (CC-021): append the Private Gist sync UI (no-op inside claude.ai)
