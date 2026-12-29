@@ -1387,7 +1387,7 @@ the `## C` headings.
 - **Checks:** new rule F50 (`rules.js`, `check_feedback.js`): labels and counts against the data, filters, sort, pane, contrast in all three theme states, fit at 390 and 320 px. `static_check.js` and F38 check that every wine has a valid window and that links are http(s).
 - **Limits:** more than half the windows are estimates, marked "est."; all assume good storage. CellarTracker's community windows were not used.
 - **Files:** `tabs/{cellar.src.html,build.js,cellar-windows.json}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js,static_check.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md,SOURCES.md}`, `handoff/notes/CC-038-drinking-windows.md`.
-- **Published:** not yet; waits for the map navigation fix (CC-036) to be live, as the owner asked.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582040-c433: `cellar.html` only, on top of the map navigation fix (CC-036, version 1798581817-db55).
 
 ## CC-037 · 2026-12-29 · My Cellar on the maps
 - **Asked:** "After that, add the cellar on map", in the same message as the navigation fix (CC-036) and the drinking windows (CC-038). The idea picked: mark the producers and vineyards owned, and link each bottle to its place.
@@ -1400,4 +1400,4 @@ the `## C` headings.
 - **Checks:** rule F49 on every map tab and My Cellar (markers, click, drag, panel lists, "My bottles", dark contrast, nothing shown when the cellar can't be read, Map link there and back); matcher cases in `static_check.js`.
 - **Limits:** a producer with no vines on the map is marked in the middle of its appellation, and the marker says so. Judgement calls: Domaine des Tours goes to Château des Tours (same owner), Château-Grillet's Côtes du Rhône to Château-Grillet, second wines to their château.
 - **Files:** `build/{cellar_places,cellar_map}.js`, `build/{build_rel,xidx}.py`, `build/oldworld/page.js`, `tabs/cellar.src.html`, `build/original/cellar.html` (generated), `build/check/{rules,check_feedback,static_check}.js`, `README.md`, `handoff/PRIMER.md`, `handoff/notes/CC-037-cellar-on-maps.md`.
-- **Published:** see the end of this entry's pull request.
+- **Published:** 29 Dec 2026 to 8FxjUAy9, from this branch, which holds CC-036 and CC-038 too.
