@@ -1368,3 +1368,16 @@ the `## C` headings.
 - **Limits:** more than half the windows are estimates, marked "est."; all assume good storage. CellarTracker's community windows were not used.
 - **Files:** `tabs/{cellar.src.html,build.js,cellar-windows.json}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js,static_check.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md,SOURCES.md}`, `handoff/notes/CC-038-drinking-windows.md`.
 - **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582040-c433: `cellar.html` only, on top of the map navigation fix (CC-036, version 1798581817-db55).
+
+## CC-039 · 2026-12-29 · Drinking windows for the 13 newest wines, and "No window yet"
+- **Asked:** "why are there bottles that are missing drinking windows? like the PYCM bottles"
+- **Found:** CC-038 researched the wines in `data/cellar-export.json` (15 Dec). The live cellar has 13 wines (23 bottles) added since.
+- **Changed:**
+  - `tabs/cellar-windows.json`: windows for all 13 (4 critics, 1 producer, 8 our estimates).
+  - `tabs/cellar.src.html`: a bottle with no entry says "No window yet" on its row, and a fourth button lists them, shown only when there are any.
+  - `AGENTS.md`: whoever adds a bottle to the Gist also researches its window.
+- **Why / context:** an automatic guide by type of wine was tried and dropped, because it called many mature wines over the hill (numbers in the note).
+- **Checks:** F50 also opens My Cellar with a bottle nobody has researched.
+- **Limits:** the same 13 wines still have no grapes, critics' scores or market price, so `data/cellar-export.json` is not refreshed here.
+- **Files:** `tabs/{cellar-windows.json,cellar.src.html}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js}`, `AGENTS.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-038-drinking-windows.md`.
+- **Published:** not yet.

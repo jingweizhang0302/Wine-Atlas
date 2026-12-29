@@ -33,7 +33,10 @@ critics' notes gave a window for only about half the wines.
   the counts will change on 1 January 2027. Don't write the label into the JSON.
 - **A begin or end year set in CellarTracker wins** over the researched window.
 - **An estimate is always marked as one**, on the row and in the pane.
-- **A new bottle needs an entry here**, or `static_check.js` and rule F50 fail.
+- **A new bottle needs an entry here.** Until it has one the page says "No window yet" and shows a
+  fourth button that lists such bottles (CC-039). `static_check.js` and F50 only know the bottles in
+  `data/cellar-export.json`, so they can pass while the live cellar has gaps: compare with the Gist or
+  the artifact database.
 - The six summary tiles stay six (rule F32), which is why the counts are buttons below them.
 - CellarTracker's community windows were not used: CellarTracker is contacted only when the owner asks.
 
@@ -45,3 +48,17 @@ critics' notes gave a window for only about half the wines.
 - `build/original/cellar.html` is generated: don't merge it by hand. Merge the source, then run
   `node tabs/build.js --cellar` and copy `tabs/out/cellar.html` over it.
 - CC-036 (map navigation) uses rule F48 and CC-037 uses F49; this one is F50.
+
+## Follow-up (CC-039, same day)
+The owner asked "why are there bottles that are missing drinking windows? like the PYCM bottles". The
+windows had been researched from `data/cellar-export.json` (15 Dec), and 13 wines (23 bottles) joined
+the live cellar after that. All 13 now have a window.
+
+We tried an automatic guide by type of wine for bottles nobody has researched yet and dropped it:
+against the 144 dated wines already researched it gave the same label for 112, and most of its misses
+called mature wines over the hill that are not (1990 Beaucastel, 1998 Musar, 2007 Opus One). An honest
+"No window yet" is better than a wrong "Over the hill".
+
+The same 13 wines still have no entry in `tabs/cellar-blends.json`, `tabs/cellar-critics.json` or
+`data/cellar-market.json`. Refresh `data/cellar-export.json` together with those, or F24, F25 and
+`static_check.js` fail.

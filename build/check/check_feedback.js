@@ -844,7 +844,25 @@ async function checkCellar(browser,t,fr){
         const x=await o.fr.evaluate(()=>({out:[...document.querySelectorAll('.vin.has2')].filter(r=>r.offsetParent&&[...r.querySelectorAll('.wst,.wy')].some(e=>{ const a=e.getBoundingClientRect(), b=r.getBoundingClientRect(); return a.left<b.left-.5||a.right>b.right+.5; })).length, bar:[...document.querySelectorAll('.wbtn')].some(b=>b.scrollWidth>b.clientWidth+1), page:document.documentElement.scrollWidth>innerWidth}));
         if(x.out) f50.push(`${wd}px: the window hangs out of ${x.out} rows`); if(x.bar) f50.push(`${wd}px: text spills out of a window button`); if(x.page) f50.push(`${wd}px: the page scrolls sideways`); }
       await o.p.setViewportSize({width:1100,height:900}); await sleep(150);
-      put(t.key,'F50',!f50.length,f50.slice(0,6).join('; ')||`all ${w.rows} rows labelled for ${Y}: ${want.past} bottles over the hill, ${want.now} drink now, ${want.hold} hold; buttons filter, "Drink first" sorts, the pane explains it; lowest contrast ${low.toFixed(1)}:1; fits at 390 and 320 px`); }
+      /* CC-039: a bottle added since the last research (no entry) says "No window yet" on its row and has a fourth button */
+      { const known=cols.cellar.find(d=>WJ[String(d.data.iWine)]), c2=Object.assign({},cols,{cellar:[known,{id:'w999999999_750ml_c',data:Object.assign({},known.data,{iWine:'999999999',wine:'New Bottle Nobody Checked',producer:'New Bottle',qty:2,pending:0,begin:'',end:''})}]});
+        const cx=await browser.newContext({viewport:{width:390,height:844}}); await serve(cx,ATLAS,Object.keys(PAGES));
+        await cx.addInitScript(c=>{ const snap=n=>({docs:(c[n]||[]).map(d=>({id:d.id,data:()=>d.data}))}); const db={collection:n=>({onSnapshot:ok=>{ setTimeout(()=>ok(snap(n)),50); return ()=>{}; }})}; window.claude={use:async k=>k==='db'?db:k==='user'?{isOwner:async()=>false}:null}; },c2);
+        const g=await openTab(cx,t);
+        try{ await sleep(500);
+          const x=g.fr?await g.fr.evaluate(async()=>{ const W=()=>new Promise(r=>setTimeout(r,120)), all=s=>[...document.querySelectorAll(s)], out={};
+            out.rows=all('.vin.has2').length; out.chips=all('.vin.has2 .wst').map(e=>e.textContent);
+            const b=document.querySelector('.wbtn[data-win="none"]'); out.btn=b?b.textContent:'';
+            out.spill=all('.wbtn').some(e=>e.scrollWidth>e.clientWidth+1)||document.documentElement.scrollWidth>innerWidth;
+            if(b){ b.click(); await W(); out.only=all('.vin.has2').length; all('.vin.has2 .vbtn')[0]?.click(); await W(); out.pane=document.querySelector('#cpb .pwin')?.textContent||''; }
+            return out; }):null;
+          if(!x) f50.push('new bottle: page did not load');
+          else { if(x.rows!==2||x.chips.filter(c=>c==='No window yet').length!==1) f50.push(`new bottle: rows say ${x.chips.join(', ')||'nothing'}, wanted one "No window yet"`);
+            if(!/No window yet2 bottles/.test(x.btn)||x.only!==1) f50.push('new bottle: no "No window yet" button that lists it');
+            if(!/No window yet/.test(x.pane||'')) f50.push('new bottle: the pane does not say there is no window');
+            if(x.spill) f50.push('new bottle: the four buttons do not fit at 390px'); }
+        } finally { if(g.p) await g.p.close(); await cx.close(); } }
+      put(t.key,'F50',!f50.length,f50.slice(0,6).join('; ')||`all ${w.rows} rows labelled for ${Y}: ${want.past} bottles over the hill, ${want.now} drink now, ${want.hold} hold; buttons filter, "Drink first" sorts, the pane explains it; lowest contrast ${low.toFixed(1)}:1; fits at 390 and 320 px; a new bottle says "No window yet"`); }
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }
