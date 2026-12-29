@@ -801,6 +801,50 @@ async function checkCellar(browser,t,fr){
         if(!x.phover) f32.push(`${w}px: Paid tile has no "N of M bottles priced" hover text`); }
       await o.p.setViewportSize({width:1100,height:900}); await sleep(150);
       put(t.key,'F32',!f32.length,[...new Set(f32)].slice(0,6).join('; ')||`no spill from 1400 to 320 px; rows ${[...seen].join(', ')}; "bottles priced" only in the Paid and Market value hovers`); }
+    /* F50 (CC-038): drinking windows on every row, as filter buttons, as a sort and in the pane. The expected status is worked
+       out here from the JSON and today's year, so the check keeps holding after New Year */
+    { const f50=[]; let WJ={}; try{ WJ=JSON.parse(fs.readFileSync(path.join(SRC,'tabs/cellar-windows.json'),'utf8')).wines; }catch(e){ f50.push('tabs/cellar-windows.json is missing or unreadable'); }
+      const Y=new Date().getFullYear(), LBL={past:'Over the hill',now:'Drink now',hold:'Hold'}, want={past:0,now:0,hold:0}, wantR={past:0,now:0,hold:0}, yrs={}; let noWin=0;
+      cols.cellar.forEach(({data:d})=>{ const b=parseInt(d.begin,10), e=parseInt(d.end,10), set=b>1900||e>1900, w=set?{f:b,t:e}:WJ[String(d.iWine)]; if(!w){ noWin++; return; }
+        const s=w.t&&Y>w.t?'past':w.f&&Y<w.f?'hold':'now'; want[s]+=(+d.qty||0)+(+d.pending||0); wantR[s]++; if(!set){ const k=LBL[s]+' '+(w.f?w.f+'–':'to ')+w.t+(w.k==='e'?' est.':''); yrs[k]=(yrs[k]||0)+1; } });
+      if(noWin) f50.push(`${noWin} cellar rows have no window in tabs/cellar-windows.json`);
+      const w=await o.fr.evaluate(async()=>{ const W=()=>new Promise(r=>setTimeout(r,120)), $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], out={};
+        $('#viewbar [data-view="pcv"]').click(); await W(); $('#fexp').click(); await W();
+        const rows=$$('.vin.has2'); out.rows=rows.length; out.chips=rows.filter(x=>x.querySelectorAll('.wst').length===1).length;
+        out.yrs={}; rows.forEach(x=>{ const c=x.querySelector('.wst'), y=x.querySelector('.wy'); if(c&&y){ const k=c.textContent+' '+y.textContent.replace(' · last year',''); out.yrs[k]=(out.yrs[k]||0)+1; } });
+        out.btn={}; for(const k of ['past','now','hold']){ let b=$('.wbtn[data-win="'+k+'"]'); if(!b) continue; const num=parseInt(b.querySelector('span').textContent,10); b.click(); await W();
+          b=$('.wbtn[data-win="'+k+'"]'); out.btn[k]={num,rows:$$('.vin.has2').length,only:$$('.vin.has2 .wst').every(c=>c.classList.contains(k)),pressed:b.getAttribute('aria-pressed')==='true',all:$$('.wbtn').length}; b.click(); await W(); }
+        out.back=$$('.vin.has2').length;
+        const s=$('#f-sort'), was=s.value; out.sort=[...s.options].some(o=>o.value==='drink');
+        if(out.sort){ s.value='drink'; s.dispatchEvent(new Event('change')); await W(); const cs=$$('#list > .wine').map(c=>{ const q=[...c.querySelectorAll('.wst')]; return q.every(x=>x.classList.contains('hold'))?1:0; }); out.sorted=cs.join('').indexOf('10')<0; s.value=was; s.dispatchEvent(new Event('change')); await W(); }
+        out.pane=[]; for(const b of [...new Map($$('.vin.has2').map(x=>[x.querySelector('.wst')?.className,x.querySelector('.vbtn')])).values()]){ b.click(); await W(); const p=$('#cpb .pwin');
+          out.pane.push({ok:!!p&&/Drinking window/i.test(p.querySelector('h3')?.textContent||'')&&!!p.querySelector('.wst')&&!!p.querySelector('.bk')?.textContent.trim(),after:!!p&&!!p.previousElementSibling?.classList.contains('pgr')});
+          document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await W(); }
+        return out; });
+      if(w.chips!==w.rows||!w.rows) f50.push(`${w.rows-w.chips} of ${w.rows} rows have no single window label (.wst)`);
+      const off=[...new Set([...Object.keys(yrs),...Object.keys(w.yrs)])].filter(k=>yrs[k]!==w.yrs[k]); if(off.length&&!cols.cellar.some(d=>d.data.begin||d.data.end)) f50.push(`label or years differ from the data: ${off.slice(0,4).join(', ')}`);
+      for(const k of ['past','now','hold']){ const b=w.btn[k]; if(!b){ f50.push(`no "${LBL[k]}" button`); continue; }
+        if(b.num!==want[k]) f50.push(`"${LBL[k]}" button says ${b.num} bottles, the data says ${want[k]}`);
+        if(b.rows!==wantR[k]||!b.only) f50.push(`"${LBL[k]}" button lists ${b.rows} rows, wanted ${wantR[k]} of that kind only`);
+        if(!b.pressed||b.all!==3) f50.push(`"${LBL[k]}" button is not marked pressed, or the other two went away`); }
+      if(w.back!==w.rows) f50.push('pressing a button again does not bring every row back');
+      if(!w.sort) f50.push('no "Drink first" sort'); else if(!w.sorted) f50.push('"Drink first" lists a producer whose bottles are all on hold before one with bottles to drink');
+      if(!w.pane.length||w.pane.some(p=>!p.ok)) f50.push('the detail pane has no Drinking window section with its label and where it comes from');
+      else if(w.pane.some(p=>!p.after)) f50.push('the Drinking window section is not right after the grapes');
+      /* readable in every theme state, and nothing hanging out of a row on a phone */
+      const con=()=>o.fr.evaluate(()=>{ const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}); const rgb=c=>{ cv.clearRect(0,0,1,1); cv.fillStyle=c; cv.fillRect(0,0,1,1); return [...cv.getImageData(0,0,1,1).data]; };
+        const L=c=>{ const q=c.slice(0,3).map(v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }); return .2126*q[0]+.7152*q[1]+.0722*q[2]; };
+        const bg=e=>{ for(;e;e=e.parentElement){ const c=rgb(getComputedStyle(e).backgroundColor); if(c[3]>250) return c; } return [255,255,255,255]; };
+        return ['.wst.past','.wst.now','.wst.hold','.vin .wy','.wbtn b','.wbtn span'].map(s=>{ const e=document.querySelector(s); if(!e) return [s,0]; const a=L(rgb(getComputedStyle(e).color)), b=L(bg(e)); return [s,(Math.max(a,b)+.05)/(Math.min(a,b)+.05)]; }); });
+      let low=99; for(const [mode,scheme,attr] of [['light','light',''],['system dark','dark',''],['data-theme dark','light','dark']]){ await o.p.emulateMedia({colorScheme:scheme});
+        await o.fr.evaluate(a=>{ a?document.documentElement.setAttribute('data-theme',a):document.documentElement.removeAttribute('data-theme'); },attr); await sleep(250);
+        for(const [s,c] of await con()){ low=Math.min(low,c); if(c<4.5) f50.push(`${mode}: ${s} contrast ${c.toFixed(2)}:1 (< 4.5)`); } }
+      await o.p.emulateMedia({colorScheme:'light'}); await o.fr.evaluate(()=>document.documentElement.removeAttribute('data-theme'));
+      for(const wd of [390,320]){ await o.p.setViewportSize({width:wd,height:844}); await sleep(250);
+        const x=await o.fr.evaluate(()=>({out:[...document.querySelectorAll('.vin.has2')].filter(r=>r.offsetParent&&[...r.querySelectorAll('.wst,.wy')].some(e=>{ const a=e.getBoundingClientRect(), b=r.getBoundingClientRect(); return a.left<b.left-.5||a.right>b.right+.5; })).length, bar:[...document.querySelectorAll('.wbtn')].some(b=>b.scrollWidth>b.clientWidth+1), page:document.documentElement.scrollWidth>innerWidth}));
+        if(x.out) f50.push(`${wd}px: the window hangs out of ${x.out} rows`); if(x.bar) f50.push(`${wd}px: text spills out of a window button`); if(x.page) f50.push(`${wd}px: the page scrolls sideways`); }
+      await o.p.setViewportSize({width:1100,height:900}); await sleep(150);
+      put(t.key,'F50',!f50.length,f50.slice(0,6).join('; ')||`all ${w.rows} rows labelled for ${Y}: ${want.past} bottles over the hill, ${want.now} drink now, ${want.hold} hold; buttons filter, "Drink first" sorts, the pane explains it; lowest contrast ${low.toFixed(1)}:1; fits at 390 and 320 px`); }
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }
@@ -1038,15 +1082,17 @@ const GLOBAL_HYGIENE=(()=>{
   const bad=[];
   try{
     const rd=p=>JSON.parse(fs.readFileSync(path.join(SRC,p),'utf8'));
-    const exp=rd('data/cellar-export.json'), mkt=rd('data/cellar-market.json'), crit=rd('tabs/cellar-critics.json'), bl=rd('tabs/cellar-blends.json'), seed=rd('tabs/seed.json');
+    const exp=rd('data/cellar-export.json'), mkt=rd('data/cellar-market.json'), crit=rd('tabs/cellar-critics.json'), bl=rd('tabs/cellar-blends.json'), wn=rd('tabs/cellar-windows.json'), seed=rd('tabs/seed.json');
     const rows=(exp.collections&&exp.collections.cellar)||[];
     const rids=new Set(rows.map(r=>r.id)), iws=new Set(rows.map(r=>String(r.data&&r.data.iWine)).filter(Boolean));
     if([...rids].some(id=>!(id in (mkt.prices||{})))||Object.keys(mkt.prices||{}).some(id=>!rids.has(id))) bad.push('cellar-market.json ID mismatch');
     if([...iws].some(iw=>!(iw in (crit.wines||{})))) bad.push('cellar-critics.json missing iWine');
     if([...iws].some(iw=>!(iw in (bl.wines||{})))) bad.push('cellar-blends.json missing iWine');
+    if([...iws].some(iw=>!(iw in (wn.wines||{})))) bad.push('cellar-windows.json missing iWine');
     const chkU=(w,u)=>{ if(u&&!/^https?:\/\//i.test(String(u))) bad.push(`non-http URL in ${w}`); };
     Object.entries(crit.wines||{}).forEach(([iw,c])=>{ (c.src||[]).forEach(u=>chkU('critics',u)); (c.rv||[]).forEach(r=>chkU('critics.rv',r.u)); (c.old||[]).forEach(r=>chkU('critics.old',r.u)); });
     Object.entries(bl.wines||{}).forEach(([,b])=>(b.src||[]).forEach(u=>chkU('blends',u)));
+    Object.values(wn.wines||{}).forEach(w=>(w.src||[]).forEach(u=>chkU('windows',u)));
     Object.entries(seed||{}).forEach(([,w])=>{ (w.sources||[]).forEach(s=>chkU('seed',s&&s.url)); ((w.age&&w.age.sources)||[]).forEach(s=>chkU('seed.age',s&&s.url)); });
   }catch(e){ bad.push('JSON read error: '+e.message); }
   return bad;

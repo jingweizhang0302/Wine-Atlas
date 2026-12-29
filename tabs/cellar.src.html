@@ -153,6 +153,24 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
 .cfoot{font-size:12px;color:var(--ink-3);margin:0}
 .cfoot a,.crv a{color:var(--accent)}
 .cnone{font-size:14px;color:var(--ink-2);margin:0}
+/* drinking windows (CC-038): over the hill / drink now / hold on every row, in the pane, and as three filter buttons */
+.wst{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid var(--line-2);color:var(--ink-2);background:var(--panel);white-space:nowrap}
+.wst.now{border-color:var(--ok);color:var(--ok)}
+.wst.past{border-color:var(--bad);color:var(--bad)}
+.vin .wq{display:inline-flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline}
+.vin .wy{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wbtn{font:inherit;text-align:left;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ink-2);border-radius:10px;padding:8px 12px;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.wbtn.now{border-left-color:var(--ok)}.wbtn.past{border-left-color:var(--bad)}
+.wbtn b{display:block;font-size:14px;font-weight:600}
+.wbtn span{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.wbtn:hover{border-color:var(--accent)}
+.wbtn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.pwin .wl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pwin .wl b{font-family:var(--font-data);font-weight:500;font-size:16px}
+.pwin .wc{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.pwin .wc li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.pwin .wc li b{font-family:var(--font-data);font-weight:500;white-space:nowrap}
 /* grouped by producer (CC-013): one card per producer, then cuvée > vintage or vintage > cuvée */
 .viewbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .viewbar .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
@@ -200,6 +218,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     <div class="gh" id="gh" hidden><div class="ghrow"><button class="btn" id="ghBtn" type="button">Check GitHub</button><span class="st" id="ghSt" role="status" aria-live="polite"></span></div><div id="ghLog"></div></div>
   </header>
   <div class="stats" id="stats" hidden></div>
+  <div class="wbar" id="wbar" role="group" aria-label="Show bottles by drinking window" hidden></div>
   <div class="filters" id="filters" hidden>
     <label for="fq"><span class="sr">Search the cellar</span>
       <input id="fq" type="search" placeholder="Search by wine, producer, vintage, appellation, region, grape or shop" autocomplete="off"></label>
@@ -225,7 +244,8 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   </aside>
   <script type="application/json" id="critics-data">null</script>
   <script type="application/json" id="blends-data">null</script>
-  <p class="foot">This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a typical US shop price for that vintage (before tax, per bottle of that size), found through Google: the median of single-bottle listings weighed against Wine-Searcher's average, with the date it was read; hover the note for how it was settled. "Market value" adds it up for the bottles that have one. CT opens the wine on CellarTracker; WS opens a Wine-Searcher search (not checked). Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a vintage or its score line for the details: the grape blend, then short quotes, a summary and the source. Grapes: "Vintage figures" are published for that vintage (en primeur figures for wines not yet bottled); "Typical blend" is the producer's usual blend where the vintage's figures were not found; "Appellation rule" is what the label or appellation requires; percentages are never estimated.</p>
+  <script type="application/json" id="windows-data">null</script>
+  <p class="foot">Drinking windows: "Critics' window" is the middle of the windows critics published for that wine and vintage, "Producer's guide" is the winery's own, and "est." is our estimate from the grape, place, vintage and similar wines. They assume good storage. This copy is updated from CellarTracker only when you ask Claude to refresh it, add bottles, or record bottles you have drunk. "Paid" is what you paid per bottle; "Market" is a typical US shop price for that vintage (before tax, per bottle of that size), found through Google: the median of single-bottle listings weighed against Wine-Searcher's average, with the date it was read; hover the note for how it was settled. "Market value" adds it up for the bottles that have one. CT opens the wine on CellarTracker; WS opens a Wine-Searcher search (not checked). Critics' scores (WA Wine Advocate, JD Jeb Dunnuck, Dec Decanter, JR Jancis Robinson, Vin Vinous, then others) were gathered from retailer pages that quote the reviews; click a vintage or its score line for the details: the grape blend, then short quotes, a summary and the source. Grapes: "Vintage figures" are published for that vintage (en primeur figures for wines not yet bottled); "Typical blend" is the producer's usual blend where the vintage's figures were not found; "Appellation rule" is what the label or appellation requires; percentages are never estimated.</p>
 </div>
 
 <script>
@@ -235,7 +255,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   const el=(t,c,txt)=>{const e=document.createElement(t); if(c) e.className=c; if(txt!==undefined&&txt!==null) e.textContent=txt; return e;};
   const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
   let rows=[], meta=null, request=null, logs=[], ready=false, failed=false, db=null, owner=false, busy=false;
-  let flt={q:"",country:"",region:"",colour:"",status:"",sort:"bottles",years:[],vfrom:"",vto:"",view:"pcv"};
+  let flt={q:"",country:"",region:"",colour:"",status:"",sort:"bottles",years:[],vfrom:"",vto:"",win:"",view:"pcv"};
   try{ const f=JSON.parse(sessionStorage.getItem("cellar-flt")||"null"); if(f&&typeof f==="object") flt=Object.assign(flt,f); }catch(e){}
   if(!Array.isArray(flt.years)) flt.years=[];
   if(["pcv","pvc","cv"].indexOf(flt.view)<0) flt.view="pcv";
@@ -315,6 +335,44 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     if(b.n) sec.append(el("p","grn",b.n));
     return sec;
   }
+  /* drinking windows (CC-038): tabs/cellar-windows.json, put into the page by tabs/build.js, keyed by iWine.
+     f / t = first and last year of the window (either may be missing); k = c (critics' windows for this wine and
+     vintage) | p (the producer's own guide) | e (our estimate, `n` says from what); w = the published windows it
+     rests on. The status is worked out from today's year, so it moves on by itself every January. A window typed into
+     CellarTracker (begin / end) wins over the researched one */
+  let WN={wines:{}}; try{ const t=document.getElementById("windows-data"); const j=t&&JSON.parse(t.textContent); if(j&&j.wines) WN=j; }catch(e){}
+  const WS={past:"Over the hill",now:"Drink now",hold:"Hold"};
+  const WK={c:"Critics' window",p:"Producer's guide",e:"Our estimate",ct:"Set in CellarTracker"};
+  const winOf=r=>{ const b=parseInt(r.begin,10), e=parseInt(r.end,10); if(b>1900||e>1900) return {f:b>1900?b:null,t:e>1900?e:null,k:"ct"};
+    const w=WN.wines[String(r.iWine)]; return w&&(w.f||w.t)?w:null; };
+  const winSt=r=>{ const w=winOf(r), y=new Date().getFullYear(); return !w?"":w.t&&y>w.t?"past":w.f&&y<w.f?"hold":"now"; };
+  const winYrs=w=>w.f&&w.t?w.f+"–"+w.t:w.f?"from "+w.f:"to "+w.t;
+  const winLast=r=>{ const w=winOf(r); return !!w&&w.t===new Date().getFullYear()&&winSt(r)==="now"; };
+  /* for "Drink first": past and open windows by the year they end, then the ones to hold by the year they open */
+  const winKey=r=>{ const w=winOf(r); return !w?99999:winSt(r)==="hold"?5000+w.f:(w.t||4999); };
+  const winChip=r=>{ const s=winSt(r); return el("span","wst "+s,WS[s]); };
+  const winCount=rs=>{ const m={past:0,now:0,hold:0}; rs.forEach(r=>{ const s=winSt(r); if(s) m[s]+=n(r); }); return m; };
+  function winSection(r){
+    const w=winOf(r), sec=el("section","psec pwin"); sec.append(el("h3",null,"Drinking window"));
+    if(!w){ sec.append(el("p","grn","No window yet for this wine. Ask Claude to add one.")); return sec; }
+    const s=winSt(r), l=el("div","wl"); l.append(winChip(r),el("b",null,winYrs(w)),el("span","bk "+(w.k==="e"?"t":"v"),WK[w.k]||WK.e)); sec.append(l);
+    if(s==="past") sec.append(el("p","grn","Past the end of its window. It may still be good, but it won't improve: open it soon and have another bottle in reserve."));
+    else if(winLast(r)) sec.append(el("p","grn","This is the last year of its window."));
+    if(w.n) sec.append(el("p","grn",w.n));
+    if(w.w&&w.w.length){ const u=el("ul","wc"); w.w.forEach(([p,a,b])=>{ const li=el("li"); li.append(el("span",null,p),el("b",null,winYrs({f:a,t:b}))); u.append(li); }); sec.append(u); }
+    if(w.src&&w.src.length){ const m=el("div","grm"), sp=el("span"); sp.append("Source: "); w.src.forEach((u,i)=>{ if(!/^https?:\/\//i.test(u)) return;
+      let host=u; try{ host=new URL(u).hostname.replace(/^www\./,""); }catch(e){}
+      const a=el("a",null,host); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; if(i) sp.append(", "); sp.append(a); }); m.append(sp); sec.append(m); }
+    return sec;
+  }
+  /* the three buttons above the filters: bottles in each group among what the other filters show; pressing one keeps only those */
+  function winBar(){
+    const B=$("#wbar"), had=document.activeElement&&B.contains(document.activeElement)?document.activeElement.dataset.win:"", m=winCount(filtered(true)); B.textContent="";
+    ["past","now","hold"].forEach(k=>{ const b=el("button","wbtn "+k); b.type="button"; b.dataset.win=k; b.setAttribute("aria-pressed",String(flt.win===k));
+      b.append(el("b",null,WS[k]),el("span",null,m[k]+(m[k]===1?" bottle":" bottles")));
+      b.addEventListener("click",()=>{ flt.win=flt.win===k?"":k; save(); render(); }); B.append(b); if(had===k) b.focus(); });
+    B.hidden=false;
+  }
   let lastFocus=null;
   function closePane(){ $("#cpane").hidden=true; $("#cback").hidden=true; document.body.style.overflow="";
     if(lastFocus&&lastFocus.isConnected) lastFocus.focus(); }
@@ -323,7 +381,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     lastFocus=from||null; const c=crit(r)||{}, rv=sortRv(c.rv||[]);
     const h=$("#cpt"); h.textContent=""; h.append(el("span","y",vy(r.vintage)),r.wine);
     const B=$("#cpb"); B.textContent="";
-    B.append(blendSection(r)); B.append(el("h3","pch","Critics"));
+    B.append(blendSection(r)); B.append(winSection(r)); B.append(el("h3","pch","Critics"));
     if(rv.length){
       if(c.s){ const p=el("p","csum"); p.append(el("b",null,"Summary")); p.append(c.s); B.append(p); }
       const g=el("div","cglance"); rv.forEach(x=>{ const t=el("span","sc"+(keyIdx(x.p)>=0?" key":"")); t.append(abbr(x.p)+" "); t.append(el("b",null,x.sc)); g.append(t); }); B.append(g);
@@ -388,7 +446,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     if(f||to) parts.push("range "+(f||"…")+"–"+(to||"…"));
     $("#vhint").textContent=parts.length?parts.join(" + ")+(parts.length>1?" (either matches)":""):"Pick years, enter a range, or both"; }
   ["vfrom","vto"].forEach(id=>$("#"+id).addEventListener("input",e=>{ flt[id]=e.target.value.trim(); save(); vhint(); render(); }));
-  function filtered(){
+  function filtered(anyWin){
     const q=norm(flt.q).split(/\s+/).filter(Boolean);
     return rows.filter(r=>{
       if(flt.country&&r.country!==flt.country) return false;
@@ -396,6 +454,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       if(flt.colour&&colourOf(r)!==flt.colour) return false;
       if(flt.status==="cellar"&&!(+r.qty>0)) return false;
       if(flt.status==="pending"&&!(+r.pending>0)) return false;
+      if(!anyWin&&flt.win&&winSt(r)!==flt.win) return false;
       if(!vintageOk(r)) return false;
       if(q.length){ const hay=norm([r.wine,r.producer,vy(r.vintage),r.appellation,r.region,r.subRegion,r.country,r.varietal,blendText(r),r.location,shops(r).join(" ")].join(" ")); if(!q.every(w=>hay.includes(w))) return false; }
       return true; });
@@ -414,10 +473,10 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
       L.append(s); fsel.append(L);
     }
     const L=el("label"); L.append("Sort"); const s=el("select"); s.id="f-sort";
-    [["bottles","Most bottles"],["az","Name A–Z"],["old","Oldest vintage first"],["new","Youngest vintage first"],["price","Price, high to low"],["critics","Critics' top score"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; s.append(o); });
+    [["bottles","Most bottles"],["az","Name A–Z"],["old","Oldest vintage first"],["new","Youngest vintage first"],["price","Price, high to low"],["critics","Critics' top score"],["drink","Drink first"]].forEach(([v,t])=>{ const o=el("option",null,t); o.value=v; s.append(o); });
     s.value=flt.sort; s.addEventListener("change",()=>{ flt.sort=s.value; save(); render(); }); L.append(s); fsel.append(L);
     const clr=el("button","btn","Clear"); clr.type="button";
-    clr.addEventListener("click",()=>{ flt={q:"",country:"",region:"",colour:"",status:"",sort:flt.sort,years:[],vfrom:"",vto:"",view:flt.view}; $("#fq").value=""; save(); buildFilters(); render(); });
+    clr.addEventListener("click",()=>{ flt={q:"",country:"",region:"",colour:"",status:"",sort:flt.sort,years:[],vfrom:"",vto:"",win:"",view:flt.view}; $("#fq").value=""; save(); buildFilters(); render(); });
     fsel.append(clr);
     buildVintage();
   }
@@ -435,12 +494,12 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
     const row=el("div","vin has2"), yb=el("button","vbtn "+(lead==="cuv"?"cv":"y")); yb.type="button";
     if(lead==="cuv"){ const col=colourOf(r); const d=el("span","dot "+(dotCls[col]||"")); d.title=col; yb.append(d,cuvName(r)); } else yb.append(vy(r.vintage));
     yb.append(el("span","ch","›"));
-    yb.setAttribute("aria-label","Details for "+vy(r.vintage)+" "+r.wine+": grapes and critics' notes"); yb.addEventListener("click",()=>openPane(r,yb)); row.append(yb);
+    yb.setAttribute("aria-label","Details for "+vy(r.vintage)+" "+r.wine+": grapes, drinking window and critics' notes"); yb.addEventListener("click",()=>openPane(r,yb)); row.append(yb);
     row.append(el("span","n",n(r)+(n(r)===1?" bottle":" bottles")+(r.size&&r.size!=="750ml"?" · "+r.size:"")));
     if(+r.pending>0) row.append(el("span","tag",(+r.qty>0?r.pending+" pending":"Pending")));
     if(+r.qty>0&&r.location) row.append(el("span","m",r.location+(r.bin?" · bin "+r.bin:"")));
     if(shops(r).length) row.append(el("span","m shop","From "+shops(r).join(", ")));
-    if(r.begin||r.end) row.append(el("span","m","Drink "+(r.begin||"…")+"–"+(r.end||"…")));
+    const w=winOf(r); if(w){ const q=el("span","wq"), y=el("span","wy",winYrs(w)+(w.k==="e"?" est.":"")+(winLast(r)?" · last year":"")); y.title=WK[w.k]||WK.e; q.append(winChip(r),y); row.append(q); }
     const right=el("span","p");
     right.append(el("span",null,+r.price>0?"Paid "+money(+r.price):"Paid —"));
     row.append(right);
@@ -487,24 +546,26 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
   function render(){
     const sync=$("#sync");
     if(!ready){ sync.textContent="Loading…"; return; }
-    if(failed){ $("#list").textContent=""; ["filters","viewbar","stats","count","src","log"].forEach(k=>{ const e=$("#"+k); if(e){ e.hidden=true; if(k==="log") e.textContent=""; } });
+    if(failed){ $("#list").textContent=""; ["filters","viewbar","stats","wbar","count","src","log"].forEach(k=>{ const e=$("#"+k); if(e){ e.hidden=true; if(k==="log") e.textContent=""; } });
       sync.textContent=onGitHub()?"Connect your private Gist (on the Wines to Try tab) to see the cellar here."
         :failWhy==="nodb"?"Sign in to claude.ai to see the cellar."
         :"The cellar could not be loaded. Try again in a moment, or sign in to claude.ai."; return; }
     renderSrc();
     sync.textContent=meta&&meta.syncedAt?("Last updated from CellarTracker "+new Date(meta.syncedAt).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})+(meta.reason?" · "+meta.reason:"")):"Not yet updated from CellarTracker.";
     const list=$("#list"); list.textContent="";
-    if(!rows.length){ $("#filters").hidden=true; $("#viewbar").hidden=true; $("#stats").hidden=true; $("#count").hidden=true; list.append(el("p","empty","No bottles yet. Ask Claude to update the cellar from CellarTracker.")); renderLog(); return; }
+    if(!rows.length){ $("#filters").hidden=true; $("#viewbar").hidden=true; $("#stats").hidden=true; $("#wbar").hidden=true; $("#count").hidden=true; list.append(el("p","empty","No bottles yet. Ask Claude to update the cellar from CellarTracker.")); renderLog(); return; }
     $("#filters").hidden=false; if(!$("#fsel").childElementCount) buildFilters();
-    const fr=filtered(); stats(fr);
+    const fr=filtered(); stats(fr); winBar();
     $("#viewbar").hidden=false;
     document.querySelectorAll("#viewbar [data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===flt.view)));
     /* CC-013: producer > cuvée > vintage (pcv) or producer > vintage > cuvée (pvc). Each level is sorted by the
        Sort choice on its own totals; vintages run oldest first (youngest first with "Youngest vintage first") */
-    const cmp={bottles:(a,b)=>b.tot-a.tot||a.k.localeCompare(b.k),az:(a,b)=>a.k.localeCompare(b.k),old:(a,b)=>a.minY-b.minY||a.k.localeCompare(b.k),new:(a,b)=>b.maxY-a.maxY||a.k.localeCompare(b.k),price:(a,b)=>b.maxP-a.maxP||a.k.localeCompare(b.k),critics:(a,b)=>b.maxC-a.maxC||a.k.localeCompare(b.k)};
+    const cmp={bottles:(a,b)=>b.tot-a.tot||a.k.localeCompare(b.k),az:(a,b)=>a.k.localeCompare(b.k),old:(a,b)=>a.minY-b.minY||a.k.localeCompare(b.k),new:(a,b)=>b.maxY-a.maxY||a.k.localeCompare(b.k),price:(a,b)=>b.maxP-a.maxP||a.k.localeCompare(b.k),critics:(a,b)=>b.maxC-a.maxC||a.k.localeCompare(b.k),drink:(a,b)=>a.minW-b.minW||a.k.localeCompare(b.k)};
     const sortBy=cmp[flt.sort]||cmp.bottles, yKey=r=>+r.vintage>1500&&r.vintage!=="1001"?+r.vintage:99999;
     const yCmp=flt.sort==="new"?(a,b)=>(a.y==="NV")-(b.y==="NV")||(+b.y)-(+a.y):(a,b)=>(a.y==="NV")-(b.y==="NV")||(+a.y)-(+b.y);
-    const agg=(k,rs)=>({k,rs,tot:rs.reduce((s,r)=>s+n(r),0),minY:Math.min(...rs.map(yKey)),maxY:Math.max(...rs.map(r=>(yKey(r)<99999?yKey(r):0))),maxP:Math.max(...rs.map(r=>+r.price||0)),maxC:Math.max(...rs.map(bestOf))});
+    const agg=(k,rs)=>({k,rs,tot:rs.reduce((s,r)=>s+n(r),0),minY:Math.min(...rs.map(yKey)),maxY:Math.max(...rs.map(r=>(yKey(r)<99999?yKey(r):0))),maxP:Math.max(...rs.map(r=>+r.price||0)),maxC:Math.max(...rs.map(bestOf)),minW:Math.min(...rs.map(winKey))});
+    /* CC-038: a cuvée with several vintages says at its heading how many bottles are over the hill, to drink now or to hold */
+    const winSum=rs=>{ if(rs.length<2) return ""; const m=winCount(rs); return ["past","now","hold"].filter(k=>m[k]).map(k=>m[k]+" "+WS[k].toLowerCase()).join(" · "); };
     const groupBy=(rs,f)=>{ const m={}; rs.forEach(r=>{ const k=f(r); (m[k]=m[k]||[]).push(r); }); return Object.entries(m); };
     if(flt.view==="cv"){
       /* the earlier list (CC-013 keeps it as a third view): one card per wine, its vintages as rows */
@@ -515,6 +576,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
         const r0=g.rs[0], card=el("article","wine"), top=el("div","wtop"), t=el("div","t"), h=el("h3"), col=colourOf(r0);
         const d=el("span","dot "+(dotCls[col]||"")); d.title=col; h.append(d,g.k);
         t.append(h,el("div","sub",[r0.appellation,r0.region!==r0.appellation?r0.region:"",r0.country].filter(Boolean).join(" · ")+(r0.varietal?" — "+r0.varietal:"")));
+        { const ws=winSum(g.rs); if(ws) t.append(el("div","sub wsum",ws)); }
         const big=el("div","big",String(g.tot)); big.append(el("small",null,g.tot===1?"bottle":"bottles"));
         top.append(t,big); card.append(top);
         const v=el("div","vins"); g.rs.slice().sort((a,b)=>yCmp({y:vy(a.vintage)},{y:vy(b.vintage)})).forEach(r=>v.append(...vinRows(r,"year")));
@@ -548,6 +610,7 @@ input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px so
           const r0=C.rs[0], sec=el("section","grp gc"), hd=el("div","ghd"), h4=el("h4"), col=colourOf(r0);
           const d=el("span","dot "+(dotCls[col]||"")); d.title=col; h4.append(d,C.k);
           h4.append(el("span","gs",[r0.appellation,r0.region!==r0.appellation?r0.region:"",r0.country].filter(Boolean).join(" · ")+(r0.varietal?" — "+r0.varietal:"")));
+          { const ws=winSum(C.rs); if(ws) h4.append(el("span","gs wsum",ws)); }
           hd.append(h4,el("span","gn",bot(C.tot))); sec.append(hd);
           const v=el("div","vins");
           C.rs.slice().sort((a,b)=>yCmp({y:vy(a.vintage)},{y:vy(b.vintage)})).forEach(r=>v.append(...vinRows(r,"year")));

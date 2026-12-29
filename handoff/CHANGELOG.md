@@ -1357,3 +1357,14 @@ the `## C` headings.
 - **Limits:** if the lone worker on a phone dies outright (hard process/OOM crash) after `OSMB.L` was freed, keeping `ready = false` with the existing overview canvas remains intentional so the main thread does not re-allocate 6–10 MB during an OOM.
 - **Files:** `build/basemap/osm_addon.js`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`, `handoff/notes/AG-002-fallback-rescue-fixes.md`.
 - **Published:** not yet (branch `ag/cc035-fallback-fixes`).
+
+## CC-038 · 2026-12-29 · Drinking windows in My Cellar: over the hill, drink now or hold
+- **Asked:** "add estimated drinking window for each cuvee (and if they are over the hill, drink now or hold)", after the map navigation fix (CC-036).
+- **Changed:**
+  - `tabs/cellar-windows.json` (new): a window for all 146 wines and vintages in the cellar, keyed by `iWine`: 56 from critics' published windows, 13 from the producer's own guide, 77 our estimate with the reasoning. `tabs/build.js` embeds it in `#windows-data` and fails if the marker is missing.
+  - `tabs/cellar.src.html`: label and years on every row; three filter buttons with bottle counts; "Drink first" sort; counts per cuvée heading; a Drinking window section in the pane after the grapes; a footnote on what the labels mean. A window set in CellarTracker wins.
+- **Why / context:** the label comes from today's year, so it moves on each January with no rebuild. On 29 Dec 2026: 20 bottles over the hill, 173 drink now, 38 hold.
+- **Checks:** new rule F50 (`rules.js`, `check_feedback.js`): labels and counts against the data, filters, sort, pane, contrast in all three theme states, fit at 390 and 320 px. `static_check.js` and F38 check that every wine has a valid window and that links are http(s).
+- **Limits:** more than half the windows are estimates, marked "est."; all assume good storage. CellarTracker's community windows were not used.
+- **Files:** `tabs/{cellar.src.html,build.js,cellar-windows.json}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js,static_check.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md,SOURCES.md}`, `handoff/notes/CC-038-drinking-windows.md`.
+- **Published:** not yet; waits for the map navigation fix (CC-036) to be live, as the owner asked.
