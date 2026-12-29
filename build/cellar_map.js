@@ -82,7 +82,7 @@
 
   /* ---------- styles ---------- */
   const st=document.createElement("style");
-  st.textContent=`.mc-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+  st.textContent=`.mc-layer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .mc-pin{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px 0 5px;margin:0;border:1px solid #6B4A08;border-radius:11px;background:#EDBE55;color:#2B1C04;font:700 11.5px/1 var(--font-body,Inter,system-ui,sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap;user-select:none;-webkit-user-select:none}
 .mc-pin svg,.mc-tog svg{width:6px;height:13px;fill:currentColor;flex:none}
 .mc-pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:7px;height:7px;margin-left:-4px;background:#EDBE55;border:solid #6B4A08;border-width:0 1px 1px 0;transform:rotate(45deg)}
@@ -215,14 +215,15 @@
   tog.addEventListener("click",()=>{ on=!on; try{ localStorage.setItem(KEY,on?"1":"0"); }catch(e){} points(); });
 
   /* a click opens the marker; a drag that starts on it, or the wheel over it, belongs to the map underneath */
-  let dn=null;
+  let dn=null; const slop=e=>typeof MAPNAV!=="undefined"?MAPNAV.CLICK[e.pointerType]||6:6;   /* the maps' own click tolerance (mapnav.js) */
   layer.addEventListener("pointerdown",e=>{ e.stopPropagation(); layer._drag=false;   /* the Old World map would capture the pointer and swallow the click */
     const el=e.target.closest(".mc-pin"); dn=el&&(e.pointerType!=="mouse"||e.button===0)?{x:e.clientX,y:e.clientY,id:e.pointerId}:null; });
-  layer.addEventListener("pointermove",e=>{ if(dn&&!e.buttons) dn=null; if(!dn||e.pointerId!==dn.id||Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<=5) return; const d=dn; dn=null; tip.hidden=true;
-    pg.svg.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true,composed:true,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,button:0,buttons:1,clientX:d.x,clientY:d.y}));
-    layer._drag=true; });
+  layer.addEventListener("pointermove",e=>{ if(dn&&!e.buttons) dn=null; if(!dn||e.pointerId!==dn.id||Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<=slop(e)) return; const d=dn; dn=null; tip.hidden=true;
+    /* pass on the press, then this move, so the map sees a drag at once and never a click */
+    const send=(t,x,y)=>pg.svg.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,composed:true,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,button:t==="pointerdown"?0:-1,buttons:1,clientX:x,clientY:y}));
+    send("pointerdown",d.x,d.y); send("pointermove",e.clientX,e.clientY); layer._drag=true; });
   ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{ dn=null; },true));
-  layer.addEventListener("click",e=>{ const el=e.target.closest(".mc-pin"); if(!el) return; e.stopPropagation(); if(layer._drag){ layer._drag=false; return; } openPin(el._c); });
+  layer.addEventListener("click",e=>{ const el=e.target.closest(".mc-pin"); if(!el) return; e.stopPropagation(); if(layer._drag){ layer._drag=false; return; } if(typeof MAPNAV!=="undefined"&&MAPNAV.hold) MAPNAV.hold(); openPin(el._c); });
   layer.addEventListener("wheel",e=>{ if(e.target.closest(".mc-pop")) return; e.preventDefault(); e.stopPropagation();
     pg.svg.dispatchEvent(new WheelEvent("wheel",{bubbles:true,cancelable:true,composed:true,deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,ctrlKey:e.ctrlKey,clientX:e.clientX,clientY:e.clientY})); },{passive:false});
   layer.addEventListener("dblclick",e=>e.stopPropagation());

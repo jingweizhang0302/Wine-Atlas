@@ -475,6 +475,114 @@ async function checkOverview(t,p,fr){
   put(t.key,'F07',!r.chipBad.length&&r.nG>0&&r.leg,r.chipBad.length?`uncoloured grape chips in ${r.chipBad.slice(0,5).join(', ')}`:`${r.nG} grape chips coloured white/red/both${r.leg?' with a legend':' but no legend'}`);
 }
 
+/* F48 (CC-036): picking and moving on the map, with a real mouse where it matters. The scroll test sends
+   its own wheel events inside the page, so their timing does not depend on how busy the machine is. */
+async function checkNav(t,p,fr,fam){
+  const bad=[], note=[], off=await frameBox(p,t.key), W=ms=>sleep(ms);
+  await fr.evaluate(fam=>{ const s=__ck.svgOf(); s.scrollIntoView({block:"center"});
+    window.__nv={ s,
+      vb:()=>s.getAttribute("viewBox").split(/[ ,]+/).map(Number),
+      home:()=>{ if(fam==="region") goHome(); else if(fam==="burgundy") resetMap(); else { document.getElementById("px").click(); document.getElementById("zhome").click(); } },
+      state:()=>fam==="region"?[S.reg,S.app,S.sel].join("/"):fam==="burgundy"?[mapView,vilPin,pinned,plotPin].join("/"):((s.querySelector(".rg.sel")||{dataset:{}}).dataset.k||""),
+      sel:fam==="region"?".rga,.aoc,.chp,[data-vs],.cru,.la,.lr":fam==="burgundy"?"[data-ri],[data-pi],[data-vi],.rlab":"[data-k]",
+      areas:()=>[...s.querySelectorAll(fam==="region"?(S.reg===null?".rga":".aoc:not(.dim):not(.on)"):fam==="burgundy"?".extent":".rg")].filter(e=>__ck.vis(e)),
+      /* the topmost element inside the visible part of the map */
+      top(x,y){ const h=document.elementFromPoint(x,y); return h&&s.contains(h)?h:null; },
+      bare(x,y,r){ for(let q=0;q<=r;q+=3) for(let i=0;i<16;i++){ const h=this.top(x+Math.cos(i*Math.PI/8)*q,y+Math.sin(i*Math.PI/8)*q); if(!h||h.closest(this.sel)) return false; } return true; } }; },fam);
+  await W(400);
+  const vb=()=>fr.evaluate(()=>__nv.vb()), st=()=>fr.evaluate(()=>__nv.state()), home=async()=>{ await fr.evaluate(()=>__nv.home()); await rest(); };
+  /* until the view has been still for a quarter of a second, however slow the machine */
+  const rest=async()=>{ await W(450); let a=await vb(), n=0; for(let i=0;i<40&&n<3;i++){ await W(90); const b=await vb(); n=b.every((q,k)=>q===a[k])?n+1:0; a=b; } };
+  const at=(x,y)=>p.mouse.move(off.x+x,off.y+y);
+  const same=(a,b)=>a.every((q,i)=>Math.abs(q-b[i])<=Math.max(a[2],a[3])*.004);
+  await home();
+  const h0=await vb();
+
+  /* the largest area on show, by a point on it */
+  const spot=()=>fr.evaluate(()=>{ const L=__nv.areas().map(e=>({e,r:e.getBoundingClientRect()})).sort((a,b)=>b.r.width*b.r.height-a.r.width*a.r.height);
+    for(const {e} of L.slice(0,12)){ const q=__ck.hitPoint(e); if(q) return q; } return null; });
+  const q=await spot();
+  if(!q){ put(t.key,'F48',false,'no area to click on the opening view'); return; }
+
+  /* 1 a wobbly click picks */
+  const s0=await st();
+  await at(q.x-2,q.y); await at(q.x,q.y); await p.mouse.down(); await at(q.x+3,q.y+1); await at(q.x+3,q.y+3); await p.mouse.up(); await rest();
+  const s1=await st(), v1=await vb();
+  if(s1===s0) bad.push('a click that wobbled 4 px picked nothing');
+
+  /* 2 a double click ends where a single click does */
+  await home(); await at(q.x,q.y); await p.mouse.dblclick(off.x+q.x,off.y+q.y); await rest();
+  const s2=await st(), v2=await vb();
+  if(s2!==s1||(fam!=='overview'&&!same(v1,v2))) bad.push(`a double click went somewhere else than a click (${s1} / ${s2})`);
+
+  /* 3 the tail of a trackpad scroll, still arriving after the click, leaves the flight alone */
+  await home(); await W(300);
+  await fr.evaluate(async([x,y])=>{ const s=__nv.s, tk=()=>new Promise(r=>setTimeout(r,16)), T=document.elementFromPoint(x,y), o={bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y};
+    const wh=d=>T.dispatchEvent(new WheelEvent("wheel",{...o,deltaY:d,deltaMode:0}));
+    /* a scroll that hardly moves the map, then a click while it dies away, then its tail */
+    for(const d of [2,-2,3,-3]){ wh(d); await tk(); }
+    const pe=(n,b)=>T.dispatchEvent(new PointerEvent(n,{...o,pointerId:91,pointerType:"mouse",button:0,buttons:b,isPrimary:true}));
+    pe("pointerdown",1); wh(-3); pe("pointerup",0);
+    for(let d=9;d>.4;d*=.93){ wh(-d); await tk(); } },[q.x,q.y]);
+  await rest();
+  const s3=await st(), v3=await vb();
+  if(s3!==s1) bad.push(`a click while a scroll died away picked ${s3||'nothing'}, not ${s1}`);
+  else if(!same(fam==='overview'?h0:v1,v3)) bad.push('the tail of a scroll moved the map after a click');
+
+  /* 4 one wheel event cannot jump the map, and the point under the mouse stays put */
+  await home(); const v4=await vb();
+  await at(q.x,q.y); await W(500); await p.mouse.wheel(0,-1500); await rest();
+  const v5=await vb(), z=v4[2]/v5[2];
+  if(!(z>1.02&&z<1.4)) bad.push(`one wheel event zoomed ${z.toFixed(2)}x (want 1.02 to 1.4)`);
+
+  /* 5 a drag moves the map as far as the mouse, with no jump at the start */
+  await fr.evaluate(()=>{ const b=document.getElementById("zin"); b.click(); }); await rest();
+  const d0=await vb(), px=await fr.evaluate(()=>{ const r=__nv.s.getBoundingClientRect(), v=__nv.vb(); return Math.max(v[2]/r.width,v[3]/r.height); });
+  await at(q.x,q.y); await p.mouse.down(); await at(q.x+4,q.y); await W(60); const d1=await vb();
+  await at(q.x+8,q.y); await W(60); const d2=await vb();
+  for(let i=1;i<=6;i++){ await at(q.x+8+i*10,q.y); await W(20); } await W(120); const d3=await vb(); await p.mouse.up(); await W(300);
+  if(Math.abs(d1[0]-d0[0])>px*.6) bad.push('the map moved under a 4 px press');
+  if(Math.abs(d2[0]-d0[0])>px*3) bad.push(`the map jumped ${(Math.abs(d2[0]-d0[0])/px).toFixed(1)} px when the drag began`);
+  const went=(d0[0]-d3[0])/px; if(Math.abs(went-60)>4) bad.push(`a 60 px drag moved the map ${went.toFixed(0)} px`);
+
+  /* 6 a click on bare ground leaves the camera where it is */
+  await home(); await fr.evaluate(()=>document.getElementById("zin").click()); await rest();
+  const g=await fr.evaluate(()=>{ const r=__nv.s.getBoundingClientRect(); for(let y=Math.max(r.top,0)+12;y<Math.min(r.bottom,innerHeight)-12;y+=14) for(let x=r.left+12;x<r.right-60;x+=14) if(__nv.bare(x,y,18)) return {x,y}; return null; });
+  if(!g) note.push('no bare ground on show to click');
+  else { const a=await vb(); await at(g.x,g.y); await p.mouse.down(); await p.mouse.up(); await rest(); if(!same(a,await vb())) bad.push('a click on bare ground moved the camera'); }
+
+  /* 7 a near miss: a bare point 5 px from an area */
+  await home();
+  const n=await fr.evaluate(()=>{ const r=__nv.s.getBoundingClientRect(), y0=Math.max(r.top,0)+8, y1=Math.min(r.bottom,innerHeight)-8;
+    for(let y=y0;y<y1;y+=5) for(let x=r.left+8;x<r.right-60;x+=5) if(__nv.bare(x,y,3)){ const hit=[0,1,2,3,4,5,6,7].some(i=>{ const h=__nv.top(x+Math.cos(i*Math.PI/4)*5,y+Math.sin(i*Math.PI/4)*5); return h&&h.closest(__nv.sel)&&!h.closest("text"); }); if(hit) return {x,y}; } return null; });
+  if(!n) note.push('no gap beside an area to try'); else { const b=await st(); await at(n.x,n.y); await p.mouse.down(); await p.mouse.up(); await rest(); if(await st()===b) bad.push('a click 5 px beside an area picked nothing'); }
+
+  /* 8 the way out */
+  const btn=await fr.evaluate(()=>["zin","zout",document.getElementById("zall")?"zall":"zhome"].filter(i=>!document.getElementById(i)));
+  if(btn.length) bad.push('missing map buttons: '+btn.join(', '));
+  await fr.evaluate(()=>(document.getElementById("zall")||document.getElementById("zhome")).click()); await rest();
+  if(!same(h0,await vb())) bad.push('the All button does not go back to the opening view');
+
+  /* 9 Burgundy and Chablis: on the opening view villages answer, hover says which, and a click opens that one */
+  if(fam==='burgundy'){
+    await home();
+    const L=await fr.evaluate(()=>{ const M=svgMap.getBoundingClientRect(), v=vbCur, k=Math.min(M.width/v[2],M.height/v[3]), hd=document.querySelector(".controls")?document.querySelector(".controls").getBoundingClientRect().bottom:0;
+      /* a climat of each village, the biggest: what used to answer in the village's place */
+      const best={}; RF.forEach((f,i)=>{ const g=svgMap.querySelector('g.cellg[data-ri="'+i+'"]'); if(!g) return; const r=g.getBoundingClientRect(), a=r.width*r.height, s=Math.sqrt(a); if(s>=16) return; if(!best[f.v]||a>best[f.v].a) best[f.v]={a,g}; });
+      return Object.entries(best).map(([v,o])=>{ const q=__ck.hitPoint(o.g); const r=o.g.getBoundingClientRect(); return {v:+v,n:mapSites[v].n,x:q?q.x:r.left+r.width/2,y:q?q.y:r.top+r.height/2}; }).filter(q=>q.y>hd+4&&q.y<innerHeight-8&&svgMap.contains(document.elementFromPoint(q.x,q.y))); });
+    let ok=0; const miss=[];
+    for(const o of L){ await fr.evaluate(()=>{ resetMap(); setVB(HOME.slice(),false); }); await W(40);
+      await at(o.x-4,o.y); await at(o.x,o.y); await W(90);
+      const tip=await fr.evaluate(()=>{ const m=document.querySelector(".maptip"); return m&&!m.hidden&&m.querySelector("b")?m.querySelector("b").textContent:""; });
+      await p.mouse.down(); await p.mouse.up(); await W(300); for(let i=0;i<12;i++){ if(await fr.evaluate(()=>mapView!==null&&vbCur[2]<HOME[2]*.7)) break; await W(90); }
+      const r=await fr.evaluate(()=>[mapView,vilPin,vbCur[2]<HOME[2]*.7,mapView===null?"":mapSites[mapView].n.replace(" & Flagey-Échezeaux","")]);
+      if(r[1]&&r[2]&&r[3]===tip) ok++; else miss.push(`${o.n} (hover "${tip}", opened "${r[3]}")`); }
+    if(miss.length) bad.push(`${miss.length} of ${L.length} villages do not open as hovered: ${miss.slice(0,4).join('; ')}`); else note.push(`${ok} of ${L.length} villages on show open with one click on the opening view`);
+    await home(); }
+  await p.mouse.move(2,2); await fr.evaluate(()=>{ __nv.home(); }); await W(600);
+  put(t.key,'F48',!bad.length,bad.join('; ')||'steady: wobbly, near-miss and double clicks pick once, scroll tail ignored, wheel and drag do not jump, bare ground leaves the camera'+(note.length?' ('+note.join('; ')+')':''));
+}
+
 /* ---------- tab loading in the shell (F45, CC-032) ---------- */
 /* The owner (17 Dec): the Burgundy tab, opened from the Old World map on claude.ai, now and then stayed blank or
    went back to the Old World map. Each way it can go wrong is staged here: the tab's file comes back as the tab bar
@@ -1299,7 +1407,7 @@ function checkStatic(t,fam){
       else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
       else if(fam==='overview'){ await checkOverview(t,o.p,o.fr); if(t.inShell) await checkTabLoad(browser,t); }
       else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkCtPush(browser,t); }
-      if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
+      if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkNav(t,o.p,o.fr,fam); await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
     if(fam!=='unknown') try{ await checkCellarMap(browser,t,fam); }catch(e){ put(t.key,'F49',false,'check crashed: '+e.message.split('\n')[0]); }
     checkStatic(t,fam); checkCellarMarket(t); checkCellarPurchases(t);

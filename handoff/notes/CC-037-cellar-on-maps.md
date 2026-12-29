@@ -29,6 +29,8 @@ each bottle to its place. It was asked for in the same message as the map naviga
 ## Conflicts and what you may need to do
 - Both scripts are added by `build/build_rel.py`; nothing under `build/original/` was edited by hand. `build/original/cellar.html`
   is generated: on a conflict, merge `tabs/cellar.src.html`, then run `node tabs/build.js --cellar` and copy the result over.
+- `build/mapnav.js` (CC-036) has one added line: `MAPNAV.hold`, so that a click on a marker also lets go of a trackpad scroll that is
+  still arriving. A press that starts on a marker and moves past `MAPNAV.CLICK` is passed on to the map as a drag.
 - `cellar_map.js` wraps `infoCh`, `infoApp`, `infoReg`, `infoHome`, `infoClimat0`, `infoPlot0`, `infoVillage0`, `infoDefault0` and
   `openDom`, and calls `__openPlace`, `openApp`, `openReg`, `setVB` and `fitBox`. If you rename one, change it there too.
 - The Old World page exposes `window.__ow` and writes its own "In your cellar" slots (`mcSlot`), because its code is private.

@@ -84,6 +84,8 @@ are asserted in `build_rel.py`, so a mismatch fails loudly:
 2. `kfold()` is memoised (speed).
 3. The region-chip click moves the map first and re-renders the cards 470 ms later (smoothness).
 
+**Map gestures (CC-036):** `build/mapnav.js` holds the mouse, trackpad and touch handling for all ten maps, inlined before `region_core.js`, `oldworld/page.js` and `burgundy_nav.js`. Don't add wheel, pointer or click listeners to a map; pass options to `MAPNAV.attach`. `build/burgundy_nav.js` decides what a hover or click picks on Burgundy and Chablis (whole villages until climats are big enough to aim at). A click on bare ground never moves the camera on any map. Rule F48 checks this.
+
 ## How to update the artifact
 
 1. Make changes in `build/` (add-ons or data). Never change `build/original`.

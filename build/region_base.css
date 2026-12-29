@@ -104,6 +104,7 @@ main{padding-block:22px 60px;display:grid;grid-template-columns:minmax(0,1fr);ga
 .mapbox .approx a{color:var(--ink-3)}
 .zoombtns{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:4px}
 .zoombtns button{width:30px;height:30px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel);color:var(--ink);font:600 16px var(--font-body);cursor:pointer}
+.zoombtns button.zall{font-size:11.5px}
 /* map layers */
 .rga{fill:color-mix(in srgb,var(--accent) 13%,transparent);stroke:var(--accent);stroke-opacity:.55;stroke-width:1.3;vector-effect:non-scaling-stroke;cursor:pointer}
 .rga:hover{fill:color-mix(in srgb,var(--accent) 24%,transparent)}
@@ -184,6 +185,11 @@ main{padding-block:22px 60px;display:grid;grid-template-columns:minmax(0,1fr);ga
 .chp.sel{stroke:rgba(0,0,0,.55);stroke-width:.6}
 .geo{stroke:none;opacity:.55;pointer-events:none}
 .labs text{font-family:var(--font-body);paint-order:stroke;stroke:var(--plain);stroke-linejoin:round;fill:var(--ink);pointer-events:none}
+/* CC-036: names open what they name; .aim lights up what a click beside it would open */
+#svgMap.lvl-home .labs .lr,#svgMap.lvl-reg .labs .la{pointer-events:auto;cursor:pointer}
+#svgMap .rga.aim{fill:color-mix(in srgb,var(--accent) 24%,transparent)}
+#svgMap .aoc.aim{stroke:var(--accent);stroke-width:2.2;stroke-opacity:1}
+#svgMap .chp.aim{stroke:var(--ink);stroke-width:1.8}
 .labs .la{font-family:var(--font-display);font-weight:600;fill:var(--accent-ink);letter-spacing:.02em;font-size:calc(var(--mz,1)*var(--lk,1)*13px);stroke-width:calc(var(--mz,1)*var(--lk,1)*3.4px)}
 .labs .lc{display:none;font-size:calc(var(--mz,1)*var(--lk,1)*10.5px);stroke-width:calc(var(--mz,1)*var(--lk,1)*2.8px);font-weight:500}
 .labs .lc.k1{display:inline}

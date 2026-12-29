@@ -122,3 +122,17 @@
 .mapbox.osmc #svgMap{position:relative;z-index:1}
 .mapbox.osmc .approx{z-index:2}
 #svgMap.osmc .sky{fill-opacity:0}   /* not fill:transparent: evenShade() reads the sky's fill as the ground colour */
+/* CC-036: name by the pointer, what a click would open, and zoom buttons (build/burgundy_nav.js) */
+.maptip{position:absolute;z-index:5;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line-2);border-radius:7px;padding:5px 9px;font-size:12.5px;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.15);max-width:260px}
+.maptip b{display:block;font-weight:600}
+.maptip small{display:block;color:var(--ink-3);font-size:11px}
+.zoombtns{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:4px}
+.zoombtns button{width:30px;height:30px;padding:0;border:1px solid var(--line-2);border-radius:7px;background:var(--panel);color:var(--ink);font:600 16px var(--font-body);cursor:pointer}
+.zoombtns button:hover{background:var(--panel-2)}
+.zoombtns button.zall{font-size:11.5px}
+#svgMap .extent.aim,#svgMap .extent.approxpoly.aim{fill-opacity:.45;stroke:var(--accent-ink);stroke-opacity:1;stroke-width:calc(var(--mz,1)*1.8px)}
+#svgMap .cellg.aim .outline{stroke:var(--ink);stroke-width:calc(var(--mz,1)*1.1px)}
+#svgMap .cellg.sel.aim .outline{stroke:var(--accent-ink);stroke-width:calc(var(--mz,1)*2px)}
+#svgMap.wide .rlab{pointer-events:auto;cursor:pointer}
+#svgMap.wide .rlab:hover{fill:var(--accent-ink)}
+#svgMap .vlab{pointer-events:auto;cursor:pointer}
