@@ -242,7 +242,10 @@
   const ro=new ResizeObserver(()=>{ size(); if(W>0&&H>0){ clS=0; paint(); } }); ro.observe(pg.svg);
   const onStore=e=>{ if(e.key===KEY){ on=e.newValue!=="0"; points(); } }; window.addEventListener("storage",onStore);
   let off=null;
-  const show=()=>{ if(pg.regions) return; const r=pg.box.getBoundingClientRect(); if(r.top<120||r.top>innerHeight*.45) window.scrollBy({top:r.top-150,behavior:"auto"}); };   /* 150 px clears the sticky filter bar */
+  /* bring the map into view, below the filter bar that sticks to the top (much taller on a phone) */
+  const bar=()=>{ let e=document.elementFromPoint(innerWidth/2,4); while(e&&e!==document.body&&!/sticky|fixed/.test(getComputedStyle(e).position)) e=e.parentElement; return e&&e!==document.body?e.getBoundingClientRect().bottom:0; };
+  const show=()=>{ if(pg.regions) return; const r=pg.box.getBoundingClientRect(); if(r.top>=bar()&&r.top<=innerHeight*.45) return;
+    window.scrollBy(0,r.top-150); window.scrollBy(0,pg.box.getBoundingClientRect().top-bar()-10); };
   window.__cellarMap={fill,show,stats:()=>({on,groups:groups.length,points:pts.length,bottles:pts.reduce((s,q)=>s+q.n,0),pins:cl.map(c=>({n:c.n,places:c.ms.map(m=>m.p.label),x:c.px,y:c.py,near:c.ms.some(m=>m.near)})),unplaced:groups.filter(g=>!pg.regions&&!pts.some(q=>q.p===g.place)).map(g=>g.place.label)})};
   size(); pg.hook();
   if(A){ off=A.on(()=>{ try{ groups=A.forTab(pg.tab); }catch(e){ groups=[]; } points(); fill(); }); }

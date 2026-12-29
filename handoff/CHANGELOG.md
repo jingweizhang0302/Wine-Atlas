@@ -1376,7 +1376,7 @@ the `## C` headings.
 - **Checks:** new rule F48 on all ten maps (`checkNav` in `check_feedback.js`).
 - **Limits:** tested with Chromium mouse, wheel and touch events, not on a physical trackpad. Where two appellations share the same ground (Côte de Beaune inside Beaune, Blagny inside Meursault) the opening view offers the smaller or nearer one; zoom in once, use the village list or search for the other.
 - **Files:** `build/mapnav.js`, `build/burgundy_nav.js`, `build/build_rel.py`, `build/addon.css`, `build/region_core.js`, `build/region_base.css`, `build/{bordeaux,jura,loire,piedmont,rhone,rioja,oldworld}/build.py`, `build/piedmont/page.{js,html}`, `build/oldworld/page.{js,html}`, `build/check/{rules.js,check_feedback.js}`, `.github/workflows/ci.yml`, `README.md`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-036-map-navigation.md`.
-- **Published:** @@PUB@@
+- **Published:** 29 Dec 2026, 8FxjUAy9 version 1798581817-db55, from this branch (ten map pages; index, cellar and wines unchanged).
 
 ## CC-038 · 2026-12-29 · Drinking windows in My Cellar: over the hill, drink now or hold
 - **Asked:** "add estimated drinking window for each cuvee (and if they are over the hill, drink now or hold)", after the map navigation fix (CC-036).
