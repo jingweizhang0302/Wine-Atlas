@@ -1415,3 +1415,15 @@ the `## C` headings.
 - **Limits:** the same 13 wines still have no grapes, critics' scores or market price, so `data/cellar-export.json` is not refreshed here.
 - **Files:** `tabs/{cellar-windows.json,cellar.src.html}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js}`, `AGENTS.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-038-drinking-windows.md`.
 - **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582730-4fd4: `cellar.html` only, on top of the cellar maps (CC-037, version 1798582414-4db4).
+
+## CC-040 · 2026-12-29 · Wines to Try as a buying shortlist
+- **Asked:** "how would a buying shortlist different from want to try?", then "yes, make that change" to the answer: keep one list, and show each wine's target price, the best offer found (shop and date) and what the owner already has that is similar, with a filter for wines at or under target.
+- **Changed:**
+  - `tabs/wines.src.html`: a buying section in each open card (target price to edit, best offer, "You already own"), a summary line on the closed card, and the "At or under target" button. New fields in the `wines` records: `targetUsd`, `targetBy`, `targetNote`, `offers`, `offersChecked`.
+  - `build/wines_gist_sync.js`: plain names for the new fields when the owner has to choose between the atlas and GitHub.
+  - `tabs/build.js`: `--wines` rebuilds this page alone.
+- **Data (29 Dec, in the atlas database and the owner's Gist, not in this repository):** offers for all 20 wines on the list and a suggested target for 19, 10% under the usual US price. The Gist held 3 wines and 2 researched sheets that the atlas database did not have; they are now in both.
+- **Checks:** new rule F51 on made-up wines and a made-up cellar (labels, filter, saving and clearing a target, order of what is owned, old and undated prices, an unreadable cellar, contrast in all three theme states, fit at 390 and 320 px).
+- **Limits:** offers are a snapshot, not a live feed; some come from saved copies of shop pages, and the page shows their date or says it is not known. Shipping and tax are not included. Four of the 20 have only offers for cases of six.
+- **Files:** `tabs/{wines.src.html,build.js}`, `build/original/wines.html` (generated), `build/wines_gist_sync.js`, `build/check/{rules.js,check_feedback.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md}`, `handoff/notes/CC-040-buying-shortlist.md`.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798583495-36cc: `wines.html` only, on top of version 1798582730-4fd4 (CC-039). The other pages were updated after it from the CC-037 branch (version 1798583526-4a41).

@@ -140,12 +140,36 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
 .age.est .tag{color:var(--warn)}
 .age .yrs{font-family:var(--font-display);font-size:17px;font-weight:600}
 .age .basis{margin:0;font-size:13px;color:var(--ink-2);max-width:68ch}
+/* buying shortlist (CC-040): one line on the closed card, three cells on the open one */
+.deal{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--panel-2);color:var(--ink-2);white-space:nowrap}
+.deal.ok{color:var(--ok)}
+.deal.over{color:var(--warn)}
+.buyline{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:13px;color:var(--ink-2);margin-top:5px}
+.buyline b{font-family:var(--font-data);font-weight:500;color:var(--ink)}
+.buy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.bcell{background:var(--panel);padding:11px 13px;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.bcell.own{grid-column:1/-1}
+@media (max-width:560px){ .buy{grid-template-columns:minmax(0,1fr)} }
+.bcell .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.bcell p{margin:0}
+.bcell .hint{font-size:12.5px;color:var(--ink-2)}
+.bcell a{color:var(--accent)}
+.bigp{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;font-family:var(--font-display);font-size:19px;font-weight:600}
+.bigp .deal{font-family:var(--font-body)}
+.trow{display:flex;gap:7px;align-items:center}
+.trow input{width:104px;flex:none;font-family:var(--font-data)}
+.trow .btn{padding:7px 13px}
+.ownt{margin:3px 0 0;font-size:12.5px;font-weight:600;color:var(--ink)}
+.ownl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.ownl li{min-width:0;overflow-wrap:anywhere;color:var(--ink-2)}
+.ownl .lnk{color:var(--accent);text-decoration:none}
+.ownl .lnk:hover,.ownl .lnk:focus-visible{text-decoration:underline}
 </style>
 
 <div class="wrap">
   <header>
     <h1>Wines to Try</h1>
-    <p class="lede">A running list of bottles to track down, each with what you need to know before you open it: where it comes from, what is in it, how it is made, what it costs and what people say.</p>
+    <p class="lede">A running list of bottles to track down, each with what you need to know before you buy and open it: your target price and the best offer found, what you already own that is close to it, where it comes from, how it is made and what people say.</p>
   </header>
   <div class="bar" id="bar"></div>
   <form class="add" id="addForm">
@@ -160,6 +184,7 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
     <label class="fsearch" for="fq"><span class="sr">Search the list</span>
       <input id="fq" type="search" placeholder="Search by wine, producer, grape, appellation or region" autocomplete="off"></label>
     <div class="fsel" id="fsel"></div>
+    <div class="chips" id="fbuy"></div>
   </div>
   <div id="lists"><p class="empty" id="loading">Loading your list…</p></div>
 </div>
@@ -173,10 +198,10 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
   const goAtlas=(tab,producer)=>{ try{ if(window.parent!==window&&window.parent.__goAtlas){ window.parent.__goAtlas(tab,producer); return true; } }catch(e){} return false; };
   const el=(t,c,txt)=>{const e=document.createElement(t); if(c) e.className=c; if(txt!==undefined&&txt!==null) e.textContent=txt; return e;};
   const ORDER=["Rosé","Red","White","Sparkling","Orange","Sweet"];
-  let db=null, wines=[], open={}, ready=false, pendingDelete=null;
+  let db=null, wines=[], open={}, ready=false, pendingDelete=null, cellar=[], simMemo={}, allOwn={};
   try{ open=JSON.parse(sessionStorage.getItem("wtt-open")||"{}")||{}; }catch(e){}
-  let flt={q:"",f:{}}, facetSig=null;
-  try{ const f=JSON.parse(sessionStorage.getItem("wtt-flt2")||"null"); if(f&&typeof f==="object"&&f.f&&typeof f.f==="object") flt={q:String(f.q||""),f:f.f}; }catch(e){}
+  let flt={q:"",f:{},deal:false}, facetSig=null;
+  try{ const f=JSON.parse(sessionStorage.getItem("wtt-flt2")||"null"); if(f&&typeof f==="object"&&f.f&&typeof f.f==="object") flt={q:String(f.q||""),f:f.f,deal:!!f.deal}; }catch(e){}
   /* price band from the stored typical US price; a rough guide, since prices vary by vintage and market */
   const BANDS=["Under $30","$30–60","$60–120","$120–250","Over $250"];
   const band=w=>{ const p=+w.priceUsd; if(!(p>0)) return ""; return p<30?BANDS[0]:p<60?BANDS[1]:p<120?BANDS[2]:p<250?BANDS[3]:BANDS[4]; };
@@ -187,7 +212,7 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
     {key:"grape",label:"Main grape",get:w=>w.mainGrape||""},
     {key:"price",label:"Price (approx.)",get:band,order:BANDS},
     {key:"status",label:"Status",get:w=>w.status==="tried"?"Tried":"To try",order:["To try","Tried"]}];
-  const clearFlt=()=>{ flt={q:"",f:{}}; $("#fq").value=""; saveFlt(); render(); };
+  const clearFlt=()=>{ flt={q:"",f:{},deal:false}; $("#fq").value=""; saveFlt(); render(); };
   const saveFlt=()=>{ try{ sessionStorage.setItem("wtt-flt2",JSON.stringify(flt)); }catch(e){} };
   const fold=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
   $("#fq").value=flt.q;
@@ -204,6 +229,110 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
     const q=terms.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean).join("+");
     return "https://www.wine-searcher.com/find/"+q;
   }
+  /* ---------- buying shortlist (CC-040) ----------
+     targetUsd: the most the owner wants to pay for a 750 ml bottle (targetBy "you", or "suggested" with the reason in targetNote).
+     offers: [{usd,shop,url,vintage,checked:"YYYY-MM-DD",note,min}], US shops, price per 750 ml bottle, found by Claude; min: the shop sells it only
+     by that many bottles. offersChecked: the last look, also when nothing was for sale. The best offer is worked out here, never stored, so it
+     cannot go out of step with the list: the cheapest that can be bought as one bottle, else the cheapest case, which never counts as "at target". */
+  const usd=n=>"$"+(Math.round(n*100)%100?(+n).toFixed(2):String(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+  const dayOf=s=>{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||""); return m?new Date(+m[1],m[2]-1,+m[3]):null; };
+  const day=s=>{ const d=dayOf(s); return d?d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):""; };
+  const oldCheck=s=>{ const d=dayOf(s); return !!d&&Date.now()-d.getTime()>14*864e5; };
+  const offersOf=w=>(Array.isArray(w.offers)?w.offers:[]).filter(o=>o&&+o.usd>0).sort((a,b)=>(+a.min>1)-(+b.min>1)||a.usd-b.usd);
+  function buy(w){ const target=+w.targetUsd>0?+w.targetUsd:0, offers=offersOf(w), best=offers[0]||null;
+    return {target,offers,best,deal:!!(target&&best&&!(+best.min>1)&&+best.usd<=target)}; }
+  const dealTag=b=>b.best&&+b.best.min>1?el("span","deal over",b.best.min+"-bottle minimum"):b.target&&b.best?el("span","deal "+(b.deal?"ok":"over"),b.deal?"At or under target":usd(Math.ceil(b.best.usd-b.target))+" over target"):null;
+
+  /* What the owner already has that is close to a wine on the list, from the live cellar. A bottle counts once, in the closest group:
+     this wine, the same vineyard, the same producer, the same appellation, then the same grape and region (any rosé for a rosé). */
+  const STOP=new Set("chateau domaine domaines maison bodega bodegas cascina tenuta azienda agricola famille pere fils figli cave winery vineyard vineyards the le la les l de du des d del della di da et and e y en au aux".split(" "));
+  const PLAIN=new Set("rose rosato rosado rouge blanc rosso bianco red white 1er premier grand grands cru crus vieilles vignes vv monopole docg doc aoc aop igp igt riserva reserve".split(" "));
+  const norm=s=>fold(s).replace(/œ/g,"oe").replace(/[’'`´.]/g," ").replace(/\b(st|ste|sainte)\b/g,"saint").replace(/[^a-z0-9]+/g," ").trim();
+  const keyw=s=>[...new Set(norm(s).split(" ").filter(t=>t.length>1&&!STOP.has(t)))];
+  const seq=s=>" "+norm(s).split(" ").filter(t=>!STOP.has(t)).join(" ")+" ";
+  const within=(a,b)=>a.length>0&&a.every(t=>b.includes(t));
+  const bare=s=>String(s||"").replace(/\([^)]*\)/g," ");
+  const isCru=s=>/\b(1er|premier|grands?) crus?\b/.test(norm(s));
+  const placeOf=app=>{ const p=seq(norm(bare(app).split(",")[0]).replace(/\b(1er|premier|grands?) crus?\b.*$/,"").replace(/\b(docg|doc|aoc|aop|igp|igt|ava|riserva)\b/g," ")).trim();
+    return /^(vin france|vino tavola|vino rosato|vino rosso|vino bianco|california|)$/.test(p)?"":p; };
+  const kindOf=r=>/sweet|dessert|fortified/i.test(r.category||"")?"Sweet":/sparkling/i.test(r.category||"")?"Sparkling":r.color||"";
+  const rest=(words,...drop)=>words.filter(t=>!PLAIN.has(t)&&!/^\d+$/.test(t)&&!drop.some(d=>d.includes(t)));
+  function cellarRow(r){ const prod=keyw(bare(r.producer)), place=placeOf(r.appellation);
+    return {r,n:(+r.qty||0)+(+r.pending||0),prod,place,cru:isCru(r.appellation),wine:keyw(r.wine),line:seq(r.wine),kind:kindOf(r),own:rest(keyw(r.wine),prod,place.split(" "))}; }
+  const TIERS=[["same","This wine"],["vine","From the same vineyard"],["prod","From the same producer"],["place","From the same appellation"],["style",""]];
+  function similar(w){
+    if(simMemo[w.id]) return simMemo[w.id];
+    const name=keyw(w.name), line=seq(w.name), prod=keyw(bare(w.producer).split(",")[0]), place=placeOf(w.appellation), pw=place.split(" "), app=bare(w.appellation).replace(/,/g," ");
+    const m=/\b(?:1er|premier|grands?) crus?\b(.*)$/.exec(norm(app)), tail=m?m[1]:norm(bare(w.appellation).split(",").slice(1).join(" "));
+    const vine=seq(tail.replace(/\b(mga|monopole|vieilles vignes|rouge|blanc)\b/g," ")).trim(), mine=rest(name,prod,pw), reg=keyw([w.wineRegion,w.region].filter(Boolean).join(" ")), grape=norm(w.mainGrape);
+    const kind=w.category||"", still=kind==="Red"||kind==="White", out={n:0};
+    TIERS.forEach(t=>out[t[0]]=[]);
+    cellar.forEach(c=>{
+      const P=within(c.prod,name)||(prod.length>0&&(within(prod,c.prod)||within(c.prod,prod))), K=c.kind===kind;
+      const L=!!c.place&&(place?c.place===place:!w.appellation&&line.includes(" "+c.place+" "));
+      const same=P&&K&&(mine.length?within(mine,c.wine)&&(L||!place):L&&!c.own.length&&c.cru===isCru(w.appellation));
+      const t=same?"same":L&&K&&vine&&c.line.includes(" "+vine+" ")?"vine":P?"prod":L&&K?"place"
+        :K&&(!still||(within(keyw(c.r.region),reg)&&(!grape||norm(c.r.varietal)===grape||/blend/i.test(c.r.varietal||""))))?"style":"";
+      if(t){ out[t].push(c); out.n+=c.n; } });
+    out.styleName=still?[w.wineRegion,w.mainGrape].filter(Boolean).join(" "):kind==="Rosé"?"rosé":kind.toLowerCase()+" wine";
+    return simMemo[w.id]=out; }
+  const bottles=l=>l.reduce((a,c)=>a+c.n,0), bot=n=>n+(n===1?" bottle":" bottles");
+  /* the closed card says only the closest thing owned, and nothing when it is only the same grape and region:
+     every Burgundy on the list would say the same */
+  function ownLine(w){ const s=similar(w), t=TIERS.slice(0,4).map(x=>x[0]).find(k=>s[k].length); if(!t) return "";
+    return "You own "+bot(bottles(s[t]))+{same:" of this wine",vine:" from this vineyard",prod:" from this producer",place:" from this appellation"}[t]; }
+  const openCellar=q=>{ try{ const C=window.parent!==window&&window.parent.__cellarPlaces; if(C&&C.goCellar) return ()=>C.goCellar(q); }catch(e){} return null; };
+  /* a link, not a button, so that a long name wraps in line with its vintages */
+  const lnk=(txt,fn,title)=>{ const a=el("a","lnk",txt); a.href="#"; if(title) a.title=title; a.addEventListener("click",e=>{ e.preventDefault(); fn(); }); return a; };
+  function ownList(w,list,max){ const by=new Map(); list.forEach(c=>{ const k=c.r.wine||c.r.producer||"Wine"; if(!by.has(k)) by.set(k,[]); by.get(k).push(c); });
+    const ul=el("ul","ownl"), all=[...by.entries()].sort((a,b)=>bottles(b[1])-bottles(a[1])||a[0].localeCompare(b[0])), vin=r=>+r.vintage>1500?String(r.vintage):"NV";
+    if(all.length===max+1) max++;
+    all.slice(0,max).forEach(([name,cs])=>{ const li=el("li"), go=openCellar(name);
+      if(go) li.appendChild(lnk(name,go,"Show it in My Cellar")); if(!go) li.appendChild(document.createTextNode(name));
+      const vs=new Map(); cs.forEach(c=>{ const k=vin(c.r), v=vs.get(k)||{n:0,p:0}; v.n+=c.n; v.p+=+c.r.pending||0; vs.set(k,v); });
+      li.appendChild(document.createTextNode(": "+[...vs.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([y,v])=>y+(v.n>1?" × "+v.n:"")+(v.p?(v.p===v.n?" (on order)":" ("+v.p+" on order)"):"")).join(", "))); ul.appendChild(li); });
+    if(all.length>max){ const li=el("li"); li.appendChild(lnk("Show all "+all.length+" wines",()=>{ allOwn[w.id]=true; render(); })); ul.appendChild(li); }
+    return ul; }
+  async function saveTarget(w,txt){ const t=String(txt||"").replace(/[$,\s]/g,"");
+    if(!t) return write(w.id,{targetUsd:null,targetBy:null,targetNote:null},"Target price removed.");
+    const n=Math.round(+t*100)/100; if(!(n>0&&n<100000)){ say("Type the target price as a number, for example 150.",true); return; }
+    return write(w.id,{targetUsd:n,targetBy:"you",targetNote:null},"Target price saved."); }
+  function buySection(w){
+    const b=buy(w), box=el("section","buy"); box.setAttribute("aria-label","Buying");
+    { const c=el("div","bcell tgt"), l=el("label","k","Your target price"); l.setAttribute("for","tgt-"+w.id); c.appendChild(l);
+      const r=el("div","trow"), i=el("input"), sv=el("button","btn ghost","Save"); r.appendChild(el("span",null,"$"));
+      i.id="tgt-"+w.id; i.type="text"; i.inputMode="decimal"; i.autocomplete="off"; i.maxLength=10; i.placeholder="none"; i.value=b.target?String(b.target):""; i.dataset.was=i.value;
+      i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); saveTarget(w,i.value); } });
+      sv.type="button"; sv.setAttribute("aria-label","Save target price"); sv.addEventListener("click",()=>saveTarget(w,i.value)); r.appendChild(i); r.appendChild(sv); c.appendChild(r);
+      c.appendChild(el("p","hint",!b.target?"The most you would pay for one 750 ml bottle."+(w.targetNote?" "+w.targetNote:""):w.targetBy==="you"?"Set by you, for one 750 ml bottle.":"Suggested"+(w.targetNote?": "+w.targetNote:"")+". Change it to what you would pay."));
+      box.appendChild(c); }
+    { const c=el("div","bcell offer"); c.appendChild(el("div","k","Best offer found"));
+      const line=(o,p)=>{ if(o.vintage) p.appendChild(document.createTextNode(o.vintage+" at ")); 
+        if(/^https:\/\//i.test(o.url||"")){ const a=el("a",null,o.shop||"shop"); a.href=o.url; a.target="_blank"; a.rel="noopener"; p.appendChild(a); } else p.appendChild(document.createTextNode(o.shop||"shop"));
+        const x=[+o.min>1&&o!==b.best?o.min+" bottles or more":"",o.note,b.best&&o!==b.best&&o.checked!==b.best.checked?(day(o.checked)?"seen "+day(o.checked):"date not known"):""].filter(Boolean).join(", ");
+        if(x) p.appendChild(document.createTextNode(" ("+x+")")); return p; };
+      const when=b.best?b.best.checked:w.offersChecked;
+      if(b.best){ const top=el("div","bigp",usd(b.best.usd)), tg=dealTag(b); if(tg) top.appendChild(tg); c.appendChild(top); c.appendChild(line(b.best,el("p")));
+        if(b.offers.length>1){ const p=el("p","hint","Also "); b.offers.slice(1,4).forEach((o,i)=>{ if(i) p.appendChild(document.createTextNode(", ")); p.appendChild(document.createTextNode(usd(o.usd)+" for the ")); line(o,p); }); c.appendChild(p); } }
+      else c.appendChild(el("p",null,w.offersChecked?"No US shop had it in stock.":"None looked up yet. Ask Claude in the chat to find one."));
+      if(when||b.best) c.appendChild(el("p","hint chk",(day(when)?"Checked "+day(when)+(oldCheck(when)?", so it may have changed":""):"Date of this price not known, so check it is still for sale")+(b.best?". Shipping and tax are extra.":".")));
+      box.appendChild(c); }
+    if(cellar.length){ const c=el("div","bcell own"), s=similar(w); c.appendChild(el("div","k","You already own"));
+      TIERS.forEach(([k,lab])=>{ if(!s[k].length) return; const n=bottles(s[k]); c.appendChild(el("p","ownt",(k==="style"?(TIERS.slice(0,4).some(t=>s[t[0]].length)?"Other "+s.styleName:s.styleName.charAt(0).toUpperCase()+s.styleName.slice(1)):lab)+" ("+bot(n)+")")); c.appendChild(ownList(w,s[k],k==="style"&&!allOwn[w.id]?4:99)); });
+      if(!s.n) c.appendChild(el("p",null,"Nothing like it in your cellar."));
+      box.appendChild(c); }
+    return box; }
+  /* the closed card: best offer against the target, and the closest thing owned */
+  function buyLine(w){ const b=buy(w), own=cellar.length?ownLine(w):""; if(!b.target&&!b.best&&!w.offersChecked&&!own) return null;
+    const p=el("div","buyline"), bits=[];
+    if(b.best){ const s=el("span"); s.appendChild(el("b",null,usd(b.best.usd))); s.appendChild(document.createTextNode(" at "+(b.best.shop||"a shop"))); bits.push(s); }
+    else if(w.offersChecked) bits.push(el("span",null,"No offer found"));
+    if(b.target){ const s=el("span",null,"Target "); s.appendChild(el("b",null,usd(b.target))); bits.push(s); }
+    if(own) bits.push(el("span","ownc",own));
+    const tg=dealTag(b); if(tg) p.appendChild(tg);
+    bits.forEach(x=>p.appendChild(x));
+    return p; }
+
   function card(w,n){
     const c=el("article","wine"+(w.status==="tried"?" tried":"")); c.id="w-"+w.id;
     const h=el("button","head"); h.type="button"; h.setAttribute("aria-expanded",String(!!open[w.id]));
@@ -214,6 +343,7 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
       const tg=el("span","srctag"+(src?" atl":""),src?(w.starred!==false?"★ ":"")+"From "+w.source.atlas:"Added manually"); row.appendChild(tg);
       if(lk&&!src) row.appendChild(el("span","srctag atl",(w.starred!==false?"★ ":"")+"In "+w.atlasLink.atlas));
       t.appendChild(row); }
+    { const bl=buyLine(w); if(bl) t.appendChild(bl); }
     h.appendChild(t);
     h.appendChild(el("span","pill "+(w.status==="tried"?"done":w.researched?"todo":"wait"), w.status==="tried"?"Tried":w.researched?"To try":"Details pending"));
     h.appendChild(el("span","chev",open[w.id]?"▾":"▸"));
@@ -226,6 +356,7 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
       if(L&&L.tab&&TABS[L.tab]){ const go=el("button","wslink","Open "+(L.producer||"the producer")+" in the "+(L.atlas||"atlas")+" →"); go.type="button";
         go.addEventListener("click",()=>{ if(!goAtlas(L.tab,L.producer)) say("Open the "+L.atlas+" tab to see this producer."); }); lk.appendChild(go); }
       b.appendChild(lk); }
+    b.appendChild(buySection(w));
     if(w.age&&w.age.years){ const a=el("div","age"+(w.age.sourced?"":" est"));
       const top=el("div","agetop"); top.appendChild(el("span","k","How long it ages")); top.appendChild(el("span","tag",w.age.sourced?"From a published window":"Estimate")); a.appendChild(top);
       a.appendChild(el("div","yrs",w.age.years)); if(w.age.basis) a.appendChild(el("p","basis",w.age.basis));
@@ -250,7 +381,7 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
     }
     const m=el("div","mine");
     const lab=el("label","sec"); lab.setAttribute("for","note-"+w.id); lab.appendChild(el("div","k","Your note"));
-    const ta=el("textarea"); ta.id="note-"+w.id; ta.value=w.myNote||""; ta.placeholder="Where you found it, what you thought, what to pair it with next time"; ta.maxLength=2000;
+    const ta=el("textarea"); ta.id="note-"+w.id; ta.value=w.myNote||""; ta.dataset.was=ta.value; ta.placeholder="Where you found it, what you thought, what to pair it with next time"; ta.maxLength=2000;
     lab.appendChild(ta); m.appendChild(lab);
     const r=el("div","row");
     const save=el("button","btn ghost","Save note"); save.type="button";
@@ -270,7 +401,9 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
 
   function render(){
     const host=$("#lists");
-    const keep=document.activeElement&&document.activeElement.id, val=keep&&document.activeElement.value;
+    const keep=document.activeElement&&document.activeElement.id;
+    /* what is typed but not saved yet (a note, a target price) survives the redraw */
+    const drafts=[...host.querySelectorAll("textarea[id],input[id^='tgt-']")].filter(x=>x.value!==x.dataset.was).map(x=>[x.id,x.value]);
     host.textContent="";
     const bar=$("#bar"); bar.textContent="";
     if(!ready){ host.appendChild(el("p","empty","Loading your list…")); return; }
@@ -301,9 +434,12 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
       const clr=el("button","btn ghost","Clear"); clr.type="button"; clr.id="fclear"; clr.addEventListener("click",clearFlt); host2.appendChild(clr);
       if(hadFocus&&/^f-/.test(hadFocus)){ const k=document.getElementById(hadFocus); if(k) k.focus({preventScroll:true}); } }
     FACETS.forEach(f=>{ const sel=document.getElementById("f-"+f.key); if(sel) sel.value=flt.f[f.key]||""; });
-    const active=!!flt.q||Object.keys(flt.f).length>0; const cb=document.getElementById("fclear"); if(cb) cb.hidden=!active;
+    { const fb=$("#fbuy"), nDeal=wines.filter(w=>buy(w).deal).length; let c=document.getElementById("fdeal");
+      if(!c){ c=el("button","chip"); c.type="button"; c.id="fdeal"; c.addEventListener("click",()=>{ flt.deal=!flt.deal; saveFlt(); render(); }); fb.appendChild(c); }
+      c.textContent="At or under target ("+nDeal+")"; c.setAttribute("aria-pressed",String(!!flt.deal)); fb.hidden=!flt.deal&&!wines.some(w=>+w.targetUsd>0); }
+    const active=!!flt.q||flt.deal||Object.keys(flt.f).length>0; const cb=document.getElementById("fclear"); if(cb) cb.hidden=!active;
     const q=fold(flt.q);
-    const shown=wines.filter(w=>FACETS.every(f=>!flt.f[f.key]||f.get(w)===flt.f[f.key])
+    const shown=wines.filter(w=>(!flt.deal||buy(w).deal)&&FACETS.every(f=>!flt.f[f.key]||f.get(w)===flt.f[f.key])
       && (!q||fold([w.name,w.producer,w.appellation,w.region,w.country,w.grapes,w.category,w.myNote].filter(Boolean).join(" ")).indexOf(q)>=0));
     if(shown.length<wines.length){ const s=el("span"); s.appendChild(el("b",null,String(shown.length))); s.appendChild(document.createTextNode(" shown")); bar.appendChild(s); }
     if(!shown.length){ const p=el("p","empty","No wine on the list matches. "); const c=el("button","btn ghost","Clear search and filters"); c.type="button";
@@ -313,7 +449,8 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
       const g=el("section","group"); const h=el("h2",null,cat); h.appendChild(el("span",null,String(ws.length))); g.appendChild(h);
       const l=el("div","list"); ws.forEach((w,i)=>l.appendChild(card(w,i+1))); g.appendChild(l); wrap.appendChild(g); });
     host.appendChild(wrap);
-    if(keep){ const k=document.getElementById(keep); if(k&&k.tagName==="TEXTAREA"){ k.value=val; k.focus(); } }
+    drafts.forEach(([id,v])=>{ const k=document.getElementById(id); if(k) k.value=v; });
+    if(keep){ const k=document.getElementById(keep); if(k&&host.contains(k)&&/^(TEXTAREA|INPUT)$/.test(k.tagName)) k.focus({preventScroll:true}); }
   }
 
   async function write(id,patch,okMsg){
@@ -343,8 +480,13 @@ button.wslink{background:none;font:inherit;font-size:13px;font-weight:500;cursor
     db=d;
     if(!db){ clearTimeout(timer); ready=true; render(); return; }
     db.collection("wines").onSnapshot(snap=>{ clearTimeout(timer); ready=true;
-      wines=snap.docs.map(x=>Object.assign({id:x.id},x.data()||{})); render(); },
+      wines=snap.docs.map(x=>Object.assign({id:x.id},x.data()||{})); simMemo={}; render(); },
       ()=>{ clearTimeout(timer); ready=true; say("The list could not be loaded.",true); render(); });
+    /* the cellar, only to say what is already owned (CC-040); signed out, not connected or empty: nothing is said.
+       tabs/shim.js ends both listeners on pagehide */
+    const own=rows=>{ cellar=rows; simMemo={}; if(ready) render(); };
+    try{ db.collection("cellar").onSnapshot(snap=>{ if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length) return;
+      own(snap.docs.map(x=>x.data()||{}).filter(r=>(+r.qty||0)+(+r.pending||0)>0).map(cellarRow)); },()=>{ if(cellar.length) own([]); }); }catch(e){}
   }).catch(()=>{ clearTimeout(timer); ready=true; render(); });
 })();
 </script>

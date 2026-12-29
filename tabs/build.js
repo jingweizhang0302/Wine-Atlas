@@ -3,7 +3,8 @@ const fs=require("fs"), path=require("path"), cp=require("child_process");
 const D=path.join(__dirname), OUT=path.join(D,"out"); fs.mkdirSync(OUT,{recursive:true});
 process.chdir(path.join(D,".."));
 /* --cellar: rebuild only the My Cellar page (no split of the full atlas needed), CC-006 */
-const ONLY_CELLAR=process.argv.includes("--cellar");
+const ONLY_WINES=process.argv.includes("--wines");   /* CC-040: rebuild only Wines to Try, the same way */
+const ONLY_CELLAR=process.argv.includes("--cellar")||ONLY_WINES;
 if(!ONLY_CELLAR){
 const HAK0=cp.execSync("node split/hak.js audit/atlas.full.html 2>/dev/null | tail -1").toString().trim();
 cp.execSync(`node split/split.js audit/atlas.full.html tabs/split "#tab=chablis" "#tab=burgundy"`,{env:Object.assign({},process.env,{HAK0}),stdio:"inherit"});
@@ -14,10 +15,12 @@ const inlineSharedCss=(src,name)=>{ if(!src.includes("/*@SHARED_TAB_CSS@*/")) th
 const PRECONNECT=`<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`;
 const RESET=`<style>:root{box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>`;
 const doc=body=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${PRECONNECT}${RESET}${SHIM}</head><body>\n${body}\n</body></html>`;
+const buildWines=()=>fs.writeFileSync(path.join(OUT,"wines.html"),doc(inlineSharedCss(fs.readFileSync("tabs/wines.src.html","utf8"),"wines.src.html")));
+if(ONLY_WINES){ buildWines(); console.log("built wines.html"); process.exit(0); }
 if(!ONLY_CELLAR){
 let b=fs.readFileSync("tabs/split/burgundy.html","utf8"), c=fs.readFileSync("tabs/split/chablis.html","utf8");
 for(const [n,h] of [["burgundy",b],["chablis",c]]){ if(!h.includes("window.__cl||window.claude")) throw new Error(n+": no runtime hook"); fs.writeFileSync(path.join(OUT,n+".html"),doc(h)); }
-fs.writeFileSync(path.join(OUT,"wines.html"),doc(inlineSharedCss(fs.readFileSync("tabs/wines.src.html","utf8"),"wines.src.html")));
+buildWines();
 }
 /* My Cellar tab (CW-005). Critics' ratings (CC-006): tabs/cellar-critics.json goes into the page where
    the source has the marker, as JSON in a script block ("<" escaped so a note can't close the tag) */

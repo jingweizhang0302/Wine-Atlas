@@ -1203,6 +1203,93 @@ async function checkWines(browser,t,fr){
   put(t.key,'F33',!bad.length,bad.join('; ')||`${seedN} cards expand, search/cascade/clear & CRUD pass; .btn & .btn.ghost ≥ 4.5:1 contrast + accent hover in light & dark`);
 }
 
+/* ---------- F51 (CC-040): the buying shortlist in Wines to Try, on a made-up list and cellar ---------- */
+const F51_DAY=n=>{ const d=new Date(Date.now()-n*864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const F51_WINES={
+  deal:{name:'Domaine Essai Gevrey-Chambertin 1er Cru Clos Saint-Jacques',category:'Red',producer:'Domaine Essai (Anne Essai), Gevrey-Chambertin',appellation:'Gevrey-Chambertin 1er Cru Clos Saint-Jacques',country:'France',wineRegion:'Burgundy',mainGrape:'Pinot Noir',researched:true,
+    targetUsd:240,targetBy:'suggested',targetNote:'about 10% under the usual US price of $270',offersChecked:F51_DAY(0),
+    offers:[{usd:299,shop:'Dear Shop',url:'https://example.com/a',vintage:'2021',checked:F51_DAY(0)},{usd:234.99,shop:'Good Shop',url:'https://example.com/b',vintage:'2022',checked:F51_DAY(0)},{usd:150,shop:'Case Shop',url:'https://example.com/c',vintage:'2020',checked:F51_DAY(0),min:6}]},
+  over:{name:'Château Ancien Palette Rosé',category:'Rosé',producer:'Château Ancien, Meyreuil',appellation:'AOC Palette',country:'France',wineRegion:'Provence',mainGrape:'Grenache',researched:true,
+    targetUsd:75,targetBy:'you',offersChecked:F51_DAY(60),offers:[{usd:95.5,shop:'Bad Link',url:'javascript:alert(1)',vintage:'2024',checked:F51_DAY(60)}]},
+  kase:{name:'Domaine Caisse Volnay 1er Cru Taillepieds',category:'Red',producer:'Domaine Caisse',appellation:'Volnay 1er Cru Taillepieds',country:'France',wineRegion:'Burgundy',mainGrape:'Pinot Noir',researched:true,targetUsd:200,targetBy:'suggested',offersChecked:F51_DAY(0),offers:[{usd:120,shop:'Case Shop',url:'https://example.com/d',vintage:'2019',min:6}]},
+  none:{name:'Cantina Prova Barolo',category:'Red',producer:'Cantina Prova',appellation:'Barolo DOCG',country:'Italy',wineRegion:'Piedmont',mainGrape:'Nebbiolo',researched:true,targetUsd:80,targetBy:'suggested',offers:[],offersChecked:F51_DAY(0)},
+  hand:{name:'Ridge Monte Bello',category:'Red',researched:false}};
+const F51_CELLAR=[['Burgundy','Red','Gevrey-Chambertin 1er Cru','Dominique Laurent','Dominique Laurent Gevrey-Chambertin 1er Cru Clos St. Jacques','Pinot Noir','1995',2,0],
+  ['Burgundy','White','Meursault','Domaine Essai','Domaine Essai Meursault','Chardonnay','2020',1,0],
+  ['Burgundy','Red','Gevrey-Chambertin 1er Cru','Domaine Autre','Domaine Autre Gevrey-Chambertin 1er Cru Les Cazetiers','Pinot Noir','1998',3,0],
+  ['Burgundy','Red','Nuits-Saint-Georges 1er Cru','Domaine Tiers','Domaine Tiers Nuits-Saint-Georges 1er Cru Les Vaucrains','Pinot Noir','2018',5,1],
+  ['Burgundy','White','Nuits-Saint-Georges 1er Cru','Domaine Tiers','Domaine Tiers Nuits-Saint-Georges 1er Cru La Perrière Blanc','Pinot Noir','2014',4,0],
+  ['Burgundy','Red','Gevrey-Chambertin','Domaine Bu','Domaine Bu Gevrey-Chambertin','Pinot Noir','2015',0,0],
+  ['California','Red','Santa Cruz Mountains','Ridge','Ridge Monte Bello','Red Bordeaux Blend','2024',0,2],
+  ['California','White','Santa Cruz Mountains','Ridge','Ridge Chardonnay Estate','Chardonnay','2023',1,0],
+  ['Rhône','Rosé','Tavel','La Combe','La Combe Tavel','Red Rhone Blend','2024',2,0]]
+  .map(([region,color,appellation,producer,wine,varietal,vintage,qty,pending],i)=>({id:'c'+i,data:{country:region==='California'?'USA':'France',region,color,category:'Dry',appellation,producer,wine,varietal,vintage,qty,pending,size:'750ml',price:0}}));
+async function checkShortlist(browser,t,fr){
+  if(!await fr.evaluate(()=>!!document.getElementById('addForm'))){ put(t.key,'F51',null,'not the Wines to Try page'); return; }
+  const bad=[]; let low=99;
+  const mock=async denied=>{ const ctx=await browser.newContext({viewport:{width:1100,height:900}}); await serve(ctx,ATLAS,Object.keys(PAGES));
+    await ctx.addInitScript(([W,C,denied])=>{ if(window.top!==window) return;
+      const D={wines:W,cellar:Object.fromEntries(C.map(r=>[r.id,r.data]))}, subs=[], snap=n=>({docs:Object.keys(D[n]||{}).map(id=>({id,data:()=>JSON.parse(JSON.stringify(D[n][id]))}))});
+      window.__docs=D; window.claude={use:async k=>k==='db'?{collection:n=>({onSnapshot:(ok,no)=>{ if(denied&&n==='cellar'){ setTimeout(()=>no({code:'not_granted'}),20); return ()=>{}; } subs.push([n,ok]); setTimeout(()=>ok(snap(n)),n==='cellar'?60:15); return ()=>{}; }}),
+        doc:p=>{ const [c,id]=p.split('/'); return {update:async d=>{ Object.assign(D[c][id],d); setTimeout(()=>subs.forEach(([n,f])=>n===c&&f(snap(n))),10); }}; }}:null}; },[F51_WINES,F51_CELLAR,denied]);
+    return {ctx,o:await openTab(ctx,t)}; };
+  const {ctx,o}=await mock(false);
+  try{
+    if(!o.fr){ put(t.key,'F51',false,'wines frame did not load'); return; }
+    await sleep(500);
+    const r=await o.fr.evaluate(async()=>{ const W=(ms=120)=>new Promise(r=>setTimeout(r,ms)), out={}, C=id=>document.getElementById('w-'+id), x=s=>s?s.textContent.replace(/\s+/g,' ').trim():'';
+      const D=window.parent.__docs, open=async id=>{ const h=C(id).querySelector('.head'); if(h.getAttribute('aria-expanded')!=='true'){ h.click(); await W(); } };
+      out.line={}; ['deal','over','kase','none','hand'].forEach(id=>out.line[id]=x(C(id).querySelector('.buyline')));
+      const chip=()=>document.getElementById('fdeal'), ids=()=>[...document.querySelectorAll('.wine')].map(a=>a.id.slice(2)).sort().join(',');
+      out.chip=x(chip()); chip().click(); await W(); out.only=ids(); out.pressed=chip().getAttribute('aria-pressed'); document.getElementById('fclear').click(); await W(); out.back=ids(); out.off=chip().getAttribute('aria-pressed');
+      for(const id of ['deal','over','kase','none','hand']) await open(id);
+      out.own={}; ['deal','over','kase','none','hand'].forEach(id=>out.own[id]=[...C(id).querySelectorAll('.own .ownt')].map(p=>x(p)+' → '+[...p.nextElementSibling.children].map(x).join(' | ')));
+      out.offer={}; ['deal','over','kase','none','hand'].forEach(id=>out.offer[id]=x(C(id).querySelector('.offer')));
+      out.links=[...document.querySelectorAll('.offer a')].map(a=>a.getAttribute('href')); out.hint=x(C('deal').querySelector('.tgt .hint'));
+      /* a target typed in; a note being written in another field must survive the save */
+      const set=async(id,v,enter)=>{ const i=document.getElementById('tgt-'+id); i.value=v; if(enter) i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true})); else C(id).querySelector('.tgt .btn').click(); await W(); };
+      document.getElementById('note-over').value='half-written note'; await set('over','$1,100',false);
+      out.saved=[D.wines.over.targetUsd,D.wines.over.targetBy]; out.after=x(C('over').querySelector('.buyline')); out.note=document.getElementById('note-over').value; out.you=x(C('over').querySelector('.tgt .hint')); out.chip2=x(chip());
+      await set('over','cheap',true); out.junk=[D.wines.over.targetUsd,document.getElementById('msg').classList.contains('err')];
+      await set('over','',true); out.cleared=D.wines.over.targetUsd; out.lineCleared=x(C('over').querySelector('.buyline'));
+      await set('over','75',true); return out; });
+    const want=(what,got,re)=>{ if(!(re instanceof RegExp?re.test(got):got===re)) bad.push(`${what}: "${String(got).slice(0,160)}"`); };
+    want('deal line',r.line.deal,/^At or under target ?\$234\.99 at Good Shop ?Target \$240 ?You own 2 bottles from this vineyard$/);
+    want('over line',r.line.over,/^\$21 over target ?\$95\.50 at Bad Link ?Target \$75$/);
+    want('case-only line',r.line.kase,/^6-bottle minimum ?\$120 at Case Shop ?Target \$200$/);
+    want('no-offer line',r.line.none,/^No offer found ?Target \$80$/);
+    want('hand-added line',r.line.hand,/^You own 2 bottles of this wine$/);
+    want('filter button',r.chip,'At or under target (1)'); want('filtered list',r.only,'deal'); want('filter pressed',r.pressed,'true');
+    want('list after Clear',r.back,'deal,hand,kase,none,over'); want('filter after Clear',r.off,'false');
+    want('owned, closest first, each bottle once',r.own.deal.join(' // '),/^From the same vineyard \(2 bottles\) → Dominique Laurent [^|]*Clos St\. Jacques: 1995 × 2 \/\/ From the same producer \(1 bottle\) → Domaine Essai Meursault: 2020 \/\/ From the same appellation \(3 bottles\) → Domaine Autre [^|]*: 1998 × 3 \/\/ Other Burgundy Pinot Noir \(6 bottles\) → Domaine Tiers [^|]*Vaucrains: 2018 × 6 \(1 on order\)$/);
+    want('owned rosé',r.own.over.join(' // '),/^Rosé \(2 bottles\) → La Combe Tavel: 2024 × 2$/);
+    want('owned, hand-added wine',r.own.hand.join(' // '),/^This wine \(2 bottles\) → Ridge Monte Bello: 2024 × 2 \(on order\) \/\/ From the same producer \(1 bottle\) → Ridge Chardonnay Estate: 2023$/);
+    if(r.own.none.length) bad.push('a Barolo lists '+r.own.none.join(' // ')+' as similar');
+    want('best offer cell',r.offer.deal,/\$234\.99.*2022 at Good Shop.*Also \$299 for the 2021 at Dear Shop, \$150 for the 2020 at Case Shop \(6 bottles or more\).*Checked \d+ \w+ \d{4}\. Shipping/);
+    want('old check is flagged',r.offer.over,/Checked \d+ \w+ \d{4}, so it may have changed/); want('undated price is flagged',r.offer.kase,/Date of this price not known/); want('nothing for sale',r.offer.none,/No US shop had it in stock.*Checked/); want('not looked up',r.offer.hand,/None looked up yet/);
+    if(r.links.some(u=>!/^https:\/\//.test(u))||r.links.length!==4) bad.push('offer links: '+r.links.join(', '));
+    want('suggested target says why',r.hint,/^Suggested: about 10% under the usual US price of \$270\. Change it/);
+    want('saved target',r.saved.join(','),'1100,you'); want('line after saving',r.after,/^At or under target/); want('hint after saving',r.you,/^Set by you/); want('button after saving',r.chip2,'At or under target (2)');
+    want('unsaved note kept',r.note,'half-written note'); want('a word is refused',r.junk.join(','),'1100,true'); want('a blank clears it',String(r.cleared),'null'); want('line without a target',r.lineCleared,/^\$95\.50 at Bad Link$/);
+    /* readable in every theme state, and nothing wider than the card on a phone */
+    for(const [mode,scheme,attr] of [['light','light',''],['system dark','dark',''],['data-theme dark','light','dark']]){ await o.p.emulateMedia({colorScheme:scheme});
+      await o.fr.evaluate(a=>{ a?document.documentElement.setAttribute('data-theme',a):document.documentElement.removeAttribute('data-theme'); },attr); await sleep(200);
+      const c=await o.fr.evaluate(()=>{ const rgb=c=>(c.match(/[\d.]+/g)||[]).map(Number), L=c=>{ const q=c.slice(0,3).map(v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }); return .2126*q[0]+.7152*q[1]+.0722*q[2]; };
+        const bg=e=>{ for(;e;e=e.parentElement){ const c=rgb(getComputedStyle(e).backgroundColor); if(c.length===3||c[3]>.98) return c; } return [255,255,255]; };
+        return ['.deal.ok','.deal.over','.buyline','.bcell .k','.bcell .hint','.ownt','.ownl li','.ownl .lnk','.offer a','.tgt .btn','#fdeal'].map(s=>{ const e=document.querySelector(s); if(!e) return [s,0]; const a=L(rgb(getComputedStyle(e).color)), b=L(bg(e)); return [s,(Math.max(a,b)+.05)/(Math.min(a,b)+.05)]; }); });
+      c.forEach(([s,v])=>{ low=Math.min(low,v); if(v<4.5) bad.push(`${mode}: ${s} contrast ${v.toFixed(2)}:1 (< 4.5)`); }); }
+    await o.p.emulateMedia({colorScheme:'light'}); await o.fr.evaluate(()=>document.documentElement.removeAttribute('data-theme'));
+    for(const wd of [390,320]){ await o.p.setViewportSize({width:wd,height:844}); await sleep(200);
+      const x=await o.fr.evaluate(()=>({page:document.documentElement.scrollWidth>innerWidth,out:[...document.querySelectorAll('.buy *,.buyline *')].filter(e=>{ const a=e.getBoundingClientRect(), b=e.closest('.wine').getBoundingClientRect(); return a.width&&(a.right>b.right+.5||a.left<b.left-.5); }).length}));
+      if(x.page) bad.push(wd+'px: the page scrolls sideways'); if(x.out) bad.push(`${wd}px: ${x.out} parts hang out of a card`); }
+    if(o.errs.length) bad.push('script errors: '+o.errs.slice(0,2).join(' | '));
+  } finally { await o.p.close(); await ctx.close(); }
+  /* the cellar cannot be read (signed out, or the Gist not connected): the list works and says nothing about bottles owned */
+  const m=await mock(true); try{ await sleep(400); const e=await m.o.fr.evaluate(async()=>{ document.querySelector('#w-deal .head').click(); await new Promise(r=>setTimeout(r,120)); return {n:document.querySelectorAll('.wine').length,own:document.querySelectorAll('.own,.ownc').length,offer:!!document.querySelector('#w-deal .offer')}; });
+    if(e.n!==5||e.own||!e.offer) bad.push('cellar not readable: '+JSON.stringify(e)+', want 5 wines with offers and nothing owned'); } finally { await m.o.p.close(); await m.ctx.close(); }
+  put(t.key,'F51',!bad.length,bad.slice(0,6).join('; ')||`target, best offer and bottles owned right on ${Object.keys(F51_WINES).length} test wines; filter, saving, clearing and an unreadable cellar work; lowest contrast ${low.toFixed(1)}:1; fits at 390 and 320 px`);
+}
+
 /* ---------- static: shell, publish list, build & data hygiene (F19, F25, F28, F38) ---------- */
 const GLOBAL_HYGIENE=(()=>{
   const bad=[];
@@ -1433,7 +1520,7 @@ function checkStatic(t,fam){
       if(fam==='region') await checkRegion(t,o.p,o.fr);
       else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
       else if(fam==='overview'){ await checkOverview(t,o.p,o.fr); if(t.inShell) await checkTabLoad(browser,t); }
-      else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkCtPush(browser,t); }
+      else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkShortlist(browser,t,o.fr); await checkCtPush(browser,t); }
       if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkNav(t,o.p,o.fr,fam); await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
     if(fam!=='unknown') try{ await checkCellarMap(browser,t,fam); }catch(e){ put(t.key,'F49',false,'check crashed: '+e.message.split('\n')[0]); }
