@@ -1400,4 +1400,4 @@ the `## C` headings.
 - **Checks:** rule F49 on every map tab and My Cellar (markers, click, drag, panel lists, "My bottles", dark contrast, nothing shown when the cellar can't be read, Map link there and back); matcher cases in `static_check.js`.
 - **Limits:** a producer with no vines on the map is marked in the middle of its appellation, and the marker says so. Judgement calls: Domaine des Tours goes to Château des Tours (same owner), Château-Grillet's Côtes du Rhône to Château-Grillet, second wines to their château.
 - **Files:** `build/{cellar_places,cellar_map}.js`, `build/{build_rel,xidx}.py`, `build/oldworld/page.js`, `tabs/cellar.src.html`, `build/original/cellar.html` (generated), `build/check/{rules,check_feedback,static_check}.js`, `README.md`, `handoff/PRIMER.md`, `handoff/notes/CC-037-cellar-on-maps.md`.
-- **Published:** 29 Dec 2026 to 8FxjUAy9, from this branch, which holds CC-036 and CC-038 too.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582414-4db4, from this branch, which holds CC-036 and CC-038 too.
