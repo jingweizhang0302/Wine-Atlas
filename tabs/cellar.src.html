@@ -161,9 +161,12 @@ button.lk{background:none;font-family:inherit;line-height:inherit;cursor:pointer
 .wst{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid var(--line-2);color:var(--ink-2);background:var(--panel);white-space:nowrap}
 .wst.now{border-color:var(--ok);color:var(--ok)}
 .wst.past{border-color:var(--bad);color:var(--bad)}
+.wst.none{border-style:dashed}
 .vin .wq{display:inline-flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline}
 .vin .wy{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wbar.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){ .wbar.four{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .wbtn{font:inherit;text-align:left;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ink-2);border-radius:10px;padding:8px 12px;color:var(--ink);min-width:0;overflow-wrap:anywhere}
 .wbtn.now{border-left-color:var(--ok)}.wbtn.past{border-left-color:var(--bad)}
 .wbtn b{display:block;font-size:14px;font-weight:600}
@@ -358,17 +361,18 @@ button.lk{background:none;font-family:inherit;line-height:inherit;cursor:pointer
      rests on. The status is worked out from today's year, so it moves on by itself every January. A window typed into
      CellarTracker (begin / end) wins over the researched one */
   let WN={wines:{}}; try{ const t=document.getElementById("windows-data"); const j=t&&JSON.parse(t.textContent); if(j&&j.wines) WN=j; }catch(e){}
-  const WS={past:"Over the hill",now:"Drink now",hold:"Hold"};
+  const WS={past:"Over the hill",now:"Drink now",hold:"Hold",none:"No window yet"};
+  /* a bottle added after the last research has no entry: it says so and gets a button of its own, never a blank or a guess (CC-039) */
   const WK={c:"Critics' window",p:"Producer's guide",e:"Our estimate",ct:"Set in CellarTracker"};
   const winOf=r=>{ const b=parseInt(r.begin,10), e=parseInt(r.end,10); if(b>1900||e>1900) return {f:b>1900?b:null,t:e>1900?e:null,k:"ct"};
     const w=WN.wines[String(r.iWine)]; return w&&(w.f||w.t)?w:null; };
-  const winSt=r=>{ const w=winOf(r), y=new Date().getFullYear(); return !w?"":w.t&&y>w.t?"past":w.f&&y<w.f?"hold":"now"; };
+  const winSt=r=>{ const w=winOf(r), y=new Date().getFullYear(); return !w?"none":w.t&&y>w.t?"past":w.f&&y<w.f?"hold":"now"; };
   const winYrs=w=>w.f&&w.t?w.f+"–"+w.t:w.f?"from "+w.f:"to "+w.t;
   const winLast=r=>{ const w=winOf(r); return !!w&&w.t===new Date().getFullYear()&&winSt(r)==="now"; };
   /* for "Drink first": past and open windows by the year they end, then the ones to hold by the year they open */
   const winKey=r=>{ const w=winOf(r); return !w?99999:winSt(r)==="hold"?5000+w.f:(w.t||4999); };
   const winChip=r=>{ const s=winSt(r); return el("span","wst "+s,WS[s]); };
-  const winCount=rs=>{ const m={past:0,now:0,hold:0}; rs.forEach(r=>{ const s=winSt(r); if(s) m[s]+=n(r); }); return m; };
+  const winCount=rs=>{ const m={past:0,now:0,hold:0,none:0}; rs.forEach(r=>{ m[winSt(r)]+=n(r); }); return m; };
   function winSection(r){
     const w=winOf(r), sec=el("section","psec pwin"); sec.append(el("h3",null,"Drinking window"));
     if(!w){ sec.append(el("p","grn","No window yet for this wine. Ask Claude to add one.")); return sec; }
@@ -382,10 +386,11 @@ button.lk{background:none;font-family:inherit;line-height:inherit;cursor:pointer
       const a=el("a",null,host); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; if(i) sp.append(", "); sp.append(a); }); m.append(sp); sec.append(m); }
     return sec;
   }
-  /* the three buttons above the filters: bottles in each group among what the other filters show; pressing one keeps only those */
+  /* the buttons above the filters: bottles in each group among what the other filters show; pressing one keeps only those */
   function winBar(){
     const B=$("#wbar"), had=document.activeElement&&B.contains(document.activeElement)?document.activeElement.dataset.win:"", m=winCount(filtered(true)); B.textContent="";
-    ["past","now","hold"].forEach(k=>{ const b=el("button","wbtn "+k); b.type="button"; b.dataset.win=k; b.setAttribute("aria-pressed",String(flt.win===k));
+    const ks=["past","now","hold"]; if(flt.win==="none"||rows.some(r=>winSt(r)==="none")) ks.push("none"); B.classList.toggle("four",ks.length===4);
+    ks.forEach(k=>{ const b=el("button","wbtn "+k); b.type="button"; b.dataset.win=k; b.setAttribute("aria-pressed",String(flt.win===k));
       b.append(el("b",null,WS[k]),el("span",null,m[k]+(m[k]===1?" bottle":" bottles")));
       b.addEventListener("click",()=>{ flt.win=flt.win===k?"":k; save(); render(); }); B.append(b); if(had===k) b.focus(); });
     B.hidden=false;
@@ -516,7 +521,7 @@ button.lk{background:none;font-family:inherit;line-height:inherit;cursor:pointer
     if(+r.pending>0) row.append(el("span","tag",(+r.qty>0?r.pending+" pending":"Pending")));
     if(+r.qty>0&&r.location) row.append(el("span","m",r.location+(r.bin?" · bin "+r.bin:"")));
     if(shops(r).length) row.append(el("span","m shop","From "+shops(r).join(", ")));
-    const w=winOf(r); if(w){ const q=el("span","wq"), y=el("span","wy",winYrs(w)+(w.k==="e"?" est.":"")+(winLast(r)?" · last year":"")); y.title=WK[w.k]||WK.e; q.append(winChip(r),y); row.append(q); }
+    const w=winOf(r); if(!w) row.append(winChip(r)); else { const q=el("span","wq"), y=el("span","wy",winYrs(w)+(w.k==="e"?" est.":"")+(winLast(r)?" · last year":"")); y.title=WK[w.k]||WK.e; q.append(winChip(r),y); row.append(q); }
     const right=el("span","p");
     right.append(el("span",null,+r.price>0?"Paid "+money(+r.price):"Paid —"));
     row.append(right);
@@ -583,7 +588,7 @@ button.lk{background:none;font-family:inherit;line-height:inherit;cursor:pointer
     const yCmp=flt.sort==="new"?(a,b)=>(a.y==="NV")-(b.y==="NV")||(+b.y)-(+a.y):(a,b)=>(a.y==="NV")-(b.y==="NV")||(+a.y)-(+b.y);
     const agg=(k,rs)=>({k,rs,tot:rs.reduce((s,r)=>s+n(r),0),minY:Math.min(...rs.map(yKey)),maxY:Math.max(...rs.map(r=>(yKey(r)<99999?yKey(r):0))),maxP:Math.max(...rs.map(r=>+r.price||0)),maxC:Math.max(...rs.map(bestOf)),minW:Math.min(...rs.map(winKey))});
     /* CC-038: a cuvée with several vintages says at its heading how many bottles are over the hill, to drink now or to hold */
-    const winSum=rs=>{ if(rs.length<2) return ""; const m=winCount(rs); return ["past","now","hold"].filter(k=>m[k]).map(k=>m[k]+" "+WS[k].toLowerCase()).join(" · "); };
+    const winSum=rs=>{ if(rs.length<2) return ""; const m=winCount(rs); return ["past","now","hold","none"].filter(k=>m[k]).map(k=>m[k]+" "+WS[k].toLowerCase()).join(" · "); };
     const groupBy=(rs,f)=>{ const m={}; rs.forEach(r=>{ const k=f(r); (m[k]=m[k]||[]).push(r); }); return Object.entries(m); };
     if(flt.view==="cv"){
       /* the earlier list (CC-013 keeps it as a third view): one card per wine, its vintages as rows */

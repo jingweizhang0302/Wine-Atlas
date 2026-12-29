@@ -1402,3 +1402,16 @@ the `## C` headings.
 - **Limits:** a producer with no vines on the map is marked in the middle of its appellation, and the marker says so. Judgement calls: Domaine des Tours goes to Château des Tours (same owner), Château-Grillet's Côtes du Rhône to Château-Grillet, second wines to their château.
 - **Files:** `build/{cellar_places,cellar_map}.js`, `build/{build_rel,xidx}.py`, `build/oldworld/page.js`, `tabs/cellar.src.html`, `build/original/cellar.html` (generated), `build/check/{rules,check_feedback,static_check}.js`, `README.md`, `handoff/PRIMER.md`, `handoff/notes/CC-037-cellar-on-maps.md`.
 - **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582414-4db4, from this branch, which holds CC-036 and CC-038 too.
+
+## CC-039 · 2026-12-29 · Drinking windows for the 13 newest wines, and "No window yet"
+- **Asked:** "why are there bottles that are missing drinking windows? like the PYCM bottles"
+- **Found:** CC-038 researched the wines in `data/cellar-export.json` (15 Dec). The live cellar has 13 wines (23 bottles) added since.
+- **Changed:**
+  - `tabs/cellar-windows.json`: windows for all 13 (4 critics, 1 producer, 8 our estimates).
+  - `tabs/cellar.src.html`: a bottle with no entry says "No window yet" on its row, and a fourth button lists them, shown only when there are any.
+  - `AGENTS.md`: whoever adds a bottle to the Gist also researches its window.
+- **Why / context:** an automatic guide by type of wine was tried and dropped, because it called many mature wines over the hill (numbers in the note).
+- **Checks:** F50 also opens My Cellar with a bottle nobody has researched.
+- **Limits:** the same 13 wines still have no grapes, critics' scores or market price, so `data/cellar-export.json` is not refreshed here.
+- **Files:** `tabs/{cellar-windows.json,cellar.src.html}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js}`, `AGENTS.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-038-drinking-windows.md`.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582730-4fd4: `cellar.html` only, on top of the cellar maps (CC-037, version 1798582414-4db4).
