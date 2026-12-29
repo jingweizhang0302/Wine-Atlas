@@ -1368,3 +1368,16 @@ the `## C` headings.
 - **Limits:** more than half the windows are estimates, marked "est."; all assume good storage. CellarTracker's community windows were not used.
 - **Files:** `tabs/{cellar.src.html,build.js,cellar-windows.json}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js,static_check.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md,SOURCES.md}`, `handoff/notes/CC-038-drinking-windows.md`.
 - **Published:** not yet; waits for the map navigation fix (CC-036) to be live, as the owner asked.
+
+## CC-037 · 2026-12-29 · My Cellar on the maps
+- **Asked:** "After that, add the cellar on map", in the same message as the navigation fix (CC-036) and the drinking windows (CC-038). The idea picked: mark the producers and vineyards owned, and link each bottle to its place.
+- **Changed:**
+  - `build/cellar_places.js` (new, in the shell): matches each cellar wine to a place by exact name, against an index made from the maps' own data at build time (`build/xidx.py`, `places_index()`). Falls back to the appellation, then the region, rather than guess an estate. Holds one cellar listener for all maps.
+  - `build/cellar_map.js` (new, on all ten map pages): gold markers with the number of bottles, shared where places are too close to tell apart; gold outlines round the vines; "In your cellar" in the panels; a "My bottles" button, remembered in the browser. A drag or the wheel on a marker goes to the map.
+  - `build/oldworld/page.js`: slots for "In your cellar" and a small `window.__ow` for the markers. The first panel counts bottles per region and says how many come from places with no map.
+  - `tabs/cellar.src.html`: a Map link beside CT and WS, "On the map" in the pane, and `window.__openCellar(query)`, which the maps use to show one wine.
+- **Checked against the cellar backup (147 rows, 231 bottles):** all 129 French, Italian and Spanish bottles have a place. The other 102 come from places with no map: California 89, Hungary 7, Lebanon 4, South Africa 1, Mexico 1.
+- **Checks:** rule F49 on every map tab and My Cellar (markers, click, drag, panel lists, "My bottles", dark contrast, nothing shown when the cellar can't be read, Map link there and back); matcher cases in `static_check.js`.
+- **Limits:** a producer with no vines on the map is marked in the middle of its appellation, and the marker says so. Judgement calls: Domaine des Tours goes to Château des Tours (same owner), Château-Grillet's Côtes du Rhône to Château-Grillet, second wines to their château.
+- **Files:** `build/{cellar_places,cellar_map}.js`, `build/{build_rel,xidx}.py`, `build/oldworld/page.js`, `tabs/cellar.src.html`, `build/original/cellar.html` (generated), `build/check/{rules,check_feedback,static_check}.js`, `README.md`, `handoff/PRIMER.md`, `handoff/notes/CC-037-cellar-on-maps.md`.
+- **Published:** see the end of this entry's pull request.
