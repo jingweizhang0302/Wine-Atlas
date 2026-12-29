@@ -32,7 +32,7 @@ each bottle to its place. It was asked for in the same message as the map naviga
 - `cellar_map.js` wraps `infoCh`, `infoApp`, `infoReg`, `infoHome`, `infoClimat0`, `infoPlot0`, `infoVillage0`, `infoDefault0` and
   `openDom`, and calls `__openPlace`, `openApp`, `openReg`, `setVB` and `fitBox`. If you rename one, change it there too.
 - The Old World page exposes `window.__ow` and writes its own "In your cellar" slots (`mcSlot`), because its code is private.
-- A new region tab gets markers if it is in `CELLAR_PAGES`-style list in `build_rel.py` (the "My Cellar on the maps" block) and in
-  `places_index()` in `xidx.py`.
+- A new region tab gets markers once its key is added in three places: the "My Cellar on the maps" block in `build_rel.py`,
+  `places_index()` in `xidx.py`, and a test wine in `F49_ROWS` in `check_feedback.js`.
 - In the My Cellar pane the order is grapes, drinking window, "On the map", critics (rules F24 and F50 check the first two).
 - Rule F49 in the feedback check and the matcher cases in `static_check.js` hold all this in place.

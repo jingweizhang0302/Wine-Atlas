@@ -40,6 +40,7 @@ const exp = readJson("data/cellar-export.json");
 const mkt = readJson("data/cellar-market.json");
 const crit = readJson("tabs/cellar-critics.json");
 const blends = readJson("tabs/cellar-blends.json");
+const wins = readJson("tabs/cellar-windows.json");
 const seed = readJson("tabs/seed.json");
 
 const cellarRows = (exp.collections && exp.collections.cellar) || [];
@@ -57,6 +58,13 @@ const missBlends = [...iwines].filter(iw => !(iw in (blends.wines || {})));
 const badKind = Object.entries(blends.wines || {}).filter(([, b]) => !["v", "t", "r", "g", "u"].includes(b.k)).map(([k]) => k);
 ok(missBlends.length === 0 && badKind.length === 0, `cellar-blends.json covers all ${iwines.size} cellar iWines with valid tags`);
 
+/* drinking windows (CC-038): every wine has one, first year <= last year, an estimate always says from what */
+const yr = y => Number.isInteger(y) && y >= 1950 && y <= 2100;
+const missWins = [...iwines].filter(iw => !(iw in (wins.wines || {})));
+const noVint = new Set(cellarRows.filter(r => String(r.data.vintage) === "1001").map(r => String(r.data.iWine))); /* 1001 = no vintage: may have no first year */
+const badWins = Object.entries(wins.wines || {}).filter(([iw, w]) => !["c", "p", "e"].includes(w.k) || !(yr(w.f) || (!("f" in w) && noVint.has(iw))) || !yr(w.t) || w.f > w.t || (w.k === "e" && !w.n) || (w.k === "c" && !(w.w && w.w.length) && !w.n) || (w.k === "p" && !(w.src && w.src.length))).map(([k]) => k);
+ok(missWins.length === 0 && badWins.length === 0, `cellar-windows.json covers all ${iwines.size} cellar iWines with valid windows` + (missWins.length || badWins.length ? ` (missing: ${missWins.slice(0, 5).join(", ")}; invalid: ${badWins.slice(0, 5).join(", ")})` : ""));
+
 /* 3. External URL safety across JSON datasets (must be https?://) */
 const badUrls = [];
 const checkUrl = (where, u) => { if(u && !/^https?:\/\//i.test(String(u))) badUrls.push(`${where}: ${u}`); };
@@ -68,11 +76,14 @@ Object.entries(crit.wines || {}).forEach(([iw, c]) => {
 Object.entries(blends.wines || {}).forEach(([iw, b]) => {
   (b.src || []).forEach(u => checkUrl(`blends[${iw}].src`, u));
 });
+Object.entries(wins.wines || {}).forEach(([iw, w]) => {
+  (w.src || []).forEach(u => checkUrl(`windows[${iw}].src`, u));
+});
 Object.entries(seed || {}).forEach(([id, w]) => {
   (w.sources || []).forEach(s => checkUrl(`seed[${id}].sources`, s && s.url));
   ((w.age && w.age.sources) || []).forEach(s => checkUrl(`seed[${id}].age.sources`, s && s.url));
 });
-ok(badUrls.length === 0, "all external URLs in critics, blends, and seed JSON use http(s)://" + (badUrls.length ? `: ${badUrls.slice(0, 5).join("; ")}` : ""));
+ok(badUrls.length === 0, "all external URLs in critics, blends, windows, and seed JSON use http(s)://" + (badUrls.length ? `: ${badUrls.slice(0, 5).join("; ")}` : ""));
 ok(Object.keys(seed || {}).length >= 15, `tabs/seed.json has ${Object.keys(seed || {}).length} preloaded wines (>= 15)`);
 
 /* 4. My Cellar's wines find their place on the maps (CC-037): the matcher inside the built index.html, on made-up wines */

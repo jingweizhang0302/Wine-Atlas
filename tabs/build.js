@@ -31,6 +31,11 @@ const BMARK='<script type="application/json" id="blends-data">null</script>';
 if(cel.includes(BMARK)&&fs.existsSync("tabs/cellar-blends.json")){
   const j=JSON.stringify(JSON.parse(fs.readFileSync("tabs/cellar-blends.json","utf8"))).replace(/</g,"\\u003c");
   cel=cel.replace(BMARK,()=>'<script type="application/json" id="blends-data">'+j+'</script>'); }
+/* drinking windows (CC-038): tabs/cellar-windows.json the same way, into #windows-data */
+const WMARK='<script type="application/json" id="windows-data">null</script>';
+if(!cel.includes(WMARK)) throw new Error("cellar.src.html: missing #windows-data marker");
+{ const j=JSON.stringify(JSON.parse(fs.readFileSync("tabs/cellar-windows.json","utf8"))).replace(/</g,"\\u003c");
+  cel=cel.replace(WMARK,()=>'<script type="application/json" id="windows-data">'+j+'</script>'); }
 /* researched market prices (CC-007): data/cellar-market.json replaces the MARKET placeholder */
 const MKT=fs.existsSync("data/cellar-market.json")?JSON.stringify(JSON.parse(fs.readFileSync("data/cellar-market.json","utf8"))).replace(/</g,"\\u003c"):"null";
 cel=cel.replace("/*@CELLAR_MARKET@*/null",()=>MKT);
