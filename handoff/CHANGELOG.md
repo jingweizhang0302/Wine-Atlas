@@ -1380,4 +1380,4 @@ the `## C` headings.
 - **Checks:** F50 also opens My Cellar with a bottle nobody has researched.
 - **Limits:** the same 13 wines still have no grapes, critics' scores or market price, so `data/cellar-export.json` is not refreshed here.
 - **Files:** `tabs/{cellar-windows.json,cellar.src.html}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js}`, `AGENTS.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-038-drinking-windows.md`.
-- **Published:** not yet.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582730-4fd4: `cellar.html` only, on top of the cellar maps (CC-037, version 1798582414-4db4).
