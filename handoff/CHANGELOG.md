@@ -1367,4 +1367,4 @@ the `## C` headings.
 - **Checks:** new rule F50 (`rules.js`, `check_feedback.js`): labels and counts against the data, filters, sort, pane, contrast in all three theme states, fit at 390 and 320 px. `static_check.js` and F38 check that every wine has a valid window and that links are http(s).
 - **Limits:** more than half the windows are estimates, marked "est."; all assume good storage. CellarTracker's community windows were not used.
 - **Files:** `tabs/{cellar.src.html,build.js,cellar-windows.json}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js,static_check.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md,SOURCES.md}`, `handoff/notes/CC-038-drinking-windows.md`.
-- **Published:** not yet; waits for the map navigation fix (CC-036) to be live, as the owner asked.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582040-c433: `cellar.html` only, on top of the map navigation fix (CC-036, version 1798581817-db55).
