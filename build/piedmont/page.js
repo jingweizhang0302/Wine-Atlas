@@ -195,6 +195,8 @@ bootRegion({
     const cu=e.target.closest("[data-cru]"); if(cu&&+cu.dataset.cru>=0){ e.preventDefault(); selectCru(+cu.dataset.cru); return true; }
     if(e.target.closest("a[data-app]")) e.preventDefault(); return false; },
   onMapClick(t){ const cu=t&&t.closest&&t.closest(".cru"); if(cu&&!(t.closest("[data-ch]"))){ const i=+cu.dataset.cru; if(S.cru===i){ S.cru=null; classes(); infoApp(S.app); sync(); } else selectCru(i); return true; }
+    /* CC-036: another village or area opens on the first click, also while a cru is picked */
+    const go=t&&t.closest&&t.closest(".rga,.lr[data-reg],[data-app]"); if(go&&(go.dataset.app!=null?+go.dataset.app!==S.app:go.dataset.reg!==S.reg)) return false;
     if(S.cru!==null&&!(t&&t.closest&&t.closest("[data-ch]"))){ S.cru=null; classes(); if(S.app!==null) infoApp(S.app); else infoHome(); sync(); return true; } return false; },
   init(){
     const dw=document.getElementById("dwBody");

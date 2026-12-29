@@ -46,7 +46,7 @@ for pg,other in [('burgundy','chablis'),('chablis','burgundy')]:
     x=json.load(open(B+'idx_%s.json'%other))
     xs='const XIDX='+json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'+xidx.js_for(pg,order_first=(other,))
     assert '</script' not in ter.lower() and '</script' not in osm.lower()
-    block='<style>\n'+css+'</style>\n<script data-wa-bundle="1">\n'+ter+'\n'+osm+'\n</script>\n<script>\n'+vint+xs+js+open(B+'multiapp.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()+'</script>\n'
+    block='<style>\n'+css+'</style>\n<script data-wa-bundle="1">\n'+ter+'\n'+osm+'\n</script>\n<script>\n'+vint+xs+js+open(B+'multiapp.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()+'\n'+open(B+'mapnav.js').read()+'\n'+open(B+'burgundy_nav.js').read()+'</script>\n'
     # speed (v11): kfold() re-folded every wine name for every plot on each render; memoise it
     kf='const kfold=s=>s.normalize("NFD")'
     assert s.count(kf)==1, 'kfold'
@@ -80,6 +80,16 @@ for pg,other in [('burgundy','chablis'),('chablis','burgundy')]:
   if(mapView===null){ pinned=null; vilPin=false; $("#mapBack").hidden=true; setVB(regionHome(),true); infoDefault(); }
   /* the cards, chart and rails below follow once the map has moved (the move takes 420 ms) */
   clearTimeout(window.__regT); window.__regT=setTimeout(()=>stay(()=>{ render(); buildRail(); buildScale(); buildVillageRank(); }, true), 470);''')
+    # map navigation (CC-036): the original's own hover, wheel, drag, pinch and click listeners come out;
+    # build/burgundy_nav.js, on the gestures every map shares (build/mapnav.js), takes their place.
+    # drag and pinch stay as the flags the base map reads to wait for a gesture to end.
+    for a_,z_,n_ in [
+      ('svgMap.addEventListener("mouseover",mapHover);\n','/* free zoom: wheel',''),
+      ('function zoomAt(px,py,f){','svgMap.addEventListener("keydown"','let drag=null, pinch=null, NAV=null;\n'),
+    ]:
+        assert s.count(a_)==1 and s.count(z_)==1, ('map gestures',pg,a_[:40])
+        i0=s.index(a_); i1=s.index(z_); assert 0<i1-i0<9000, ('map gestures span',pg,a_[:40],i1-i0)
+        s=s[:i0]+n_+s[i1:]
     i=s.rfind('</body>'); assert i>0
     s=s[:i]+block+s[i:]
     open(OUT+'%s.html'%pg,'w').write(s); print(pg,len(s))

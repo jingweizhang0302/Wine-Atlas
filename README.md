@@ -149,11 +149,12 @@ flowchart LR
 | `build/xidx.py` | Builds the shared 10-region cross-atlas search index (`XIDXS`) across all dedicated map tabs plus Old World map-only regions & AOCs. |
 | `build/original/` | The base layer. Don't edit these pages by hand, except `burgundy`, `chablis`, `index`, `wines` and `cellar`, which `full-build.sh` regenerates. |
 | `build/region_core.js`, `region_base.css` | Shared regional map engine and base styles inlined into the six regional map tabs at build time. |
+| `build/mapnav.js`, `burgundy_nav.js` | Mouse, trackpad and touch handling shared by all ten maps, and what a hover or click picks on Burgundy and Chablis (CC-036). |
 | `build/<region>/` | One folder per region: data scripts (`process.py`, `data.py`, `bmap.py`, …), curated content (`chateaux.py`, `domaines.py`, `producers.py`, `bodegas.py`, `wineinfo.py`, `appinfo.py`), raw register extracts in `raw/`, and `page.html` / `page.js` / `build.py`. |
 | `build/basemap/` | The shared canvas base map (`osm_addon.js`) and the base map data. |
 | `build/addon.*`, `ter_*`, `vint.*`, `reg_*`, `idx_*` | Burgundy and Chablis add-ons and their data. |
 | `build/gist_db.js`, `gist_sync.js`, `wines_gist*.js` | The Gist stand-in for GitHub Pages, and the sync engine and sync bar on claude.ai. |
-| `build/check/` | Tests: `check_feedback.js` (`--jobs <N>`) with `rules.js` (`F00`–`F38`), `static_check.js` (`F38`), `gist_pages_test.js` (`F35`), and `gisttest.js` (`F36`). |
+| `build/check/` | Tests: `check_feedback.js` (`--jobs <N>`) with `rules.js` (`F00`–`F48`), `static_check.js` (`F38`), `gist_pages_test.js` (`F35`), and `gisttest.js` (`F36`). |
 | `tabs/` | Sources for My Cellar and Wines to Try, shared theme CSS (`shared.css`), frame runtime shim (`shim.js`), wrapper (`build.js`), shell template (`shell.html`), and seed wines. |
 | `audit/`, `split/`, `prod/`, `ej/`, `vendor/` | The Burgundy and Chablis pipeline: apply steps that patch `audit/atlas.v28.html`, the splitter that makes the two pages, and the data the steps read. |
 | `data/` | JSON snapshots: the cellar backup and market prices. |

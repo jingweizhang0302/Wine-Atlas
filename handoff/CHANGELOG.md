@@ -1357,3 +1357,23 @@ the `## C` headings.
 - **Limits:** if the lone worker on a phone dies outright (hard process/OOM crash) after `OSMB.L` was freed, keeping `ready = false` with the existing overview canvas remains intentional so the main thread does not re-allocate 6–10 MB during an OOM.
 - **Files:** `build/basemap/osm_addon.js`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`, `handoff/notes/AG-002-fallback-rescue-fixes.md`.
 - **Published:** not yet (branch `ag/cc035-fallback-fixes`).
+
+## CC-036 · 2026-12-29 · Map navigation: steady picking and moving on every map
+- **Asked:** "Take a look at each of the maps first on burgundy and other maps, the navigation is very fidgety, like I can't seem to select the village region easily. Can you fix that?"
+- **Found (real mouse input in Chromium, 1440×900):**
+  - Burgundy, opening view: most villages are 7 to 25 px across and covered by climats of 1 to 3 px. A click on a village's middle picked a climat, or fell in a gap; one that wobbled 4 px picked nothing on any of the 37 villages tried.
+  - A click on bare ground flew back out a level, or to the whole map, on Burgundy, Chablis and the six region maps. On the region maps a click on another company's (grey) vines or on the open appellation's own ground also moved the camera.
+  - Wheel events were not limited: one large scroll event zoomed the Old World map 27×. Speeds differed per map (0.0016 to 0.0024 per px; pinch 0.004 to 0.011).
+  - The scroll a Mac trackpad keeps sending after the fingers lift cancelled the flight to a place just clicked. The second click of a double click picked whatever had flown under the pointer.
+  - Old World counted the pointer's path, not its distance, so a jittery press never became a click, and a flight was not cancelled by a drag.
+  - Piedmont: the hairlines of 241 crus lay over the villages and took their clicks; with a cru picked, the first click on another village only closed the cru.
+- **Changed:**
+  - `build/mapnav.js` (new): one set of wheel, trackpad, drag, pinch and click handling for all ten maps. Click tolerance 6 px (touch 10), eased and limited zoom, scroll tail ignored after a click or drag, double click picks once, a page scroll that carries the map under the pointer keeps scrolling the page. `MAPNAV.near` finds the nearest thing a few pixels away.
+  - `build/burgundy_nav.js` (new, Burgundy and Chablis): while climats are too small to aim at, the whole village answers, up to 16 px beside it; hovering names it and lights it up, and a click opens the one named. Region names (Côte de Nuits, …) and village names are clickable. Climats and lieux-dits show a name tip in the village view. `build_rel.py` takes the original page's own listeners out (asserted).
+  - `build/region_core.js`: near misses pick the nearest area (14 px) or plot (7 px), shown by a tip and an outline before the click; region and appellation names are clickable; opening a place from a view already deep inside it leaves the camera alone.
+  - Bare ground now only lets go of the open producer, village or climat; the camera never moves. This replaces C019's "Clicking empty ground steps back a level". The way out is a new **All** button under + and − (new on Burgundy and Chablis, which had none), the button above the map, or zooming out.
+  - `build/oldworld/page.js`: the shared gestures, the same near-miss help, eased + and −.
+- **Checks:** new rule F48 on all ten maps (`checkNav` in `check_feedback.js`).
+- **Limits:** tested with Chromium mouse, wheel and touch events, not on a physical trackpad. Where two appellations share the same ground (Côte de Beaune inside Beaune, Blagny inside Meursault) the opening view offers the smaller or nearer one; zoom in once, use the village list or search for the other.
+- **Files:** `build/mapnav.js`, `build/burgundy_nav.js`, `build/build_rel.py`, `build/addon.css`, `build/region_core.js`, `build/region_base.css`, `build/{bordeaux,jura,loire,piedmont,rhone,rioja,oldworld}/build.py`, `build/piedmont/page.{js,html}`, `build/oldworld/page.{js,html}`, `build/check/{rules.js,check_feedback.js}`, `.github/workflows/ci.yml`, `README.md`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-036-map-navigation.md`.
+- **Published:** @@PUB@@
