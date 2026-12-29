@@ -20,7 +20,7 @@
   const vkey=s=>fold(s).split(" ").filter(t=>!DROP.has(t)).map(one).join(" ");
   const appKey=s=>vkey(fold(s).replace(/\b(1er|premier|grand)s? crus?( classe)?\b/g," "));
   /* CellarTracker's name -> the map's name, where the words themselves differ */
-  const SAME={"Château Pichon-Longueville Baron":"Château Pichon Baron","Château Pichon Longueville Lalande":"Château Pichon Longueville Comtesse de Lalande","Château Pichon Longueville Comtesse de Lalande":"Château Pichon Longueville Comtesse de Lalande"};
+  const SAME={"Château La Fleur de Gay":"Château Lafleur de Gay","Château Pichon-Longueville Baron":"Château Pichon Baron","Château Pichon Longueville Lalande":"Château Pichon Longueville Comtesse de Lalande","Château Pichon Longueville Comtesse de Lalande":"Château Pichon Longueville Comtesse de Lalande"};
   const SAMEK={}; Object.keys(SAME).forEach(k=>SAMEK[pkey(k)]=pkey(SAME[k]));
   const names=p=>{ const s=String(p||""), out=[pkey(s)], bare=s.replace(/\([^)]*\)/g," "); if(bare.trim()&&bare!==s) out.push(pkey(bare)); return out.map(k=>SAMEK[k]||k).filter(Boolean); };
 
@@ -57,13 +57,15 @@
   function burgundy(r){
     const app=String(r.appellation||""), ak=appKey(app), rest=vineOf(r);
     for(const tab of (vkey(r.subRegion)==="chabli"||/chablis/i.test(app)?["chablis","burgundy"]:["burgundy","chablis"])){ const t=V[tab]; if(!t) continue;
-      const vil=t.v[ak], dom=names(r.producer).map(k=>t.d[k]).find(Boolean)||"";
+      const vil=t.v[ak]||(/^macon /.test(fold(app))?t.v[vkey("Mâcon-Villages")]:null), dom=names(r.producer).map(k=>t.d[k]).find(Boolean)||"";
       const mk=(h,level)=>({tab,kind:h[0],slug:h[1],name:h[2],level,label:h[2],dom});
       if(vil){ const m=t.c[vil[0]]||{}, k=vkey(rest), k2=vkey(rest.replace(/\b(blanc|rouge|blanche)$/,""));
         const h=(k&&pick(m[k],rest))||(k2&&pick(m[k2],rest.replace(/\b(blanc|rouge|blanche)$/,"").trim())); if(h) return mk(h,"vineyard");
         return mk(["v",vil[0],vil[1]],"appellation"); }
       const g=pick(t.all[ak],app.replace(/\s*grand cru\s*$/i,"")); if(g) return mk(g,"vineyard");           /* a grand cru is its own appellation */
     }
+    /* a regional wine (Bourgogne, Hautes-Côtes) has no place of its own: open its grower */
+    for(const tab of ["burgundy","chablis"]){ const n=V[tab]&&names(r.producer).map(k=>V[tab].d[k]).find(Boolean); if(n) return {tab,kind:"d",slug:"",name:n,level:"grower",label:n,dom:n}; }
     return null; }
   /* Bordeaux châteaux share names across appellations (Lagrange in Saint-Julien and in Pomerol, Canon in
      Saint-Émilion and in Canon-Fronsac), so there the appellation has to agree too, or be a catch-all one */
@@ -113,7 +115,7 @@
     if(!go()){ let n=0; const t=setInterval(()=>{ if(go()||++n>100) clearInterval(t); },150); } }
   window.__cellarPlaces={match,forTab,summary,goCellar,num,
     /* go to a place and bring its map into view (the tab may still be loading) */
-    open(p){ if(!p||!window.__goPlace) return; window.__goPlace(p.tab,p.kind,p.slug,p.name);
+    open(p){ if(!p||!window.__goPlace) return; if(p.kind==="d"){ if(window.__goAtlas) window.__goAtlas(p.tab,p.name); return; } window.__goPlace(p.tab,p.kind,p.slug,p.name);
       let n=0; const f=document.getElementById("f-"+p.tab), t=setInterval(()=>{ let m=null; try{ m=f&&f.contentWindow.__cellarMap; }catch(e){}
         if(m||++n>100){ clearInterval(t); if(m) setTimeout(()=>{ try{ m.show(); }catch(e){} },350); } },150); },
     on(f){ fns.add(f); start(); if(ready) setTimeout(()=>{ if(fns.has(f)) f(); },0); return ()=>fns.delete(f); }};

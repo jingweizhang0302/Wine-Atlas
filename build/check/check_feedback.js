@@ -1251,6 +1251,7 @@ const F49_ROWS=[['France','Burgundy','Côte de Beaune','Puligny-Montrachet 1er C
   ['France','Loire Valley','Anjou-Saumur','Saumur-Champigny','Clos Rougeard','Clos Rougeard Saumur-Champigny Les Poyeux'],
   ['France','Jura','','Arbois','Domaine Jacques Puffeney','Domaine Jacques Puffeney Arbois Trousseau'],
   ['Italy','Piedmont','Langhe','Barbaresco','Gaja','Gaja Barbaresco'],
+  ['France','Burgundy','','Bourgogne','Domaine Leflaive','Domaine Leflaive Bourgogne Blanc'],
   ['Spain','La Rioja','','Rioja','R. López de Heredia','R. López de Heredia Rioja Viña Tondonia'],
   ['USA','California','Napa Valley','Napa Valley','Château Montelena','Château Montelena Cabernet']]
   .map(([country,region,subRegion,appellation,producer,wine],i)=>({id:'t'+i,data:{country,region,subRegion,appellation,producer,wine,vintage:String(2010+i),qty:2,pending:i===3?1:0,iWine:'',size:'750ml',price:0}}));
@@ -1259,7 +1260,8 @@ async function checkCellarMap(browser,t,fam){
   const bad=[]; let note='';
   const mock=async(mode,dark)=>{ const ctx=await browser.newContext({viewport:{width:1200,height:950},colorScheme:dark?'dark':'light'}); await serve(ctx,ATLAS,Object.keys(PAGES));
     await ctx.addInitScript(([rows,mode])=>{ if(window.parent!==window) return; const docs=n=>n==='cellar'?rows.map(d=>({id:d.id,data:()=>d.data})):[];
-      const db={collection:n=>({onSnapshot:(ok,no)=>{ setTimeout(()=>mode==='denied'&&no?no({code:'permission-denied'}):ok({docs:docs(n)}),50); return ()=>{}; },add:async()=>{}}),doc:()=>({set:async()=>{}})};
+      const fns=[]; window.__newCellar=r=>{ rows=r; fns.forEach(f=>f()); };
+      const db={collection:n=>({onSnapshot:(ok,no)=>{ const f=()=>mode==='denied'&&no?no({code:'permission-denied'}):ok({docs:docs(n)}); if(n==='cellar') fns.push(f); setTimeout(f,50); return ()=>{}; },add:async()=>{}}),doc:()=>({set:async()=>{}})};
       window.claude={use:async k=>k==='db'&&mode!=='nodb'?db:null}; },[F49_ROWS,mode]);
     return {ctx,o:await openTab(ctx,t)}; };
   const {ctx,o}=await mock('ok',true);
@@ -1276,13 +1278,17 @@ async function checkCellarMap(browser,t,fam){
       if(s&&(s.top<0||s.top>s.h*.6)) bad.push('the map is not in view after the Map link (top at '+Math.round(s.top)+')');
       if(f){ await f.evaluate(()=>document.querySelector('#mapInfo .mc-row').click()); await sleep(600);
         const b=await o.fr.evaluate(()=>({q:document.getElementById('fq').value,n:document.querySelectorAll('.vin.sub2').length})); if(!/Palmer 2013/.test(b.q)||b.n!==1) bad.push(`a bottle in the panel opens My Cellar with "${b.q}", ${b.n} rows`); }
+      /* a regional Burgundy opens its grower in a tab not loaded yet, with the bottle and the way back */
+      await o.p.evaluate(()=>window.__showTab('cellar')); await o.fr.evaluate(()=>window.__openCellar('Bourgogne Blanc')); await o.fr.evaluate(()=>document.querySelector('.acts button.lk').click()); await sleep(5000);
+      const g=o.p.frames().find(x=>x.url().includes('burgundy.html')), d=g&&await g.evaluate(()=>({n:document.getElementById('dwName').textContent,c:document.querySelector('#dwBody .mycel')?.textContent||'',b:!!document.querySelector('#dwBody .bk-btn')}));
+      if(!d||d.n!=='Domaine Leflaive'||!/Bourgogne Blanc/.test(d.c)||!d.b) bad.push('a regional Burgundy does not open its grower with the bottle and a Back button: '+JSON.stringify(d));
       note='Map link on every wine with a map, opens the château and its bottles, and the bottle leads back';
     } else {
       await sleep(400);
       const s=await o.fr.evaluate(()=>window.__cellarMap&&window.__cellarMap.stats());
-      const want=fam==='overview'?23:t.key==='burgundy'?4:t.key==='bordeaux'?5:2;
+      const want=fam==='overview'?25:t.key==='burgundy'?4:t.key==='bordeaux'?5:2;
       if(!s) bad.push('no cellar layer (build/cellar_map.js) on this page');
-      else { if(s.bottles!==want||!s.pins.length) bad.push(`${s.bottles} bottles marked, want ${want}`); if(s.unplaced.length) bad.push('not on the map: '+s.unplaced.join(', '));
+      else { if(s.bottles!==want||!s.pins.length) bad.push(`${s.bottles} bottles marked, want ${want}`); if(s.unplaced.join()!==(t.key==='burgundy'?'Domaine Leflaive':'')) bad.push('not on the map: '+s.unplaced.join(', '));
         const pin=async()=>{ await o.fr.evaluate(()=>document.querySelector('.mc-layer').scrollIntoView({block:'center'})); await sleep(150);
           return o.fr.evaluate(()=>{ const b=[...document.querySelectorAll('.mc-pin')].find(e=>{ if(e.style.display==='none') return false; const r=e.getBoundingClientRect(); return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.mc-pin')===e; }); if(!b) return null; const r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2,n:+b.textContent}; }); };
         const box=await frameBox(o.p,t.key), vb=()=>o.fr.evaluate(()=>window.__ck.svgOf().getAttribute('viewBox')); await o.fr.evaluate(HELPERS);
@@ -1302,6 +1308,9 @@ async function checkCellarMap(browser,t,fam){
         if(Math.min(c.card,c.q,c.pin)<4.5) bad.push('dark theme contrast below 4.5: '+JSON.stringify(c));
         const tg=await o.fr.evaluate(async()=>{ const b=document.querySelector('.mc-tog'), n=()=>document.querySelectorAll('.mc-pin').length, a=n(); b.click(); const off=n(), pr=b.getAttribute('aria-pressed'); b.click(); return {a,off,pr,back:n()}; });
         if(!tg.a||tg.off||tg.pr!=='false'||tg.back!==tg.a) bad.push('"My bottles" does not hide and show the markers: '+JSON.stringify(tg));
+        /* the cellar changes while the atlas is open: a bottle that left loses its marker, a new one gets it */
+        if(t.key==='bordeaux'){ await o.p.evaluate(r=>window.__newCellar(r),F49_ROWS.filter(d=>!/Palmer/.test(d.data.wine)).concat([{id:'new',data:Object.assign({},F49_ROWS[3].data,{producer:'Château La Fleur de Gay',wine:'Château La Fleur de Gay',appellation:'Pomerol',subRegion:'Libournais',qty:4,pending:0})}])); await sleep(300);
+          const pl=await o.fr.evaluate(()=>window.__cellarMap.stats()), names=pl.pins.flatMap(q=>q.places).join(', '); if(pl.bottles!==6||/Palmer/.test(names)||!/Lafleur de Gay/.test(names)) bad.push('markers do not follow a change in the cellar: '+pl.bottles+' bottles at '+names); }
         note=`${want} test bottles marked in ${s.pins.length} markers; click, drag, panel list and "My bottles" work`; } }
     if(o.errs.length) bad.push('script errors: '+o.errs.slice(0,2).join(' | '));
   } finally { await o.p.close(); await ctx.close(); }

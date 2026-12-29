@@ -48,13 +48,13 @@
     const box=rs=>{ const b=[1e9,1e9,-1e9,-1e9]; rs.forEach(r=>r.forEach(q=>{ b[0]=Math.min(b[0],q[0]); b[1]=Math.min(b[1],q[1]); b[2]=Math.max(b[2],q[0]); b[3]=Math.max(b[3],q[1]); })); return b; };
     const biggest=rs=>rs.reduce((a,r)=>{ const b=box([r]), s=(b[2]-b[0])*(b[3]-b[1]); return s>a[0]?[s,b]:a; },[-1,null])[1];
     return { tab:ATLAS_TAB, svg:svgMap, box:svgMap.parentElement,
-      at(p){ let b=null, v=vi[p.slug];
+      at(p){ if(p.kind==="d") return null; let b=null, v=vi[p.slug];   /* a grower with only regional wine has no spot on the map */
         if(p.kind==="c"){ const k=rfFor(p.slug,p.name); if(k>=0){ b=biggest(RF[k].rings); v=RF[k].v; } }
         else if(p.kind==="pl"){ const q=KP.find(x=>x.nm===p.name&&(x.app===p.slug||mapSites[x.v].s===p.slug)); if(q&&q.rings) b=biggest(q.rings); if(q) v=q.v; }
         if(v===undefined||!regOn(mapSites[v].c)) return null;   /* its region is switched off */
         if(!b){ if(!EXT[v].poly) return null; b=box([EXT[v].poly]); }
         const c=mid(b); return {x:c[0],y:c[1],app:v}; },
-      go(p){ window.__openPlace(p.kind,p.slug,p.name); },
+      go(p){ if(p.kind==="d") openDom(p.name); else window.__openPlace(p.kind,p.slug,p.name); },
       goAll(ms){ if(ms.every(m=>m.app===ms[0].app)&&mapView!==ms[0].app){ const d=mapSites[ms[0].app]; window.__openPlace("v",d.s,d.n); return true; } return false; },
       fit(b){ const r=(svgMap.clientWidth||620)/(svgMap.clientHeight||900); let w=Math.max(b[2]-b[0],4)*1.7, h=Math.max(b[3]-b[1],4)*1.7; if(w/h>r) h=w/r; else w=h*r; const c=mid(b); return [c[0]-w/2,c[1]-h/2,w,h]; },
       fly(v){ setVB(v,true); },

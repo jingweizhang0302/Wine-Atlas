@@ -342,14 +342,15 @@ button.lk{background:none;font-family:inherit;line-height:inherit;cursor:pointer
   /* where a wine is on the atlas maps (CC-037): the shell's build/cellar_places.js matches it; null when it has no map */
   const maps=()=>{ try{ return window.parent!==window&&window.parent.__cellarPlaces||null; }catch(e){ return null; } };
   const placeOf=r=>{ const M=maps(); try{ return M?M.match(r):null; }catch(e){ return null; } };
-  function mapBtn(p,cls,txt){ const b=el("button",cls,txt); b.type="button"; b.title="Show "+p.label+" on the "+p.tabName+" map"; b.setAttribute("aria-label",b.title);
+  function mapBtn(p,cls,txt){ const b=el("button",cls); b.type="button"; b.title=p.level==="grower"?"Open "+p.label+" in the "+p.tabName+" atlas":"Show "+p.label+" on the "+p.tabName+" map"; b.setAttribute("aria-label",b.title); b.textContent=txt||b.title;
     b.addEventListener("click",()=>{ closePane(); maps().open(p); }); return b; }
   function mapSection(r){ if(!maps()) return null;
     const p=placeOf(r), sec=el("section","psec pmap"); sec.append(el("h3",null,"On the map"));
     if(!p){ sec.append(el("p","grn","The atlas has no map of "+(r.country==="USA"&&r.region?r.region:r.country||"this region")+" yet.")); return sec; }
-    sec.append(mapBtn(p,"mapgo","Show "+p.label+" on the "+p.tabName+" map"));
-    if(p.level==="appellation") sec.append(el("p","grn","The map does not have "+(r.producer||"this producer")+", so this goes to the appellation."));
-    if(p.level==="region") sec.append(el("p","grn","This wine's producer and appellation are not on a detailed map, so this goes to the region."));
+    sec.append(mapBtn(p,"mapgo"));
+    if(p.level==="appellation") sec.append(el("p","grn",p.kind==="v"?"No single vineyard on the map matches this wine, so this goes to the appellation.":"The map does not have "+(r.producer||"this producer")+", so this goes to the appellation."));
+    if(p.level==="grower") sec.append(el("p","grn","This is a regional wine with no single place on the map, so this opens the grower."));
+    if(p.level==="region") sec.append(el("p","grn","There is no exact place for this wine on the detailed maps, so this goes to the region."));
     return sec; }
   /* drinking windows (CC-038): tabs/cellar-windows.json, put into the page by tabs/build.js, keyed by iWine.
      f / t = first and last year of the window (either may be missing); k = c (critics' windows for this wine and

@@ -23,6 +23,7 @@ each bottle to its place. It was asked for in the same message as the map naviga
 - `build/cellar_map.js` runs on every map page. The markers are HTML buttons in a layer over the map, not part of its SVG, so
   they survive redraws and don't get in the way of the map's own click handling. It follows the map by watching the SVG's
   `viewBox` attribute.
+- A regional Burgundy (Bourgogne, Hautes-Côtes) has no place of its own, so it opens its grower and has no marker.
 - Judgement calls: Domaine des Tours (Vaucluse) goes to Château des Tours, the same owner's estate; Château-Grillet's Côtes du
   Rhône goes to Château-Grillet; second wines go to their château.
 

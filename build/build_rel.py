@@ -112,6 +112,10 @@ s=s.replace(old_api,'''  /* a link straight to a vineyard: #tab=burgundy&place=c
     try{ history.replaceState(null,"","#tab="+tab+(place?"&place="+place.raw:"")); }catch(e){} };
   window.__goPlace=(tab,kind,slug,name)=>{ const f=show(tab); openIn(f,w=>w.__openPlace(kind,slug,name)); };
   /* called by the pages in the frames */''')
+# a producer opened from another tab waits for the page's add-ons too, or it opens without its Back button and bottles (CC-037)
+old_goa='if(f.contentWindow.__openProducer){'
+assert s.count(old_goa)==1, 'goAtlas'
+s=s.replace(old_goa,'if(f.contentWindow.__openProducer&&f.contentWindow.document.readyState==="complete"){')
 old_start='''  let start=(location.hash.match(/tab=(\\w+)/)||[])[1];'''
 assert old_start in s, 'start'
 s=s.replace(old_start,'''  place=parsePlace(location.hash);

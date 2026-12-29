@@ -97,6 +97,9 @@ ok(Object.keys(seed || {}).length >= 15, `tabs/seed.json has ${Object.keys(seed 
     [F, "Burgundy", "Côte de Nuits", "La Tâche", "Domaine de la Romanée-Conti", "Domaine de la Romanée-Conti La Tâche", /^burgundy\|c\|.*\|La T[aâ]che/],
     [F, "Burgundy", "Chablis", "Chablis Grand Cru", "William Fèvre", "William Fèvre Chablis Grand Cru Les Clos", /^chablis\|c\|.*Les Clos/],
     [F, "Burgundy", "Côte de Nuits", "Chambolle-Musigny 1er Cru", "Domaine X", "Domaine X Chambolle-Musigny 1er Cru Combottes", /^burgundy\|v\|chambolle-musigny\|/],   /* two vineyards share the name: the village */
+    [F, "Burgundy", "Mâconnais", "Mâcon-Verzé", "Domaine Leflaive", "Domaine Leflaive Mâcon-Verzé", /^burgundy\|v\|macon-villages\|/],
+    [F, "Burgundy", "", "Bourgogne Hautes-Côtes de Beaune", "Pierre-Yves Colin-Morey", "Pierre-Yves Colin-Morey Bourgogne Hautes-Côtes de Beaune Au Bout du Monde", /^burgundy\|d\|\|Pierre-Yves Colin-Morey/],   /* regional: the grower */
+    [F, "Bordeaux", "Libournais", "Pomerol", "Château La Fleur de Gay", "Château La Fleur de Gay", /^bordeaux\|ch\|pomerol\|Château Lafleur de Gay/],
     [F, "Bordeaux", "Médoc", "Saint-Julien", "Château Lagrange", "Château Lagrange", /^bordeaux\|ch\|.*\|Château Lagrange/],
     [F, "Bordeaux", "Libournais", "Pomerol", "Château Lagrange", "Château Lagrange", /^bordeaux\|ap\|pomerol\|/],   /* another estate of the same name */
     [F, "Rhône", "Northern Rhône", "Hermitage", "Domaine Jean-Louis Chave", "Domaine Jean-Louis Chave Hermitage", /^nrhone\|ch\|.*Chave/],
