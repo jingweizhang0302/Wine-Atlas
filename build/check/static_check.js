@@ -21,7 +21,7 @@ const ok = (cond, msg) => {
 const PAGES = [
   "index.html", "oldworld.html", "burgundy.html", "chablis.html",
   "bordeaux.html", "nrhone.html", "srhone.html", "loire.html",
-  "jura.html", "piedmont.html", "rioja.html", "cellar.html", "wines.html"
+  "jura.html", "piedmont.html", "rioja.html", "savoie.html", "california.html", "cellar.html", "wines.html"
 ];
 const MARKERS = ["/*@CELLAR_PLACES@*/", "/*@WINES_SEED@*/", "/*@CELLAR_MARKET@*/null", "/*@CELLAR_SNAP@*/null", "/*@REGION_BASE_CSS@*/", "/*@SHARED_TAB_CSS@*/", "<!--DATA-->", "%%TITLE%%", "%%NAME%%"];
 const missingPages = [], badMarkers = [];
@@ -104,9 +104,21 @@ ok(Object.keys(seed || {}).length >= 15, `tabs/seed.json has ${Object.keys(seed 
     [F, "Bordeaux", "Libournais", "Pomerol", "Château Lagrange", "Château Lagrange", /^bordeaux\|ap\|pomerol\|/],   /* another estate of the same name */
     [F, "Rhône", "Northern Rhône", "Hermitage", "Domaine Jean-Louis Chave", "Domaine Jean-Louis Chave Hermitage", /^nrhone\|ch\|.*Chave/],
     [F, "Rhône", "Southern Rhône", "Châteauneuf-du-Pape", "Château Rayas", "Château Rayas Châteauneuf-du-Pape", /^srhone\|ch\|.*Rayas/],
+    [F, "Savoie", "", "Vin de Savoie Chignin-Bergeron", "Domaine Partagé (Gilles Berlioz)", "Domaine Partagé (Gilles Berlioz) Vin de Savoie Chignin-Bergeron Les Filles", /^savoie\|ch\|bergeron\|.*Berlioz/],
+    [F, "Savoie-Bugey", "Savoie", "Roussette de Savoie Marestel", "Nobody", "Nobody Roussette de Savoie Marestel", /^savoie\|ap\|marestel\|/],   /* a cru inside its village */
+    [F, "Savoie", "", "Vin de Savoie", "Nobody", "Nobody Vin de Savoie", /^oldworld\|rg\|savoie\|/],   /* no cru named: the region */
     [F, "Champagne", "", "Champagne", "Krug", "Krug Champagne Brut", /^oldworld\|rg\|champagne\|/],
     ["Italy", "Piedmont", "Langhe", "Barolo", "Nobody", "Nobody Barolo", /^piedmont\|rg\|barolo\|/],
-    ["USA", "California", "Napa Valley", "Napa Valley", "Château Montelena", "Château Montelena", /^$/]];
+    /* California (CC-041): the producer, or the famous vineyard its producer is listed as bottling */
+    ["USA", "California", "Napa Valley", "Napa Valley", "Château Montelena", "Château Montelena", /^california\|ch\|.*\|Chateau Montelena/],
+    ["USA", "California", "Sonoma County", "Russian River Valley", "Williams Selyem", "Williams Selyem Pinot Noir Rochioli Riverblock Vineyard", /^california\|vs\|russian-river-valley\|Rochioli River Block/],
+    ["USA", "California", "Santa Cruz Mountains", "Santa Cruz Mountains", "Ridge", "Ridge Cabernet Sauvignon Estate", /^california\|ch\|santa-cruz-mountains\|Ridge Vineyards/],
+    ["USA", "California", "", "California", "Nickle & Nickle", "Nickle & Nickle Cabernet Sauvignon Quicksilver Vineyard", /^california\|vs\|rutherford\|Quicksilver/],
+    ["USA", "California", "Central Coast", "Paso Robles Adelaida District", "Daou Vineyards", "Daou Vineyards Cabernet Sauvignon Estate Cabernet \"Soul of a Lion\"", /^california\|ch\|adelaida\|DAOU Vineyards/],
+    ["USA", "California", "Central Coast", "San Benito County", "Nobody", "Nobody Pinot Noir", /^california\|ap\|san-benito\|/],
+    ["USA", "California", "Sonoma County", "Russian River Valley", "Nobody", "Nobody Pinot Noir Bacigalupi Vineyard", /^california\|ap\|russian-river-valley\|/],   /* not a producer listed for that vineyard: the AVA */
+    ["USA", "Oregon", "Willamette Valley", "Dundee Hills", "Domaine Drouhin", "Domaine Drouhin Pinot Noir", /^$/],
+    ["Mexico", "Baja California", "", "Valle de Guadalupe", "Viñas de Garza", "Viñas de Garza Amado IV", /^$/]];
   const wrong = M ? CASES.map(([country, region, subRegion, appellation, producer, wine, re]) => { const m = M({ country, region, subRegion, appellation, producer, wine }), got = m ? [m.tab, m.kind, m.slug, m.name].join("|") : ""; return re.test(got) ? "" : `${wine} (${appellation}) -> ${got || "nothing"}`; }).filter(Boolean) : ["the matcher did not run"];
   ok(wrong.length === 0, `My Cellar matcher places ${CASES.length} test wines` + (wrong.length ? `: ${wrong.join("; ")}` : ""));
 }

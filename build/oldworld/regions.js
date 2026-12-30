@@ -31,7 +31,7 @@ window.FRR = {
     blurb: "A small, idiosyncratic region on the slopes between Burgundy and Switzerland. Whites are made either topped up (ouillé) or under a veil of yeast (sous voile), which gives the nutty, sherry-like vin jaune, aged over six years and sold in 62 cl clavelins. Reds from Poulsard and Trousseau are pale and perfumed.",
     grapes: ["Savagnin", "Chardonnay", "Poulsard", "Trousseau", "Pinot Noir"], styles: "Vin jaune, oxidative and fresh whites, light reds, vin de paille, Crémant du Jura, Macvin",
     aocs: ["Arbois", "Côtes du Jura", "L'Étoile", "Château-Chalon", "Crémant du Jura"] },
-  savoie: { name: "Savoie", sub: "Savoie, Haute-Savoie", col: "#E8C547", ha: "about 2,000 ha",
+  savoie: { name: "Savoie", sub: "Savoie, Haute-Savoie", col: "#E8C547", ha: "about 2,000 ha", tab: "savoie",
     blurb: "Alpine vineyards scattered along lakes and valleys, mostly crisp mountain whites from local grapes, and peppery Mondeuse reds.",
     grapes: ["Jacquère", "Altesse", "Bergeron (Roussanne)", "Chasselas", "Mondeuse"], styles: "Light dry whites, fresh reds, sparkling",
     aocs: ["Vin de Savoie (Apremont, Chignin-Bergeron, Arbin…)", "Roussette de Savoie", "Seyssel", "Crémant de Savoie"] },

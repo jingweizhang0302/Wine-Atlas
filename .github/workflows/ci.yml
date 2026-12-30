@@ -70,7 +70,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" || true)
-          if echo "$CHANGED" | grep -Eq '^(build/(labels|addon|region_core|region_base|mapnav|burgundy_nav)\.|build/basemap/|build/(bordeaux|jura|loire|rhone|piedmont|rioja|oldworld)/)'; then
+          if echo "$CHANGED" | grep -Eq '^(build/(labels|addon|region_core|region_base|mapnav|burgundy_nav)\.|build/basemap/|build/(bordeaux|jura|loire|rhone|piedmont|rioja|california|savoie|oldworld)/)'; then
             echo "Map/label files changed; running full F09 label check on Bordeaux, Jura & Old World reference views..."
             node build/check/check_feedback.js --dir _site --out _site_labels bordeaux jura oldworld --jobs 3
           else

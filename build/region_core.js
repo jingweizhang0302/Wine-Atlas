@@ -23,7 +23,7 @@ const STN={r:"Red",w:"White",p:"Rosé"}, GTT={r:"Used for red wine here",w:"Used
 /* Shared contract globals */
 const svgMap=$("#svgMap"), mapInfo=$("#mapInfo");
 const mapSites=[], TOWNS=[];
-const S={reg:null, app:null, sel:null, mode:"own", geo:false};
+const S={reg:null, app:null, sel:null, mode:"own", geo:false};   /* California adds S.vs, the famous vineyard picked (selectVs, infoVs in its page.js) */
 let B, APPS, CH, PL, SOIL, UNITS, REG, REGI={}, TAB="";
 let HOME=[0,0,600,860], VBW=600, VBH=860, ZC=0.075, ZM=0.22, MULTIREG=false;
 let COVER=[-455,-205,1420,1240], MINW=1, MAXW=900, COL=[];
@@ -139,7 +139,7 @@ $("#zin").onclick=()=>{ const r=svgMap.getBoundingClientRect(); smoothZoom(r.lef
 $("#zout").onclick=()=>{ const r=svgMap.getBoundingClientRect(); smoothZoom(r.left+r.width/2,r.top+r.height/2,2); };
 $("#zout").insertAdjacentHTML("afterend",'<button type="button" id="zall" class="zall" aria-label="Show the whole map" title="Show the whole map">All</button>');
 $("#zall").onclick=()=>goHome();
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.sel!==null){ unpin(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(S.sel!==null||S.vs!=null)){ unpin(); } });
 /* What a click or a hover at (x,y) is aimed at (CC-036). The thing under the pointer, unless that is
    bare ground: then the nearest area, or inside an appellation the nearest producer's plot, a few
    pixels away. Slivers of vineyard are easy to miss by one or two pixels. */
@@ -266,6 +266,7 @@ function search(){ const q=F($("#q").value), el=$("#results"); $("#qclr").hidden
   el.innerHTML=h; el.hidden=false; }
 function par(){ try{ return window.parent!==window?window.parent:null; }catch(e){ return null; } }
 function placeNow(){
+  if(S.vs!=null) return ["vs",APPS[VS[S.vs].a].k,VS[S.vs].n];
   if(S.sel!==null){ const ai=typeof ctxApp==="function"?ctxApp(S.sel):(S.app!==null&&(CH[S.sel].apps||[]).some(x=>x[0]===S.app)?S.app:CH[S.sel].a); return ["ch",APPS[ai].k,CH[S.sel].n]; }
   if(S.app!==null) return ["ap",APPS[S.app].k,APPS[S.app].n];
   if(!__rcCfg.noRegPlace&&S.reg&&REGI[S.reg]!=null) return ["rg",S.reg,REG[REGI[S.reg]][1]];
@@ -281,6 +282,7 @@ window.__openPlace=(kind,slug,name)=>{
     else { if(ai>=0&&(CH[i].apps||[]).some(x=>x[0]===ai)) S.app=ai; pin(i,true); }
     return true;
   }
+  if(kind==="vs"&&typeof selectVs==="function"){ const i=VS.findIndex(v=>v.n===name); if(i<0) return false; selectVs(i,true); return true; }
   if(kind==="ap"){ const i=APPS.findIndex(a=>a.k===slug); if(i<0) return false; openApp(i,true); return true; }
   if(kind==="rg"&&REGI[slug]!=null){ openReg(slug,true); return true; }
   return false;
@@ -301,7 +303,7 @@ function bootRegion(cfg){
     if(k) svgMap.querySelectorAll(`.chp[data-ch="${k.dataset.ch}"]`).forEach(p=>p.classList.add("hov")); });
   $("#regChips").insertAdjacentHTML("beforeend",REG.map(([k,n])=>`<button class="chip" type="button" data-reg="${k}" aria-pressed="false">${H(n)}</button>`).join(""));
   $("#regChips").addEventListener("click",e=>{ const b=e.target.closest("[data-reg]"); if(!b) return; if(S.reg===b.dataset.reg&&S.app===null&&S.sel===null) goHome(); else openReg(b.dataset.reg,true); });
-  $("#appChips").addEventListener("click",e=>{ const b=e.target.closest("[data-app]"); if(!b) return; const ai=+b.dataset.app; if(S.app===ai&&S.sel===null) openReg(APPS[ai].r,true); else openApp(ai,true); });
+  $("#appChips").addEventListener("click",e=>{ const b=e.target.closest("[data-app]"); if(!b) return; const ai=+b.dataset.app; if(S.app===ai&&S.sel===null&&S.vs==null) openReg(APPS[ai].r,true); else openApp(ai,true); });
   document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ S.mode=b.dataset.mode; classes(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); });
   if($("#geoTog")) $("#geoTog").onclick=()=>{ S.geo=!S.geo; classes(); };
 
@@ -335,7 +337,7 @@ function bootRegion(cfg){
   });
 
   /* Theme sync */
-  const reTheme=()=>{ paintOwners(); if(typeof legend==="function") legend(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); if($("#cdrawer").classList.contains("open")) $("#dwBody").innerHTML=mapInfo.innerHTML; };
+  const reTheme=()=>{ paintOwners(); if(typeof legend==="function") legend(); if(S.vs!=null) infoVs(S.vs); else if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); if($("#cdrawer").classList.contains("open")) $("#dwBody").innerHTML=mapInfo.innerHTML; };
   try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",reTheme); }catch(e){}
   try{ new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); }catch(e){}
 

@@ -196,6 +196,25 @@ s=s.replace(nrj,'''  <button role="tab" id="t-rioja" aria-controls="f-rioja" dat
 for a_,b_ in [('wines:"wines.html"}','rioja:"rioja.html",wines:"wines.html"}'),('const TITLE={','const TITLE={rioja:"Rioja Atlas",')]:
     assert s.count(a_)==1,a_; s=s.replace(a_,b_)
 # end Rioja block
+# Savoie block (CC-042): the Savoie page (built by build/savoie/build.py) gets its own tab, just before Wines to Try (so after Rioja)
+nsv='''  <button role="tab" id="t-wines" aria-controls="f-wines" data-tab="wines" aria-selected="false">Wines to Try</button>
+'''
+assert s.count(nsv)==1,'nav savoie'
+s=s.replace(nsv,'''  <button role="tab" id="t-savoie" aria-controls="f-savoie" data-tab="savoie" aria-selected="false">Savoie</button>
+'''+nsv)
+for a_,b_ in [('wines:"wines.html"}','savoie:"savoie.html",wines:"wines.html"}'),('const TITLE={','const TITLE={savoie:"Savoie Atlas",')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+# end Savoie block
+# California block (CC-041): the California page (built by build/california/build.py). The owner (30 Dec) wanted it
+# "as its own tab outside of the old world", so it also has a fixed button in the top bar (TOP, below).
+nca='''  <button role="tab" id="t-wines" aria-controls="f-wines" data-tab="wines" aria-selected="false">Wines to Try</button>
+'''
+assert s.count(nca)==1,'nav california'
+s=s.replace(nca,'''  <button role="tab" id="t-california" aria-controls="f-california" data-tab="california" aria-selected="false">California</button>
+'''+nca)
+for a_,b_ in [('wines:"wines.html"}','california:"california.html",wines:"wines.html"}'),('const TITLE={','const TITLE={california:"California Atlas",')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+# end California block
 # My Cellar block (CW-005): the owner's CellarTracker collection (artifact db collections cellar, cellarMeta,
 # cellarLog, cellarRequests) gets its own tab, just before Wines to Try (so after Rioja). The page is
 # tabs/cellar.src.html, wrapped by tabs/build.js and copied into build/original/ by full-build.sh.
@@ -207,12 +226,12 @@ s=s.replace(ncl,'''  <button role="tab" id="t-cellar" aria-controls="f-cellar" d
 for a_,b_ in [('wines:"wines.html"}','cellar:"cellar.html",wines:"wines.html"}'),('const TITLE={','const TITLE={cellar:"My Cellar",')]:
     assert s.count(a_)==1,a_; s=s.replace(a_,b_)
 # end My Cellar block
-# Top-bar block (CC-014, CC-018): the owner asked (28 Nov) for only three top tabs, Old World, My Cellar and
-# Wines to Try. The region tabs stay in PAGES, so links and the Old World region pane still open them, but they
+# Top-bar block (CC-014, CC-018, CC-041): the owner asked (28 Nov) for only three top tabs, Old World, My Cellar and
+# Wines to Try, and on 30 Dec for California as a fourth, outside the Old World. The European region tabs stay in PAGES, so links and the Old World region pane still open them, but they
 # have no fixed top-bar button. Opening one (TAB ↗ in the Old World pane, a link) adds it to the top bar, between
-# Old World and My Cellar, as a closable tab with a × (the three base tabs cannot be closed); closing it returns to Old World. A fresh load always starts with only the three
+# California and My Cellar, as a closable tab with a × (the four base tabs cannot be closed); closing it returns to Old World. A fresh load always starts with only the four
 # (a saved region tab is not restored; an explicit #tab= link to a region still opens it).
-TOP=['oldworld','cellar','wines']   # the fixed top bar, in this order; add a key here to give a future tab a fixed button
+TOP=['oldworld','california','cellar','wines']   # the fixed top bar, in this order; add a key here to give a future tab a fixed button
 for k in re.findall(r'<button role="tab" id="t-(\w+)"',s):
     if k in TOP: continue
     s,n=re.subn(r'  <button role="tab" id="t-%s" [^\n]*</button>\n'%k,'',s); assert n==1,'top '+k
@@ -238,7 +257,7 @@ for a_,b_ in [
    '    const w=document.createElement("span"); w.className="dtab"; w.id="d-"+t; w.setAttribute("role","presentation");\n'
    '    const b=document.createElement("button"); b.setAttribute("role","tab"); b.id="t-"+t; b.dataset.tab=t; b.setAttribute("aria-controls","f-"+t); b.textContent=tname(t);\n'
    '    const x=document.createElement("button"); x.className="tx"; x.tabIndex=-1; x.dataset.close=t; x.textContent="×"; x.title="Close the "+tname(t)+" tab"; x.setAttribute("aria-label",x.title);\n'
-   '    w.append(b,x); NAV.insertBefore(w,document.getElementById("t-cellar")); }   /* opened tabs sit between Old World and My Cellar, newest last */\n'
+   '    w.append(b,x); NAV.insertBefore(w,document.getElementById("t-cellar")); }   /* opened tabs sit just before My Cellar, newest last */\n'
    '  function closeTab(t){ const w=document.getElementById("d-"+t); if(!w) return; w.remove();\n'
    '    if(frames[t]){ clearTimeout(frames[t].__slow); clearInterval(frames[t].__ready); try{ frames[t].contentWindow.__osmSuspend&&frames[t].contentWindow.__osmSuspend(); }catch(e){} frames[t].remove(); delete frames[t]; }\n'
    '    if(cur===t){ if(place&&place.tab===t) place=null; show("oldworld"); } }\n'
@@ -255,7 +274,7 @@ for a_,b_ in [
   ('const ks=Object.keys(PAGES), i=ks.indexOf(cur);','const ks=[...NAV.querySelectorAll("button[data-tab]")].map(b=>b.dataset.tab), i=Math.max(0,ks.indexOf(cur));'),
   ('if(!PAGES[tab]) tab="burgundy"; cur=tab;','if(!PAGES[tab]) tab="oldworld"; cur=tab;'),
   ('  if(!start){ try{ start=localStorage.getItem("wine-atlas-tab"); }catch(e){} }',
-   '  if(!start){ try{ start=localStorage.getItem("wine-atlas-tab"); }catch(e){} if(!TOP.includes(start)) start=null; }   /* CC-018: a fresh load opens with only the three */'),
+   '  if(!start){ try{ start=localStorage.getItem("wine-atlas-tab"); }catch(e){} if(!TOP.includes(start)) start=null; }   /* CC-018: a fresh load opens with only the fixed tabs */'),
   ('  { const f=show(start||"burgundy");','  { const f=show(start||"oldworld");')]:
     assert s.count(a_)==1,('top',a_); s=s.replace(a_,b_)
 # end Top-bar block
@@ -376,6 +395,8 @@ SUB_BUILDS=[
     'loire/build.py',
     'piedmont/build.py',   # Piedmont block
     'rioja/build.py',      # Rioja block
+    'california/build.py', # California block
+    'savoie/build.py',     # Savoie block
 ]
 with tempfile.NamedTemporaryFile('w',suffix='.json',encoding='utf-8',delete=True) as xf:
     json.dump(xidx.all_indices(),xf,ensure_ascii=False,separators=(',',':')); xf.flush()
@@ -389,7 +410,7 @@ with tempfile.NamedTemporaryFile('w',suffix='.json',encoding='utf-8',delete=True
 
 # My Cellar on the maps (CC-037): bottle markers and "In your cellar" on every map page
 cm_js=open(B+'cellar_map.js').read(); assert '</script' not in cm_js.lower()
-for pg in ('oldworld','burgundy','chablis','bordeaux','nrhone','srhone','loire','jura','piedmont','rioja'):
+for pg in ('oldworld','burgundy','chablis','bordeaux','nrhone','srhone','loire','jura','piedmont','rioja','savoie','california'):
     ms=open(OUT+pg+'.html').read(); mi=ms.rfind('</body>'); assert mi>0,('cellar map',pg)
     open(OUT+pg+'.html','w').write(ms[:mi]+'<script>\n'+cm_js+'\n</script>\n'+ms[mi:])
 
