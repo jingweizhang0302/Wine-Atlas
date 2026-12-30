@@ -85,10 +85,12 @@ function infoReg(rk){ const r=B.rg.find(x=>x.k===rk), as=APPS.map((a,i)=>i).filt
 /* critics' scores: each one with the critic's name; Vinography scores out of 10, so its words are kept as published */
 const yv=y=>typeof y==="number"?y:0;
 const scLi=([y,wn,v,cr])=>`<li><span class="sy">${y}</span><span class="wn">${H(wn)} <small>${H(cr)}</small></span>${typeof v==="number"?`<b class="${sband(v)}">${v}</b>`:`<b title="${H(v)} out of 10">${H(v.replace(" to ","–").replace("about ","≈"))}<small>/10</small></b>`}</li>`;
-const scAll=w=>[].concat(w.sc||[],w.sn||[]).sort((a,b)=>yv(b[0])-yv(a[0]));
+const scAll=w=>[].concat(w.sc||[],w.sn||[]).sort((a,b)=>yv(b[0])-yv(a[0])||(+b[2]||0)-(+a[2]||0));
+/* the newest n reviews, the older ones folded away */
+const scList=(L,n)=>`<ul class="wsc">`+L.slice(0,n).map(scLi).join("")+`</ul>`+(L.length>n?`<details class="more"><summary>${L.length-n} older reviews</summary><ul class="wsc">`+L.slice(n).map(scLi).join("")+`</ul></details>`:"");
 function scoreBlock(w){ const L=scAll(w);
   if(!L.length) return `<h5 class="sch">Critics' scores</h5><p class="note">We found no professional critic's score for this producer that is free to read, so none is shown.</p>`;
-  return `<h5 class="sch">Critics' scores</h5><ul class="wsc">`+L.map(scLi).join("")+`</ul><p class="note">Published scores we could read, with the critic's name${w.sn?"; Vinography scores out of 10, the others out of 100":", out of 100"}. Many vintages and cuvées are missing.</p>`; }
+  return `<h5 class="sch">Critics' scores</h5>`+scList(L,10)+`<p class="note">Published scores we could read, with the critic's name${w.sn?"; Vinography scores out of 10, the others out of 100":", out of 100"}. Many vintages and cuvées are missing.</p>`; }
 function wsName(c){ const p=lab(c).replace(/ \(.*\)$/,""), g=c.w.gv; return F(g).includes(F(p))?g:p+" "+g; }
 function wineBlock(c){ const w=c.w;
   let h=`<h5>The wine</h5><p><b>${H(w.gv)}</b> <small class="note">the bottle it is best known for</small> ${wlB(wsName(c),"")}</p><dl class="facts">`;
@@ -127,7 +129,7 @@ function legend(){ const sw=(b,o)=>`<span class="swatch" style="background:${b};
   $("#mapLeg").innerHTML=`<li><span class="swatch dot k1"></span>Cult grower or leading estate</li><li><span class="swatch dot"></span>Other producers (at the winery)</li><li>${sw("var(--vine)")}Vineyard (OpenStreetMap)</li><li>${sw("var(--g-w)",.45)}White cru</li><li>${sw("var(--g-r)",.45)}Red cru</li><li>${sw("repeating-linear-gradient(-55deg,var(--g-w) 0 3px,var(--g-r) 3px 6px)",.5)}White and red</li>`; }
 function critSection(){ const rows=CH.map((c,i)=>[c,i,scAll(c.w)]).filter(x=>x[2].length).sort((p,q)=>q[2].length-p[2].length);
   $("#vintBody").innerHTML=`<div class="crit">`+rows.map(([c,i,L])=>{ const n=L.map(x=>x[2]).filter(v=>typeof v==="number");
-    return `<div class="crg"><button type="button" class="tlink crn" data-go="${i}">${H(c.n)}</button><span class="crs">${s1(L.length,"review")}${n.length?" · best "+Math.max(...n):""}</span><ul class="wsc">`+L.map(scLi).join("")+`</ul></div>`; }).join("")+`</div>`
+    return `<div class="crg"><button type="button" class="tlink crn" data-go="${i}">${H(c.n)}</button><span class="crs">${s1(L.length,"review")}${n.length?" · best "+Math.max(...n):""}</span>${scList(L,8)}</div>`; }).join("")+`</div>`
    +`<p class="note">No score we could read: ${CH.filter(c=>!scAll(c.w).length).map(c=>H(lab(c))).join(", ")}.</p>`; }
 $("#vintBody").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) openDrawer(+b.dataset.go,b); });
 function buildList(){ let h="";
