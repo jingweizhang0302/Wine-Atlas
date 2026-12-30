@@ -84,7 +84,7 @@ function infoReg(rk){ const r=B.rg.find(x=>x.k===rk), as=APPS.map((a,i)=>i).filt
   mapInfo.innerHTML=`<h3>${H(r.n)}</h3><p class="sub">${s1(as.length,"area")} · ${s1(CH.filter(c=>APPS[c.a].r===rk).length,"producer")} · ${fmt(r.mha)} ha of vineyard mapped</p><p class="note">${H(r.tx)}</p><h5>${rk==="alpes"?"Vineyards":"Crus and areas"}</h5><ul class="key">`+as.map(appLi).join("")+`</ul>`; }
 /* critics' scores: each one with the critic's name; Vinography scores out of 10, so its words are kept as published */
 const yv=y=>typeof y==="number"?y:0;
-const scLi=([y,wn,v,cr])=>`<li><span class="sy">${y}</span><span class="wn">${H(wn)} <small>${H(cr)}</small></span>${typeof v==="number"?`<b class="${sband(v)}">${v}</b>`:`<b title="out of 10">${H(v)}<small>/10</small></b>`}</li>`;
+const scLi=([y,wn,v,cr])=>`<li><span class="sy">${y}</span><span class="wn">${H(wn)} <small>${H(cr)}</small></span>${typeof v==="number"?`<b class="${sband(v)}">${v}</b>`:`<b title="${H(v)} out of 10">${H(v.replace(" to ","–").replace("about ","≈"))}<small>/10</small></b>`}</li>`;
 const scAll=w=>[].concat(w.sc||[],w.sn||[]).sort((a,b)=>yv(b[0])-yv(a[0]));
 function scoreBlock(w){ const L=scAll(w);
   if(!L.length) return `<h5 class="sch">Critics' scores</h5><p class="note">We found no professional critic's score for this producer that is free to read, so none is shown.</p>`;

@@ -124,7 +124,7 @@ for i,r in enumerate(RG):
     for q in RG[:i]: r['U']=r['U'].difference(q['U'].buffer(30))
 for r in RG:
     U=r.pop('U'); big=max(getattr(U,'geoms',[U]),key=lambda q:q.area); g=TU(U); lp=TU(big.representative_point())
-    r.update(mha=round(sum(a['mha'] for a in AP if a['r']==r['k'])),bb=[round(x,1) for x in g.bounds],xy=[round(lp.x,1),round(lp.y,1)],g=enc(g,0.06,0.2))
+    r.update(mha=round(sum(a['mha'] for a in AP if a['r']==r['k']),1),bb=[round(x,1) for x in g.bounds],xy=[round(lp.x,1),round(lp.y,1)],g=enc(g,0.06,0.2))
 # ---------- producers
 DV={}
 for r in pq.read_table(OV+'/division.parquet',columns=['subtype','names','geometry']).to_pylist():
