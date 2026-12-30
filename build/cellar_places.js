@@ -29,6 +29,7 @@
   Object.keys(IX.tabs||{}).forEach(tab=>{ const d=IX.tabs[tab], t=T[tab]={ch:{},ap:{},apn:{},rg:{}};
     (d.rg||[]).forEach(([k,n])=>{ t.rg[appKey(n)]=[k,n]; });   /* Barolo is a region of the Piedmont map, its villages the appellations */
     (d.ap||[]).forEach(([k,n])=>{ t.ap[appKey(n)]=[k,n]; t.apn[k]=n; });
+    (d.ap||[]).forEach(([k,n,al])=>(al||[]).forEach(x=>{ const q=appKey(x); if(!(q in t.ap)) t.ap[q]=[k,n]; }));   /* "Vin de Savoie Apremont" is Apremont */
     (d.ch||[]).forEach(([home,n,aka,apps])=>{ const e={home,n,apps}; [n].concat(aka||[]).forEach((x,i)=>names(x).forEach(k=>{ if(!i||!(k in t.ch)) t.ch[k]=e; })); }); });
   const V={};
   Object.keys(IX.vine||{}).forEach(tab=>{ const d=IX.vine[tab], t=V[tab]={v:{},c:{},all:{},d:{}};
@@ -44,7 +45,7 @@
   /* CellarTracker region (or sub-region) -> Old World map region, where the names differ */
   const RG={"france|southwest france":"southwest","france|languedoc":"languedoc","france|roussillon":"languedoc","france|loire":"loire","france|savoie bugey":"savoie","spain|rioja":"es_rioja","spain|baleare":"es_baleares","spain|mallorca":"es_baleares","italy|trentino":"it_trentino","italy|alto adige":"it_trentino","italy|apulia":"it_puglia","spain|andalusia":"es_andalucia","spain|catalonia":"es_cat","spain|castile and leon":"es_cyl"};
   const OWK={}; (IX.ow||[]).forEach(([k,n])=>OWK[k]=[k,n]);
-  const TABS_FOR={bordeaux:["bordeaux"],rhone:["nrhone","srhone"],"loire valley":["loire"],jura:["jura"],piedmont:["piedmont"],rioja:["rioja"],burgundy:["burgundy","chablis"]};
+  const TABS_FOR={bordeaux:["bordeaux"],rhone:["nrhone","srhone"],"loire valley":["loire"],jura:["jura"],piedmont:["piedmont"],rioja:["rioja"],savoie:["savoie"],"savoie bugey":["savoie"],burgundy:["burgundy","chablis"]};
 
   function owOf(r){ const c=fold(r.country); if(!["france","spain","italy"].includes(c)) return null;
     for(const s of [r.subRegion,r.region]){ const k=vkey(s); if(!k) continue; const h=OW[c+"|"+k]||OWK[RG[c+"|"+k]]; if(h) return h; }
@@ -71,7 +72,7 @@
      Saint-Émilion and in Canon-Fronsac), so there the appellation has to agree too, or be a catch-all one */
   const WIDE=new Set(["","bordeaux","bordeaux superieur","bordeaux blanc","bordeaux rouge","medoc","haut medoc","grave","saint emilion"].map(vkey));
   const fits=(tab,e,ak,a)=>tab!=="bordeaux"||WIDE.has(ak)||(!!a&&(e.apps.includes(a[0])||(["sauternes","barsac"].includes(a[0])&&e.apps.some(k=>k==="sauternes"||k==="barsac"))));
-  const TABN={bordeaux:"Bordeaux",nrhone:"Northern Rhône",srhone:"Southern Rhône",loire:"Loire",jura:"Jura",piedmont:"Piedmont",rioja:"Rioja",burgundy:"Burgundy",chablis:"Chablis",oldworld:"Old World"};
+  const TABN={bordeaux:"Bordeaux",nrhone:"Northern Rhône",srhone:"Southern Rhône",loire:"Loire",jura:"Jura",piedmont:"Piedmont",rioja:"Rioja",savoie:"Savoie",burgundy:"Burgundy",chablis:"Chablis",oldworld:"Old World"};
   function match(r){ const p=match0(r); if(p) p.tabName=TABN[p.tab]||p.tab; return p; }
   function match0(r){
     if(!r) return null;

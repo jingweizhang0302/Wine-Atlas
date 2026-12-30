@@ -1427,3 +1427,15 @@ the `## C` headings.
 - **Limits:** offers are a snapshot, not a live feed; some come from saved copies of shop pages, and the page shows their date or says it is not known. Shipping and tax are not included. Four of the 20 have only offers for cases of six.
 - **Files:** `tabs/{wines.src.html,build.js}`, `build/original/wines.html` (generated), `build/wines_gist_sync.js`, `build/check/{rules.js,check_feedback.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md}`, `handoff/notes/CC-040-buying-shortlist.md`.
 - **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798583495-36cc: `wines.html` only, on top of version 1798582730-4fd4 (CC-039). The other pages were updated after it from the CC-037 branch (version 1798583526-4a41).
+
+## CC-042 · 2026-12-30 · A Savoie map
+- **Asked:** "also build me a savoie map". Scores: "don't ever reference vivino for score going forward".
+- **Changed:**
+  - `build/savoie/` (new) builds `savoie.html`: six sectors, 22 crus and areas, 66 producers at their wineries, with wines, rough prices, bottles, published hectares, critics' scores (critic named on each) and terrain. Crus are shaded by wine colour.
+  - Linked from Savoie on the Old World map, from search on every map, and from My Cellar: a Savoie bottle opens its producer, or its cru if the producer isn't on the map.
+  - `build/xidx.py`, `build/cellar_places.js`: an appellation can carry other names, so "Vin de Savoie Apremont" on a bottle finds Apremont.
+- **Why / context:** cru villages, colours and grapes follow INAO's rules. CC-041 is the California tab, made at the same time on its own branch.
+- **Checks:** new rule F53 (every official cru, every producer's dot, wines by cru, critic named on every score, no Vivino); a Savoie wine in F49; three matcher cases in `static_check.js`.
+- **Limits:** cru outlines are approximate, drawn round OpenStreetMap's vineyard in the official villages (2,749 ha against about 2,000 ha in production). No company plots or geology yet: the French government sites are blocked from the cloud container. 18 producers have a published score; Decanter's and Jancis Robinson's member-only scores are not used. Prices, tiers and bottle counts are our estimates.
+- **Files:** `build/savoie/`, `build/{build_rel,xidx}.py`, `build/{appinfo_data,cellar_places}.js`, `build/oldworld/{page,regions}.js`, `build/check/{rules,check_feedback,static_check}.js`, `.github/workflows/ci.yml`, `README.md`, `handoff/{CHANGELOG,PRIMER,SOURCES}.md`, `handoff/notes/CC-042-savoie-map.md`.
+- **Published:** not yet.
