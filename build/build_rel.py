@@ -196,6 +196,15 @@ s=s.replace(nrj,'''  <button role="tab" id="t-rioja" aria-controls="f-rioja" dat
 for a_,b_ in [('wines:"wines.html"}','rioja:"rioja.html",wines:"wines.html"}'),('const TITLE={','const TITLE={rioja:"Rioja Atlas",')]:
     assert s.count(a_)==1,a_; s=s.replace(a_,b_)
 # end Rioja block
+# Savoie block (CC-042): the Savoie page (built by build/savoie/build.py) gets its own tab, just before Wines to Try (so after Rioja)
+nsv='''  <button role="tab" id="t-wines" aria-controls="f-wines" data-tab="wines" aria-selected="false">Wines to Try</button>
+'''
+assert s.count(nsv)==1,'nav savoie'
+s=s.replace(nsv,'''  <button role="tab" id="t-savoie" aria-controls="f-savoie" data-tab="savoie" aria-selected="false">Savoie</button>
+'''+nsv)
+for a_,b_ in [('wines:"wines.html"}','savoie:"savoie.html",wines:"wines.html"}'),('const TITLE={','const TITLE={savoie:"Savoie Atlas",')]:
+    assert s.count(a_)==1,a_; s=s.replace(a_,b_)
+# end Savoie block
 # California block (CC-041): the California page (built by build/california/build.py). The owner (30 Dec) wanted it
 # "as its own tab outside of the old world", so it also has a fixed button in the top bar (TOP, below).
 nca='''  <button role="tab" id="t-wines" aria-controls="f-wines" data-tab="wines" aria-selected="false">Wines to Try</button>
@@ -387,6 +396,7 @@ SUB_BUILDS=[
     'piedmont/build.py',   # Piedmont block
     'rioja/build.py',      # Rioja block
     'california/build.py', # California block
+    'savoie/build.py',     # Savoie block
 ]
 with tempfile.NamedTemporaryFile('w',suffix='.json',encoding='utf-8',delete=True) as xf:
     json.dump(xidx.all_indices(),xf,ensure_ascii=False,separators=(',',':')); xf.flush()
@@ -400,7 +410,7 @@ with tempfile.NamedTemporaryFile('w',suffix='.json',encoding='utf-8',delete=True
 
 # My Cellar on the maps (CC-037): bottle markers and "In your cellar" on every map page
 cm_js=open(B+'cellar_map.js').read(); assert '</script' not in cm_js.lower()
-for pg in ('oldworld','burgundy','chablis','bordeaux','nrhone','srhone','loire','jura','piedmont','rioja','california'):
+for pg in ('oldworld','burgundy','chablis','bordeaux','nrhone','srhone','loire','jura','piedmont','rioja','savoie','california'):
     ms=open(OUT+pg+'.html').read(); mi=ms.rfind('</body>'); assert mi>0,('cellar map',pg)
     open(OUT+pg+'.html','w').write(ms[:mi]+'<script>\n'+cm_js+'\n</script>\n'+ms[mi:])
 

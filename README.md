@@ -26,6 +26,7 @@ California is a tab of its own, outside the Old World map.
 | Jura | `jura` | Appellations, producers and register links. |
 | Piedmont | `piedmont` | Villages, all 241 Barolo and Barbaresco crus (MGAs) drawn, and producers. |
 | Rioja | `rioja` | Zones, bodegas, prices and Viñedos Singulares. |
+| Savoie | `savoie` | The named crus in six sectors, 66 producers at their wineries, grapes, prices and critics' scores. |
 | California | `california` | Nine regions from Mendocino to Santa Barbara: 120 AVAs, 200 wineries, 63 famous vineyards and every mapped vineyard field, with top wines by AVA, scores and prices. |
 | My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends, market prices and a drinking window for every wine (over the hill, drink now or hold); search covers the shop each bottle was bought from. "Check GitHub" on the page pulls the latest from the Gist and lists what each update changed. |
 | Wines to Try | `wines` | A running list of wines to try that doubles as a buying shortlist: each wine has a target price, the best offer found (shop and date checked) and the bottles in My Cellar that are close to it, and "At or under target" filters the list. Notes, and atlas "stars" on producers add to the same list. |
@@ -51,9 +52,9 @@ flowchart LR
     TABS["tabs/*.src.html<br/>cellar, wines"]
     REL["build/build_rel.py<br/>THE BUILD"]
   end
-  subgraph Out["14 pages"]
+  subgraph Out["15 pages"]
     IDX["index.html<br/>tab shell"]
-    PAGES["oldworld · burgundy · chablis · bordeaux<br/>nrhone · srhone · loire · jura · piedmont<br/>rioja · california · cellar · wines"]
+    PAGES["oldworld · burgundy · chablis · bordeaux<br/>nrhone · srhone · loire · jura · piedmont<br/>rioja · savoie · california · cellar · wines"]
   end
   Sources --> PY --> REL
   ORIG --> REL
@@ -150,11 +151,11 @@ flowchart LR
 
 | Path | What it is |
 |---|---|
-| `build/build_rel.py` | **The build.** Writes the 13 pages, running the 7 regional `build.py` scripts in parallel. |
-| `build/xidx.py` | Builds the shared 10-region cross-atlas search index (`XIDXS`) across all dedicated map tabs plus Old World map-only regions & AOCs. |
+| `build/build_rel.py` | **The build.** Writes the 15 pages, running the 9 regional `build.py` scripts in parallel. |
+| `build/xidx.py` | Builds the shared 12-region cross-atlas search index (`XIDXS`) across all dedicated map tabs plus Old World map-only regions & AOCs. |
 | `build/original/` | The base layer. Don't edit these pages by hand, except `burgundy`, `chablis`, `index`, `wines` and `cellar`, which `full-build.sh` regenerates. |
 | `build/region_core.js`, `region_base.css` | Shared regional map engine and base styles inlined into the six regional map tabs at build time. |
-| `build/mapnav.js`, `burgundy_nav.js` | Mouse, trackpad and touch handling shared by all ten maps, and what a hover or click picks on Burgundy and Chablis (CC-036). |
+| `build/mapnav.js`, `burgundy_nav.js` | Mouse, trackpad and touch handling shared by all twelve maps, and what a hover or click picks on Burgundy and Chablis (CC-036). |
 | `build/<region>/` | One folder per region: data scripts (`process.py`, `data.py`, `bmap.py`, …), curated content (`chateaux.py`, `domaines.py`, `producers.py`, `bodegas.py`, `wineinfo.py`, `appinfo.py`), raw register extracts in `raw/`, and `page.html` / `page.js` / `build.py`. |
 | `build/basemap/` | The shared canvas base map (`osm_addon.js`) and the base map data. |
 | `build/addon.*`, `ter_*`, `vint.*`, `reg_*`, `idx_*` | Burgundy and Chablis add-ons and their data. |
@@ -175,7 +176,7 @@ The built pages aren't tracked: `build_rel.py` reproduces the published pages by
 ## Build and test
 
 ```sh
-python3 -I build/build_rel.py [outdir]                                 # the 13 pages (default: repo root)
+python3 -I build/build_rel.py [outdir]                                 # the 15 pages (default: repo root)
 node build/check/static_check.js --dir outdir --check-git              # <0.5 s static build & JSON hygiene (F38)
 node build/check/gisttest.js --dir outdir                              # claude.ai Gist sync tests (F36)
 node build/check/gist_pages_test.js --dir outdir                       # GitHub Pages Private Gist & CW-012 tests (F35)

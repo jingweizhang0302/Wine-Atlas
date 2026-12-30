@@ -117,7 +117,7 @@ const chips=document.getElementById("rlist"), body=document.getElementById("body
 const CHIP_FR=["champagne","alsace","lorraine","chablis","burgundy","beaujolais","jura","savoie","bugey","rhone_n","rhone","loire","auvergne","bordeaux","southwest","languedoc","provence","corsica"];
 const CHIP=CHIP_FR.concat(Object.keys(R).filter(k=>R[k].cc==="es"),Object.keys(R).filter(k=>R[k].cc==="it"));
 const CNAME={fr:"France",es:"Spain",it:"Italy"};
-const TABNAME={burgundy:"Burgundy",chablis:"Chablis",bordeaux:"Bordeaux",rhone:"Rhône",nrhone:"Northern Rhône",srhone:"Southern Rhône",loire:"Loire Valley",jura:"Jura",piedmont:"Piedmont",rioja:"Rioja"};
+const TABNAME={burgundy:"Burgundy",chablis:"Chablis",bordeaux:"Bordeaux",rhone:"Rhône",nrhone:"Northern Rhône",srhone:"Southern Rhône",loire:"Loire Valley",jura:"Jura",piedmont:"Piedmont",rioja:"Rioja",savoie:"Savoie"};
 const PHONE=()=>matchMedia("(max-width:820px)").matches;
 const store={ get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 const shut=store.get("ow-nav-collapsed2",{});   /* which sections the viewer has folded, by group:country */

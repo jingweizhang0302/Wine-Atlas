@@ -1,5 +1,5 @@
-# Builds compact cross-atlas search indices (XIDXS) across all 10 dedicated regional map tabs
-# (Burgundy, Chablis, Bordeaux, Northern Rhône, Southern Rhône, Loire, Jura, Piedmont, Rioja, California),
+# Builds compact cross-atlas search indices (XIDXS) across all 11 dedicated regional map tabs
+# (Burgundy, Chablis, Bordeaux, Northern Rhône, Southern Rhône, Loire, Jura, Piedmont, Rioja, Savoie, California),
 # plus Old World map-only regions, so searching on any map tab offers direct cross-tab navigation.
 import json, os, subprocess
 
@@ -78,6 +78,7 @@ def all_indices():
         ('jura',     'Jura Atlas',     _from_region_data('jura/jur_data.js')),
         ('piedmont', 'Piedmont Atlas', _from_region_data('piedmont/pie_data.js', include_crus=True)),
         ('rioja',    'Rioja Atlas',    _from_region_data('rioja/rj_data.js', include_vs=True)),
+        ('savoie',   'Savoie Atlas',   _from_region_data('savoie/sav_data.js', include_crus=True)),
         ('california', 'California Atlas', _from_region_data('california/ca_data.js', include_vineyards=True)),
         ('oldworld', 'Old World Wine Map', _from_oldworld()),
     ]
@@ -97,11 +98,11 @@ def places_index():
     tabs, vine = {}, {}
     for tab, rel in (('bordeaux', 'bordeaux/bdx_data.js'), ('nrhone', 'rhone/rh_north.js'), ('srhone', 'rhone/rh_south.js'),
                      ('loire', 'loire/loire_data.js'), ('jura', 'jura/jur_data.js'), ('piedmont', 'piedmont/pie_data.js'), ('rioja', 'rioja/rj_data.js'),
-                     ('california', 'california/ca_data.js')):
+                     ('savoie', 'savoie/sav_data.js'), ('california', 'california/ca_data.js')):
         J = _read_js_json(rel); apps = J['apps']
         def key(i): return apps[i]['k'] if 0 <= i < len(apps) else ''
         tabs[tab] = {
-            'ap': [[a['k'], a['n']] for a in apps],
+            'ap': [[a['k'], a['n']] + ([a['al']] if a.get('al') else []) for a in apps],   # al: other names it is sold under (Savoie)
             'rg': [[r[0], r[1]] for r in J.get('regions') or []],
             'ch': [[key(c['a']), c['n'], c.get('aka') or [], sorted({key(x[0]) for x in (c.get('apps') or [])} - {''} | {key(c['a'])})] for c in J['ch']],
         }

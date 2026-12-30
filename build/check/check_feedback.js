@@ -1355,6 +1355,28 @@ function checkCellarPurchases(t){
   if(/const BUYS=\{/.test(html)||/"merchant":/.test(html)||/mail\.google\.com/.test(html)) f.push(t.file+' bundles purchase records from Gmail');
   put(t.key,'F39',!f.length,f.slice(0,6).join('; ')||'Gmail purchase records are kept out of the repo and the page; Paid is the CellarTracker price');
 }
+/* F53 (CC-042): the Savoie map */
+async function checkSavoie(t,p,fr){
+  if(t.key!=='savoie'){ put(t.key,'F53',null,'not the Savoie map'); return; }
+  const r=await fr.evaluate(async()=>{ const bad=[], w=ms=>new Promise(r=>setTimeout(r,ms)), key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const WANT=['Abymes','Apremont','Arbin','Ayze','Chautagne','Chignin','Chignin-Bergeron','Crépy','Cruet','Jongieux','Marignan','Marin','Montmélian','Ripaille','Saint-Jean-de-la-Porte','Saint-Jeoire-Prieuré','Frangy','Marestel','Monterminod','Monthoux','Seyssel'];
+    const has=new Set(APPS.flatMap(a=>[a.n].concat(a.crus||[])).map(key)), miss=WANT.filter(n=>!has.has(key(n))); if(miss.length) bad.push('crus missing: '+miss.join(', '));
+    if(CH.length<60) bad.push(`${CH.length} producers, wants 60 or more`);
+    const nodot=CH.filter((c,i)=>!svgMap.querySelector(`.chp[data-ch="${i}"]`)).map(c=>c.n); if(nodot.length) bad.push('no dot for '+nodot.slice(0,5).join(', '));
+    const far=[]; REG.forEach(([k])=>{ openReg(k,false); const v=svgMap.getAttribute('viewBox').split(/[ ,]+/).map(Number); CH.forEach(c=>{ if(APPS[c.a].r===k&&!(c.xy[0]>=v[0]&&c.xy[0]<=v[0]+v[2]&&c.xy[1]>=v[1]&&c.xy[1]<=v[1]+v[3])) far.push(c.n); }); }); if(far.length) bad.push('dot outside its sector\'s view: '+far.slice(0,5).join(', '));
+    let many=0, noc=[], nos=[], nol=[];
+    CH.forEach((c,ci)=>{ openApp(c.a,false); pin(ci,false); const li=[...mapInfo.querySelectorAll('ul.wsc li')], tx=mapInfo.textContent;
+      if(li.some(x=>!(x.querySelector('.wn small')||{textContent:''}).textContent.trim())) noc.push(c.n);
+      if(!li.length&&!/no professional critic/.test(tx)) nos.push(c.n);
+      if(c.apps.length>1){ many++; if(mapInfo.querySelectorAll('li[data-pinapp]').length!==c.apps.length||!mapInfo.querySelector('dl.tw')) nol.push(c.n);
+        const o=c.apps.map(x=>x[0]).find(a=>a!==c.a); openApp(o,false); pin(ci,false); if(S.app!==o||!mapInfo.querySelector('.sub').textContent.startsWith(APPS[o].n)) nol.push(c.n+' leaves '+APPS[o].n); } });
+    if(noc.length) bad.push('a score without its critic: '+noc.slice(0,4).join(', ')); if(nos.length) bad.push('no score and no word about it: '+nos.slice(0,4).join(', ')); if(nol.length) bad.push('several crus not listed or not kept: '+nol.slice(0,4).join(', '));
+    goHome(); if(/vivino/i.test(document.documentElement.outerHTML)) bad.push('the page mentions Vivino');
+    const q=$('#q'); q.value='Marestel'; q.dispatchEvent(new Event('input')); await w(300); const hit=[...document.querySelectorAll('#results [data-hit]')].find(e=>/Marestel/.test(e.textContent)&&!/Domaine/.test(e.textContent)); if(!hit) bad.push('Marestel cannot be searched');
+    else { hit.click(); await w(400); if(S.app===null||APPS[S.app].k!=='jongieux') bad.push('searching Marestel does not open Jongieux'); }
+    q.value=''; q.dispatchEvent(new Event('input')); goHome(); return {bad,many,n:CH.length,a:APPS.length,s:CH.filter(c=>c.w.sc||c.w.sn).length}; });
+  put(t.key,'F53',!r.bad.length,r.bad.join('; ')||`all 21 official crus on the map in ${r.a} areas, ${r.n} producers at their wineries, ${r.many} with wines from several crus, ${r.s} with named critics' scores`);
+}
 /* F49 (CC-037): My Cellar on the maps. A made-up cellar with wines on every map stands in for the real one, so the check
    does not depend on what the owner has today. */
 const F49_ROWS=[['France','Burgundy','Côte de Beaune','Puligny-Montrachet 1er Cru','Domaine Leflaive','Domaine Leflaive Puligny-Montrachet 1er Cru Les Pucelles'],
@@ -1366,6 +1388,7 @@ const F49_ROWS=[['France','Burgundy','Côte de Beaune','Puligny-Montrachet 1er C
   ['France','Rhône','Southern Rhône','Châteauneuf-du-Pape','Château de Beaucastel','Château de Beaucastel Châteauneuf-du-Pape'],
   ['France','Loire Valley','Anjou-Saumur','Saumur-Champigny','Clos Rougeard','Clos Rougeard Saumur-Champigny Les Poyeux'],
   ['France','Jura','','Arbois','Domaine Jacques Puffeney','Domaine Jacques Puffeney Arbois Trousseau'],
+  ['France','Savoie','','Vin de Savoie Arbin','Domaine Louis Magnin','Domaine Louis Magnin Vin de Savoie Arbin Mondeuse'],
   ['Italy','Piedmont','Langhe','Barbaresco','Gaja','Gaja Barbaresco'],
   ['France','Burgundy','','Bourgogne','Domaine Leflaive','Domaine Leflaive Bourgogne Blanc'],
   ['Spain','La Rioja','','Rioja','R. López de Heredia','R. López de Heredia Rioja Viña Tondonia'],
@@ -1404,7 +1427,7 @@ async function checkCellarMap(browser,t,fam){
     } else {
       await sleep(400);
       const s=await o.fr.evaluate(()=>window.__cellarMap&&window.__cellarMap.stats());
-      const want=fam==='overview'?25:t.key==='burgundy'||t.key==='california'?4:t.key==='bordeaux'?5:2;   /* California's four are not on the Old World map */
+      const want=fam==='overview'?27:t.key==='burgundy'||t.key==='california'?4:t.key==='bordeaux'?5:2;   /* California's four are not on the Old World map */
       if(!s) bad.push('no cellar layer (build/cellar_map.js) on this page');
       else { if(s.bottles!==want||!s.pins.length) bad.push(`${s.bottles} bottles marked, want ${want}`); if(s.unplaced.join()!==(t.key==='burgundy'?'Domaine Leflaive':'')) bad.push('not on the map: '+s.unplaced.join(', '));
         const pin=async()=>{ await o.fr.evaluate(()=>document.querySelector('.mc-layer').scrollIntoView({block:'center'})); await sleep(150);
@@ -1530,7 +1553,7 @@ function checkStatic(t,fam){
     if(!o.fr){ put(t.key,'F00',false,'page never loaded in the shell frame'); await o.p.close(); console.log(`checked ${t.key} … failed`); return; }
     const fam=await family(o.fr); fams[t.key]=fam;
     try{
-      if(fam==='region') await checkRegion(t,o.p,o.fr);
+      if(fam==='region'){ await checkRegion(t,o.p,o.fr); await checkSavoie(t,o.p,o.fr); }
       else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
       else if(fam==='overview'){ await checkOverview(t,o.p,o.fr); if(t.inShell) await checkTabLoad(browser,t); }
       else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkShortlist(browser,t,o.fr); await checkCtPush(browser,t); }

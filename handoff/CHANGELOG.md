@@ -1439,3 +1439,15 @@ the `## C` headings.
 - **Checks:** new rule F52 (own button reachable at 1400, 390 and 320 px; the Old World map keeps its 53 regions, none American); F29, F12, F19 and F37 know the fourth tab; California wines in F49 and in the `static_check.js` matcher cases.
 - **Limits:** no plots or owners (no open statewide register). Vineyard fields cover all grapes, so some in the Central Valley are table or raisin grapes. Famous vineyards are points, and 7 of them mark only the AVA. Tiers, prices, bottle counts and the choice of wineries are our own estimates. Southern California, the San Joaquin Valley south of Lodi and the far north are not on the map.
 - **Files:** `build/california/`, `build/{build_rel,xidx}.py`, `build/{region_core,backnav,cellar_places,cellar_map}.js`, `build/check/{rules,check_feedback,static_check}.js`, `.github/workflows/ci.yml`, `.gitignore`, `README.md`, `handoff/{CHANGELOG,PRIMER,SOURCES}.md`, `handoff/notes/CC-041-california-tab.md`.
+
+## CC-042 · 2026-12-30 · A Savoie map
+- **Asked:** "also build me a savoie map". Scores: "don't ever reference vivino for score going forward".
+- **Changed:**
+  - `build/savoie/` (new) builds `savoie.html`: six sectors, 22 crus and areas, 66 producers at their wineries, with wines, rough prices, bottles, published hectares, critics' scores (critic named on each) and terrain. Crus are shaded by wine colour.
+  - Linked from Savoie on the Old World map, from search on every map, and from My Cellar: a Savoie bottle opens its producer, or its cru if the producer isn't on the map.
+  - `build/xidx.py`, `build/cellar_places.js`: an appellation can carry other names, so "Vin de Savoie Apremont" on a bottle finds Apremont.
+- **Why / context:** cru villages, colours and grapes follow INAO's rules. CC-041 is the California tab, made at the same time on its own branch.
+- **Checks:** new rule F53 (every official cru, every producer's dot, wines by cru, critic named on every score, no Vivino); a Savoie wine in F49; three matcher cases in `static_check.js`.
+- **Limits:** cru outlines are approximate, drawn round OpenStreetMap's vineyard in the official villages (2,749 ha against about 2,000 ha in production). No company plots or geology yet: the French government sites are blocked from the cloud container. 18 producers have a published score; Decanter's and Jancis Robinson's member-only scores are not used. Prices, tiers and bottle counts are our estimates.
+- **Files:** `build/savoie/`, `build/{build_rel,xidx}.py`, `build/{appinfo_data,cellar_places}.js`, `build/oldworld/{page,regions}.js`, `build/check/{rules,check_feedback,static_check}.js`, `.github/workflows/ci.yml`, `README.md`, `handoff/{CHANGELOG,PRIMER,SOURCES}.md`, `handoff/notes/CC-042-savoie-map.md`.
+- **Published:** 30 Dec 2026, artifact 8FxjUAy9 version 1798596156-89bb: every page except `cellar.html` and `wines.html`, which did not change.

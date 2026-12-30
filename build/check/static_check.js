@@ -21,7 +21,7 @@ const ok = (cond, msg) => {
 const PAGES = [
   "index.html", "oldworld.html", "burgundy.html", "chablis.html",
   "bordeaux.html", "nrhone.html", "srhone.html", "loire.html",
-  "jura.html", "piedmont.html", "rioja.html", "california.html", "cellar.html", "wines.html"
+  "jura.html", "piedmont.html", "rioja.html", "savoie.html", "california.html", "cellar.html", "wines.html"
 ];
 const MARKERS = ["/*@CELLAR_PLACES@*/", "/*@WINES_SEED@*/", "/*@CELLAR_MARKET@*/null", "/*@CELLAR_SNAP@*/null", "/*@REGION_BASE_CSS@*/", "/*@SHARED_TAB_CSS@*/", "<!--DATA-->", "%%TITLE%%", "%%NAME%%"];
 const missingPages = [], badMarkers = [];
@@ -104,6 +104,9 @@ ok(Object.keys(seed || {}).length >= 15, `tabs/seed.json has ${Object.keys(seed 
     [F, "Bordeaux", "Libournais", "Pomerol", "Château Lagrange", "Château Lagrange", /^bordeaux\|ap\|pomerol\|/],   /* another estate of the same name */
     [F, "Rhône", "Northern Rhône", "Hermitage", "Domaine Jean-Louis Chave", "Domaine Jean-Louis Chave Hermitage", /^nrhone\|ch\|.*Chave/],
     [F, "Rhône", "Southern Rhône", "Châteauneuf-du-Pape", "Château Rayas", "Château Rayas Châteauneuf-du-Pape", /^srhone\|ch\|.*Rayas/],
+    [F, "Savoie", "", "Vin de Savoie Chignin-Bergeron", "Domaine Partagé (Gilles Berlioz)", "Domaine Partagé (Gilles Berlioz) Vin de Savoie Chignin-Bergeron Les Filles", /^savoie\|ch\|chignin\|.*Berlioz/],
+    [F, "Savoie-Bugey", "Savoie", "Roussette de Savoie Marestel", "Nobody", "Nobody Roussette de Savoie Marestel", /^savoie\|ap\|jongieux\|/],   /* a cru drawn with its village */
+    [F, "Savoie", "", "Vin de Savoie", "Nobody", "Nobody Vin de Savoie", /^oldworld\|rg\|savoie\|/],   /* no cru named: the region */
     [F, "Champagne", "", "Champagne", "Krug", "Krug Champagne Brut", /^oldworld\|rg\|champagne\|/],
     ["Italy", "Piedmont", "Langhe", "Barolo", "Nobody", "Nobody Barolo", /^piedmont\|rg\|barolo\|/],
     /* California (CC-041): the producer, or the famous vineyard its producer is listed as bottling */
