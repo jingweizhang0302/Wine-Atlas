@@ -1470,4 +1470,4 @@ the `## C` headings.
 - **Checks:** new rule F54 (every winery drawn, dashed when only likely, said in the panel, opens on a click, name clear of the building; dots kept in the whole-state view).
 - **Limits:** property lines and the crop map are up to about 20 m out against each other. Napa's list is from 2018 and Monterey's ranch map from 2017. The solid building is our best guess. Estates on several properties under other addresses are not complete (Quintessa, for one).
 - **Files:** `build/california/{land,estates,vineyards,producers,build}.py`, `build/california/{page.js,page.html,land_data.js,ca_data.js}`, `build/check/{rules,check_feedback}.js`, `.gitignore`, `README.md`, `handoff/{CHANGELOG,PRIMER,SOURCES}.md`, `handoff/notes/CC-043-california-winery-land.md`.
-- **Published:** PENDING
+- **Published:** 30 Dec 2026, artifact 8FxjUAy9 version 1798656822-5716: `california.html` only, no other page changed.
