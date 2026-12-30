@@ -1438,4 +1438,4 @@ the `## C` headings.
 - **Checks:** new rule F53 (every official cru, every producer's dot, wines by cru, critic named on every score, no Vivino); a Savoie wine in F49; three matcher cases in `static_check.js`.
 - **Limits:** cru outlines are approximate, drawn round OpenStreetMap's vineyard in the official villages (2,749 ha against about 2,000 ha in production). No company plots or geology yet: the French government sites are blocked from the cloud container. 18 producers have a published score; Decanter's and Jancis Robinson's member-only scores are not used. Prices, tiers and bottle counts are our estimates.
 - **Files:** `build/savoie/`, `build/{build_rel,xidx}.py`, `build/{appinfo_data,cellar_places}.js`, `build/oldworld/{page,regions}.js`, `build/check/{rules,check_feedback,static_check}.js`, `.github/workflows/ci.yml`, `README.md`, `handoff/{CHANGELOG,PRIMER,SOURCES}.md`, `handoff/notes/CC-042-savoie-map.md`.
-- **Published:** not yet.
+- **Published:** 30 Dec 2026, artifact 8FxjUAy9 version 1798596156-89bb: every page except `cellar.html` and `wines.html`, which did not change.
