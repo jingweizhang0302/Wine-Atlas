@@ -14,6 +14,7 @@ __pycache__/
 # only needed to rerun the data scripts, never to build the pages.
 build/*/raw/stage.pkl
 build/california/raw/used.npy
+build/california/raw/land/
 build/loire/raw/aoc.pkl
 
 # Old copies kept before the v36 Rhone split; git history replaces them

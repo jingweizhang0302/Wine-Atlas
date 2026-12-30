@@ -3,6 +3,9 @@
    Uses build/region_core.js for shared engine logic. A producer that makes wine in several AVAs is listed in
    each, with its top wines there (rule F20). */
 const VS=CAX.vs||[];
+/* each winery's land and buildings (land.py -> land_data.js, CC-043): the property it stands on, how it was matched, and
+   where its main building is, which is a better place for its dot and its name than the point we had */
+CAX.ch.forEach(c=>{ const L=CAL[c.n]; if(!L||L.none){ c.none=L&&L.none; return; } c.land=L; c.xy=L.p; c.bb=L.bb; if(L.h) delete c.approx; });
 /* names on the whole-state map: short, and nudged off their neighbours and off the edge of a phone (map units) */
 const LRX={napa:["Napa",60,20],sonoma:["Sonoma",-190,-200],north:["Mendocino",0,0],bay:["Santa Cruz Mtns",-250,420],monterey:["Monterey",60,-60],slo:["Paso Robles",-40,0],sb:["Santa Barbara",-200,-150],sierra:["Sierra Foothills",-40,330],valley:["Lodi",60,60]};
 initRegionData(CAX,{tab:PG.tab,fitAspect:true,metricZoom:true,multireg:true,minW:1.5,coverFallback:[-7075,-2813,4125,5087]});
@@ -21,7 +24,8 @@ const ZTXT={
   sb:"The mountains here run east to west, so the valleys lie open to the Pacific. Each kilometre inland is a little warmer: Pinot Noir and Chardonnay near the sea, Syrah in the middle, Bordeaux grapes at the far end.",
   sierra:"Gold Rush country. Small vineyards at about 300 to 900 m on the western slope of the Sierra Nevada, on granite and volcanic soils, with some of the oldest Zinfandel vines in America.",
   valley:"The flat land where the Sacramento and San Joaquin rivers meet, cooled in the evening by air from the bay. Lodi has more vineyard than Napa and Sonoma together, some of it bush vines over a hundred years old on deep sand."};
-const OWN_NOTE=`California has no public map of who farms which vineyard across the state, so, as on the Rioja and Piedmont tabs, no producer's own plots are drawn. Each winery is shown at its door.`;
+const nLand=CAX.ch.filter(c=>c.land&&c.land.ha).length;
+const OWN_NOTE=`California publishes property lines but not who owns them. So a winery is drawn as the property it stands on, with the vines and buildings there (${nLand} of ${CAX.ch.length}). It may own or rent more elsewhere. A dashed line means the match is likely, not certain. The others work from a street in town, and only their building is drawn.`;
 const HOW={map:"",near:"placed on the nearest mapped vines to where it is known to lie",ava:"only its AVA is certain, so the marker is set near the middle of it"};
 const LVL=(()=>{ const f=i=>APPS[i].pa==null?0:1+f(APPS[i].pa); return APPS.map((a,i)=>f(i)); })();   // how deep an AVA nests
 const UNDER=APPS.map((a,i)=>{ const s=new Set([i]); let n; do{ n=s.size; APPS.forEach((b,j)=>{ if(b.pa!=null&&s.has(b.pa)) s.add(j); }); }while(s.size>n); return s; });   // an AVA and those inside it
@@ -39,10 +43,15 @@ function declutter(){ regionDeclutter(t=>{ const d=t.dataset; if(t.classList.con
   if(t.classList.contains("sel")) return 2.95e6;
   if(t.classList.contains("lv")) return 5e5;
   const c=CH[+d.ch]||{c:"V",w:{p:0}}; return 1e6-1e5*CORD[c.c]+(c.w.p||0); }); }
+const LANDPX=8;
 function sizeMarks(sc){ const px=v=>(v/sc).toFixed(4), w=vbCur[2], far=w>1500, mid=w>500;
   /* the vineyard is one coarse shape while the whole state shows, real fields from about 90 km across */
   svgMap.classList.toggle("fine",w<900);
-  svgMap.querySelectorAll("#gOwn .chp").forEach(c=>{ const k=c.classList.contains("k1"); c.setAttribute("r",px(c.classList.contains("sel")?7:far?(k?3.2:2.2):mid?(k?5:3.6):(k?6.5:5))); });
+  /* a winery's dot gives way to its land (or, in town, its building) once that is big enough to see */
+  svgMap.classList.toggle("near",sc>20); svgMap.classList.toggle("mid",sc>10);
+  svgMap.querySelectorAll("#gOwn .chp").forEach(c=>{ const k=c.classList.contains("k1"), L=CH[+c.dataset.ch].land; c.classList.toggle("drawn",w<900&&!!(L&&L.z&&L.z*sc>=LANDPX));
+    c.__lab=c.__lab||svgMap.querySelector(`.lc[data-ch="${c.dataset.ch}"]`); c.__lab.setAttribute("y",c.classList.contains("drawn")?L.t:CH[+c.dataset.ch].xy[1]);   // the name sits on top of the building
+    c.setAttribute("r",px(c.classList.contains("sel")?7:far?(k?3.2:2.2):mid?(k?5:3.6):(k?6.5:5))); });
   const d=(mid?3.4:4.6)/sc; svgMap.querySelectorAll("#gVs .vsm").forEach(p=>{ const x=+p.dataset.x, y=+p.dataset.y, r=p.classList.contains("sel")?d*1.6:d; p.setAttribute("d",`M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z`); }); }
 
 function stDots(k){ return `<span class="stdots" title="${[...(AI.st[k]||"")].map(c=>STN[c]).join(", ")}">`+[...(AI.st[k]||"")].map(c=>`<i class="gd ${c}"></i>`).join("")+`</span>`; }
@@ -60,6 +69,9 @@ function buildMap(){
   h+=`<g id="gAoc">`+ord.map(i=>`<path class="aoc" data-app="${i}" d="${dpath(APPS[i].g)}"/>`).join("")+`</g>`;
   h+=`<path class="vwide" d="${dpath(B.wide)}"/>`;
   h+=`<g id="gPlots"><g id="gUnk">`+Object.entries(B.unk).map(([k,s])=>`<path class="unk" data-k="${k}" d="${dpath(s)}"/>`).join("")+`</g>`;
+  /* under the dots: the property (dashed where only likely), its vines, its buildings and the winery's own building */
+  h+=`<g id="gLand">`+CH.map((c,i)=>{ const L=c.land; if(!L) return ""; const p=(k,cl,own)=>L[k]?`<path class="${cl}"${own?` data-ch="${i}"`:""} d="${dpath(L[k])}"/>`:"";
+      return `<g class="wg${KEY1.has(c.c)?" k1":""}" data-w="${i}">`+p("l","chp wl lk",1)+p("s","chp wl",1)+p("v","wv")+p("b","wo")+p("m","chp wm",1)+`</g>`; }).join("")+`</g>`;
   h+=`<g id="gVs">`+VS.map((v,i)=>`<path class="vsm${v.how==="ava"?" apx":""}" data-vs="${i}" data-x="${v.xy[0]}" data-y="${v.xy[1]}" d=""/>`).join("")+`</g>`;
   h+=`<g id="gOwn">`+CH.map((c,i)=>[c,i]).sort((p,q)=>CORD[q[0].c]-CORD[p[0].c]).map(([c,i])=>`<circle class="chp bod${KEY1.has(c.c)?" k1":""}" data-ch="${i}" cx="${c.xy[0]}" cy="${c.xy[1]}" r="1"/>`).join("")+`</g>`;
   h+=`<g class="labs" id="gLabC">`+VS.map((v,i)=>`<text class="lv" data-vsl="${i}" x="${v.xy[0]}" y="${v.xy[1]}" dy="1.6em" text-anchor="middle">${H(v.n)}</text>`).join("")
@@ -70,7 +82,9 @@ function buildMap(){
   svgMap.querySelectorAll(".unk").forEach(p=>{ p.__a=p.dataset.k.split(".").map(Number); });
 }
 function tipText(t){ if(!t||!t.closest) return null;
-  const c=t.closest(".chp"); if(c){ const C=CH[+c.dataset.ch]; return `<b>${H(C.n)}</b><small>${H(CLSS[C.c]||"")} · winery: ${H(C.town)}</small>`; }
+  const c=t.closest(".chp"); if(c){ const C=CH[+c.dataset.ch], L=C.land||{}, k=c.classList;
+    const what=k.contains("wl")?`Its land${k.contains("lk")?" (likely)":""}: ${fmt(k.contains("lk")?L.lh:L.ha-(L.lh||0))} ha`:k.contains("wm")?"The winery":"Winery";
+    return `<b>${H(C.n)}</b><small>${what} · ${H(C.town)} · ${H(CLSS[C.c]||"")}</small>`; }
   const v=t.closest(".vsm"); if(v){ const V=VS[+v.dataset.vs]; return `<b>${H(V.n)}</b><small>Famous vineyard · ${H(APPS[V.a].n)}${V.how!=="map"?" · "+HOW[V.how]:""}</small>`; }
   const r=t.closest(".rga"); if(r&&r.dataset.reg!==S.reg){ const g=B.rg.find(x=>x.k===r.dataset.reg); return `<b>${H(g.n)}</b><small>click to see its AVAs</small>`; }
   const a=t.closest(".aoc"); if(a){ const A=APPS[+a.dataset.app]; return `<b>${H(A.n)}</b><small>AVA${S.app===+a.dataset.app?"":" · click to open"} · ${A.mha>=1?fmt(A.mha)+" ha of vineyard":"no vineyard mapped"}</small>`; }
@@ -93,6 +107,8 @@ function classes(){
   svgMap.querySelectorAll(".chp").forEach(p=>{ const ci=+p.dataset.ch, c=CH[ci], own=S.vs!==null&&VS[S.vs].b.includes(ci);
     p.classList.toggle("sel",S.sel===ci); p.classList.toggle("off",!inRegC(c));
     p.classList.toggle("dim",S.sel!==null?S.sel!==ci:S.vs!==null?!own:(!inRegC(c)||!inApp(c))); });
+  svgMap.querySelectorAll(".wg").forEach(g=>{ const ci=+g.dataset.w, c=CH[ci], own=S.vs!==null&&VS[S.vs].b.includes(ci);
+    g.classList.toggle("sel",S.sel===ci); g.classList.toggle("dim",S.sel!==null?S.sel!==ci:S.vs!==null?!own:(!inRegC(c)||!inApp(c))); });
   svgMap.classList.toggle("lvl-home",S.reg===null); svgMap.classList.toggle("lvl-reg",S.reg!==null&&S.app===null); svgMap.classList.toggle("lvl-app",S.app!==null);
   svgMap.querySelectorAll(".lc").forEach(p=>{ const ci=+p.dataset.ch, c=CH[ci]; p.classList.toggle("sel",S.sel===ci); p.style.display=S.sel===ci||(S.sel===null&&inRegC(c)&&inApp(c))?"":"none"; });
   document.querySelectorAll("#regChips [data-reg]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.reg===(S.reg||""))));
@@ -118,7 +134,7 @@ function infoHome(){
    +`<h5>The nine regions</h5><ul class="key two">`+REG.map(([k,n])=>{ const r=B.rg.find(x=>x.k===k), nb=CH.filter(c=>APPS[c.a].r===k).length;
       return `<li data-reg="${k}" style="cursor:pointer"><span class="sw" style="background:var(--accent);opacity:.25"></span><span class="nm">${H(n)} <small>${APPS.filter(a=>a.r===k).length} AVAs, ${nb} wineries</small></span><span class="ha">${fmt(r.mha)} ha</span></li>`; }).join("")+`</ul>`
    +wineInfo("__california")
-   +`<h5>How to read it</h5><p class="note">Click a region for its AVAs (American Viticultural Areas, the official names on labels), then an AVA for its grapes, wineries and vineyards. Many AVAs sit inside a larger one. Green is vineyard. Dots are wineries, at their doors; diamonds are famous vineyards.</p>`
+   +`<h5>How to read it</h5><p class="note">Click a region for its AVAs (American Viticultural Areas, the official names on labels), then an AVA for its grapes, wineries and vineyards. Many AVAs sit inside a larger one. Green is vineyard. Wineries are dots until you are close enough to see their land; diamonds are famous vineyards.</p>`
    +`<p class="note">${OWN_NOTE}</p>`
    +`<p class="note"><b>Not on this map:</b> Southern California (Temecula, San Diego, Malibu and the desert), the San Joaquin Valley south of Lodi, and the far north. Hectares are all grapes, about ${fmt(nv)} ha here.</p>`;
 }
@@ -158,29 +174,41 @@ function infoApp(ai){
   if(a.mha>=1) h+=`<p class="note">Vineyard is what the state's 2022 crop survey mapped inside the AVA${a.r==="valley"?"; in this region some of it may be table or raisin grapes":""}.</p>`;
   mapInfo.innerHTML=h;
 }
+/* what is drawn for a winery, and how sure we are that it is right */
+function landBlock(c){ const L=c.land, town=H(c.town), AC=ha=>`${fmt(ha)} ha <small class="note">(${Math.round(ha*2.471).toLocaleString("en")} acres)</small>`;
+  if(!L) return `<h5>Its land</h5><p class="note">Not drawn. ${H(c.none||"We could not tell which property is its own.")} The dot is where the winery is listed.</p>`;
+  if(!L.ha) return `<h5>Its land</h5><p class="note">It works from a building in ${town}, which is drawn. Which vines are its own is not public.</p>`;
+  const h=L.h, why=[];
+  if(h.includes("c")) why.push("Napa County's public list of wineries puts it there");
+  if(h.includes("a")) why.push("its street address is the property's");
+  if(h.includes("r")) why.push(`Monterey County's 2017 ranch map lists it as the farmer${L.r?` (${L.r.map(H).join(", ")})`:""}`);
+  if(h.includes("o")) why.push("OpenStreetMap has vines there under its name");
+  const sure=why.length?`Matched because ${why.length>1?why.slice(0,-1).join(", ")+" and "+why[why.length-1]:why[0]}.`:"";
+  const lk=h.includes("p")?(why.length?` The dashed part, ${fmt(L.lh)} ha, is likely but not certain: the winery is listed as standing there, under a different address or none.`:`Likely, not certain, so its outline is dashed: the winery stands on this property, but the property has a different address or none.`):"";
+  return `<h5>Its land</h5><dl class="facts"><dt>Property</dt><dd>${AC(L.ha)}</dd><dt>Vines on it</dt><dd>${L.vh>=.1?AC(L.vh):"none in the state's crop survey"}</dd></dl>`
+    +`<p class="note">${L.town?`The winery itself is in a building in ${town}; this is its land elsewhere. `:""}${sure}${lk} It may own or rent more: owners are not public.${L.m?"":" No building is mapped there, so the dot stays."}${L.lb?` <button type="button" class="tlink" data-landfly="${CH.indexOf(c)}">Show all of its land</button>`:""}</p>`; }
 function infoCh(ci){
   const c=CH[ci], cur=ctxApp(ci), a=APPS[cur], aw=c.aw||{};
   let h=`<h3>${H(c.n)}</h3><p class="sub">${H(a.n)} · ${H(REG[REGI[a.r]][1])} · winery: ${H(c.town)}${cur!==c.a?` (home: ${H(APPS[c.a].n)})`:""}</p><p><span class="badge" title="${H(TIERX[c.c]||"")}">${H(CLS[c.c]||"")}</span> <small class="note">${H(TIERX[c.c]||"")} (our view)</small></p>`+wineBlock(c);
   if(c.apps.length>1){ const L=c.apps.map(x=>x[0]).sort((p,q)=>(q===cur)-(p===cur));
     h+=`<h5>Makes wine from ${c.apps.length} AVAs</h5><ul class="key">`+L.map(ai=>{ const n=(aw[ai]||[]).length; return `<li data-pinapp="${ci}~${ai}" style="cursor:pointer"${ai===cur?' class="cur"':""}><span class="sw" style="background:var(--accent);opacity:${ai===cur?1:.4}"></span><span class="nm">${H(APPS[ai].n)}${ai===cur?" <small>shown</small>":""}${ai===c.a?" <small>winery here</small>":""}</span><span class="ha">${n?n+" wine"+(n>1?"s":""):""}</span></li>`; }).join("")+`</ul>`
       +`<h5>Top wines by AVA</h5><dl class="facts tw">`+L.map(ai=>`<dt>${H(APPS[ai].n)}</dt><dd>${(aw[ai]||[]).length?aw[ai].map(H).join(" · "):`<small class="note">the winery is here; its wines carry the names below</small>`}</dd>`).join("")+`</dl><p class="note">The best-known bottlings, not a full list. Click an AVA to see the producer there.</p>`; }
-  h+=`<h5>About it</h5><p class="note">${H(c.note)}</p>`;
+  h+=landBlock(c)+`<h5>About it</h5><p class="note">${H(c.note)}</p>`;
   if(c.vs.length) h+=`<h5>Famous vineyards it bottles</h5>`+vsList(c.vs,true);
   const t=c.ter;
   if(t){ h+=`<h5>Lie of the land round the winery</h5><dl class="facts"><dt>Height</dt><dd>${Math.round(t.zmin)}–${Math.round(t.zmax)} m (mean ${Math.round(t.zmean)} m)</dd><dt>Slope</dt><dd>${t.grade}% on average${t.asp==null?", close to flat":", falling to the "+ASP(t.asp)}</dd><dt>Block</dt><dd>${fmt(c.blk)} ha</dd></dl>`
     +(t.prof?profileSVG(t.prof.len,t.prof.pts,2,"the largest block of vineyard near the winery"):"")+`<p class="note">The largest block of vineyard within 1.5 km of the winery, which is not necessarily its own.</p>`; }
-  h+=`<p class="note">${c.approx?`We could not find the winery on the map, so its dot is set in ${H(c.town)}.`:`Dot placed at "${H(c.wn)}" on OpenStreetMap and Overture's list of places.`} Vineyard owners are not public here, so its own vines are not drawn.</p>`;
   h+=`<p class="note" style="margin-top:12px"><button type="button" class="tlink" data-fly="${ci}">Zoom to the winery</button> · <button type="button" class="tlink" data-app="${cur}">All of ${H(a.n)}</button></p>`;
   mapInfo.innerHTML=h;
 }
 function infoVs(i){ const v=VS[i], a=APPS[v.a];
   mapInfo.innerHTML=ATLAS_BACK.btn(a.n,`data-app="${v.a}"`)+`<h3>${H(v.n)}</h3><p class="sub">Famous vineyard · ${H(a.n)} · ${H(REG[REGI[a.r]][1])}</p><p class="note">${H(v.note)}</p><dl class="facts"><dt>Grapes</dt><dd>${H(v.gr)}</dd></dl>`
    +`<h5>Producers here who bottle it</h5>`+(v.b.length?winRows(v.b.map(ci=>[CH[ci],ci])):`<p class="note">None of the wineries in this atlas.</p>`)
-   +`<p class="note">${v.how==="map"?"The marker is on the vineyard, but no outline is drawn: vineyard boundaries and owners are not public.":v.how==="near"?"The marker is approximate: "+HOW.near+".":"The marker is not the vineyard's real position: "+HOW.ava+"."}</p>`
+   +`<p class="note">${v.how==="map"?"The marker is on the vineyard, but its outline is not drawn: vineyard boundaries are not public.":v.how==="near"?"The marker is approximate: "+HOW.near+".":"The marker is not the vineyard's real position: "+HOW.ava+"."}</p>`
    +`<p class="note" style="margin-top:12px"><button type="button" class="tlink" data-vsfly="${i}">Zoom to the marker</button></p>`; }
 function buildAppChips(){ const ids=S.reg===null?[]:avaTree(i=>APPS[i].r===S.reg);
   $("#appChips").innerHTML=ids.map(i=>{ const a=APPS[i], n=nWin(i); return `<button class="chip" type="button" data-app="${i}" aria-pressed="${S.app===i}" title="${n} winer${n===1?"y":"ies"}">${H(a.n)}${n?`<span class="ha">${n}●</span>`:""}</button>`; }).join(""); }
-function legend(){ $("#mapLeg").innerHTML=`<li><span class="swatch dot k1"></span>Landmark winery</li><li><span class="swatch dot"></span>Other wineries (at the door)</li><li><span class="swatch dia"></span>Famous vineyard</li><li><span class="swatch dia apx"></span>Famous vineyard, only its AVA is certain</li><li><span class="swatch" style="background:var(--vine)"></span>Vineyard (state crop survey, 2022), owner not public</li><li><span class="swatch" style="background:var(--aoc);outline:1px solid var(--aoc-line)"></span>AVA</li>`; }
+function legend(){ $("#mapLeg").innerHTML=`<li><span class="swatch dot k1"></span>Landmark winery</li><li><span class="swatch dot"></span>Other wineries</li><li><span class="swatch land"></span>A winery's land, its vines and buildings (zoom in)</li><li><span class="swatch land lk"></span>Land that is likely its own</li><li><span class="swatch dia"></span>Famous vineyard</li><li><span class="swatch dia apx"></span>Famous vineyard, only its AVA is certain</li><li><span class="swatch" style="background:var(--vine)"></span>Vineyard (state crop survey, 2022), owner not public</li><li><span class="swatch" style="background:var(--aoc);outline:1px solid var(--aoc-line)"></span>AVA</li>`; }
 function buildList(){ let h="";
   REG.forEach(([rk,rn])=>avaTree(i=>APPS[i].r===rk).forEach(ai=>{ const a=APPS[ai], cs=CH.map((c,i)=>[c,i]).filter(([c])=>c.a===ai).sort(byTier);
     if(!cs.length) return;
@@ -197,6 +225,7 @@ bootRegion({
   onInfoClick(e){ const q=s=>e.target.closest(s); let x;
     if((x=q("[data-pinapp]"))){ const [ci,ai]=x.dataset.pinapp.split("~").map(Number); pin(ci,true,ai); return true; }
     if((x=q("[data-vsgo]"))){ selectVs(+x.dataset.vsgo,true); return true; }
+    if((x=q("[data-landfly]"))){ setVB(fitBox(CH[+x.dataset.landfly].land.lb,.1),true); return true; }
     if((x=q("[data-vsfly]"))){ selectVs(+x.dataset.vsfly,true); return true; } return false; },
   extraIdx(idx){ VS.forEach((v,i)=>idx.push({t:"vs",i,n:v.n,s:"famous vineyard · "+APPS[v.a].n})); },
   onSearchHit(x){ if(x.t==="vs"){ selectVs(x.i,true); return true; } return false; },
@@ -204,6 +233,7 @@ bootRegion({
     const dw=document.getElementById("dwBody");
     if(dw) dw.addEventListener("click",e=>{ const pa=e.target.closest("[data-pinapp]"), vg=e.target.closest("[data-vsgo]");
       if(pa){ const [ci,ai]=pa.dataset.pinapp.split("~").map(Number); pin(ci,true,ai); dw.innerHTML=mapInfo.innerHTML; dw.scrollTop=0; }
+      else if(e.target.closest("[data-landfly]")){ const i=+e.target.closest("[data-landfly]").dataset.landfly; closeDrawer(); setVB(fitBox(CH[i].land.lb,.1),true); $("#map").scrollIntoView({behavior:"smooth",block:"start"}); }
       else if(vg){ closeDrawer(); selectVs(+vg.dataset.vsgo,true); $("#map").scrollIntoView({behavior:"smooth",block:"start"}); } });
     S.reg=null; vbCur=homeVB(); applyVB(vbCur); classes(); infoHome(); buildList(); }
 });

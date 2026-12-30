@@ -1,6 +1,6 @@
 # Assembles wine-atlas/california.html (CC-041) from page.html + ca_data.js + appinfo + page.js + backnav.js + the shared base-map add-on.
 # Run: python3 build/california/build.py [output_dir]   (default: the wine-atlas folder)
-# Data steps before it: fetch.py -> process.py -> data.py -> bmap.py (see the note at the top of each)
+# Data steps before it: fetch.py -> process.py -> data.py -> bmap.py, and land.py for each winery's land (see the note at the top of each)
 import json,os,sys
 D=os.path.dirname(os.path.abspath(__file__))+'/'      # build/california/
 B=os.path.dirname(D.rstrip('/'))+'/'                   # build/
@@ -13,7 +13,7 @@ AI=appinfo.build(J['apps'])
 PG=dict(tab='california',rk=None,name='California',other='',title='California Atlas',blurb='')
 sys.path.insert(0,B); import xidx
 xs=xidx.js_for('california')
-data_js=data+'\n'+open(D+'osm_california.js').read()
+data_js=data+'\n'+open(D+'land_data.js').read()+open(D+'osm_california.js').read()
 js=(xs+'const PG='+esc(PG)+';\nconst AI='+esc(AI)+';\n'
     +open(B+'mapnav.js').read()+'\n'+open(B+'region_core.js').read()+'\n'+open(D+'page.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read())   # labels.js: town names give way to page labels
 assert '</script' not in data_js.lower() and '</script' not in js.lower()

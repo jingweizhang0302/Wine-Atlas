@@ -1,6 +1,6 @@
 # California atlas: famous named vineyards, drawn as small diamonds.
 # v(name, AVA, how placed, (lat, lon), grapes, wineries in producers.py that bottle it, note)
-#   how placed: "map" = the vineyard or its winery is named on OpenStreetMap / Overture there;
+#   how placed: "map" = the vineyard or its winery is named on OpenStreetMap / Overture there, or on Monterey County's ranch map;
 #               "near" = our own approximate position (moved to the nearest mapped vines);
 #               "ava" = only its AVA is known to us, so the marker stands in the AVA and says so
 # `own` lists wineries in this atlas; others are named in the note. Notes are our own, from general knowledge;
@@ -74,10 +74,10 @@ v("Evangelho","contra-costa","near",(38.0110,-121.7680),"Zinfandel, Carignan, Mo
 # ---------------- Monterey and San Benito
 v("Jensen","mt-harlan","ava",None,"Pinot Noir",["Calera"],"The best known of Calera's Mt. Harlan blocks, 5.5 ha on limestone, planted in 1975.")
 v("Vista Verde","san-benito","ava",None,"Pinot Noir, Chardonnay, Gewürztraminer",["Williams Selyem"],"The Dyson family's ranch in the dry hills south of Hollister, at about 210 to 300 m. Source of Williams Selyem's San Benito wines, sweet ones included.")
-v("Pisoni","santa-lucia-highlands","near",(36.3950,-121.4180),"Pinot Noir, Syrah",["Pisoni Vineyards"],"High granite slopes at the south end of the Highlands, planted from 1982.")
+v("Pisoni","santa-lucia-highlands","map",(36.3408,-121.3619),"Pinot Noir, Syrah",["Pisoni Vineyards"],"High granite slopes at the south end of the Highlands, planted from 1982.")
 v("Garys'","santa-lucia-highlands","map",(36.4423,-121.4402),"Pinot Noir, Syrah",["ROAR Wines","Kosta Browne"],"A joint venture of two school friends, Gary Pisoni and Gary Franscioni, planted in 1997.")
-v("Sleepy Hollow","santa-lucia-highlands","near",(36.5220,-121.5400),"Chardonnay, Pinot Noir",["Talbott Vineyards"],"The cold, windy north end of the Highlands, planted from 1972.")
-v("Double L","santa-lucia-highlands","near",(36.5450,-121.5620),"Pinot Noir, Chardonnay, Syrah",["Morgan Winery"],"Morgan's organic home vineyard, the 'double luck' ranch.")
+v("Sleepy Hollow","santa-lucia-highlands","map",(36.4915,-121.5045),"Chardonnay, Pinot Noir",["Talbott Vineyards"],"The cold, windy north end of the Highlands, planted from 1972.")
+v("Double L","santa-lucia-highlands","map",(36.4871,-121.4932),"Pinot Noir, Chardonnay, Syrah",["Morgan Winery"],"Morgan's organic home vineyard, the 'double luck' ranch.")
 # ---------------- Paso Robles and San Luis Obispo
 v("James Berry","willow-creek","map",(35.5774,-120.7797),"Grenache, Mourvèdre, Syrah",["Saxum Vineyards"],"The Smith family's calcareous slope, planted from 1981. Rhône grapes went in on the advice of John Alban.")
 v("Hoffman Mountain Ranch","adelaida","near",(35.6440,-120.7960),"Pinot Noir, Cabernet Sauvignon",["Adelaida Vineyards","DAOU Vineyards"],"Dr. Stanley Hoffman's 1960s vineyard, planted with advice from André Tchelistcheff, that first showed Paso Robles could make fine wine.")

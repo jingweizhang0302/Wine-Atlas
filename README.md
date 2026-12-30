@@ -27,7 +27,7 @@ California is a tab of its own, outside the Old World map.
 | Piedmont | `piedmont` | Villages, all 241 Barolo and Barbaresco crus (MGAs) drawn, and producers. |
 | Rioja | `rioja` | Zones, bodegas, prices and Viñedos Singulares. |
 | Savoie | `savoie` | The named crus on INAO's official outlines, 75 producers at their wineries, company-owned plots, soils, grapes, prices and critics' scores. |
-| California | `california` | Nine regions from Mendocino to Santa Barbara: 120 AVAs, 200 wineries, 63 famous vineyards and every mapped vineyard field, with top wines by AVA, scores and prices. |
+| California | `california` | Nine regions from Mendocino to Santa Barbara: 120 AVAs, 200 wineries drawn as the land they stand on with its vines and buildings, 63 famous vineyards and every mapped vineyard field, with top wines by AVA, scores and prices. |
 | My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends, market prices and a drinking window for every wine (over the hill, drink now or hold); search covers the shop each bottle was bought from. "Check GitHub" on the page pulls the latest from the Gist and lists what each update changed. |
 | Wines to Try | `wines` | A running list of wines to try that doubles as a buying shortlist: each wine has a target price, the best offer found (shop and date checked) and the bottles in My Cellar that are close to it, and "At or under target" filters the list. Notes, and atlas "stars" on producers add to the same list. |
 
@@ -161,7 +161,7 @@ flowchart LR
 | `build/addon.*`, `ter_*`, `vint.*`, `reg_*`, `idx_*` | Burgundy and Chablis add-ons and their data. |
 | `build/gist_db.js`, `gist_sync.js`, `wines_gist*.js` | The Gist stand-in for GitHub Pages, and the sync engine and sync bar on claude.ai. |
 | `build/cellar_places.js`, `cellar_map.js` | My Cellar on the maps (CC-037): the first runs in the shell and matches each cellar wine to a producer, vineyard or region, using an index `build/xidx.py` makes at build time; the second is added to every map page and draws the markers and the "In your cellar" lists. |
-| `build/check/` | Tests: `check_feedback.js` (`--jobs <N>`) with `rules.js` (`F00`–`F51`), `static_check.js` (`F38`), `gist_pages_test.js` (`F35`), and `gisttest.js` (`F36`). |
+| `build/check/` | Tests: `check_feedback.js` (`--jobs <N>`) with `rules.js` (`F00`–`F54`), `static_check.js` (`F38`), `gist_pages_test.js` (`F35`), and `gisttest.js` (`F36`). |
 | `tabs/` | Sources for My Cellar and Wines to Try, shared theme CSS (`shared.css`), frame runtime shim (`shim.js`), wrapper (`build.js`), shell template (`shell.html`), and seed wines. |
 | `audit/`, `split/`, `prod/`, `ej/`, `vendor/` | The Burgundy and Chablis pipeline: apply steps that patch `audit/atlas.v28.html`, the splitter that makes the two pages, and the data the steps read. |
 | `data/` | JSON snapshots: the cellar backup and market prices. |
