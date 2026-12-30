@@ -25,8 +25,7 @@ function appBox(ai){ const a=APPS[ai]; if(a.k==="haut-medoc"||a.k==="graves"){ c
 function buildMap(){
   let h=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="1" height="1" patternTransform="rotate(45)"><rect id="hatchR" width=".3" height="1" fill="var(--unk)"/></pattern></defs>`;
   h+=`<rect class="sky" x="-2000" y="-2000" width="5000" height="5000"/>`;
-  const gd=SOIL.map(()=>[]); B.geol.forEach(([u,s])=>{ gd[UNITS[u][2]].push(dpath(s)); });
-  h+=`<g id="gGeo" style="display:none">`+gd.map((d,k)=>d.length?`<path class="geo" style="fill:${soilVar(k)}" d="${d.join("")}"/>`:"").join("")+`</g>`;
+  h+=`<g id="gGeo" style="display:none"></g>`;
   const ord=APPS.map((a,i)=>i).sort((i,j)=>APPS[j].ha-APPS[i].ha);
   const RGO=["graves","medoc","stem","pessac","pomerol"];
   h+=`<g id="gReg">`+RGO.map(k=>{ const r=B.rg.find(x=>x.k===k); return r?`<path class="rga" data-reg="${k}" d="${dpath(r.g)}"/>`:""; }).join("")+`</g>`;

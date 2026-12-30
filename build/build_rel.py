@@ -6,7 +6,7 @@ B=os.path.dirname(os.path.abspath(__file__))+'/'        # wine-atlas/build/
 R=os.path.dirname(B.rstrip('/'))+'/'                     # wine-atlas/
 OUT=(sys.argv[1].rstrip('/')+'/') if len(sys.argv)>1 else R
 os.makedirs(OUT,exist_ok=True)
-sys.path.insert(0,B); import xidx
+sys.path.insert(0,B); import xidx, latedata
 css=open(B+'addon.css').read(); js=open(B+'addon.js').read(); vint=open(B+'vint.js').read()
 PW_OLD='''function plotWines(p){
   const d=DATA.find(x=>x.s===p.app)||mapSites[p.v];
@@ -64,7 +64,13 @@ for pg,other in [('burgundy','chablis'),('chablis','burgundy')]:
       ('function openResults(origin){','function openResults(origin){\n  __flushInit();'),
       ('function jumpVillage(slug){','function jumpVillage(slug){\n  __flushInit();'),
       ('function pinOnMap(kind,slug,name){','function pinOnMap(kind,slug,name){\n  __flushInit();'),
-      ('\nbuildScale(); buildVillageRank();\n/* Map, chart','\nsetTimeout(__flushInit,0);\n/* Map, chart'),
+      ('\nbuildScale(); buildVillageRank();\n/* Map, chart',
+       '\nwindow.__afterReady=()=>setTimeout(__flushInit,30); addEventListener("load",__flushInit);   /* once the map is up: latedata.py calls it with the ready signal (CC-044) */\n/* Map, chart'),
+      # startup speed (CC-044): which domaines bottle which climat was worked out by trying every premier cru wine
+      # against every climat. A wine can only match in the village its name starts with, so sort them by village first.
+      ('  function hits(rank,vk,nm,sib){','  const OFV={}, ofV=vk=>OFV[vk]||(OFV[vk]=byRank["1"].filter(e=>e.keys.some(k=>k.indexOf(vk)===0)));\n  function hits(rank,vk,nm,sib){'),
+      ('    byRank[rank].forEach(e=>{\n      const hit=','    (rank==="g"?byRank.g:ofV(vk)).forEach(e=>{\n      const hit='),
+      ('  function sibs(s,rank){\n','  const SIB={}; function sibs(s,rank){ const k=rank+"|"+s; return SIB[k]||(SIB[k]=sibs0(s,rank)); }\n  function sibs0(s,rank){\n'),
     ]:
         assert s.count(a_)==1, ('startup',pg,a_[:30]); s=s.replace(a_,b_,1)
     # smoothness (v11): a region click re-drew the cards, chart and legend below the map before
@@ -105,7 +111,7 @@ s=s.replace(old_api,'''  /* a link straight to a vineyard: #tab=burgundy&place=c
   const parsePlace=h=>{ const m=(h||"").match(/[#&]place=([^&]+)/), t=(h||"").match(/tab=(\\w+)/); if(!m) return null;
     const p=m[1].split("~"); if(p.length<3) return null;
     try{ return {tab:t?t[1]:"burgundy",raw:m[1],kind:decodeURIComponent(p[0]),slug:decodeURIComponent(p[1]),name:decodeURIComponent(p.slice(2).join("~"))}; }catch(e){ return null; } };
-  function openIn(f,fn){ const go=()=>{ try{ if(f.contentWindow.__openPlace&&f.contentWindow.document.readyState==="complete"){ fn(f.contentWindow); return true; } }catch(e){} return false; };
+  function openIn(f,fn){ const go=()=>{ try{ if(f.contentWindow.__openPlace&&(f.contentWindow.__waReady||f.contentWindow.document.readyState==="complete")){ fn(f.contentWindow); return true; } }catch(e){} return false; };
     if(!go()){ let n=0; const t=setInterval(()=>{ if(go()||++n>100) clearInterval(t); },150); } }
   window.__setPlace=(tab,p)=>{ if(tab!==cur) return;
     place=p?{tab,raw:p.map(encodeURIComponent).join("~"),kind:p[0],slug:p[1],name:p[2]}:null;
@@ -115,7 +121,7 @@ s=s.replace(old_api,'''  /* a link straight to a vineyard: #tab=burgundy&place=c
 # a producer opened from another tab waits for the page's add-ons too, or it opens without its Back button and bottles (CC-037)
 old_goa='if(f.contentWindow.__openProducer){'
 assert s.count(old_goa)==1, 'goAtlas'
-s=s.replace(old_goa,'if(f.contentWindow.__openProducer&&f.contentWindow.document.readyState==="complete"){')
+s=s.replace(old_goa,'if(f.contentWindow.__openProducer&&(f.contentWindow.__waReady||f.contentWindow.document.readyState==="complete")){')
 old_start='''  let start=(location.hash.match(/tab=(\\w+)/)||[])[1];'''
 assert old_start in s, 'start'
 s=s.replace(old_start,'''  place=parsePlace(location.hash);
@@ -274,7 +280,8 @@ for a_,b_ in [
   ('const ks=Object.keys(PAGES), i=ks.indexOf(cur);','const ks=[...NAV.querySelectorAll("button[data-tab]")].map(b=>b.dataset.tab), i=Math.max(0,ks.indexOf(cur));'),
   ('if(!PAGES[tab]) tab="burgundy"; cur=tab;','if(!PAGES[tab]) tab="oldworld"; cur=tab;'),
   ('  if(!start){ try{ start=localStorage.getItem("wine-atlas-tab"); }catch(e){} }',
-   '  if(!start){ try{ start=localStorage.getItem("wine-atlas-tab"); }catch(e){} if(!TOP.includes(start)) start=null; }   /* CC-018: a fresh load opens with only the fixed tabs */'),
+   '  /* CC-044: a fresh load always starts on Old World (owner, 30 Dec). It used to reopen the last fixed tab, which since California can be an 11 MB page. A #tab= link, or reloading the page, still opens its tab */'),
+  ('    try{ localStorage.setItem("wine-atlas-tab",tab); }catch(e){}\n',''),   # nothing reads it any more (CC-044)
   ('  { const f=show(start||"burgundy");','  { const f=show(start||"oldworld");')]:
     assert s.count(a_)==1,('top',a_); s=s.replace(a_,b_)
 # end Top-bar block
@@ -336,9 +343,12 @@ for a_,b_ in [
    '       waits for every font, image and frame it asks for (on claude.ai that can take long, or not come at all) */\n'
    '    const ready=()=>{ if(frames[tab]!==f||f.dataset.loaded){ clearInterval(f.__ready); return; }\n'
    '      try{ if(f.contentDocument.readyState!=="loading"&&pageOk(f,tab)){ clearInterval(f.__ready); clearTimeout(f.__slow); delete f.dataset.slow; f.dataset.loaded="1"; clearLoading(); } }catch(e){} };\n'
-   '    f.__ready=setInterval(ready,250);\n'),
+   '    f.__ready=setInterval(ready,250);\n'
+   '    /* CC-044: a page says so itself (window.__tabReady) as soon as its scripts have run, while its heaviest layers are still arriving */\n'
+   '    f.__now=()=>{ if(frames[tab]!==f||f.dataset.loaded||!pageOk(f,tab)) return; clearInterval(f.__ready); clearTimeout(f.__slow); delete f.dataset.slow; f.dataset.loaded="1"; clearLoading(); };\n'),
   ('  window.__closeTab=closeTab;\n',
    '  window.__closeTab=closeTab;\n'
+   '  window.__tabReady=w=>{ Object.values(frames).forEach(f=>{ if(f.contentWindow===w&&f.__now) f.__now(); }); };\n'
    '  document.getElementById("main").addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-retry]"); if(!b) return;\n'
    '    const t=b.dataset.retry; if(frames[t]){ frames[t].dataset.tries="0"; reload(t); } });\n'),
   ('    try{ history.replaceState(null,"","#tab="+tab+(place&&place.tab===tab?"&place="+place.raw:"")); }catch(e){}\n',
@@ -412,7 +422,9 @@ with tempfile.NamedTemporaryFile('w',suffix='.json',encoding='utf-8',delete=True
 cm_js=open(B+'cellar_map.js').read(); assert '</script' not in cm_js.lower()
 for pg in ('oldworld','burgundy','chablis','bordeaux','nrhone','srhone','loire','jura','piedmont','rioja','savoie','california'):
     ms=open(OUT+pg+'.html').read(); mi=ms.rfind('</body>'); assert mi>0,('cellar map',pg)
-    open(OUT+pg+'.html','w').write(ms[:mi]+'<script>\n'+cm_js+'\n</script>\n'+ms[mi:])
+    ms=ms[:mi]+'<script>\n'+cm_js+'\n</script>\n'+ms[mi:]
+    # CC-044: the page works before its heaviest layers are in (latedata.py); this stays the last step on a map page
+    open(OUT+pg+'.html','w').write(latedata.ready(ms,pg) if pg=='oldworld' else latedata.late(ms,pg))
 
 import shutil
 # Wines to Try (CC-021): append the Private Gist sync UI (no-op inside claude.ai)
@@ -423,6 +435,7 @@ ws=ws[:wi]+'<script>\n'+wines_gist_js+'\n</script>\n'+ws[wi:]
 wi=ws.rfind('</body>'); assert wi>0, 'wines body 2'
 wines_sync_js=open(B+'wines_gist_sync.js').read(); assert '</script' not in wines_sync_js.lower()
 ws=ws[:wi]+'<script>\n'+wines_sync_js+'\n</script>\n'+ws[wi:]   # CW-008: sync bar inside claude.ai
+ws=latedata.ready(ws,'wines')
 open(OUT+'wines.html','w').write(ws); print('wines',len(ws))
-shutil.copy(B+'original/cellar.html',OUT+'cellar.html')   # My Cellar block: published unchanged
+open(OUT+'cellar.html','w').write(latedata.ready(open(B+'original/cellar.html').read(),'cellar'))   # My Cellar block: published as built, plus the ready signal (CC-044)
 

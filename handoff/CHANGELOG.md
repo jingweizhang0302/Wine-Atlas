@@ -1471,3 +1471,14 @@ the `## C` headings.
 - **Limits:** property lines and the crop map are up to about 20 m out against each other. Napa's list is from 2018 and Monterey's ranch map from 2017. The solid building is our best guess. Estates on several properties under other addresses are not complete (Quintessa, for one).
 - **Files:** `build/california/{land,estates,vineyards,producers,build}.py`, `build/california/{page.js,page.html,land_data.js,ca_data.js}`, `build/check/{rules,check_feedback}.js`, `.gitignore`, `README.md`, `handoff/{CHANGELOG,PRIMER,SOURCES}.md`, `handoff/notes/CC-043-california-winery-land.md`.
 - **Published:** 30 Dec 2026, artifact 8FxjUAy9 version 1798656822-5716: `california.html` only, no other page changed.
+
+## CC-044 · 2026-12-30 · The atlas opens faster
+- **Asked:** "why is loading the artifact taking so long now?", "the load time on the website is also materially longer now", then "can you optimize the loading?"
+- **Changed:**
+  - A fresh open always starts on Old World. It used to reopen the last top-bar tab, which since CC-041 could be California (11 MB). A `#tab=` link or a reload still opens its tab. The shell no longer saves `wine-atlas-tab`.
+  - `build/latedata.py` (new), the last build step on every map page: the base map and the vineyards with no named owner move behind the page's scripts as plain text. The map, search and clicks work after the first 0.7 to 2.3 MB instead of the whole 2 to 13 MB. Then the vineyards and the streets are drawn as they arrive. Pages stay self-contained, with the same data.
+  - `build/region_core.js`: `dpath()` rewritten (twice as fast, same shapes); unnamed vineyards drawn from a text rewrite and a transform; geology shapes and the cross-atlas search list are made when first used.
+  - Burgundy and Chablis, by asserted edits in `build_rel.py`: the "which domaines bottle this vineyard" table looks only at the wines of that village (same result), and the village cards are built right after the map shows.
+- **Measured** (4 times slower processor, 20 Mbps, middle of 3 runs, until the tab can be used): @@TIMES@@
+- **Checks:** `static_check.js` keeps the heavy layers at the end and the first part under 2.6 MB. New rule F55: a fresh open starts on Old World and downloads no other map; each map works with its heavy layers held back; nothing is missing once they are in. Before and after screenshots of the maps compared pixel by pixel (light, dark, phone; whole region, close in, closer in, geology).
+- **Files:** `build/{latedata,build_rel}.py`, `build/{region_core,addon}.js`, `build/region_base.css`, `build/basemap/osm_addon.js`, `build/{bordeaux,jura,loire,rhone,rioja,savoie}/page.js`, `build/check/{rules,check_feedback,static_check}.js`, `README.md`, `AGENTS.md`, `handoff/{CHANGELOG,PRIMER}.md`, `handoff/notes/CC-044-faster-loading.md`.

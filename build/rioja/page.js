@@ -33,8 +33,7 @@ function buildMap(){
   let h=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="1" height="1" patternTransform="rotate(45)"><rect id="hatchR" width=".3" height="1" fill="var(--unk)"/></pattern></defs>`;
   h+=`<defs>`+[...new Set(APPS.map(a=>(AI.st[a.k]||"")))].filter(x=>x).map(st=>`<pattern id="st-${st}" patternUnits="userSpaceOnUse" width="${4*st.length}" height="1" patternTransform="rotate(-35)">`+[...st].map((c,j)=>`<rect x="${4*j}" width="4" height="1" style="fill:var(--g-${c})"/>`).join("")+`</pattern>`).join("")+`</defs>`;
   h+=`<rect class="sky" x="-2000" y="-2000" width="5000" height="5000"/>`;
-  const gd=SOIL.map(()=>[]); B.geol.forEach(([u,s])=>{ gd[UNITS[u][2]].push(dpath(s)); });
-  h+=`<g id="gGeo" style="display:none">`+gd.map((d,k)=>d.length?`<path class="geo" style="fill:${soilVar(k)}" d="${d.join("")}"/>`:"").join("")+`</g>`;
+  h+=`<g id="gGeo" style="display:none"></g>`;
   const ord=APPS.map((a,i)=>i).sort((i,j)=>APPS[j].ha-APPS[i].ha), RGO=REG.map(r=>r[0]);
   h+=`<g id="gReg">`+RGO.map(k=>{ const r=B.rg.find(x=>x.k===k); return r?`<path class="rga" data-reg="${k}" d="${dpath(r.g)}"/>`:""; }).join("")+`</g>`;
   h+=`<g id="gAoc">`+ord.map(i=>`<path class="aoc" data-app="${i}" style="--sf:url(#st-${AI.st[APPS[i].k]||"r"})" d="${dpath(APPS[i].g)}"/>`).join("")+`</g>`;
