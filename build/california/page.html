@@ -10,9 +10,9 @@
 <style>
 /* California Atlas (CC-041, Dec 2026). Shared regional base CSS inlined from build/region_base.css. */
 /*@REGION_BASE_CSS@*/
-:root{ --vine:#BFD09F; --bod:#5B4636; --vs:#B5651D; }
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --vine:#46593A; --bod:#E2D2BC; --vs:#EC9E58; } }
-:root[data-theme="dark"]{ --vine:#46593A; --bod:#E2D2BC; --vs:#EC9E58; }
+:root{ --vine:#BFD09F; --ownv:#86A653; --bod:#5B4636; --vs:#B5651D; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --vine:#46593A; --ownv:#7E9E58; --bod:#E2D2BC; --vs:#EC9E58; } }
+:root[data-theme="dark"]{ --vine:#46593A; --ownv:#7E9E58; --bod:#E2D2BC; --vs:#EC9E58; }
 #svgMap:not(.lvl-app):not(.zoomed) #gPlots{display:inline}
 .mapbox .approx{pointer-events:none;color:var(--ink-2)}   /* no links in it, and it lies over Santa Barbara on the opening view */
 .vwide{fill:var(--vine);stroke:none;opacity:.9;pointer-events:none}
@@ -32,6 +32,21 @@
 #svgMap.lvl-app .aoc:not(.dim):not(.on){fill:var(--accent);fill-opacity:.05}
 #svgMap.lvl-app .aoc:not(.dim):not(.on):hover{fill-opacity:.16}
 #svgMap.lvl-app .aoc.on{fill:none}
+.wg{color:var(--bod)} .wg.k1{color:var(--accent)}
+#svgMap:not(.fine) #gLand{display:none}
+.chp.wl{fill:currentColor;fill-opacity:.16;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}
+.chp.wl.lk{fill-opacity:.09;stroke-dasharray:4 3}
+#svgMap.near .chp.wl{fill-opacity:.1;stroke-width:1.8} #svgMap.near .chp.wl.lk{fill-opacity:.05}
+.chp.wl:hover,.chp.wl.aim{stroke:currentColor;stroke-width:2.6;fill-opacity:.24}
+.wv{fill:var(--ownv);stroke:none;pointer-events:none}
+.wo{fill:currentColor;fill-opacity:.45;stroke:none;pointer-events:none}
+.chp.wm{fill:currentColor;stroke:var(--bg,#fff);stroke-width:.9}
+#svgMap:not(.near) .wo{display:none}
+.wg.sel .chp.wl{stroke-width:2.6}
+.wg .chp.dim{opacity:1}   /* fainter piece by piece: see-through groups make panning slow */
+.wg.dim .chp.wl{stroke-opacity:.4;fill-opacity:.06} .wg.dim .wv{fill-opacity:.4} .wg.dim .chp.wm{fill-opacity:.4} .wg.dim .wo{fill-opacity:.2}
+#svgMap:not(.mid) .chp.wm{display:none}
+#gOwn .chp.drawn{display:none}
 .chp.bod{fill:var(--bod);stroke:var(--bg,#fff);stroke-width:1.1;vector-effect:non-scaling-stroke}
 .chp.bod.k1{fill:var(--accent)}
 #svgMap.lvl-home:not(.fine) .chp.bod{stroke-width:.6}
@@ -49,6 +64,7 @@
 #svgMap.lvl-app .labs .lc{display:inline}
 .labs .lv.sel{font-weight:700}
 .swatch.dot{border-radius:50%;background:var(--bod)} .swatch.dot.k1{background:var(--accent)}
+.swatch.land{background:linear-gradient(90deg,var(--ownv) 55%,color-mix(in srgb,var(--bod) 14%,transparent) 55%);box-shadow:inset 0 0 0 1.4px var(--bod)} .swatch.land.lk{background:none;box-shadow:none;border:1.4px dashed var(--bod)}
 .swatch.dia{width:8px;height:8px;margin:0 2px;transform:rotate(45deg);background:var(--vs)}
 .swatch.dia.apx,.key .sw.vsw.apx{background:transparent;box-shadow:inset 0 0 0 1.5px var(--vs)}
 .key .sw.dot{border-radius:50%;background:var(--bod)} .key .sw.dot.k1{background:var(--accent)}
@@ -64,7 +80,7 @@
 <header class="wrap mast">
   <div class="kicker">Wine Atlas · California</div>
   <h1>California, AVA by AVA</h1>
-  <p class="sub">Nine regions from Mendocino to Santa Barbara, their 120 official appellations (AVAs), 200 wineries at their doors and 63 famous vineyards. Pick a region, then an AVA; click a dot to open its winery.</p>
+  <p class="sub">Nine regions from Mendocino to Santa Barbara, their 120 official appellations (AVAs), 200 wineries and 63 famous vineyards. Pick a region, then an AVA; zoom in to see each winery's land, vines and buildings, and click it to open its panel.</p>
 </header>
 <div class="controls" id="controls">
   <div class="wrap controls-in">
@@ -76,13 +92,13 @@
 <main class="wrap">
   <section class="panel" id="map">
     <div class="panel-hd"><h2 id="mapTitle">California, mapped</h2><button class="btn" id="mapBack" type="button" hidden>&larr; All of California</button></div>
-    <p class="panel-note">Pick a region to see its AVAs, then an AVA to see its vineyard, wineries and famous vineyards, with the grapes and wines it makes. Green is vineyard, as mapped by the state's crop survey. Dots are wineries, at their doors (the larger ones are California's landmark names); small diamonds are famous vineyards. Vineyard owners are not public here, so no winery's own plots are drawn. Scroll or pinch to zoom, drag to pan.</p>
+    <p class="panel-note">Pick a region to see its AVAs, then an AVA to see its vineyard, wineries and famous vineyards, with the grapes and wines it makes. Green is vineyard, as mapped by the state's crop survey. Dots are wineries (the larger ones are California's landmark names); from closer in, each turns into its land, with its vines in darker green and its buildings. A dashed outline is likely, not certain. Small diamonds are famous vineyards. Scroll or pinch to zoom, drag to pan.</p>
     <div class="approw" id="appChips" role="group" aria-label="Appellation"></div>
     <div class="maprow">
       <div class="mapbox" id="mapbox">
         <svg id="svgMap" viewBox="0 0 600 860" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the California vineyards"></svg>
         <div class="zoombtns"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
-        <span class="approx">AVAs: UC Davis AVA project · Vineyard: California DWR crop map 2022 · Base map: OpenStreetMap (Overture)</span>
+        <span class="approx">AVAs: UC Davis · Vineyard: California DWR 2022 · Property lines: DWR/LightBox · Base map: OpenStreetMap (Overture)</span>
       </div>
       <aside class="mapinfo" id="mapInfo" aria-live="polite"></aside>
     </div>
@@ -100,8 +116,9 @@
       <li><b>What is left out.</b> Southern California (South Coast, Temecula, San Diego, Malibu, the desert), the San Joaquin Valley south of Lodi and the far north: the map would have to shrink a lot to show a small share of California's best-known wine.</li>
       <li><b>Regions.</b> The nine groups are ours. Los Carneros lies in both Napa and Sonoma counties and is listed under Napa.</li>
       <li><b>Vineyard.</b> The California Department of Water Resources' statewide crop map for 2022 (provisional; public domain), about 67,000 vineyard fields. It covers every grape, so in the Central Valley some fields are table or raisin grapes. A field counts in every AVA it lies in.</li>
-      <li><b>Wineries.</b> The 200 are our choice: the landmark names, the best-regarded small estates, and the large houses people meet in shops. Each is placed at its winery or tasting room, found by name among OpenStreetMap's and Overture's places. Some work from a town and own vines elsewhere, so the dot can stand outside the AVA on the label.</li>
-      <li><b>Owners.</b> Vineyard ownership is recorded county by county and there is no open statewide file, so no winery's own plots are drawn.</li>
+      <li><b>Wineries.</b> The 200 are our choice: the landmark names, the best-regarded small estates, and the large houses people meet in shops. Each is placed at its winery or tasting room, found by name among OpenStreetMap's and Overture's places. Some work from a town and own vines elsewhere, so the winery can stand outside the AVA on the label.</li>
+      <li><b>Wineries' land and buildings.</b> The property lines are the state's copy of the counties' parcel maps (Department of Water Resources, from LightBox), read 30 December 2026. They carry addresses but no owners, so we draw the property a winery stands on, never everything it owns. A property counts as matched when Napa County's public winery list (2018) puts the winery there, when it has the winery's street address, when Monterey County's ranch map (2017) names the winery as its farmer, or when OpenStreetMap has the vines under its name. Where the winery only stands on it, the outline is dashed. Vines on it are the state's crop map. Buildings are Overture's (OpenStreetMap, Microsoft and Google); the solid one is our best guess at the winery itself.</li>
+      <li><b>Owners.</b> Vineyard ownership is recorded county by county and there is no open statewide file. Wineries often own or rent vines beyond the property drawn here.</li>
       <li><b>Famous vineyards.</b> Placed by us from general knowledge and the mapped fields. A hollow diamond means only the AVA is certain. No boundaries are drawn.</li>
       <li><b>Terrain.</b> Copernicus GLO-30 surface model (30 m), on each AVA's largest block of vineyard, and on the largest block within 1.5 km of each winery (not necessarily its own vines).</li>
       <li><b>Base map.</b> © OpenStreetMap contributors, via Overture Maps (release 2026-11-18).</li>

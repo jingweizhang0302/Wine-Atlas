@@ -1,9 +1,9 @@
 # California atlas: the wineries on the page. California has no open statewide file of who owns which
-# vineyard, so a winery is a dot at its winery (or its cellar door, where that is all it has), found among
-# OpenStreetMap / Overture places by name, and its vineyards are described, not drawn.
+# vineyard, so a winery is put at its winery (or its cellar door, where that is all it has), found among
+# OpenStreetMap / Overture places by name. land.py then draws the property it stands on (CC-043).
 # b(name, AVAs (the first is the one it is filed under, then others its wines come from), kind, top wine,
 #   rough price in $, rough bottles a year in thousands, place-name pattern, (lat, lon) near which to look,
-#   town, note, aka=other names, lab=short name for the map, at=(lat,lon) when no place was found)
+#   town, note, aka=other names, lab=short name for the map, at=(lat,lon) when no place was found or it was an office)
 # kind, our own view (California has no official ranking of its wineries):
 #   "L" landmark, "T" top estate, "S" small and sought after, "H" large house, "V" good value
 # Prices and bottles are rough estimates from general trade knowledge, as on the other tabs.
@@ -104,7 +104,7 @@ b("Pride Mountain Vineyards","spring-mountain,sonoma-valley","T","Reserve Cabern
 b("Smith-Madrone","spring-mountain","V","Estate Cabernet Sauvignon",70,48,r"^smith madrone",(38.532,-122.549),"Spring Mountain",
   "Two brothers cleared this ridge in 1971. Dry Riesling, Chardonnay and mountain Cabernet at prices from another time.")
 b("Philip Togni Vineyard","spring-mountain","T","Estate Cabernet Sauvignon",200,24,r"zzz",(38.53,-122.54),"Spring Mountain",
-  "A small family vineyard high on Spring Mountain, planted from 1981 by a winemaker trained in Bordeaux. Stern when young, very long-lived.",lab="Togni",at=(38.5300,-122.5390))
+  "A small family vineyard high on Spring Mountain, planted from 1981 by a winemaker trained in Bordeaux. Stern when young, very long-lived.",lab="Togni",at=(38.5207,-122.5363))
 b("Dunn Vineyards","howell-mountain,napa-valley","L","Howell Mountain Cabernet Sauvignon",200,48,r"^dunn vineyards",(38.593,-122.451),"Howell Mountain",
   "Randy Dunn put Howell Mountain on the map with his 1979. Dark, tannic, under 14% alcohol, and made to be kept for twenty years.",lab="Dunn")
 b("O'Shaughnessy Estate","howell-mountain,mount-veeder","T","Howell Mountain Cabernet Sauvignon",140,110,r"^oshaughnessy",(38.587,-122.474),"Howell Mountain",
@@ -134,7 +134,7 @@ b("Continuum Estate","napa-valley","T","Continuum",300,40,r"^continuum estate",(
 b("Chappellet","napa-valley","L","Pritchard Hill Cabernet Sauvignon",300,450,r"^chappellet winery",(38.482,-122.336),"Pritchard Hill",
   "The first winery on Pritchard Hill, in 1967. The family's steep, rocky terraces showed what the eastern hills could do.")
 b("Bryant Family Vineyard","napa-valley","T","Bryant Family Cabernet Sauvignon",600,24,r"zzz",(38.479,-122.336),"Pritchard Hill",
-  "A small, steep vineyard on Pritchard Hill facing Lake Hennessey, among the first of the 1990s cult Cabernets.",lab="Bryant",at=(38.4790,-122.3420))
+  "A small, steep vineyard on Pritchard Hill facing Lake Hennessey, among the first of the 1990s cult Cabernets.",lab="Bryant",at=(38.4847,-122.3391))
 b("Antica Napa Valley","atlas-peak","T","Townsend Vineyard Cabernet Sauvignon",150,300,r"^antica napa",(38.428,-122.275),"Atlas Peak",
   "The Antinori family of Tuscany's estate in a high basin on Atlas Peak.",lab="Antica")
 b("Palmaz Vineyards","coombsville","T","Gaston Cabernet Sauvignon",200,85,r"^palmaz",(38.324,-122.225),"Coombsville",
@@ -227,7 +227,7 @@ b("Wayfarer","fort-ross-seaview","S","Wayfarer Vineyard Pinot Noir",150,40,r"^wa
 b("Fort Ross Vineyard","fort-ross-seaview","V","Reserve Pinot Noir",80,60,r"^fort ross vineyard",(38.507,-123.190),"Fort Ross",
   "The vineyard nearest the ocean in the AVA, with a tasting room in the redwoods and a rare Pinotage.")
 b("Peay Vineyards","west-sonoma-coast,sonoma-coast","S","Pomarium Pinot Noir",85,60,r"zzz",(38.72,-123.37),"Annapolis",
-  "A cold hilltop near Annapolis, 6 km from the sea, in Sonoma's far north-west corner. Pinot Noir, Chardonnay and Syrah.",lab="Peay",at=(38.7230,-123.3700))
+  "A cold hilltop near Annapolis, 6 km from the sea, in Sonoma's far north-west corner. Pinot Noir, Chardonnay and Syrah.",lab="Peay",at=(38.6920,-123.3350))
 b("Cobb Wines","west-sonoma-coast,sonoma-coast","S","Coastlands Vineyard Pinot Noir",95,25,r"^cobb wines",(38.398,-122.998),"Occidental",
   "Ross Cobb's light, long-lived Pinot Noirs, from his family's Coastlands vineyard above Occidental and a few neighbours.",lab="Cobb")
 # ================= Mendocino and Lake
@@ -286,9 +286,9 @@ b("Wooden Valley Winery","suisun-valley","V","Petite Sirah",28,250,r"^wooden val
 b("Calera","mt-harlan,san-benito","L","Jensen Vineyard Pinot Noir",120,420,r"^calera wine company",(36.739,-121.371),"Mt. Harlan",
   "Josh Jensen searched California for limestone, found it beside an old lime kiln on Mt. Harlan, and planted in 1975. Jensen, Selleck, Reed, Mills, de Villiers and Ryan are bottled apart. The winery is down on Cienega Road.",aka=["Calera Wine Company"])
 b("Chalone Vineyard","chalone,monterey","L","Estate Chardonnay",45,300,r"zzz",(36.48,-121.25),"Soledad",
-  "Alone on a dry, limestone bench under the Pinnacles, with vines from 1919. Its 1974 Chardonnay came third in Paris in 1976.",lab="Chalone",at=(36.4790,-121.2470))
+  "Alone on a dry, limestone bench under the Pinnacles, with vines from 1919. Its 1974 Chardonnay came third in Paris in 1976.",lab="Chalone",at=(36.4675,-121.2364))
 b("Pisoni Vineyards","santa-lucia-highlands","L","Pisoni Estate Pinot Noir",120,12,r"^pisoni vineyards",(36.519,-121.460),"Gonzales",
-  "Gary Pisoni drove into the hills in 1982 and planted Pinot Noir where there was no water. His grapes go to a dozen wineries; the family keeps a little for itself (and for its Lucia label).",aka=["Lucia"],lab="Pisoni")
+  "Gary Pisoni drove into the hills in 1982 and planted Pinot Noir where there was no water. His grapes go to a dozen wineries; the family keeps a little for itself (and for its Lucia label).",aka=["Lucia"],lab="Pisoni",at=(36.3425,-121.3662))
 b("Talbott Vineyards","santa-lucia-highlands,monterey","T","Sleepy Hollow Vineyard Chardonnay",50,1200,r"^robert talbott|^talbott",(36.497,-121.503),"Salinas",
   "A necktie maker's family winery, built on the cold Sleepy Hollow vineyard at the north end of the Highlands.",aka=["Robert Talbott"],lab="Talbott")
 b("Hahn Family Wines","santa-lucia-highlands,arroyo-seco,monterey","V","SLH Pinot Noir",35,4500,r"^hahn estate",(36.379,-121.384),"Soledad",
@@ -300,7 +300,7 @@ b("ROAR Wines","santa-lucia-highlands","S","Garys' Vineyard Pinot Noir",75,85,r"
 b("Wrath Wines","santa-lucia-highlands,monterey","T","San Saba Vineyard Pinot Noir",55,85,r"^wrath wines$",(36.409,-121.386),"Soledad",
   "The San Saba vineyard at the foot of the Highlands, and small lots from the slopes above.",lab="Wrath")
 b("Bernardus","carmel-valley,santa-lucia-highlands","T","Marinus",60,480,r"^bernardus winery",(36.479,-121.731),"Carmel Valley",
-  "A Dutch racing driver's estate. Marinus is the Bordeaux blend from the Marinus vineyard in the warm upper Carmel Valley.",aka=["Marinus"])
+  "A Dutch racing driver's estate. Marinus is the Bordeaux blend from the Marinus vineyard in the warm upper Carmel Valley.",aka=["Marinus"],at=(36.4052,-121.6542))
 b("Eden Rift Vineyards","cienega-valley,san-benito","S","Terraces Pinot Noir",55,60,r"^eden rift",(36.7475,-121.391),"Cienega Valley",
   "One of the oldest wine estates in the state, planted from 1849, with Zinfandel vines of 1906, a stone's throw from the San Andreas fault.",lab="Eden Rift")
 # ================= Paso Robles and San Luis Obispo

@@ -1386,6 +1386,27 @@ async function checkSavoie(t,p,fr){
     q.value=''; q.dispatchEvent(new Event('input')); goHome(); return {bad,many,n:CH.length,a:APPS.length,s:CH.filter(c=>c.w.sc||c.w.sn).length,o:own.length,p:PL.length}; });
   put(t.key,'F53',!r.bad.length,r.bad.join('; ')||`all 21 official crus on INAO's outlines in ${r.a} areas, ${r.n} producers at their wineries, ${r.o} with ${r.p} company-owned plots, ${r.many} with wines from several crus, ${r.s} with named critics' scores`);
 }
+/* F54 (CC-043): California's wineries are drawn as their land and buildings, not as pins */
+async function checkCaliforniaLand(t,p,fr){
+  if(t.key!=='california'){ put(t.key,'F54',null,'not the California map'); return; }
+  const r=await fr.evaluate(()=>{ const bad=[], n={land:0,likely:0,town:0,none:0}, size=()=>sizeMarks(Math.min(svgMap.clientWidth/vbCur[2],svgMap.clientHeight/vbCur[3])), vis=e=>!!e&&getComputedStyle(e).display!=='none'&&e.getClientRects().length>0;
+    goHome(); setVB(homeVB(),false); size(); const early=[...svgMap.querySelectorAll('#gOwn .drawn')].length; if(early||vis(document.getElementById('gLand'))) bad.push('the whole-state view hides dots or draws land too small to see');
+    const undrawn=[], pins=[], words=[], dash=[], click=[], label=[];
+    CH.forEach((c,i)=>{ const L=c.land, dot=svgMap.querySelector(`circle.chp[data-ch="${i}"]`); goHome(); pin(i,false); setVB(fitBox(c.bb,.15),false); size(); const tx=mapInfo.textContent;
+      if(!dot){ pins.push(c.n+' has no dot'); return; }
+      if(!L){ n.none++; if(!vis(dot)||!/Not drawn\./.test(tx)) words.push(c.n); return; }
+      const lands=[...svgMap.querySelectorAll(`.wl[data-ch="${i}"]`)], bld=svgMap.querySelector(`.wm[data-ch="${i}"]`);
+      if(L.ha){ n.land++; if(L.h==='p') n.likely++; if(!lands.length||!lands.some(e=>vis(e)&&Math.max(e.getBoundingClientRect().width,e.getBoundingClientRect().height)>=20)) undrawn.push(c.n);
+        if(!/Property/.test(tx)||!/It may own or rent more/.test(tx)||!/Matched because|Likely, not certain/.test(tx)||L.lb&&!mapInfo.querySelector('[data-landfly]')) words.push(c.n);
+        if(L.h.includes('p')!==lands.some(e=>e.classList.contains('lk')&&getComputedStyle(e).strokeDasharray!=='none')) dash.push(c.n);
+        unpin(); clickAt(lands[0]); if(S.sel!==i) click.push(c.n); }
+      else { n.town++; if(!bld||!vis(bld)||!/only their building|works from a building/.test(tx)) undrawn.push(c.n); }
+      if(bld){ if(vis(dot)) pins.push(c.n+' is still a dot'); const y=+svgMap.querySelector(`.lc[data-ch="${i}"]`).getAttribute('y'); if(!(y<=c.xy[1]+.02)) label.push(c.n); } else if(!vis(dot)) pins.push(c.n+' has neither dot nor building'); });
+    if(n.land<180) bad.push(`${n.land} wineries with land, wants 180`);
+    for(const [k,a] of Object.entries({'not drawn':undrawn,'pins':pins,'panel says nothing about the land':words,'likely land is not dashed, or certain land is':dash,'clicking the land does not open':click,'name sits on the building':label})) if(a.length) bad.push(k+': '+a.slice(0,5).join(', '));
+    goHome(); return {bad,n}; });
+  put(t.key,'F54',!r.bad.length,r.bad.join('; ')||`${r.n.land} of 200 wineries are drawn as their land, vines and buildings (${r.n.likely} dashed as likely), ${r.n.town} in town as their building; ${r.n.none} keeps its dot and says why`);
+}
 /* F49 (CC-037): My Cellar on the maps. A made-up cellar with wines on every map stands in for the real one, so the check
    does not depend on what the owner has today. */
 const F49_ROWS=[['France','Burgundy','Côte de Beaune','Puligny-Montrachet 1er Cru','Domaine Leflaive','Domaine Leflaive Puligny-Montrachet 1er Cru Les Pucelles'],
@@ -1562,7 +1583,7 @@ function checkStatic(t,fam){
     if(!o.fr){ put(t.key,'F00',false,'page never loaded in the shell frame'); await o.p.close(); console.log(`checked ${t.key} … failed`); return; }
     const fam=await family(o.fr); fams[t.key]=fam;
     try{
-      if(fam==='region'){ await checkRegion(t,o.p,o.fr); await checkSavoie(t,o.p,o.fr); }
+      if(fam==='region'){ await checkRegion(t,o.p,o.fr); await checkSavoie(t,o.p,o.fr); await checkCaliforniaLand(t,o.p,o.fr); }
       else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
       else if(fam==='overview'){ await checkOverview(t,o.p,o.fr); if(t.inShell) await checkTabLoad(browser,t); }
       else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkShortlist(browser,t,o.fr); await checkCtPush(browser,t); }
