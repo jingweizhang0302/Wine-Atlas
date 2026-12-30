@@ -54,8 +54,11 @@ records, so it syncs through the Gist like any other field:
   owned, rather than "nothing like it".
 
 ## Conflicts and what you may need to do
-- This branch contains PR #49, #50 and #51, so merge it after them. On a conflict in `rules.js`,
-  `check_feedback.js` or `CHANGELOG.md`, keep both sides.
+- **One pull request, #52, holds this change and the three before it** (the owner asked for the PRs to be
+  squashed into one): CC-038 and CC-039 (drinking windows, was #49), CC-036 (map navigation, was #50) and
+  CC-037 (cellar on the maps, was #51). Those three are closed without merging; nothing in them is missing here.
+  If you started work from one of their branches, move it onto `main` once #52 is merged.
+- On a conflict in `rules.js`, `check_feedback.js` or `CHANGELOG.md`, keep both sides.
 - `build/original/wines.html` is generated: merge `tabs/wines.src.html`, then run `node tabs/build.js --wines`
   and copy `tabs/out/wines.html` over it. `--wines` is new and rebuilds only this page.
 - The other copy of the atlas needs the merged `wines.html` published. Its database doesn't have the new
