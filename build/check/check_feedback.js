@@ -421,8 +421,8 @@ async function checkOverview(t,p,fr){
       if(w<820&&!s1.closed){ await fr.locator('#nvx').click({timeout:3000}).catch(()=>{}); await p.waitForTimeout(300); } }
     await p.setViewportSize(vs); await p.waitForTimeout(250);
     put(t.key,'F22',!bad.length,bad.join('; ')||'Regions button opens the pane and the hide button closes it, at desktop and phone widths'); }
-  /* F29 (CC-014): three top tabs; every other tab is reached from the pane's "own tab" group */
-  { const bad=[], want=['oldworld','cellar','wines'];
+  /* F29 (CC-014, CC-041): the fixed top tabs; every other tab is reached from the pane's "own tab" group */
+  { const bad=[], want=['oldworld','california','cellar','wines'], base=want.join(',');
     if(JSON.stringify(NAV)!==JSON.stringify(want)) bad.push('top bar is ['+NAV.join(', ')+'], want ['+want.join(', ')+']');
     const q=await fr.evaluate(()=>{ const R=window.FRR, L=document.getElementById("rlist"); if(!L) return {err:'no #rlist'};
       const kids=[...L.children], o={groups:kids.filter(e=>e.classList.contains("grp-h")).map(e=>e.dataset.g), bad:[]};
@@ -449,29 +449,40 @@ async function checkOverview(t,p,fr){
           await p.waitForTimeout(1500);
           const s2=await p.evaluate(tab=>{ const f=document.getElementById("f-"+tab), sel=document.querySelector('nav [aria-selected="true"]');
             return {hash:location.hash, shown:!!f&&!f.hidden, sel:sel&&sel.dataset.tab, x:!!document.querySelector('nav [data-close="'+tab+'"]'),
-              order:[...document.querySelectorAll("nav button[data-tab]")].map(b=>b.dataset.tab).join(","), topX:["oldworld","cellar","wines"].filter(t=>document.querySelector('nav [data-close="'+t+'"]')) }; },one.tab);
+              order:[...document.querySelectorAll("nav button[data-tab]")].map(b=>b.dataset.tab).join(","), topX:["oldworld","california","cellar","wines"].filter(t=>document.querySelector('nav [data-close="'+t+'"]')) }; },one.tab);
           if(!new RegExp('tab='+one.tab+'\\b').test(s2.hash)||!s2.shown) bad.push('TAB button for '+one.k+' does not open the '+one.tab+' tab');
           else { if(s2.sel!==one.tab) bad.push('the opened '+one.tab+' tab is not added to the top bar as the selected tab');
             if(!s2.x) bad.push('the opened '+one.tab+' tab has no close button'); }
           if(s2.topX.length) bad.push('the base tabs can be closed: '+s2.topX.join(', '));
-          if(s2.order!=='oldworld,'+one.tab+',cellar,wines') bad.push('top bar order is ['+s2.order+'], want the opened tab between Old World and My Cellar');
-          /* CC-018: closing it goes back to Old World with only the three tabs */
+          if(s2.order!=='oldworld,california,'+one.tab+',cellar,wines') bad.push('top bar order is ['+s2.order+'], want the opened tab just before My Cellar');
+          /* CC-018: closing it goes back to Old World with only the fixed tabs */
           if(s2.x){ await p.locator('nav [data-close="'+one.tab+'"]').click({timeout:3000}).catch(()=>bad.push('close button not clickable')); await p.waitForTimeout(500);
             const s3=await p.evaluate(()=>({nav:[...document.querySelectorAll("nav button[data-tab]")].map(b=>b.dataset.tab).join(","), hash:location.hash}));
-            if(s3.nav!=='oldworld,cellar,wines'||!/tab=oldworld/.test(s3.hash)) bad.push('closing the tab leaves ['+s3.nav+'] at '+s3.hash+', want the three tabs on Old World'); }
-          /* a fresh load starts with only the three, even after a region tab was the last one open */
+            if(s3.nav!==base||!/tab=oldworld/.test(s3.hash)) bad.push('closing the tab leaves ['+s3.nav+'] at '+s3.hash+', want the fixed tabs on Old World'); }
+          /* a fresh load starts with only the fixed tabs, even after a region tab was the last one open */
           await p.evaluate(()=>{ try{ localStorage.setItem("wine-atlas-tab","burgundy"); }catch(e){} });
           { const q2=await p.context().newPage(); await q2.goto('http://atlas.local/index.html',{waitUntil:'load'}); await q2.waitForTimeout(800);
             const n2=await q2.evaluate(()=>[...document.querySelectorAll("nav button[data-tab]")].map(b=>b.dataset.tab).join(","));
-            if(n2!=='oldworld,cellar,wines') bad.push('a fresh load starts with ['+n2+'], want only the three'); await q2.close(); }
+            if(n2!==base) bad.push('a fresh load starts with ['+n2+'], want only the fixed tabs'); await q2.close(); }
           await p.evaluate(()=>document.getElementById("t-oldworld").click()); await p.waitForTimeout(400); } } }
-    put(t.key,'F29',!bad.length,bad.slice(0,6).join('; ')||`top bar ${NAV.join(', ')}; pane groups own-tab (${q.tabbed.length} regions, every other tab reachable) then map-only; name opens the overview, TAB opens the tab as a closable top tab, close returns to the three, a fresh load has only the three`); }
+    put(t.key,'F29',!bad.length,bad.slice(0,6).join('; ')||`top bar ${NAV.join(', ')}; pane groups own-tab (${q.tabbed.length} regions, every other tab reachable) then map-only; name opens the overview, TAB opens the tab as a closable top tab, close returns to the fixed tabs, a fresh load has only those`); }
   put(t.key,'F11',r.border,r.border?'national borders drawn (#borders)':'no national border line (#borders) drawn');
-  const tabsHere=Object.keys(PAGES).filter(k=>k!=='oldworld'&&k!=='wines'&&k!=='cellar');   /* list tabs are not regions */
+  const tabsHere=Object.keys(PAGES).filter(k=>!['oldworld','wines','cellar','california'].includes(k));   /* list tabs are not regions, and California is not in the Old World (F52) */
   const notLinked=tabsHere.filter(k=>!r.links[k]), dead=Object.keys(r.links).filter(k=>!PAGES[k]);
   const noBtn=Object.keys(r.links).filter(k=>PAGES[k]&&!r.go[k]);
   const f=[]; if(notLinked.length) f.push(`tabs with no Old World link: ${notLinked.join(', ')}`); if(noBtn.length) f.push(`no "Open the tab" button for: ${noBtn.join(', ')}`);
   put(t.key,'F12',!f.length,(f.join('; ')||`all ${tabsHere.length} region tabs linked`)+(dead.length?` (links waiting for tabs not built yet: ${dead.join(', ')})`:''));
+  /* F52 (CC-041): California has a tab of its own in the top bar and the Old World map stays as it was: the same three
+     countries, nothing American on it, and a line that says where the California bottles went (F49 counts the markers) */
+  { const bad=[]; if(!PAGES.california||!NAV.includes('california')) bad.push('California has no button in the top bar');
+    const q=await fr.evaluate(()=>{ const R=window.FRR||{}; return {n:Object.keys(R).length, cty:[...new Set([...document.querySelectorAll('#rlist .cty-sec')].map(e=>e.dataset.c))].sort().join(','), us:Object.keys(R).filter(k=>/californ|napa|sonoma|\bUSA?\b/i.test(k+' '+R[k].name+' '+(R[k].tab||'')))}; });
+    if(q.n!==53) bad.push(`the Old World map has ${q.n} regions, want the 53 it had before California`);
+    if(q.us.length) bad.push('on the Old World map: '+q.us.join(', '));
+    if(t.inShell&&PAGES.california){ const vp=p.viewportSize(); for(const w of [1400,390,320]){ await p.setViewportSize({width:w,height:844}); await p.waitForTimeout(150);
+        const m=await p.evaluate(()=>{ const n=document.querySelector('nav'), b=document.getElementById('t-california'); if(!b) return null; b.scrollIntoView({inline:'nearest',block:'nearest'}); const r=b.getBoundingClientRect(), q=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return {hit:q===b||b.contains(q), page:document.documentElement.scrollWidth>innerWidth+1}; });
+        if(!m||!m.hit) bad.push('the California button cannot be reached at '+w+' px'); if(m&&m.page) bad.push('the top bar makes the page scroll sideways at '+w+' px'); }
+      await p.setViewportSize(vp); await p.waitForTimeout(200); }
+    put(t.key,'F52',!bad.length,bad.join('; ')||`California has its own top-bar button at every width; the Old World map keeps its ${q.n} regions in ${q.cty}, none of them in California`); }
   put(t.key,'F07',!r.chipBad.length&&r.nG>0&&r.leg,r.chipBad.length?`uncoloured grape chips in ${r.chipBad.slice(0,5).join(', ')}`:`${r.nG} grape chips coloured white/red/both${r.leg?' with a legend':' but no legend'}`);
 }
 
@@ -749,7 +760,7 @@ async function checkDeepLink(ctx,t,fam){
     const r2=await o2.fr.evaluate(()=>({sel:S.sel, app:S.app, slug:S.app!==null&&APPS[S.app]?APPS[S.app].k:null}));
     if(r2.sel!==ct.ci||r2.app!==ct.ai) f37.push(`wanted ci=${ct.ci} in ai=${ct.ai} (${ct.slug}), got ci=${r2.sel} in ai=${r2.app} (${r2.slug})`);
     if(!st.hash.includes(`place=ch~${ct.slug}~`)) f37.push(`location.hash overwrote appellation slug (${st.hash}, wanted ch~${ct.slug}~)`);
-    if(t.inShell&&(st.dRole!=='presentation'||st.txTab!==-1)) f37.push(`.dtab role=${st.dRole}, .tx tabIndex=${st.txTab}`);
+    if(t.inShell&&!TOPBAR.includes(t.key)&&(st.dRole!=='presentation'||st.txTab!==-1)) f37.push(`.dtab role=${st.dRole}, .tx tabIndex=${st.txTab}`);
     if(st.loading) f37.push('#loading still showing');
     put(t.key,'F37',!f37.length,f37.join('; ')||`#place=ch~${ct.slug}~${ct.name} (${ct.secondary?'secondary':'home'} appellation) preserved in hash; .dtab ARIA clean`);
     await o2.p.close();
@@ -1358,7 +1369,9 @@ const F49_ROWS=[['France','Burgundy','Côte de Beaune','Puligny-Montrachet 1er C
   ['Italy','Piedmont','Langhe','Barbaresco','Gaja','Gaja Barbaresco'],
   ['France','Burgundy','','Bourgogne','Domaine Leflaive','Domaine Leflaive Bourgogne Blanc'],
   ['Spain','La Rioja','','Rioja','R. López de Heredia','R. López de Heredia Rioja Viña Tondonia'],
-  ['USA','California','Napa Valley','Napa Valley','Château Montelena','Château Montelena Cabernet']]
+  ['USA','California','Napa Valley','Napa Valley','Château Montelena','Château Montelena Cabernet'],
+  ['USA','California','Sonoma County','Russian River Valley','Williams Selyem','Williams Selyem Zinfandel Bacigalupi Vineyard'],
+  ['Lebanon','Bekaa Valley','','Bekaa Valley','Château Musar','Château Musar']]
   .map(([country,region,subRegion,appellation,producer,wine],i)=>({id:'t'+i,data:{country,region,subRegion,appellation,producer,wine,vintage:String(2010+i),qty:2,pending:i===3?1:0,iWine:'',size:'750ml',price:0}}));
 async function checkCellarMap(browser,t,fam){
   if(!t.inShell){ put(t.key,'F49',null,'not in the shell yet'); return; }
@@ -1391,7 +1404,7 @@ async function checkCellarMap(browser,t,fam){
     } else {
       await sleep(400);
       const s=await o.fr.evaluate(()=>window.__cellarMap&&window.__cellarMap.stats());
-      const want=fam==='overview'?25:t.key==='burgundy'?4:t.key==='bordeaux'?5:2;
+      const want=fam==='overview'?25:t.key==='burgundy'||t.key==='california'?4:t.key==='bordeaux'?5:2;   /* California's four are not on the Old World map */
       if(!s) bad.push('no cellar layer (build/cellar_map.js) on this page');
       else { if(s.bottles!==want||!s.pins.length) bad.push(`${s.bottles} bottles marked, want ${want}`); if(s.unplaced.join()!==(t.key==='burgundy'?'Domaine Leflaive':'')) bad.push('not on the map: '+s.unplaced.join(', '));
         const pin=async()=>{ await o.fr.evaluate(()=>document.querySelector('.mc-layer').scrollIntoView({block:'center'})); await sleep(150);
@@ -1405,7 +1418,7 @@ async function checkCellarMap(browser,t,fam){
           /* clicking markers ends at a place whose panel lists the bottles; a shared marker first goes to the appellation */
           let ok=false; for(let i=0;i<4&&!ok;i++){ const q=await pin(); if(!q) break; await o.p.mouse.click(box.x+q.x,box.y+q.y); await sleep(1100);
             const v=await vb(); await o.p.mouse.move(box.x+q.x+7,box.y+q.y+3); await sleep(80); if(await vb()!==v) bad.push('the map follows the mouse after a marker is clicked');
-            ok=await o.fr.evaluate(()=>[...document.querySelectorAll('.mycel')].some(m=>m.querySelector('.mc-row[data-mcq],.mc-row[data-mcp]')&&/^(ch|c|pl|ow)~/.test(m.parentElement.dataset.mc))); }
+            ok=await o.fr.evaluate(()=>[...document.querySelectorAll('.mycel')].some(m=>m.querySelector('.mc-row[data-mcq],.mc-row[data-mcp]')&&/^(ch|c|pl|ow|vs)~/.test(m.parentElement.dataset.mc))); }
           if(!ok) bad.push('clicking a marker does not open a place that lists its bottles'); }
         const c=await o.fr.evaluate(()=>{ const L=c=>{ const m=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(x=>{ x/=255; return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4); }); return .2126*m[0]+.7152*m[1]+.0722*m[2]; };
           const R=(e,b)=>{ const x=L(getComputedStyle(e).color), y=L(getComputedStyle(b||e).backgroundColor); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }, card=document.querySelector('.mycel'), q=card&&card.querySelector('.q'), p=document.querySelector('.mc-pin');
@@ -1491,7 +1504,7 @@ async function checkCtPush(browser,t){
 function checkStatic(t,fam){
   const f=[];
   if(!t.inShell) f.push('not in index.html PAGES (add the tab in build_rel.py)');
-  else { if(TOPBAR.includes(t.key)&&!NAV.includes(t.key)) f.push('no nav button'); if(!TOPBAR.includes(t.key)&&NAV.includes(t.key)) f.push('has a top-bar button but is not in TOP (CC-014: only Old World, My Cellar and Wines to Try)'); if(!TITLE[t.key]) f.push('no TITLE entry'); }
+  else { if(TOPBAR.includes(t.key)&&!NAV.includes(t.key)) f.push('no nav button'); if(!TOPBAR.includes(t.key)&&NAV.includes(t.key)) f.push('has a top-bar button but is not in TOP (CC-014, CC-041: only Old World, California, My Cellar and Wines to Try)'); if(!TITLE[t.key]) f.push('no TITLE entry'); }
   if(t.key!=='index'&&!PRIMER.includes(t.file)) f.push(`${t.file} is not in PRIMER.md's publish list`);
   if(fam==='region'&&!BUILD_REL.includes(t.key)) f.push(`build_rel.py does not build or register ${t.key}`);
   put(t.key,'F19',!f.length,f.join('; ')||'in the shell, the publish list and the build');

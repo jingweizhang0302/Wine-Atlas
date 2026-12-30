@@ -1,7 +1,7 @@
 # Wine Atlas
 
 A personal, interactive atlas for learning about wine. It's built to study the classic Old World
-regions vineyard by vineyard and to keep track of what's in the cellar and what to try next. It
+regions, and California, vineyard by vineyard and to keep track of what's in the cellar and what to try next. It
 is a personal learning project, not a commercial one.
 
 - **On claude.ai:** a Claude artifact with its own database. There are two copies, one per Claude
@@ -11,8 +11,9 @@ is a personal learning project, not a commercial one.
 
 ## What's in it
 
-The atlas is one page with a tab bar. The top bar holds **Old World**, **My Cellar** and **Wines
-to Try**. Each region tab opens from the Old World map's region pane.
+The atlas is one page with a tab bar. The top bar holds **Old World**, **California**, **My
+Cellar** and **Wines to Try**. Each European region tab opens from the Old World map's region pane;
+California is a tab of its own, outside the Old World map.
 
 | Tab | Key | What it shows |
 |---|---|---|
@@ -25,6 +26,7 @@ to Try**. Each region tab opens from the Old World map's region pane.
 | Jura | `jura` | Appellations, producers and register links. |
 | Piedmont | `piedmont` | Villages, all 241 Barolo and Barbaresco crus (MGAs) drawn, and producers. |
 | Rioja | `rioja` | Zones, bodegas, prices and Viñedos Singulares. |
+| California | `california` | Nine regions from Mendocino to Santa Barbara: 120 AVAs, 200 wineries, 63 famous vineyards and every mapped vineyard field, with top wines by AVA, scores and prices. |
 | My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends, market prices and a drinking window for every wine (over the hill, drink now or hold); search covers the shop each bottle was bought from. "Check GitHub" on the page pulls the latest from the Gist and lists what each update changed. |
 | Wines to Try | `wines` | A running list of wines to try that doubles as a buying shortlist: each wine has a target price, the best offer found (shop and date checked) and the bottles in My Cellar that are close to it, and "At or under target" filters the list. Notes, and atlas "stars" on producers add to the same list. |
 
@@ -49,9 +51,9 @@ flowchart LR
     TABS["tabs/*.src.html<br/>cellar, wines"]
     REL["build/build_rel.py<br/>THE BUILD"]
   end
-  subgraph Out["13 pages"]
+  subgraph Out["14 pages"]
     IDX["index.html<br/>tab shell"]
-    PAGES["oldworld · burgundy · chablis · bordeaux<br/>nrhone · srhone · loire · jura · piedmont<br/>rioja · cellar · wines"]
+    PAGES["oldworld · burgundy · chablis · bordeaux<br/>nrhone · srhone · loire · jura · piedmont<br/>rioja · california · cellar · wines"]
   end
   Sources --> PY --> REL
   ORIG --> REL
@@ -67,8 +69,8 @@ flowchart LR
   the runtime (database, user, connectors) and the tab pages borrow it through
   `window.parent`. `tabs/shim.js` (inlined by `tabs/build.js`) makes database calls work from
   inside a frame and cleans up listeners on `pagehide`.
-- **Region pages** (Bordeaux, Rhône, Loire, Jura, Piedmont, Rioja, Old World) are each built by
-  `build/<region>/build.py` from their own `page.html` and `page.js` plus the data files. The six
+- **Region pages** (Bordeaux, Rhône, Loire, Jura, Piedmont, Rioja, California, Old World) are each built by
+  `build/<region>/build.py` from their own `page.html` and `page.js` plus the data files. The
   producer/village map tabs inline the shared map engine (`build/region_core.js`) and base styles
   (`build/region_base.css`) at build time, plus the shared base map in `build/basemap/osm_addon.js`.
 - **Burgundy and Chablis** start from the imported original atlas (`build/original/`). Add-ons

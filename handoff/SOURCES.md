@@ -36,6 +36,8 @@ Individuals' vineyard ownership is not public in France; those vines are drawn h
 
 | Source | Used for | Tabs | Where from | Terms |
 |---|---|---|---|---|
+| UC Davis Library, American Viticultural Areas Digitizing Project | Outlines, dates and nesting of the 120 AVAs | California | https://github.com/UCDavisLibrary/ava (`avas_by_state/CA_avas.geojson`) | CC0 1.0 (public domain) |
+| California Department of Water Resources, Statewide Crop Mapping 2022 (provisional) | Vineyard fields (class V, every kind of grape) | California | GeoParquet copy by fiboa on Source Cooperative (`fiboa/us-ca-scm`), from https://data.cnra.ca.gov/dataset/statewide-crop-mapping | Public domain (CC0). It covers table and raisin grapes too, which matters in the Central Valley |
 | Consejo Regulador DOCa Rioja, list of Viñedos Singulares (updated 15 Aug 2022) | 122 Viñedos Singulares and their promoters | Rioja | PDF on https://www.riojawine.com | Public notice from the Consejo; no open licence stated. Only names, villages and promoters were taken (facts) |
 | Regione Piemonte open data (DOC/DOCG areas, IDONEITA vine parcels) | **Not used yet**: would replace Piedmont's estimated edges | Piedmont | https://www.datigeo-piem-download.it | CC BY 4.0. Host blocked from the container; downloading needs the owner's OK |
 | crumaps.it MGA outlines | **Not used** | Piedmont | crumaps.it | All rights reserved |
@@ -48,7 +50,7 @@ Individuals' vineyard ownership is not public in France; those vines are drawn h
 
 | Source | Used for | Tabs | Terms |
 |---|---|---|---|
-| Wine Enthusiast ratings search | Critics' scores by vintage (vintage + score only) | Bordeaux, Jura, Loire, Northern/Southern Rhône, Piedmont (C046), Rioja (CC-004) | https://www.winemag.com/ratings (public search, read in the built-in browser). Scores are facts; no review text was copied. Proprietary site |
+| Wine Enthusiast ratings search | Critics' scores by vintage (vintage + score only) | Bordeaux, Jura, Loire, Northern/Southern Rhône, Piedmont (C046), Rioja (CC-004), California (CC-041) | https://www.winemag.com/ratings (public search, read in the built-in browser). Scores are facts; no review text was copied. Proprietary site |
 | Wine Spectator vintage charts | Vintage scores and drinking advice | Burgundy, Chablis, Bordeaux, Rhône | https://www.winespectator.com/vintage-charts . Notes are in our own words. Proprietary |
 | Jancis Robinson | Vintage notes, paraphrased in our own words | Burgundy, Chablis | https://www.jancisrobinson.com . Proprietary (subscription) |
 | Retailer and winery pages that quote critics' reviews: wine.com (most), JJ Buckley, Best of Wines, WineAccess, Bottle Barn, Uncorked, Williams Selyem, Falstaff | Critics' scores, reviewer where named, a short quote (under about 25 words) and a one-line gist in our own words, for the wines in My Cellar | My Cellar (CC-006) | Each wine's page URLs are in `tabs/cellar-critics.json` (`src`), read 27 Nov 2026 through a web-fetch tool. The reviews belong to the publications (Wine Advocate, Jeb Dunnuck, Decanter, Vinous, James Suckling, Wine Spectator, Wine Enthusiast and others); proprietary, quoted briefly. Jancis Robinson, Decanter Premium and James Suckling pages are paywalled and were not read |

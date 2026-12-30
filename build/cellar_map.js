@@ -27,6 +27,7 @@
         if(p.kind==="ch"){ const c=CH.find(x=>x.n===p.name); if(!c) return null; const a=APPS[c.a];
           return c.xy?{x:c.xy[0],y:c.xy[1],app:c.a,reg:a.r}:{x:appAt(c.a)[0],y:appAt(c.a)[1],app:c.a,reg:a.r,near:a.n}; }
         if(p.kind==="ap"){ const i=ak[p.slug]; if(i===undefined) return null; const c=appAt(i); return {x:c[0],y:c[1],app:i,reg:APPS[i].r}; }
+        if(p.kind==="vs"&&typeof VS!=="undefined"){ const v=VS.find(x=>x.n===p.name); return v?{x:v.xy[0],y:v.xy[1],app:v.a,reg:APPS[v.a].r,near:v.how==="ava"?APPS[v.a].n:undefined}:null; }   /* California's famous vineyards */
         if(p.kind==="rg"&&REGI[p.slug]!=null){ const c=mid(regBox(p.slug)); return {x:c[0],y:c[1],reg:p.slug}; }
         return null; },
       go(p){ window.__openPlace(p.kind,p.slug,p.name); },
@@ -35,11 +36,13 @@
         if(one("reg")&&S.reg!==ms[0].reg){ openReg(ms[0].reg,true); return true; }
         return false; },
       fit(b){ return fitBox(b,.35); }, fly(v){ setVB(v,true); },
-      css:ps=>ps.filter(p=>p.kind==="ch").map(p=>CH.findIndex(c=>c.n===p.name)).filter(i=>i>=0).map(i=>`#svgMap .chp[data-ch="${i}"]:not(.sel)`).join(",")+"{stroke:#D9A12B;stroke-width:1.8}",
-      now(){ return S.sel!==null?"ch~"+CH[S.sel].n:S.app!==null?"ap~"+APPS[S.app].k:S.reg?"rg~"+S.reg:"home"; },
+      css:ps=>ps.filter(p=>p.kind==="ch").map(p=>CH.findIndex(c=>c.n===p.name)).filter(i=>i>=0).map(i=>`#svgMap .chp[data-ch="${i}"]:not(.sel)`)
+        .concat(ps.filter(p=>p.kind==="vs").map(p=>VS.findIndex(v=>v.n===p.name)).filter(i=>i>=0).map(i=>`#svgMap .vsm[data-vs="${i}"]:not(.sel)`)).join(",")+"{stroke:#D9A12B;stroke-width:1.8}",
+      now(){ return S.vs!=null&&typeof infoVs==="function"?"vs~"+VS[S.vs].n:S.sel!==null?"ch~"+CH[S.sel].n:S.app!==null?"ap~"+APPS[S.app].k:S.reg?"rg~"+S.reg:"home"; },
       hook(){
         const wrap=(f,key)=>function(){ const r=f.apply(this,arguments); slot(mapInfo,key.apply(null,arguments)); return r; };
         infoCh=wrap(infoCh,ci=>"ch~"+CH[ci].n); infoApp=wrap(infoApp,ai=>"ap~"+APPS[ai].k); infoReg=wrap(infoReg,rk=>"rg~"+rk);
+        if(typeof infoVs==="function") infoVs=wrap(infoVs,i=>"vs~"+VS[i].n);
         if(typeof infoHome==="function") infoHome=wrap(infoHome,()=>"home");
         slot(mapInfo,this.now()); } };
   }
@@ -110,6 +113,7 @@
 .mc-row .y{flex:none;min-width:34px;font-variant-numeric:tabular-nums;font-weight:600}
 .mc-row .t{flex:1;min-width:0;overflow-wrap:anywhere}
 .mc-row .q{flex:none;color:var(--ink-2);font-size:12px;white-space:nowrap}
+.mc-lnk{padding:0;border:0;background:none;font:inherit;color:var(--accent-ink,var(--accent));text-decoration:underline;cursor:pointer}
 .mycel p:not(.mch){margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--ink-2)}
 @media (pointer:coarse){.mc-pin{height:26px;border-radius:13px;font-size:12.5px;padding:0 9px 0 7px}.mc-tog{height:36px}.mc-row{min-height:36px;align-items:center}}`;
   document.head.appendChild(st);
@@ -143,9 +147,11 @@
     const places=items=>{ if(!items.length) return ""; const [n,h]=placesOf(items); return card(items,h,n<=4); };
     if(kind==="home") return places(all);
     if(kind==="rg") return places(all.filter(x=>x.p.kind==="rg"?x.p.slug===a:APPS.some(q=>q.k===x.p.slug&&q.r===a)));
-    if(kind==="ap"){ const it=all.filter(x=>x.p.kind!=="rg"&&x.p.slug===a), here=it.filter(x=>x.p.kind==="ap"), pr=it.filter(x=>x.p.kind==="ch"); if(!it.length) return "";
+    if(kind==="ap"){ const ai=typeof UNDER!=="undefined"?APPS.findIndex(q=>q.k===a):-1, inA=k=>k===a||(ai>=0&&[...UNDER[ai]].some(i=>APPS[i].k===k));   /* California: an AVA holds the smaller ones inside it */
+      const it=all.filter(x=>x.p.kind!=="rg"&&inA(x.p.slug)), here=it.filter(x=>x.p.kind==="ap"), pr=it.filter(x=>x.p.kind==="ch"||x.p.kind==="vs"); if(!it.length) return "";
       const [n,h]=pr.length?placesOf(pr):[0,""]; return card(it,h+(here.length?rowsOf(here):""),n+here.length<=4); }
-    if(kind==="ch"){ const it=all.filter(x=>x.p.kind==="ch"&&x.p.name===a); return it.length?card(it,rowsOf(it,"producer"),true):""; }
+    if(kind==="vs"){ const it=all.filter(x=>x.p.kind==="vs"&&x.p.name===a); return it.length?card(it,rowsOf(it),true):""; }
+    if(kind==="ch"){ const it=all.filter(x=>x.p.kind==="ch"?x.p.name===a:x.p.kind==="vs"&&x.p.dom===a); return it.length?card(it,rowsOf(it,"producer"),true):""; }
     if(kind==="v"){ const it=all.filter(x=>x.p.slug===a), here=it.filter(x=>x.p.kind==="v"), pl=it.filter(x=>x.p.kind!=="v"); if(!it.length) return "";
       const [n,h]=pl.length?placesOf(pl):[0,""]; return card(it,h+(here.length?rowsOf(here):""),n+here.length<=4); }
     if(kind==="c"||kind==="pl"){ const it=all.filter(x=>x.p.kind===kind&&x.p.slug===a&&x.p.name===b); return it.length?card(it,rowsOf(it,"vineyard"),true):""; }
@@ -155,11 +161,12 @@
     if(kind==="owhome"){ const s=A.summary(); if(!s.ready||!s.bottles) return ""; const m={}; all.forEach(x=>m[x.p.ow]=(m[x.p.ow]||0)+x.n);
       const L=Object.entries(m).sort((p,q)=>q[1]-p[1]), off=s.off.reduce((t,x)=>t+x[1],0);
       return card(all,"<ul>"+L.map(([k,n])=>`<li><button type="button" class="mc-row" data-mco="${esc(k)}"><span class="t">${esc(window.__ow.name(k))}</span><span class="q">${bottles(n)}</span></button></li>`).join("")+"</ul>",true,
-        off?`<p>${off} more ${off===1?"is":"are"} from places with no map here: ${s.off.map(([k,n])=>esc(k)+" "+n).join(", ")}.</p>`:""); }
+        s.away.map(([t,tn,k])=>`<p>${k} more ${k===1?"is":"are"} in ${esc(tn)}, which has <button type="button" class="mc-lnk" data-mct="${esc(t)}">its own tab</button>.</p>`).join("")+(off?`<p>${off} more ${off===1?"is":"are"} from places with no map here: ${s.off.map(([k,n])=>esc(k)+" "+n).join(", ")}.</p>`:"")); }
     return ""; }
-  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-mcq],[data-mcp],[data-mco]"); if(!b) return;
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-mcq],[data-mcp],[data-mco],[data-mct]"); if(!b) return;
     e.preventDefault(); e.stopPropagation();
     if(b.dataset.mcq!==undefined){ A.goCellar(b.dataset.mcq); return; }
+    if(b.dataset.mct!==undefined){ A.goTab(b.dataset.mct); return; }
     if(b.dataset.mco!==undefined){ window.__ow.select(b.dataset.mco,true); return; }
     const [tab,kind,slug,name]=JSON.parse(b.dataset.mcp); hidePop();
     if(tab!==pg.tab||tab==="oldworld"){ A.open({tab,kind,slug,name}); return; }

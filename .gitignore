@@ -13,6 +13,7 @@ __pycache__/
 # from raw/ plus big downloads (DEM, Overture) that are not kept either; they are
 # only needed to rerun the data scripts, never to build the pages.
 build/*/raw/stage.pkl
+build/california/raw/used.npy
 build/loire/raw/aoc.pkl
 
 # Old copies kept before the v36 Rhone split; git history replaces them

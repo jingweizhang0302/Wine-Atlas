@@ -34,7 +34,7 @@
     infoCh=function(ci){ const r=oCh.apply(this,arguments); const ai=appOf(ci); if(ai>=0&&APPS[ai]) put(mapInfo,btn(APPS[ai].n,`data-app="${ai}"`)); return r; };
     const oApp=infoApp;
     infoApp=function(ai){ const r=oApp.apply(this,arguments); const a=APPS[ai]; if(!a) return r;
-      const p=AK[PARENT[a.k]];
+      const p=a.pa!=null?a.pa:AK[PARENT[a.k]];   /* California's data says which AVA an AVA sits in */
       if(p!==undefined&&p!==ai) put(mapInfo,btn(APPS[p].n,`data-app="${p}"`));
       else if(nReg>1&&a.r) put(mapInfo,btn(regName(a.r),`data-reg="${esc(a.r)}"`));
       return r; };
