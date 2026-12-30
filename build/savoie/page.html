@@ -10,9 +10,9 @@
 <style>
 /* Savoie Atlas (CC-042, Dec 2026). Shared regional base CSS inlined from build/region_base.css. */
 /*@REGION_BASE_CSS@*/
-:root{ --vine:#B9CB94; --bod:#5B4636; }
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --vine:#4A603B; --bod:#E2D2BC; } }
-:root[data-theme="dark"]{ --vine:#4A603B; --bod:#E2D2BC; }
+:root{ --vine:#B9CB94; --bod:#5B4636; --s0:#B5574A; --s1:#C9A35E; --s2:#A3B56B; --s3:#7C8DA6; --s4:#6FA3A0; --s5:#B58FB0; --s6:#A08A74; --s7:#CFC7A6; --s8:#5E6673; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --vine:#4A603B; --bod:#E2D2BC; --s0:#D27566; --s1:#D9B672; --s2:#A9B87A; --s3:#8EA2C0; --s4:#6FB2AE; --s5:#C2A0BE; --s6:#9C8A78; --s7:#B8B194; --s8:#77808E; } }
+:root[data-theme="dark"]{ --vine:#4A603B; --bod:#E2D2BC; --s0:#D27566; --s1:#D9B672; --s2:#A9B87A; --s3:#8EA2C0; --s4:#6FB2AE; --s5:#C2A0BE; --s6:#9C8A78; --s7:#B8B194; --s8:#77808E; }
 #svgMap.lvl-reg:not(.lvl-app) #gPlots,#svgMap.midz:not(.lvl-app) #gPlots{display:inline}
 .unk{fill:var(--vine);stroke:none;opacity:.9;pointer-events:none}
 .unk.off{opacity:.35}
@@ -20,14 +20,17 @@
 #svgMap.lvl-reg .aoc.w-r:not(.dim){fill:var(--g-r);fill-opacity:.16}
 #svgMap.lvl-reg .aoc.w-m:not(.dim){fill:url(#stm);fill-opacity:.24}
 #svgMap.lvl-reg .aoc:not(.dim):hover{fill-opacity:.42}
-#svgMap.lvl-app .aoc.on{fill:none}
-.chp.bod{fill:var(--bod);stroke:var(--plain,#fff);stroke-width:1.2;vector-effect:non-scaling-stroke}
-.chp.bod.k1{fill:var(--accent)}
+#svgMap.lvl-app .aoc.on{fill:none} #svgMap.gx .aoc.on{stroke:none}
+.full{fill:var(--aoc);stroke:var(--aoc-line);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+#svgMap.geo-on.lvl-reg .aoc:not(.dim){fill:none} #svgMap.geo-on .full{fill:none} #svgMap.geo-on .unk{opacity:.12} .geo{opacity:.7}
+#svgMap:not(.lvl-app):not(.midz) .plt,#svgMap:not(.lvl-app):not(.midz) .oth{pointer-events:none}
+.plt{stroke-width:.4} #svgMap.gx .rga:not(.cur):not(:hover){fill-opacity:.3} #svgMap.gx .aoc.share.dim:not(:hover){fill:none}
+circle.chp.bod{fill:var(--bod);stroke:var(--plain,#fff);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .chp.bod:hover,.chp.bod.hov{stroke:var(--ink);stroke-width:2}
 .chp.bod.sel{stroke:var(--ink);stroke-width:2.2}
 .chp.bod.dim{opacity:.3}
-.swatch.dot{border-radius:50%;background:var(--bod)} .swatch.dot.k1{background:var(--accent)}
-.key .sw.dot{border-radius:50%;background:var(--bod)} .key .sw.dot.k1{background:var(--accent)}
+.swatch.dot{border-radius:50%;background:var(--bod)} .swatch.dot{width:9px;height:9px} .swatch.dot.k1{width:13px;height:13px}
+.key .sw.dot{border-radius:50%;background:var(--bod)} 
 .wsc li{grid-template-columns:40px minmax(0,1fr) minmax(34px,max-content)} .wsc b{white-space:nowrap}
 details.more{margin:2px 0 6px;font-size:12.5px} details.more summary{cursor:pointer;color:var(--accent-ink)}
 .wsc .wn small{opacity:.7}
@@ -41,25 +44,30 @@ dl.tw dt{font-weight:600;margin:0} dl.tw dd{margin:0} dl.tw dd .tw-w{display:blo
 <header class="wrap mast">
   <div class="kicker">Wine Atlas · Savoie</div>
   <h1>Savoie, cru by cru</h1>
-  <p class="sub">The mountain vineyards between Lake Geneva and Chambéry: the named crus of Vin de Savoie and Roussette de Savoie, the Seyssel appellation, and the growers worth knowing, each at its winery. Pick a sector, then a cru; click a dot to open its producer.</p>
+  <p class="sub">The mountain vineyards between Lake Geneva and Chambéry: the named crus of Vin de Savoie and Roussette de Savoie, the Seyssel appellation, and the growers worth knowing, each at its winery, with the vines their companies own drawn plot by plot. Pick a sector, then a cru; click a dot or a coloured plot to open its producer.</p>
 </header>
 <div class="controls" id="controls">
   <div class="wrap controls-in">
     <label class="search"><input id="q" type="search" placeholder="Search producers and crus…" autocomplete="off" aria-label="Search"><button class="clr" id="qclr" type="button" aria-label="Clear search" hidden>×</button></label>
     <div class="chips" role="group" aria-label="Sector" id="regChips"><span class="lab">Sector</span></div>
+    <div class="chips" role="group" aria-label="Colour the plots by"><span class="lab">Colour by</span>
+      <button class="chip" type="button" data-mode="own" aria-pressed="true">Owner</button>
+      <button class="chip" type="button" data-mode="soil" aria-pressed="false">Soil</button>
+      <button class="chip" type="button" id="geoTog" aria-pressed="false" title="Show the BRGM 1:50,000 geology map under the crus">Geology map</button>
+    </div>
   </div>
   <div class="wrap results" id="results" hidden></div>
 </div>
 <main class="wrap">
   <section class="panel" id="map">
     <div class="panel-hd"><h2 id="mapTitle">Savoie, mapped</h2><button class="btn" id="mapBack" type="button" hidden>&larr; All of Savoie</button></div>
-    <p class="panel-note">Pick a sector to see its crus, shaded by the wine they make (yellow for white, red for red, striped for both), then a cru to see its vineyard, grapes and producers. Green is vineyard as mapped by OpenStreetMap. Dots are producers, at their wineries; the larger ones are the cult growers and leading estates. Cru outlines are drawn by us round the vineyard mapped in each cru's official villages, so read them as approximate. Scroll or pinch to zoom, drag to pan.</p>
+    <p class="panel-note">Pick a sector to see its crus, shaded by the wine they make (yellow for white, red for red, striped for both), then a cru to see its official outline, vineyard, grapes and producers. Dots are producers, at their wineries; the larger ones are the cult growers and leading estates. A coloured plot is a land-registry plot of vines owned by the company of the producer with the same colour of dot. Grey plots belong to other companies. Green is vineyard whose owner is not public, which is most of Savoie. Scroll or pinch to zoom, drag to pan.</p>
     <div class="approw" id="appChips" role="group" aria-label="Cru"></div>
     <div class="maprow">
       <div class="mapbox" id="mapbox">
         <svg id="svgMap" viewBox="0 0 600 860" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the Savoie vineyards"></svg>
         <div class="zoombtns"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
-        <span class="approx">Vineyard and villages: OpenStreetMap (Overture) · crus: INAO rules, by village, outlines approximate</span>
+        <span class="approx">Crus: INAO · plots and owners: DGFiP land register · vineyard: OpenStreetMap (Overture) · geology: BRGM</span>
       </div>
       <aside class="mapinfo" id="mapInfo" aria-live="polite"></aside>
     </div>
@@ -72,16 +80,17 @@ dl.tw dt{font-weight:600;margin:0} dl.tw dd{margin:0} dl.tw dd .tw-w{display:blo
   </section>
   <section class="panel" id="chateaux">
     <div class="panel-hd"><h2>The producers</h2></div>
-    <p class="panel-note">By sector and home cru. Hectares are each producer's whole vineyard as published, rounded; a dash means we found no published figure. Click a row to open its panel.</p>
+    <p class="panel-note">By sector and home cru. Hectares are each producer's whole vineyard as published, rounded; a dash means we found no published figure. The bar is the rock under the vines its company owns, where the land register shows any. Click a row to open its panel.</p>
     <div class="clist" id="clist"></div>
   </section>
   <section class="panel" id="sources">
     <div class="panel-hd"><h2>Where this comes from</h2></div>
     <ul class="srcs">
-      <li><b>Crus and villages.</b> INAO's official rules (cahiers des charges) for Vin de Savoie, Roussette de Savoie and Seyssel: which villages each cru may come from, its colours and its grapes. Chignin-Bergeron shares its slope with Chignin, and Marestel lies inside Jongieux, so each pair is one area here. The Aiton, Albertville and Cevins vineyards are outside the appellation and sold as Vin des Allobroges.</li>
-      <li><b>Cru outlines are approximate.</b> They are drawn round the vineyard OpenStreetMap maps in the cru's villages, not from INAO's plot-by-plot delimitation. Where two crus share a village it goes to the main one (Les Marches, Myans and Chapareillan to Abymes; Francin to Montmélian).</li>
-      <li><b>Vineyard.</b> OpenStreetMap's vineyard areas, about 2,750 ha here against roughly 2,000 ha in production, because the shapes take in tracks, headlands and some old vines.</li>
-      <li><b>Producers are dots, not plots.</b> Unlike the Jura and Bordeaux tabs, no one's own vines are drawn. Wineries were found among Overture Maps' places by name; those we could not find are shown at their village and say so.</li>
+      <li><b>Cru outlines.</b> INAO's plot-by-plot delimitation of Vin de Savoie, Roussette de Savoie and Seyssel, from the French mapping agency IGN: about 7,990 ha that may be planted, of which roughly 2,000 ha are in production. Some ground may carry several names, above all Chignin, Chignin-Bergeron, Montmélian and Arbin. The sector map shows it under one of them; pick a cru to see all of its land. We close the lanes and tracks INAO cuts out, for a clean line. INAO's file marks Crépy only at Douvaine and Monthoux on three small plots, though their rules name more ground, so we added the delimited land of Ballaison and Loisin to the first and of Saint-Jean-de-Chevelu to the second. The Aiton, Albertville and Cevins vineyards are outside the appellation, and their outline is ours.</li>
+      <li><b>Who owns the vines.</b> The French tax office's list of land owned by companies (DGFiP, 2026), matched to its plots of vines in the land register. It never names private people, so growers who own in their own names, or rent, show no plots: only <span id="srcOwn"></span> We tied companies to producers by name, or by published links; each panel says how sure we are.</li>
+      <li><b>Vineyard.</b> OpenStreetMap's vineyard areas inside the official outlines, plus the company-owned plots of vines. It comes to more than the vineyard in production, because the shapes take in tracks, headlands and some old vines.</li>
+      <li><b>Soil and rock.</b> BRGM's 1:50,000 geological map (Isère, Haute-Savoie, Savoie and Ain sheets), grouped by us into nine kinds. The rubble under Apremont and Abymes is the Mont Granier landslide of 1248.</li>
+      <li><b>Dots.</b> Wineries were found among Overture Maps' places by name; those we could not find are shown at their village and say so.</li>
       <li><b>Hectares.</b> As published by the producer, its importer or the Guide Hachette, read in December 2026. Sources often disagree by a hectare or two.</li>
       <li><b>Critics' scores.</b> Wine Enthusiast's ratings search, Jamie Goode (wineanorak.com), Decanter, Falstaff and Vinography, from their public pages. Most of Decanter's and all of Jancis Robinson's Savoie scores are for members only, so they are not here.</li>
       <li><b>Terrain.</b> Copernicus GLO-30 surface model (30 m), on the mapped vineyard; it includes trees and buildings, so small rises can be hedges or roofs.</li>

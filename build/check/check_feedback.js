@@ -1360,22 +1360,31 @@ async function checkSavoie(t,p,fr){
   if(t.key!=='savoie'){ put(t.key,'F53',null,'not the Savoie map'); return; }
   const r=await fr.evaluate(async()=>{ const bad=[], w=ms=>new Promise(r=>setTimeout(r,ms)), key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const WANT=['Abymes','Apremont','Arbin','Ayze','Chautagne','Chignin','Chignin-Bergeron','Crépy','Cruet','Jongieux','Marignan','Marin','Montmélian','Ripaille','Saint-Jean-de-la-Porte','Saint-Jeoire-Prieuré','Frangy','Marestel','Monterminod','Monthoux','Seyssel'];
-    const has=new Set(APPS.flatMap(a=>[a.n].concat(a.crus||[])).map(key)), miss=WANT.filter(n=>!has.has(key(n))); if(miss.length) bad.push('crus missing: '+miss.join(', '));
+    const has=new Set(APPS.map(a=>key(a.n))), miss=WANT.filter(n=>!has.has(key(n))); if(miss.length) bad.push('crus missing: '+miss.join(', '));
     if(CH.length<60) bad.push(`${CH.length} producers, wants 60 or more`);
-    const nodot=CH.filter((c,i)=>!svgMap.querySelector(`.chp[data-ch="${i}"]`)).map(c=>c.n); if(nodot.length) bad.push('no dot for '+nodot.slice(0,5).join(', '));
+    const nodot=CH.filter((c,i)=>!svgMap.querySelector(`circle.chp[data-ch="${i}"]`)).map(c=>c.n); if(nodot.length) bad.push('no dot for '+nodot.slice(0,5).join(', '));
     const far=[]; REG.forEach(([k])=>{ openReg(k,false); const v=svgMap.getAttribute('viewBox').split(/[ ,]+/).map(Number); CH.forEach(c=>{ if(APPS[c.a].r===k&&!(c.xy[0]>=v[0]&&c.xy[0]<=v[0]+v[2]&&c.xy[1]>=v[1]&&c.xy[1]<=v[1]+v[3])) far.push(c.n); }); }); if(far.length) bad.push('dot outside its sector\'s view: '+far.slice(0,5).join(', '));
+    /* the borders are INAO's, and land that may carry two names belongs to both crus */
+    const noin=APPS.filter(a=>!a.gx&&a.k!=='allobroges').map(a=>a.n); if(noin.length) bad.push('no official outline: '+noin.join(', '));
+    const ai=k=>APPS.findIndex(a=>a.k===k), sh=(x,y)=>APPS[ai(x)].sh.some(s=>s[0]===ai(y)); if(!sh('bergeron','chignin')||!sh('chignin','bergeron')||!sh('marestel','jongieux')||!sh('arbin','montmelian')) bad.push('crus on the same land do not say so');
+    APPS.forEach((a,i)=>{ openApp(i,false); if(a.gx&&!svgMap.querySelector('#gFull .full')) bad.push('no outline drawn for '+a.n); if(!mapInfo.querySelector('.own-h')||!mapInfo.querySelector('.sbar')) bad.push('no owners or rock for '+a.n); });
+    /* company-owned plots: drawn, clickable, and each producer says what its company owns or that none is on record */
+    const own=CH.filter(c=>c.own), wrong=[]; if(own.length<30||PL.length<1000) bad.push(`${own.length} producers with ${PL.length} plots, wants 30 and 1,000`);
+    CH.forEach((c,i)=>{ const p=[...svgMap.querySelectorAll(`#gOwn .plt[data-ch="${i}"]`)]; pin(i,false); const t=mapInfo.textContent; if(!!p.length!==!!c.own||!!c.own!==/Registered to/.test(t)||!c.own&&!/not found in register/.test(t)) wrong.push(c.n);
+      if(p.length&&p.some(e=>getComputedStyle(e).fill!==getComputedStyle(svgMap.querySelector(`circle.chp[data-ch="${i}"]`)).fill)) wrong.push(c.n+' colours'); }); if(wrong.length) bad.push('plots and panel disagree: '+wrong.slice(0,4).join(', '));
+    goHome(); $('#geoTog').click(); if(getComputedStyle($('#gGeo')).display==='none'||!svgMap.querySelector('#gGeo .geo')) bad.push('no geology map'); $('#geoTog').click();
     let many=0, noc=[], nos=[], nol=[];
     CH.forEach((c,ci)=>{ openApp(c.a,false); pin(ci,false); const li=[...mapInfo.querySelectorAll('ul.wsc li')], tx=mapInfo.textContent;
       if(li.some(x=>!(x.querySelector('.wn small')||{textContent:''}).textContent.trim())) noc.push(c.n);
       if(!li.length&&!/no professional critic/.test(tx)) nos.push(c.n);
-      if(c.apps.length>1){ many++; if(mapInfo.querySelectorAll('li[data-pinapp]').length!==c.apps.length||!mapInfo.querySelector('dl.tw')) nol.push(c.n);
+      if(c.apps.length>1){ many++; if(mapInfo.querySelectorAll('.ma-list li[data-pinapp]').length!==c.apps.length||!mapInfo.querySelector('dl.tw')) nol.push(c.n);
         const o=c.apps.map(x=>x[0]).find(a=>a!==c.a); openApp(o,false); pin(ci,false); if(S.app!==o||!mapInfo.querySelector('.sub').textContent.startsWith(APPS[o].n)) nol.push(c.n+' leaves '+APPS[o].n); } });
     if(noc.length) bad.push('a score without its critic: '+noc.slice(0,4).join(', ')); if(nos.length) bad.push('no score and no word about it: '+nos.slice(0,4).join(', ')); if(nol.length) bad.push('several crus not listed or not kept: '+nol.slice(0,4).join(', '));
     goHome(); if(/vivino/i.test(document.documentElement.outerHTML)) bad.push('the page mentions Vivino');
     const q=$('#q'); q.value='Marestel'; q.dispatchEvent(new Event('input')); await w(300); const hit=[...document.querySelectorAll('#results [data-hit]')].find(e=>/Marestel/.test(e.textContent)&&!/Domaine/.test(e.textContent)); if(!hit) bad.push('Marestel cannot be searched');
-    else { hit.click(); await w(400); if(S.app===null||APPS[S.app].k!=='jongieux') bad.push('searching Marestel does not open Jongieux'); }
-    q.value=''; q.dispatchEvent(new Event('input')); goHome(); return {bad,many,n:CH.length,a:APPS.length,s:CH.filter(c=>c.w.sc||c.w.sn).length}; });
-  put(t.key,'F53',!r.bad.length,r.bad.join('; ')||`all 21 official crus on the map in ${r.a} areas, ${r.n} producers at their wineries, ${r.many} with wines from several crus, ${r.s} with named critics' scores`);
+    else { hit.click(); await w(400); if(S.app===null||APPS[S.app].k!=='marestel') bad.push('searching Marestel does not open it'); }
+    q.value=''; q.dispatchEvent(new Event('input')); goHome(); return {bad,many,n:CH.length,a:APPS.length,s:CH.filter(c=>c.w.sc||c.w.sn).length,o:own.length,p:PL.length}; });
+  put(t.key,'F53',!r.bad.length,r.bad.join('; ')||`all 21 official crus on INAO's outlines in ${r.a} areas, ${r.n} producers at their wineries, ${r.o} with ${r.p} company-owned plots, ${r.many} with wines from several crus, ${r.s} with named critics' scores`);
 }
 /* F49 (CC-037): My Cellar on the maps. A made-up cellar with wines on every map stands in for the real one, so the check
    does not depend on what the owner has today. */

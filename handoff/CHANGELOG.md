@@ -1444,12 +1444,17 @@ the `## C` headings.
 ## CC-042 · 2026-12-30 · A Savoie map
 - **Asked:** "also build me a savoie map". Scores: "don't ever reference vivino for score going forward".
 - **Changed:**
-  - `build/savoie/` (new) builds `savoie.html`: six sectors, 22 crus and areas, 68 producers at their wineries, with wines, rough prices, bottles, published hectares, critics' scores (critic named on each) and terrain. Crus are shaded by wine colour.
+  - `build/savoie/` (new) builds `savoie.html`: six sectors, 28 crus and areas, 75 producers at their wineries, with wines, rough prices, bottles, published hectares, critics' scores (critic named on each) and terrain. Crus are shaded by wine colour.
   - Linked from Savoie on the Old World map, from search on every map, and from My Cellar: a Savoie bottle opens its producer, or its cru if the producer isn't on the map.
   - `build/xidx.py`, `build/cellar_places.js`: an appellation can carry other names, so "Vin de Savoie Apremont" on a bottle finds Apremont.
 - **Follow-up the same day:** 135 Wine Enthusiast scores, and two producers they cover, Les Rocailles (Pierre Boniface) and Famille Richel. Older reviews are folded in the panels.
+- **Second follow-up the same day (the owner opened the French government sites to the cloud session):**
+  - Crus are on INAO's own plot-by-plot outlines. Chignin-Bergeron and Marestel are areas of their own, and land that may carry several names says so. Land with only the regional name has areas of its own ("Vin de Savoie (Chambéry)" and so on).
+  - 34 producers show the vines their companies own, 1,183 plots and 249 ha, in the colour of their dot, with how sure we are of the match. Grey is other companies; green is vineyard whose owner is not public.
+  - Rock under every cru and every plot, a "Colour by soil" button and a geology map layer.
+  - Seven more producers, found through the land register: Les Fils de René Quenard, L'Épervière, Philippe Chapot, Vignobles Perceval, Château de la Violette, Château de la Mar, Domaine de Senoche.
 - **Why / context:** cru villages, colours and grapes follow INAO's rules. CC-041 is the California tab, made at the same time on its own branch.
-- **Checks:** new rule F53 (every official cru, every producer's dot, wines by cru, critic named on every score, no Vivino); a Savoie wine in F49; three matcher cases in `static_check.js`.
-- **Limits:** cru outlines are approximate, drawn round OpenStreetMap's vineyard in the official villages (2,749 ha against about 2,000 ha in production). No company plots or geology yet: the French government sites are blocked from the cloud container. 23 producers have a published score; Decanter's and Jancis Robinson's member-only scores are not used. Prices, tiers and bottle counts are our estimates.
+- **Checks:** new rule F53 (every official cru on INAO's outline, shared land, owners and rock per cru, every producer's dot and plots, wines by cru, critic named on every score, no Vivino); a Savoie wine in F49; three matcher cases in `static_check.js`.
+- **Limits:** most growers rent or own in their own names, which France does not publish, so 41 producers have no plots. The mapped vineyard (2,634 ha) is more than the roughly 2,000 ha in production. INAO's file marks Crépy only at Douvaine and Monthoux on 0.8 ha, so we added the delimited land of the other villages in their rules. 23 producers have a published score; Decanter's and Jancis Robinson's member-only scores are not used. Prices, tiers and bottle counts are our estimates.
 - **Files:** `build/savoie/`, `build/{build_rel,xidx}.py`, `build/{appinfo_data,cellar_places}.js`, `build/oldworld/{page,regions}.js`, `build/check/{rules,check_feedback,static_check}.js`, `.github/workflows/ci.yml`, `README.md`, `handoff/{CHANGELOG,PRIMER,SOURCES}.md`, `handoff/notes/CC-042-savoie-map.md`.
 - **Published:** 30 Dec 2026, artifact 8FxjUAy9 version 1798596156-89bb: every page except `cellar.html` and `wines.html`, which did not change. The follow-up went up as version 1798598002-0093, from a build that also holds California (CC-041): every page except `oldworld.html`, `cellar.html` and `wines.html`.

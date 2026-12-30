@@ -104,8 +104,8 @@ ok(Object.keys(seed || {}).length >= 15, `tabs/seed.json has ${Object.keys(seed 
     [F, "Bordeaux", "Libournais", "Pomerol", "Château Lagrange", "Château Lagrange", /^bordeaux\|ap\|pomerol\|/],   /* another estate of the same name */
     [F, "Rhône", "Northern Rhône", "Hermitage", "Domaine Jean-Louis Chave", "Domaine Jean-Louis Chave Hermitage", /^nrhone\|ch\|.*Chave/],
     [F, "Rhône", "Southern Rhône", "Châteauneuf-du-Pape", "Château Rayas", "Château Rayas Châteauneuf-du-Pape", /^srhone\|ch\|.*Rayas/],
-    [F, "Savoie", "", "Vin de Savoie Chignin-Bergeron", "Domaine Partagé (Gilles Berlioz)", "Domaine Partagé (Gilles Berlioz) Vin de Savoie Chignin-Bergeron Les Filles", /^savoie\|ch\|chignin\|.*Berlioz/],
-    [F, "Savoie-Bugey", "Savoie", "Roussette de Savoie Marestel", "Nobody", "Nobody Roussette de Savoie Marestel", /^savoie\|ap\|jongieux\|/],   /* a cru drawn with its village */
+    [F, "Savoie", "", "Vin de Savoie Chignin-Bergeron", "Domaine Partagé (Gilles Berlioz)", "Domaine Partagé (Gilles Berlioz) Vin de Savoie Chignin-Bergeron Les Filles", /^savoie\|ch\|bergeron\|.*Berlioz/],
+    [F, "Savoie-Bugey", "Savoie", "Roussette de Savoie Marestel", "Nobody", "Nobody Roussette de Savoie Marestel", /^savoie\|ap\|marestel\|/],   /* a cru inside its village */
     [F, "Savoie", "", "Vin de Savoie", "Nobody", "Nobody Vin de Savoie", /^oldworld\|rg\|savoie\|/],   /* no cru named: the region */
     [F, "Champagne", "", "Champagne", "Krug", "Krug Champagne Brut", /^oldworld\|rg\|champagne\|/],
     ["Italy", "Piedmont", "Langhe", "Barolo", "Nobody", "Nobody Barolo", /^piedmont\|rg\|barolo\|/],
