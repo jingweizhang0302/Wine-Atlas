@@ -30,13 +30,22 @@ let COVER=[-455,-205,1420,1240], MINW=1, MAXW=900, COL=[];
 let vbCur=[0,0,600,860], vbAnim=null, drag=null, pinch=null, DRAW=null, lqT=null;
 let __rcCfg={};
 
+/* Packed shapes to path text: "x,y,dx,dy,…" in hundredths, ";" between rings, " " between polygons. Written for speed
+   (CC-044): it runs over megabytes at startup, so it walks the characters once and never makes a list or calls toFixed. */
+const D2=Array.from({length:100},(_,i)=>i?"."+(i<10?"0"+i:i%10?i:i/10):"");
+const f2=n=>n<0?"-"+((-n/100)|0)+D2[-n%100]:((n/100)|0)+D2[n%100];
 function dpath(s){
   if(!s) return "";
-  let out="";
-  for(const poly of s.split(" ")) for(const r of poly.split(";")){
-    const v=r.split(","); let x=+v[0], y=+v[1]; out+="M"+(x/100).toFixed(2)+" "+(y/100).toFixed(2);
-    for(let i=2;i<v.length;i+=2){ x+=+v[i]; y+=+v[i+1]; out+="L"+(x/100).toFixed(2)+" "+(y/100).toFixed(2); }
-    out+="Z"; }
+  const len=s.length; let out="", i=0, x=0, y=0, k=0;
+  while(i<=len){
+    let neg=false, n=0, c=s.charCodeAt(i);
+    if(c===45){ neg=true; c=s.charCodeAt(++i); }
+    while(c>=48&&c<=57){ n=n*10+c-48; c=s.charCodeAt(++i); }
+    if(neg) n=-n;
+    if(k===0) x=n; else if(k===1){ y=n; out+="M"+f2(x)+" "+f2(y); }
+    else if(k&1){ y+=n; out+="L"+f2(x)+" "+f2(y); } else x+=n;
+    k++; if(c!==44){ out+="Z"; k=0; } i++;
+  }
   return out;
 }
 
@@ -78,6 +87,24 @@ function initRegionData(dataObj, opts){
     APPS.forEach((a,ai)=>{ CH.map((c,i)=>[i,c]).filter(([i,c])=>c.a===ai).sort((p,q)=>(q[1].ha||0)-(p[1].ha||0)).forEach(([i],k)=>COL[i]=k%PAL.length); });
   }
 }
+
+/* CC-044: the vineyard with no named owner is a large part of some pages (2.8 MB on California), so build/latedata.py
+   leaves its paths empty and sends the shapes after the page's scripts. Each batch is drawn as it comes in.
+   The packed form is almost a path already (absolute start, then relative steps), so it is rewritten as text in whole
+   hundredths and scaled down by the path's transform, about 15 times faster than dpath(). These paths have no outline and
+   take no clicks, so the transform shows nowhere, except in the hatching: #hatchU is #hatch scaled back up. */
+const upath=s=>s?s.replace(/(-?\d+,-?\d+),?([-\d,]*)[; ]?/g,(m,a,b)=>"M"+a+(b?"l"+b:"")+"z"):"";
+window.__lateUnk=function(){ const P={}; svgMap.querySelectorAll("#gUnk .unk").forEach(p=>P[p.dataset.k]=p);
+  const ht=document.getElementById("hatch");
+  if(ht&&!document.getElementById("hatchU")){ const u=document.createElementNS(NS,"pattern"); u.id="hatchU"; u.setAttribute("href","#hatch"); u.setAttribute("patternTransform","scale(100) "+(ht.getAttribute("patternTransform")||"")); ht.after(u); }
+  document.querySelectorAll("script[data-wa-unk]").forEach(s=>{ const k=s.dataset.waUnk, p=P[k], v=s.textContent; B.unk[k]=v;
+    if(p){ p.setAttribute("transform","scale(.01)"); p.style.setProperty("--hatch","url(#hatchU)"); p.setAttribute("d",upath(v)); }
+    s.textContent=""; s.remove(); }); };
+
+/* The geology map stays off until its button is pressed, so its shapes are only made then (CC-044). */
+function drawGeo(){ const g=$("#gGeo"); if(!g||g.firstChild||!B.geol) return; const gd=SOIL.map(()=>[]);
+  B.geol.forEach(([u,s])=>gd[UNITS[u][2]].push(dpath(s)));
+  g.innerHTML=gd.map((d,k)=>d.length?`<path class="geo" style="fill:${soilVar(k)}" d="${d.join("")}"/>`:"").join(""); }
 
 const chCol=ci=>(dark()?PALD:PAL)[COL[ci]||0];
 function paintOwners(){ svgMap.querySelectorAll("#gOwn .chp").forEach(p=>p.style.fill=chCol(+p.dataset.ch)); }
@@ -251,7 +278,9 @@ function profileSVG(len,pts,exDef,subj,samePhrase){
 }
 
 /* ---------- drawer, search, deep links & startup ---------- */
-let dwFocus=null, IDX=[], XA=[];
+let dwFocus=null, IDX=[], XA=null;
+/* names in the other atlases, folded for searching the first time someone searches (CC-044) */
+const xAll=()=>XA||(XA=(typeof XIDXS!=="undefined"?XIDXS:[]).map(([tab,name,list])=>({tab,name,list:list.map(x=>({x,f:F(x[2])}))})));
 const XLAB={v:"village",c:"",d:"domaine",pl:""};
 function openDrawer(ci,origin){ pin(ci,true); $("#dwBody").innerHTML=mapInfo.innerHTML; $("#dwBody").scrollTop=0;
   dwFocus=origin||null; $("#cdrawer").classList.add("open"); $("#cdrawer").setAttribute("aria-hidden","false"); $("#scrim").classList.add("open"); $("#dwX").focus({preventScroll:true}); }
@@ -260,7 +289,7 @@ function closeDrawer(){ if(!$("#cdrawer")||!$("#cdrawer").classList.contains("op
 function search(){ const q=F($("#q").value), el=$("#results"); $("#qclr").hidden=!$("#q").value; if(q.length<2){ el.hidden=true; el.innerHTML=""; return; }
   const hits=IDX.filter(x=>x.f.includes(q)).sort((a,b)=>(a.f.indexOf(q)?1:0)-(b.f.indexOf(q)?1:0)||a.f.length-b.f.length).slice(0,14);
   let h=`<div class="rh">In the ${H(__rcCfg.atlasTitle||"Atlas")}</div><div class="rl">`+(hits.length?hits.map(x=>`<button type="button" data-hit="${IDX.indexOf(x)}">${H(x.n)}<small>${H(x.s)}</small></button>`).join(""):`<span class="none">Nothing here by that name.</span>`)+`</div>`;
-  XA.forEach((A,ai)=>{ const xs=A.list.filter(o=>o.f.includes(q)).sort((a,b)=>(a.f.indexOf(q)?1:0)-(b.f.indexOf(q)?1:0)||a.f.length-b.f.length);
+  xAll().forEach((A,ai)=>{ const xs=A.list.filter(o=>o.f.includes(q)).sort((a,b)=>(a.f.indexOf(q)?1:0)-(b.f.indexOf(q)?1:0)||a.f.length-b.f.length);
     if(!xs.length) return; const top=xs.slice(0,8);
     h+=`<div class="rh" style="margin-top:8px">Also in the ${H(A.name)}${xs.length>top.length?` (${xs.length}, best ${top.length} shown)`:""}</div><div class="rl">`+top.map(o=>`<button type="button" data-x="${ai}~${A.list.indexOf(o)}">${H(o.x[2])}<small>${H(o.x[3]||XLAB[o.x[0]]||"")}</small></button>`).join("")+`</div>`; });
   el.innerHTML=h; el.hidden=false; }
@@ -305,7 +334,7 @@ function bootRegion(cfg){
   $("#regChips").addEventListener("click",e=>{ const b=e.target.closest("[data-reg]"); if(!b) return; if(S.reg===b.dataset.reg&&S.app===null&&S.sel===null) goHome(); else openReg(b.dataset.reg,true); });
   $("#appChips").addEventListener("click",e=>{ const b=e.target.closest("[data-app]"); if(!b) return; const ai=+b.dataset.app; if(S.app===ai&&S.sel===null&&S.vs==null) openReg(APPS[ai].r,true); else openApp(ai,true); });
   document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ S.mode=b.dataset.mode; classes(); if(S.sel!==null) infoCh(S.sel); else if(S.app!==null) infoApp(S.app); });
-  if($("#geoTog")) $("#geoTog").onclick=()=>{ S.geo=!S.geo; classes(); };
+  if($("#geoTog")) $("#geoTog").onclick=()=>{ S.geo=!S.geo; if(S.geo) drawGeo(); classes(); };
 
   /* Side drawer */
   document.body.insertAdjacentHTML("beforeend",`<div class="scrim" id="scrim"></div><aside class="drawer" id="cdrawer" role="dialog" aria-modal="true" aria-label="${H(cfg.drawerLabel||"Producer")}" aria-hidden="true"><div class="dw-hd"><button type="button" class="chip" id="dwMap">Show on the map</button><button type="button" class="dw-x" id="dwX" aria-label="Close">×</button></div><div class="dw-body mapinfo" id="dwBody"></div></aside>`);
@@ -322,7 +351,6 @@ function bootRegion(cfg){
   CH.forEach((c,i)=>{ IDX.push({t:"ch",i,n:c.n,s:subOf(c)}); (c.aka||[]).forEach(n=>{ if(!F(c.n).includes(F(n))) IDX.push({t:"ch",i,n,s:"drawn with "+(c.lab||short(c.n))}); }); });
   if(cfg.extraIdx) cfg.extraIdx(IDX);
   IDX.forEach(x=>x.f=F(x.n));
-  XA=(typeof XIDXS!=="undefined"?XIDXS:[]).map(([tab,name,list])=>({tab,name,list:list.map(x=>({x,f:F(x[2])}))}));
   $("#q").addEventListener("input",search);
   $("#q").addEventListener("keydown",e=>{ if(e.key==="Enter"){ const b=$("#results [data-hit],#results [data-x]"); if(b){ e.preventDefault(); b.click(); } } else if(e.key==="Escape"){ $("#q").value=""; search(); } });
   $("#qclr").onclick=()=>{ $("#q").value=""; search(); $("#q").focus(); };
@@ -332,7 +360,7 @@ function bootRegion(cfg){
       if(cfg.onSearchHit&&cfg.onSearchHit(x)){}
       else if(x.t==="ch") pin(x.i,true); else if(x.t==="ap") openApp(x.i,true); else openReg(x.k,true);
       $("#results").hidden=true; $("#map").scrollIntoView({behavior:"smooth",block:"start"}); return; }
-    const o=e.target.closest("[data-x]"); if(o){ const [ai,j]=o.dataset.x.split("~").map(Number), A=XA[ai], x=A.list[j].x, p=par();
+    const o=e.target.closest("[data-x]"); if(o){ const [ai,j]=o.dataset.x.split("~").map(Number), A=xAll()[ai], x=A.list[j].x, p=par();
       try{ if(x[0]==="d"){ if(p&&p.__goAtlas) p.__goAtlas(A.tab,x[2]); } else if(p&&p.__goPlace) p.__goPlace(A.tab,x[0],x[1],x[2]); }catch(err){} }
   });
 

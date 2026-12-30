@@ -123,7 +123,27 @@ ok(Object.keys(seed || {}).length >= 15, `tabs/seed.json has ${Object.keys(seed 
   ok(wrong.length === 0, `My Cellar matcher places ${CASES.length} test wines` + (wrong.length ? `: ${wrong.join("; ")}` : ""));
 }
 
-/* 5. Optional git working tree cleanliness check after build */
+/* 5. Map first, heavy layers after (CC-044): on every map page the ready signal comes before the vineyards with no named
+      owner and the base map, both sit after it as plain text, and what comes before it stays small enough to open quickly */
+{
+  const MAX = 2.6e6, bad = [], sizes = [];
+  for(const f of PAGES.filter(f => !["index.html", "oldworld.html", "wines.html", "cellar.html"].includes(f))){
+    if(missingPages.includes(f)) continue;
+    const h = fs.readFileSync(path.join(DIR, f), "utf8"), i = h.indexOf("window.__waReady=1"), before = h.slice(0, i), after = h.slice(i);
+    if(i < 0){ bad.push(`${f}: no ready signal`); continue; }
+    if(!/const OSMB=\{"C":\[[-\d.,]+\],"L":null,"P":\[\],"late":1\}/.test(before)) bad.push(`${f}: the base map is back in front of the page's scripts`);
+    if(/"unk":\{[^}]*":"[-\d]/.test(before)) bad.push(`${f}: vineyard shapes with no named owner are back in front`);
+    if(/<script type="text\/plain"/.test(before)) bad.push(`${f}: a late layer comes before the ready signal`);
+    if(!/<script type="text\/plain" data-wa-osm="P">/.test(after) || !/__osmData&&__osmData\(\)/.test(after)) bad.push(`${f}: the base map never arrives`);
+    if(/data-wa-unk=/.test(after) && after.lastIndexOf("__lateUnk()") < after.lastIndexOf("data-wa-unk=")) bad.push(`${f}: vineyard shapes arrive but are never drawn`);
+    if(i > MAX) bad.push(`${f}: ${(i / 1e6).toFixed(2)} MB before the map works (limit ${MAX / 1e6} MB)`);
+    sizes.push(i);
+  }
+  for(const f of ["oldworld.html", "wines.html", "cellar.html"]) if(!missingPages.includes(f) && !fs.readFileSync(path.join(DIR, f), "utf8").includes("window.__waReady=1")) bad.push(`${f}: no ready signal`);
+  ok(bad.length === 0, `map pages work before their heavy layers arrive (at most ${(Math.max(0, ...sizes) / 1e6).toFixed(2)} MB first)` + (bad.length ? `: ${bad.join("; ")}` : ""));
+}
+
+/* 6. Optional git working tree cleanliness check after build */
 if(CHECK_GIT){
   const dirty = cp.execSync("git status --porcelain --untracked-files=no", { cwd: SRC }).toString().trim();
   ok(dirty === "", "git tracked files remain clean after build" + (dirty ? `:\n${dirty}` : ""));

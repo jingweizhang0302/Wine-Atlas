@@ -149,6 +149,9 @@ Bugs prevented: `O1` (Burgundy cold load `6.8 s` → `347 ms` by eliminating 3×
   - Pre-compute lookup maps (e.g., village-level wine index, `plotWines` cache) *before* the initial `renderMap()` runs, and avoid redundant startup `renderMap()` / `buildScale()` / `emitDocs()` calls.
 - **Defer below-the-fold work with a synchronous flush hook.**
   - Heavy secondary lists (`render()`, `buildVillageRank()`) can run on the next macrotask (`setTimeout(..., 0)`), provided deep links, search, and jump handlers call `__flushInit()` synchronously first.
+- **Keep heavy data behind the scripts (CC-044).**
+  - `build/latedata.py` puts the base map and unnamed vineyards at the end of each map page, after the ready signal. Never move them back to the front, never read `OSMB.L`, `OSMB.P` or `B.unk` at startup, and add new page code before `latedata.late()` runs. `static_check.js` and rule F55 enforce it.
+  - A fresh open starts on Old World. Never reopen a heavy tab by itself.
 - **Debounce live-search `<input>` handlers on large lists (50–80 ms)**, while rendering synchronously when cleared (`!q`).
 
 ---

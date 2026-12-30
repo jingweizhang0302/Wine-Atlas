@@ -31,7 +31,12 @@
      double-paint race (ovPending).
    - Phone-appropriate pixel budget (lowMem: dpr cap 2, smaller MAXA & pan margin, 2 buffers).
    - Suspend/resume hooks (__osmSuspend/__osmResume + visibilitychange) so hidden tabs release
-     all canvases and evict cached Path2Ds while preserving UI state. */
+     all canvases and evict cached Path2Ds while preserving UI state.
+
+   CC-044: the layers and the place names are most of a map page's weight (3 to 11 MB), and nothing but this
+   file reads them. build_rel.py therefore leaves OSMB.C (the box they fill) at the top of the page and moves
+   the rest to its very end, as plain text the browser never has to run (OSMB.late). The atlas's own map is
+   drawn and usable while they are still on their way; __osmData() picks them up when they are in. */
 (function(){
   if(typeof OSMB==="undefined") return;
   /* AG-001: release the raw DOM Text buffer of data-only <script> bundles (5-12 MB per map page)
@@ -278,10 +283,10 @@ self.onmessage=e=>{ const m=e.data;
   /* workers, or the same code here. Each picture is cut into horizontal strips, one per worker,
      painted side by side on separate processor cores and put back together on the page: two to
      three times faster than one worker on a typical laptop. */
-  let workers=[], core=null, ready=false, nReady=0;
+  let workers=[], core=null, ready=false, nReady=0, waiting=false;   /* waiting: the layers are not in yet (CC-044) */
   const ST={paint:[],present:[],shown:0,dropped:0,workers:0,lowMem};
   window.__osmStats=()=>({
-    ...ST, suspended,
+    ...ST, suspended, waiting,
     canvasPx:[OVC,...BUF,LBLC].reduce((s,c)=>s+c.width*c.height,0),
     canvasMB:+([OVC,...BUF,LBLC].reduce((s,c)=>s+c.width*c.height*4,0)/1048576).toFixed(2)
   });
@@ -289,7 +294,7 @@ self.onmessage=e=>{ const m=e.data;
   let pendingW=null, gen=0, shownGen=0, ovPending=false, ovWant=null;
   let rescue=null, rescueWk=null;
   function startLocal(){ if(!OSMB.L) return; workers=[]; core=CORE(); DB=core.init(OSMB.L,lowMem); ready=true; }
-  try{
+  function start(){ try{
     if(typeof Worker==="undefined"||typeof OffscreenCanvas==="undefined") throw 0;
     const u=URL.createObjectURL(new Blob([WORKER_SRC],{type:"text/javascript"}));
     /* CC-034: phones/tablets (touch-first) and devices with <=4 GB get one worker; desktop up to three. */
@@ -320,7 +325,12 @@ self.onmessage=e=>{ const m=e.data;
         fallback(wk); };
       wk.postMessage({t:"init",L:OSMB.L,lowMem}); workers.push(wk); }
     try{ URL.revokeObjectURL(u); }catch(e){}
-  }catch(e){ startLocal(); }
+  }catch(e){ startLocal(); } }
+  /* CC-044: called by the last script of the page, once every layer above it has been read in */
+  window.__osmData=function(){ if(!waiting) return; waiting=false; const L={};
+    document.querySelectorAll("script[data-wa-osm]").forEach(s=>{ const k=s.dataset.waOsm, v=s.textContent; if(k==="P") OSMB.P=JSON.parse(v); else L[k]=v; s.textContent=""; s.remove(); });
+    OSMB.L=L; PL=null; start(); if(ready&&!suspended) refresh(true); };
+  if(OSMB.late) waiting=true; else start();
   /* paint on the page from now on */
   function toLocal(){ if(core) return; clearTimeout(rescue); rescue=null; rescueWk=null;
     try{ workers.forEach(w=>w.terminate()); }catch(e){} workers=[]; ST.workers=0;
@@ -330,7 +340,7 @@ self.onmessage=e=>{ const m=e.data;
   /* CC-035 + AG-002: a worker failed. AG-001 frees OSMB.L once the workers have it, so before painting on the page
      ask a live untried worker for its copy back (preferring a sibling over the one that errored); if that worker
      dies mid-rescue or returns empty, immediately fail over to the next live worker; 4 s timeout per attempt. */
-  function fallback(failedWk){ if(core||rescue) return;
+  function fallback(failedWk){ if(core||rescue||waiting) return;
     const live=OSMB.L?null:(workers.find(w=>!w.__dead&&!w.__rawTried&&w!==failedWk)||workers.find(w=>!w.__dead&&!w.__rawTried));
     if(!live){ toLocal(); return; }
     live.__rawTried=1; rescueWk=live;

@@ -460,7 +460,7 @@ async function checkOverview(t,p,fr){
             const s3=await p.evaluate(()=>({nav:[...document.querySelectorAll("nav button[data-tab]")].map(b=>b.dataset.tab).join(","), hash:location.hash}));
             if(s3.nav!==base||!/tab=oldworld/.test(s3.hash)) bad.push('closing the tab leaves ['+s3.nav+'] at '+s3.hash+', want the fixed tabs on Old World'); }
           /* a fresh load starts with only the fixed tabs, even after a region tab was the last one open */
-          await p.evaluate(()=>{ try{ localStorage.setItem("wine-atlas-tab","burgundy"); }catch(e){} });
+          await p.evaluate(()=>{ try{ localStorage.setItem("wine-atlas-tab","california"); }catch(e){} });
           { const q2=await p.context().newPage(); await q2.goto('http://atlas.local/index.html',{waitUntil:'load'}); await q2.waitForTimeout(800);
             const n2=await q2.evaluate(()=>[...document.querySelectorAll("nav button[data-tab]")].map(b=>b.dataset.tab).join(","));
             if(n2!==base) bad.push('a fresh load starts with ['+n2+'], want only the fixed tabs'); await q2.close(); }
@@ -1554,6 +1554,53 @@ async function checkCtPush(browser,t){
   finally{ await ctx.close(); }
   put(t.key,'F40',!f.length,f.slice(0,4).join('; ')||'CT push sets store and date from a clear receipt by default, keeps dates on or before delivery, checks a 429 save instead of re-sending it, and stops on a refused save');
 }
+/* F55 (CC-044): the maps open before their heaviest layers are in, and nothing is missing once they are */
+async function checkQuickOpen(browser,t,fr,fam){
+  const bad=[]; let msg='';
+  if(fam==='overview'){
+    if(!t.inShell){ put(t.key,'F55',null,'not in the shell'); return; }
+    /* the owner's slow open: a saved tab from before CC-044 took a plain visit straight to California (11 MB) */
+    const ctx=await browser.newContext({viewport:{width:1300,height:850}}); await serve(ctx,ATLAS,Object.keys(PAGES)); const got=[];
+    await ctx.addInitScript(()=>{ try{ localStorage.setItem('wine-atlas-tab','california'); }catch(e){} });
+    const p=await ctx.newPage(); p.on('request',r=>{ const m=r.url().match(/\/(\w+)\.html/); if(m&&m[1]!=='index') got.push(m[1]); });
+    try{ await p.goto('http://atlas.local/index.html',{waitUntil:'load'}); await sleep(1200);
+      const cur=await p.evaluate(()=>{ const b=document.querySelector('nav [aria-selected="true"]'); return b&&b.dataset.tab; });
+      if(cur!=='oldworld') bad.push(`a fresh open starts on ${cur}, want Old World`);
+      const more=[...new Set(got)].filter(k=>k!=='oldworld'); if(more.length) bad.push('a fresh open also downloads '+more.join(', ')); }
+    finally{ await ctx.close(); }
+    msg='a fresh open starts on Old World with no other map downloaded, even with California saved as the last tab';
+  } else {
+    /* everything arrived */
+    const q=await fr.evaluate(()=>{ const u=[...document.querySelectorAll('#gUnk .unk')], st=window.__osmStats?window.__osmStats():{};
+      return {ready:!!window.__waReady, wait:!!st.waiting, left:document.querySelectorAll('script[type="text/plain"]').length, n:u.length,
+        empty:u.filter(p=>!p.getAttribute('d')&&(typeof B==='undefined'||B.unk[p.dataset.k])).map(p=>p.dataset.k), bare:u.length&&!u.some(p=>p.getAttribute('d')), odd:u.filter(p=>/NaN|undefined/.test(p.getAttribute('d')||'')).length,
+        hatch:u.length&&/#hatch\b/.test(getComputedStyle(u[0]).fill)?'plain':u.length&&/#hatchU/.test(getComputedStyle(u[0]).fill)?(document.getElementById('hatchU')?'ok':'missing'):'none',
+        towns:typeof OSMB!=='undefined'?OSMB.P.length:-1}; });
+    if(!q.ready) bad.push('no ready signal'); if(q.wait) bad.push('the base map never arrived'); if(q.left) bad.push(q.left+' text blocks left in the page');
+    if(q.bare) bad.push('no vineyard with no named owner is drawn'); if(q.empty.length) bad.push('no vineyard drawn for '+q.empty.slice(0,5).join(', ')); if(q.odd) bad.push(q.odd+' broken vineyard shapes');
+    if(q.hatch==='plain'||q.hatch==='missing') bad.push('the hatching of vineyards with no named owner lost its pattern'); if(q.towns===0) bad.push('no town names in the base map');
+    /* the same page with the heavy layers held back */
+    if(t.inShell){
+      const ctx=await browser.newContext({viewport:{width:1300,height:850}}); await serve(ctx,ATLAS,Object.keys(PAGES));
+      const h=fs.readFileSync(path.join(ATLAS,t.file),'utf8'), i=h.indexOf('</script>',h.indexOf('window.__waReady=1'))+9; let first=0;
+      if(i>9){ first=i; await ctx.route('**/'+t.file,r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:h.slice(0,i)+'<img src="__never__.png" alt="" width="1" height="1"></body></html>'})); await ctx.route('**/__never__.png',()=>{}); }
+      const p=await ctx.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message));
+      try{ await p.goto('http://atlas.local/index.html#tab='+t.key,{waitUntil:'commit'}); let f2=null, up=false;
+        for(let k=0;k<60&&!up;k++){ await sleep(150); f2=p.frames().find(f=>f.url().includes(t.file))||null;
+          up=await p.evaluate(k=>{ const f=document.getElementById('f-'+k), l=document.getElementById('loading'); return !!(f&&f.dataset.loaded&&(!l||l.hidden)); },t.key).catch(()=>false); }
+        if(!up||!f2) bad.push('"Loading" stays until the heavy layers are in');
+        else { await sleep(500);
+          const e=await f2.evaluate(async()=>{ const o=[], w=ms=>new Promise(r=>setTimeout(r,ms)); if(!document.querySelectorAll('#svgMap .aoc,#svgMap .cellp').length) o.push('no areas drawn');
+            const i=document.getElementById('q'); i.value='cha'; i.dispatchEvent(new Event('input',{bubbles:true})); await w(400); if(!document.querySelectorAll('#results button,#cards *,#villages *').length) o.push('search finds nothing'); i.value=''; i.dispatchEvent(new Event('input',{bubbles:true}));
+            const v=svgMap.getAttribute('viewBox'), n=mapInfo.innerText; if(typeof openApp==='function'&&typeof APPS!=='undefined'){ openApp(0,true); await w(700); if(mapInfo.innerText===n&&svgMap.getAttribute('viewBox')===v) o.push('opening an area does nothing'); }
+            return o; }).catch(x=>['crashed: '+x.message.split('\n')[0]]);
+          e.forEach(x=>bad.push('before the heavy layers are in: '+x)); if(errs.length) bad.push('before the heavy layers are in: '+errs[0]); }
+      } finally{ await ctx.close(); }
+      msg=`works after the first ${(first/1e6).toFixed(1)} of ${(h.length/1e6).toFixed(1)} million characters; then ${q.n?q.n+' vineyard shapes and ':''}the base map with ${q.towns} place names arrive`;
+    } else msg='all layers in';
+  }
+  put(t.key,'F55',!bad.length,bad.slice(0,6).join('; ')||msg);
+}
 function checkStatic(t,fam){
   const f=[];
   if(!t.inShell) f.push('not in index.html PAGES (add the tab in build_rel.py)');
@@ -1589,6 +1636,7 @@ function checkStatic(t,fam){
       else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkShortlist(browser,t,o.fr); await checkCtPush(browser,t); }
       if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkNav(t,o.p,o.fr,fam); await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
+    if(fam==='region'||fam==='burgundy'||fam==='overview') try{ await checkQuickOpen(browser,t,o.fr,fam); }catch(e){ put(t.key,'F55',false,'check crashed: '+e.message.split('\n')[0]); }
     if(fam!=='unknown') try{ await checkCellarMap(browser,t,fam); }catch(e){ put(t.key,'F49',false,'check crashed: '+e.message.split('\n')[0]); }
     checkStatic(t,fam); checkCellarMarket(t); checkCellarPurchases(t);
     put(t.key,'F00',fam!=='unknown'&&!o.errs.length,fam==='unknown'?'page fits no known contract (see rules.js)':o.errs.length?`script errors: ${o.errs.slice(0,3).join(' | ')}`:`loads cleanly (${fam} page)`);

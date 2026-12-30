@@ -74,6 +74,9 @@ flowchart LR
   `build/<region>/build.py` from their own `page.html` and `page.js` plus the data files. The
   producer/village map tabs inline the shared map engine (`build/region_core.js`) and base styles
   (`build/region_base.css`) at build time, plus the shared base map in `build/basemap/osm_addon.js`.
+- **Every map page shows its map first** (CC-044). `build/latedata.py`, the last build step, moves the
+  two heaviest layers (the base map, and vineyard with no named owner) behind the page's scripts as
+  plain text. The page works after the first 0.7 to 2.3 MB and draws those layers as they arrive.
 - **Burgundy and Chablis** start from the imported original atlas (`build/original/`). Add-ons
   are layered on top: `build/addon.js` and `addon.css`, terrain `ter_*.js`, vintages `vint.js`,
   registry plots `reg_*.js` and the search index `idx_*.json`. They work by wrapping the page's
@@ -152,6 +155,7 @@ flowchart LR
 | Path | What it is |
 |---|---|
 | `build/build_rel.py` | **The build.** Writes the 15 pages, running the 9 regional `build.py` scripts in parallel. |
+| `build/latedata.py` | Last step on every map page: the heavy layers go to the end of the file so the map works before they arrive (CC-044). |
 | `build/xidx.py` | Builds the shared 12-region cross-atlas search index (`XIDXS`) across all dedicated map tabs plus Old World map-only regions & AOCs. |
 | `build/original/` | The base layer. Don't edit these pages by hand, except `burgundy`, `chablis`, `index`, `wines` and `cellar`, which `full-build.sh` regenerates. |
 | `build/region_core.js`, `region_base.css` | Shared regional map engine and base styles inlined into the six regional map tabs at build time. |

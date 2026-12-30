@@ -173,7 +173,7 @@ main{padding-block:22px 60px;display:grid;grid-template-columns:minmax(0,1fr);ga
 .aoc:hover{fill:color-mix(in srgb,var(--accent) 12%,transparent)}
 .aoc.on{fill:none;stroke-width:2}
 .aoc.dim{fill:none;stroke-opacity:.35}
-.unk{fill:url(#hatch);stroke:none;pointer-events:none}
+.unk{fill:var(--hatch,url(#hatch));stroke:none;pointer-events:none}
 .oth.off,.chp.off{pointer-events:none}
 #svgMap.lvl-app .oth.off{opacity:.35}
 .oth{fill:var(--oth);stroke:none;opacity:.85}

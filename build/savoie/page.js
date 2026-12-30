@@ -39,8 +39,7 @@ function buildMap(){
    +`<pattern id="stm" patternUnits="userSpaceOnUse" width="2" height="1" patternTransform="rotate(-35)"><rect width="1" height="1" style="fill:var(--g-w)"/><rect x="1" width="1" height="1" style="fill:var(--g-r)"/></pattern></defs>`;
   h+=`<rect class="sky" x="-2000" y="-2000" width="5000" height="5000"/>`;
   const ord=APPS.map((a,i)=>i).sort((i,j)=>APPS[j].ha-APPS[i].ha);
-  const gd=SOIL.map(()=>[]); B.geol.forEach(([u,s])=>gd[UNITS[u][2]].push(dpath(s)));
-  h+=`<g id="gGeo" style="display:none">`+gd.map((d,k)=>d.length?`<path class="geo" style="fill:${soilVar(k)}" d="${d.join("")}"/>`:"").join("")+`</g>`;
+  h+=`<g id="gGeo" style="display:none"></g>`;
   h+=`<g id="gReg">`+B.rg.map(r=>`<path class="rga" data-reg="${r.k}" d="${dpath(r.g)}"/>`).join("")+`</g>`;
   h+=`<g id="gAoc">`+ord.map(i=>`<path class="aoc w-${stOf(APPS[i].k)}" data-app="${i}" d="${dpath(APPS[i].g)}"/>`).join("")+`</g>`;
   h+=`<g id="gFull"></g><g id="gPlots"><g id="gUnk">`+Object.entries(B.unk).map(([k,s])=>`<path class="unk" data-k="${k}" d="${dpath(s)}"/>`).join("")+`</g>`;

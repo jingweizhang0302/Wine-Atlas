@@ -389,13 +389,14 @@ document.addEventListener("click",e=>{
     return; }
   const xg=e.target.closest&&e.target.closest("[data-xgo]");
   if(xg){ e.preventDefault(); const p=par(), parts=String(xg.dataset.xgo).split("~");
-    const [tab,x]=parts.length>1?(()=>{ const A=XA[+parts[0]], o=A&&A.list[+parts[1]]; return [A&&A.tab,o&&o.x]; })():[OTHER,XIDX[+xg.dataset.xgo]];
+    const [tab,x]=parts.length>1?(()=>{ const A=xAll()[+parts[0]], o=A&&A.list[+parts[1]]; return [A&&A.tab,o&&o.x]; })():[OTHER,XIDX[+xg.dataset.xgo]];
     if(!x||!tab) return;
     try{ if(x[0]==="d"){ if(p&&p.__goAtlas) p.__goAtlas(tab,x[2]); } else if(p&&p.__goPlace) p.__goPlace(tab,x[0],x[1],x[2]); }catch(err){} }
 },true);
 
 /* ===== search across all atlases ===== */
-const XA=(typeof XIDXS!=="undefined"?XIDXS:[[OTHER,OTHER_NAME,XIDX]]).map(([tab,name,list])=>({tab,name,list:list.map(x=>({x,f:F(x[2])}))}));
+let XA=null;   /* folded for searching the first time someone searches (CC-044) */
+const xAll=()=>XA||(XA=(typeof XIDXS!=="undefined"?XIDXS:[[OTHER,OTHER_NAME,XIDX]]).map(([tab,name,list])=>({tab,name,list:list.map(x=>({x,f:F(x[2])}))})));
 const KORD={v:0,ap:0,rg:0,c:1,ch:2,d:2,pl:3}, KLAB={v:"village",c:"",d:"domaine",pl:"",ap:"appellation",rg:"region",ch:""};
 const origSF=window.searchFeedback;
 window.searchFeedback=function(){
@@ -403,7 +404,7 @@ window.searchFeedback=function(){
   try{
     const el=document.getElementById("results"); if(!el) return;
     const q=F(state.q); if(q.length<2) return;
-    XA.forEach((A,ai)=>{
+    xAll().forEach((A,ai)=>{
       const hits=[]; A.list.forEach((o,j)=>{ if(o.f.indexOf(q)>=0) hits.push(j); });
       if(!hits.length) return;
       hits.sort((a,b)=>{ const oa=A.list[a], ob=A.list[b]; return (oa.f.indexOf(q)===0?0:1)-(ob.f.indexOf(q)===0?0:1)||(KORD[oa.x[0]]??3)-(KORD[ob.x[0]]??3)||oa.f.length-ob.f.length; });
