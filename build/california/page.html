@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>California Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* California Atlas (CC-041, Dec 2026). Shared regional base CSS inlined from build/region_base.css. */
+/*@REGION_BASE_CSS@*/
+:root{ --vine:#BFD09F; --bod:#5B4636; --vs:#B5651D; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --vine:#46593A; --bod:#E2D2BC; --vs:#EC9E58; } }
+:root[data-theme="dark"]{ --vine:#46593A; --bod:#E2D2BC; --vs:#EC9E58; }
+#svgMap:not(.lvl-app):not(.zoomed) #gPlots{display:inline}
+.mapbox .approx{pointer-events:none;color:var(--ink-2)}   /* no links in it, and it lies over Santa Barbara on the opening view */
+.vwide{fill:var(--vine);stroke:none;opacity:.9;pointer-events:none}
+#svgMap.fine .vwide,#svgMap:not(.lvl-home) .vwide{display:none}
+#svgMap.lvl-home:not(.fine) #gUnk,#svgMap.lvl-home:not(.fine) #gVs{display:none}
+.unk{fill:var(--vine);stroke:none;opacity:.95;pointer-events:none}
+.unk.off{opacity:.4}
+.unk.out{display:none}
+/* the areas round the open one: greyed once, however many AVAs overlap there */
+#svgMap:not(.lvl-home) .rga:not(.cur){fill:color-mix(in srgb,var(--ink-3) 24%,transparent)}
+#svgMap:not(.lvl-home) .aoc.dim{fill:color-mix(in srgb,var(--ink-3) 12%,transparent)}
+#svgMap:not(.lvl-home) .aoc.far{fill:transparent;stroke-opacity:.18}
+#svgMap.lvl-app .aoc.anc{fill:transparent;stroke-opacity:.35}
+#svgMap.lvl-app .aoc.anc:hover{fill:transparent}
+#svgMap.lvl-reg .aoc:not(.dim){fill:var(--accent);fill-opacity:.05}
+#svgMap.lvl-reg .aoc:not(.dim):hover{fill-opacity:.16}
+#svgMap.lvl-app .aoc:not(.dim):not(.on){fill:var(--accent);fill-opacity:.05}
+#svgMap.lvl-app .aoc:not(.dim):not(.on):hover{fill-opacity:.16}
+#svgMap.lvl-app .aoc.on{fill:none}
+.chp.bod{fill:var(--bod);stroke:var(--bg,#fff);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.chp.bod.k1{fill:var(--accent)}
+#svgMap.lvl-home:not(.fine) .chp.bod{stroke-width:.6}
+.chp.bod:hover{stroke:var(--ink);stroke-width:2}
+.chp.bod.sel{stroke:var(--ink);stroke-width:2.2}
+.chp.bod.dim{opacity:.25}
+.vsm{fill:var(--vs);stroke:var(--bg,#fff);stroke-width:.9;vector-effect:non-scaling-stroke;cursor:pointer}
+.vsm.apx{fill:var(--panel);stroke:var(--vs);stroke-width:1.6}
+.vsm:hover{stroke:var(--ink);stroke-width:1.6}
+.vsm.dim{opacity:.16}
+.vsm.sel{stroke:var(--ink);stroke-width:2;opacity:1}
+.labs .lv{display:none;font-size:calc(var(--mz,1)*var(--lk,1)*10px);stroke-width:calc(var(--mz,1)*var(--lk,1)*2.8px);font-style:italic;fill:var(--vs)}
+#svgMap.midz .labs .lv,#svgMap.lvl-app .labs .lv,.labs .lv.sel{display:inline}
+#svgMap.lvl-home:not(.fine) .labs .lc:not(.sel){display:none}
+#svgMap.lvl-app .labs .lc{display:inline}
+.labs .lv.sel{font-weight:700}
+.swatch.dot{border-radius:50%;background:var(--bod)} .swatch.dot.k1{background:var(--accent)}
+.swatch.dia{width:8px;height:8px;margin:0 2px;transform:rotate(45deg);background:var(--vs)}
+.swatch.dia.apx,.key .sw.vsw.apx{background:transparent;box-shadow:inset 0 0 0 1.5px var(--vs)}
+.key .sw.dot{border-radius:50%;background:var(--bod)} .key .sw.dot.k1{background:var(--accent)}
+.key .sw.vsw{width:9px;height:9px;margin:0 1px;transform:rotate(45deg);background:var(--vs)}
+.stdots{width:auto;min-width:20px}
+.key li:has(>.stdots){grid-template-columns:auto minmax(0,1fr) auto}
+@media (max-width:620px){.approw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.approw::-webkit-scrollbar{display:none}.approw .chip{flex:none}}
+.key.two .nm{white-space:normal;line-height:1.3} .key.two .nm small{display:block;margin:0;font-size:11.5px}
+.key li[data-app]:hover,.key li[data-reg]:hover,.key li[data-vsgo]:hover,.key li[data-pinapp]:hover{background:var(--panel-2)}
+</style>
+</head>
+<body>
+<header class="wrap mast">
+  <div class="kicker">Wine Atlas · California</div>
+  <h1>California, AVA by AVA</h1>
+  <p class="sub">Nine regions from Mendocino to Santa Barbara, their 120 official appellations (AVAs), 200 wineries at their doors and 63 famous vineyards. Pick a region, then an AVA; click a dot to open its winery.</p>
+</header>
+<div class="controls" id="controls">
+  <div class="wrap controls-in">
+    <label class="search"><input id="q" type="search" placeholder="Search wineries, AVAs and vineyards…" autocomplete="off" aria-label="Search"><button class="clr" id="qclr" type="button" aria-label="Clear search" hidden>×</button></label>
+    <div class="chips" role="group" aria-label="Region" id="regChips"><span class="lab">Region</span></div>
+  </div>
+  <div class="wrap results" id="results" hidden></div>
+</div>
+<main class="wrap">
+  <section class="panel" id="map">
+    <div class="panel-hd"><h2 id="mapTitle">California, mapped</h2><button class="btn" id="mapBack" type="button" hidden>&larr; All of California</button></div>
+    <p class="panel-note">Pick a region to see its AVAs, then an AVA to see its vineyard, wineries and famous vineyards, with the grapes and wines it makes. Green is vineyard, as mapped by the state's crop survey. Dots are wineries, at their doors (the larger ones are California's landmark names); small diamonds are famous vineyards. Vineyard owners are not public here, so no winery's own plots are drawn. Scroll or pinch to zoom, drag to pan.</p>
+    <div class="approw" id="appChips" role="group" aria-label="Appellation"></div>
+    <div class="maprow">
+      <div class="mapbox" id="mapbox">
+        <svg id="svgMap" viewBox="0 0 600 860" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the California vineyards"></svg>
+        <div class="zoombtns"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+        <span class="approx">AVAs: UC Davis AVA project · Vineyard: California DWR crop map 2022 · Base map: OpenStreetMap (Overture)</span>
+      </div>
+      <aside class="mapinfo" id="mapInfo" aria-live="polite"></aside>
+    </div>
+    <ul class="mapleg" id="mapLeg"></ul>
+  </section>
+  <section class="panel" id="chateaux">
+    <div class="panel-hd"><h2>The wineries</h2></div>
+    <p class="panel-note">By region and home AVA, with the wine each is best known for and our rough US price for it. A winery that makes wine from several AVAs is listed at home and says where else. Tiers are our own market view; California has no official ranking. Click a row to open its panel.</p>
+    <div class="clist" id="clist"></div>
+  </section>
+  <section class="panel" id="sources">
+    <div class="panel-hd"><h2>Where this comes from</h2></div>
+    <ul class="srcs">
+      <li><b>AVAs.</b> Outlines from the UC Davis American Viticultural Areas digitizing project, drawn from the federal legal descriptions (public domain). An AVA is a named area, not a rule about grapes or yields. Two very wide ones that cover several of our regions, North Coast and Central Coast, are left out, with San Francisco Bay and Northern Sonoma; wines labelled with those names still belong to a winery you can find here.</li>
+      <li><b>What is left out.</b> Southern California (South Coast, Temecula, San Diego, Malibu, the desert), the San Joaquin Valley south of Lodi and the far north: the map would have to shrink a lot to show a small share of California's best-known wine.</li>
+      <li><b>Regions.</b> The nine groups are ours. Los Carneros lies in both Napa and Sonoma counties and is listed under Napa.</li>
+      <li><b>Vineyard.</b> The California Department of Water Resources' statewide crop map for 2022 (provisional; public domain), about 67,000 vineyard fields. It covers every grape, so in the Central Valley some fields are table or raisin grapes. A field counts in every AVA it lies in.</li>
+      <li><b>Wineries.</b> The 200 are our choice: the landmark names, the best-regarded small estates, and the large houses people meet in shops. Each is placed at its winery or tasting room, found by name among OpenStreetMap's and Overture's places. Some work from a town and own vines elsewhere, so the dot can stand outside the AVA on the label.</li>
+      <li><b>Owners.</b> Vineyard ownership is recorded county by county and there is no open statewide file, so no winery's own plots are drawn.</li>
+      <li><b>Famous vineyards.</b> Placed by us from general knowledge and the mapped fields. A hollow diamond means only the AVA is certain. No boundaries are drawn.</li>
+      <li><b>Terrain.</b> Copernicus GLO-30 surface model (30 m), on each AVA's largest block of vineyard, and on the largest block within 1.5 km of each winery (not necessarily its own vines).</li>
+      <li><b>Base map.</b> © OpenStreetMap contributors, via Overture Maps (release 2026-11-18).</li>
+      <li><b>Scores.</b> Wine Enthusiast's public ratings of each winery's best-known wine, read 30 December 2026.</li>
+      <li><b>Tiers, top wines, prices and bottles.</b> Our own rough estimates from general trade knowledge, not live data: the panels say "about", and the WS and CT links go to Wine-Searcher and CellarTracker to check.</li>
+    </ul>
+  </section>
+</main>
+<!--DATA-->
+</body>
+</html>

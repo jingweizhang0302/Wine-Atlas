@@ -1428,6 +1428,19 @@ the `## C` headings.
 - **Files:** `tabs/{wines.src.html,build.js}`, `build/original/wines.html` (generated), `build/wines_gist_sync.js`, `build/check/{rules.js,check_feedback.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md}`, `handoff/notes/CC-040-buying-shortlist.md`.
 - **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798583495-36cc: `wines.html` only, on top of version 1798582730-4fd4 (CC-039). The other pages were updated after it from the CC-037 branch (version 1798583526-4a41).
 
+## CC-041 · 2026-12-30 · A California tab, outside the Old World
+- **Asked:** "build the california tab but make sure the world map doesn't get messed up, maybe have it as its own tab outside of the old world". Scores: "don't ever reference vivino for score going forward".
+- **Changed:**
+  - `build/california/` (new) builds `california.html`: nine regions, 120 AVAs with the smaller ones inside the larger, 200 wineries at their doors, 63 famous vineyards, about 67,000 mapped vineyard fields; panels with grapes and styles, top wines by AVA, rough prices and bottles, Wine Enthusiast scores by vintage (187 of 200 wineries), and terrain.
+  - `build/build_rel.py`: a fourth fixed top-bar tab, between Old World and My Cellar.
+  - My Cellar on the maps: all 89 California bottles are placed, at the winery or at the famous vineyard on the label. The Old World panel says how many are in California and links there.
+  - `build/region_core.js`, `build/backnav.js`: a famous vineyard can be picked and linked to (`place=vs~…`), and an AVA goes back to the AVA it sits in.
+- **Why / context:** the Old World map and its data are untouched; its page differs only by the shared cellar script.
+- **Checks:** new rule F52 (own button reachable at 1400, 390 and 320 px; the Old World map keeps its 53 regions, none American); F29, F12, F19 and F37 know the fourth tab; California wines in F49 and in the `static_check.js` matcher cases.
+- **Limits:** no plots or owners (no open statewide register). Vineyard fields cover all grapes, so some in the Central Valley are table or raisin grapes. Famous vineyards are points, and 7 of them mark only the AVA. Tiers, prices, bottle counts and the choice of wineries are our own estimates. Southern California, the San Joaquin Valley south of Lodi and the far north are not on the map.
+- **Files:** `build/california/`, `build/{build_rel,xidx}.py`, `build/{region_core,backnav,cellar_places,cellar_map}.js`, `build/check/{rules,check_feedback,static_check}.js`, `tabs/shell.html` and `build/original/index.html` (page description), `.github/workflows/ci.yml`, `.gitignore`, `README.md`, `handoff/{CHANGELOG,PRIMER,SOURCES}.md`, `handoff/notes/CC-041-california-tab.md`.
+- **Published:** 30 Dec 2026, artifact 8FxjUAy9 version 1798596904-189c: every page except `cellar.html` and `wines.html`, built with the Savoie map (CC-042) in it. Two `publish_files` calls, because all the pages together pass the 64 MB limit of one.
+
 ## CC-042 · 2026-12-30 · A Savoie map
 - **Asked:** "also build me a savoie map". Scores: "don't ever reference vivino for score going forward".
 - **Changed:**

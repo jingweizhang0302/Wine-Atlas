@@ -5,8 +5,9 @@
    articles and plurals are set aside: a near miss is never guessed, it falls back to the appellation, then to the
    region on the Old World map, then to no place at all. New bottles are matched the same way, with no list to keep.
    window.__cellarPlaces: match(row) -> place | null; forTab(tab) -> [{place,n,items:[{r:row,n:bottles,p:place}]}]; on(fn) -> unsubscribe;
-   summary() -> {ready,bottles,off:[[label,bottles]]}; open(place); goCellar(query).
-   A place: {tab,kind,slug,name,app,level,label,dom,ow}. level: vineyard | producer | appellation | region. */
+   summary() -> {ready,bottles,off:[[label,bottles]],away:[[tab,tab name,bottles]]}; open(place); goCellar(query).
+   A place: {tab,kind,slug,name,app,level,label,dom,ow}. level: vineyard | producer | appellation | region.
+   California (CC-041) has its own tab and is not on the Old World map, so its places have no `ow`. */
 (function(){
   const IX=/*@CELLAR_PLACES@*/{};
   const fold=s=>String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae")
@@ -20,13 +21,13 @@
   const vkey=s=>fold(s).split(" ").filter(t=>!DROP.has(t)).map(one).join(" ");
   const appKey=s=>vkey(fold(s).replace(/\b(1er|premier|grand)s? crus?( classe)?\b/g," "));
   /* CellarTracker's name -> the map's name, where the words themselves differ */
-  const SAME={"Château La Fleur de Gay":"Château Lafleur de Gay","Château Pichon-Longueville Baron":"Château Pichon Baron","Château Pichon Longueville Lalande":"Château Pichon Longueville Comtesse de Lalande","Château Pichon Longueville Comtesse de Lalande":"Château Pichon Longueville Comtesse de Lalande"};
+  const SAME={"Château La Fleur de Gay":"Château Lafleur de Gay","Château Pichon-Longueville Baron":"Château Pichon Baron","Château Pichon Longueville Lalande":"Château Pichon Longueville Comtesse de Lalande","Château Pichon Longueville Comtesse de Lalande":"Château Pichon Longueville Comtesse de Lalande","Nickle & Nickle":"Nickel & Nickel"};
   const SAMEK={}; Object.keys(SAME).forEach(k=>SAMEK[pkey(k)]=pkey(SAME[k]));
   const names=p=>{ const s=String(p||""), out=[pkey(s)], bare=s.replace(/\([^)]*\)/g," "); if(bare.trim()&&bare!==s) out.push(pkey(bare)); return out.map(k=>SAMEK[k]||k).filter(Boolean); };
 
   /* lookups, per tab */
   const T={};
-  Object.keys(IX.tabs||{}).forEach(tab=>{ const d=IX.tabs[tab], t=T[tab]={ch:{},ap:{},apn:{},rg:{}};
+  Object.keys(IX.tabs||{}).forEach(tab=>{ const d=IX.tabs[tab], t=T[tab]={ch:{},ap:{},apn:{},rg:{},vs:d.vs||null};
     (d.rg||[]).forEach(([k,n])=>{ t.rg[appKey(n)]=[k,n]; });   /* Barolo is a region of the Piedmont map, its villages the appellations */
     (d.ap||[]).forEach(([k,n])=>{ t.ap[appKey(n)]=[k,n]; t.apn[k]=n; });
     (d.ap||[]).forEach(([k,n,al])=>(al||[]).forEach(x=>{ const q=appKey(x); if(!(q in t.ap)) t.ap[q]=[k,n]; }));   /* "Vin de Savoie Apremont" is Apremont */
@@ -45,7 +46,20 @@
   /* CellarTracker region (or sub-region) -> Old World map region, where the names differ */
   const RG={"france|southwest france":"southwest","france|languedoc":"languedoc","france|roussillon":"languedoc","france|loire":"loire","france|savoie bugey":"savoie","spain|rioja":"es_rioja","spain|baleare":"es_baleares","spain|mallorca":"es_baleares","italy|trentino":"it_trentino","italy|alto adige":"it_trentino","italy|apulia":"it_puglia","spain|andalusia":"es_andalucia","spain|catalonia":"es_cat","spain|castile and leon":"es_cyl"};
   const OWK={}; (IX.ow||[]).forEach(([k,n])=>OWK[k]=[k,n]);
-  const TABS_FOR={bordeaux:["bordeaux"],rhone:["nrhone","srhone"],"loire valley":["loire"],jura:["jura"],piedmont:["piedmont"],rioja:["rioja"],savoie:["savoie"],"savoie bugey":["savoie"],burgundy:["burgundy","chablis"]};
+  const TABS_FOR={bordeaux:["bordeaux"],rhone:["nrhone","srhone"],"loire valley":["loire"],jura:["jura"],piedmont:["piedmont"],rioja:["rioja"],savoie:["savoie"],"savoie bugey":["savoie"],burgundy:["burgundy","chablis"],california:["california"]};
+  /* the appellation of a wine as the maps may spell it: CellarTracker writes "Paso Robles Adelaida District" and
+     "San Benito County" for the Adelaida District and San Benito AVAs */
+  const appKeys=(r,us)=>{ const k=appKey(r.appellation); if(!us) return [k]; const f=fold(r.appellation);
+    return [...new Set([k,vkey(f.replace(/^paso robles (?=\w)/,"")),vkey(f.replace(/ county$/,""))])]; };
+  /* California's famous vineyards: the wine has to carry the vineyard's name, and its producer has to be one the map
+     lists as bottling it. "Rochioli Riverblock" and "Rochioli River Block" are the same, so long names are also
+     compared without their spaces */
+  const VEND=/ (vineyards?|ranch|estate)$/;
+  function famous(vs,house,r){ let w=" "+fold(r.wine)+" "; const p=fold(r.producer); if(p&&w.startsWith(" "+p+" ")) w=w.slice(p.length+1);
+    const sq=w.replace(/ /g,""); let best=null;
+    vs.forEach(v=>{ if(!v[2].includes(house)) return; const k=fold(v[1]).replace(VEND,""); if(!(w.includes(" "+k+" ")||(k.length>=10&&sq.includes(k.replace(/ /g,""))))) return;
+      if(!best||k.length>best[0]) best=[k.length,v]; });
+    return best&&best[1]; }
 
   function owOf(r){ const c=fold(r.country); if(!["france","spain","italy"].includes(c)) return null;
     for(const s of [r.subRegion,r.region]){ const k=vkey(s); if(!k) continue; const h=OW[c+"|"+k]||OWK[RG[c+"|"+k]]; if(h) return h; }
@@ -72,22 +86,24 @@
      Saint-Émilion and in Canon-Fronsac), so there the appellation has to agree too, or be a catch-all one */
   const WIDE=new Set(["","bordeaux","bordeaux superieur","bordeaux blanc","bordeaux rouge","medoc","haut medoc","grave","saint emilion"].map(vkey));
   const fits=(tab,e,ak,a)=>tab!=="bordeaux"||WIDE.has(ak)||(!!a&&(e.apps.includes(a[0])||(["sauternes","barsac"].includes(a[0])&&e.apps.some(k=>k==="sauternes"||k==="barsac"))));
-  const TABN={bordeaux:"Bordeaux",nrhone:"Northern Rhône",srhone:"Southern Rhône",loire:"Loire",jura:"Jura",piedmont:"Piedmont",rioja:"Rioja",savoie:"Savoie",burgundy:"Burgundy",chablis:"Chablis",oldworld:"Old World"};
+  const TABN={bordeaux:"Bordeaux",nrhone:"Northern Rhône",srhone:"Southern Rhône",loire:"Loire",jura:"Jura",piedmont:"Piedmont",rioja:"Rioja",savoie:"Savoie",burgundy:"Burgundy",chablis:"Chablis",california:"California",oldworld:"Old World"};
   function match(r){ const p=match0(r); if(p) p.tabName=TABN[p.tab]||p.tab; return p; }
   function match0(r){
     if(!r) return null;
     const c=fold(r.country), rg=vkey(r.region)==="rioja"||(c==="spain"&&appKey(r.appellation)==="rioja")?"rioja":fold(r.region); let p=null;
-    if(["france","italy","spain"].includes(c)){
+    const us=c==="usa"&&rg==="california";
+    if(us||["france","italy","spain"].includes(c)){
       if(rg==="burgundy"||rg==="chablis") p=burgundy(r);
-      else { const tabs=TABS_FOR[rg]||[], ak=appKey(r.appellation);
+      else { const tabs=TABS_FOR[rg]||[], ak=appKey(r.appellation), aks=appKeys(r,us), of=o=>aks.map(k=>o[k]).find(Boolean);
         const nk=names(r.producer);
         /* the tab that draws the wine's own appellation comes first: some houses are on both Rhône maps */
         const ord=tabs.slice().sort((a,b)=>((ak in (T[b]||{ap:{}}).ap)?1:0)-((ak in (T[a]||{ap:{}}).ap)?1:0));
-        for(const tab of ord){ const t=T[tab]; if(!t) continue; const e=nk.map(k=>t.ch[k]).find(Boolean), a=t.ap[ak]; if(!e||!fits(tab,e,ak,a)) continue;
+        for(const tab of ord){ const t=T[tab]; if(!t) continue; const e=nk.map(k=>t.ch[k]).find(Boolean), a=of(t.ap); if(!e||!fits(tab,e,ak,a)) continue;
+          const v=t.vs&&famous(t.vs,e.n,r); if(v){ p={tab,kind:"vs",slug:v[0],name:v[1],level:"vineyard",label:v[1],app:t.apn[v[0]]||"",dom:e.n}; break; }
           const slug=a&&e.apps.includes(a[0])?a[0]:e.home;
           p={tab,kind:"ch",slug,name:e.n,level:"producer",label:e.n,app:t.apn[slug]||""}; break; }
-        if(!p) for(const tab of ord){ const a=T[tab]&&T[tab].ap[ak]; if(a){ p={tab,kind:"ap",slug:a[0],name:a[1],level:"appellation",label:a[1],app:a[1]}; break; } }
-        if(!p) for(const tab of ord){ const a=T[tab]&&T[tab].rg[ak]; if(a){ p={tab,kind:"rg",slug:a[0],name:a[1],level:"appellation",label:a[1],app:a[1]}; break; } } } }
+        if(!p) for(const tab of ord){ const a=T[tab]&&of(T[tab].ap); if(a){ p={tab,kind:"ap",slug:a[0],name:a[1],level:"appellation",label:a[1],app:a[1]}; break; } }
+        if(!p) for(const tab of ord){ const a=T[tab]&&(of(T[tab].rg)||(us&&T[tab].rg[appKey(r.subRegion)])); if(a){ p={tab,kind:"rg",slug:a[0],name:a[1],level:"appellation",label:a[1],app:a[1]}; break; } } } }
     const o=(p&&OWT[p.tab])||owOf(r);
     if(p){ p.ow=o?o[0]:""; return p; }
     return o?{tab:"oldworld",kind:"rg",slug:o[0],name:o[1],level:"region",label:o[1],ow:o[0]}:null; }
@@ -109,12 +125,13 @@
     return [...m.values()].map(g=>{ g.items.sort((a,b)=>String(a.r.wine).localeCompare(String(b.r.wine))||vin(b.r)-vin(a.r)); return g; }).sort((a,b)=>b.n-a.n||a.place.label.localeCompare(b.place.label)); }
   function forTab(tab){ return tab==="oldworld"?group(rows.filter(x=>x.p&&x.p.ow),p=>[p.ow,p.tab,p.kind,p.slug,p.name].join("~"))
     :group(rows.filter(x=>x.p&&x.p.tab===tab),p=>[p.kind,p.kind==="ch"?"":p.slug,p.name].join("~")); }
-  function summary(){ const off={}; let b=0; rows.forEach(x=>{ b+=x.n; if(!x.p){ const k=x.r.country==="USA"?(x.r.region||"USA"):(x.r.country||"Elsewhere"); off[k]=(off[k]||0)+x.n; } });
-    return {ready,bottles:b,off:Object.entries(off).sort((a,c)=>c[1]-a[1])}; }
+  function summary(){ const off={}, away={}; let b=0; rows.forEach(x=>{ b+=x.n; if(x.p&&!x.p.ow) away[x.p.tab]=(away[x.p.tab]||0)+x.n; if(!x.p){ const k=x.r.country==="USA"?(x.r.region||"USA"):(x.r.country||"Elsewhere"); off[k]=(off[k]||0)+x.n; } });
+    return {ready,bottles:b,off:Object.entries(off).sort((a,c)=>c[1]-a[1]),away:Object.entries(away).map(([t,n])=>[t,TABN[t]||t,n]).sort((a,c)=>c[2]-a[2])}; }
+  function goTab(t){ if(window.__showTab) window.__showTab(t); }
   function goCellar(q){ const f=window.__showTab&&window.__showTab("cellar"); if(!f) return;
     const go=()=>{ try{ if(f.contentWindow.__openCellar){ f.contentWindow.__openCellar(q||""); return true; } }catch(e){} return false; };
     if(!go()){ let n=0; const t=setInterval(()=>{ if(go()||++n>100) clearInterval(t); },150); } }
-  window.__cellarPlaces={match,forTab,summary,goCellar,num,
+  window.__cellarPlaces={match,forTab,summary,goCellar,goTab,num,
     /* go to a place and bring its map into view (the tab may still be loading) */
     open(p){ if(!p||!window.__goPlace) return; if(p.kind==="d"){ if(window.__goAtlas) window.__goAtlas(p.tab,p.name); return; } window.__goPlace(p.tab,p.kind,p.slug,p.name);
       let n=0; const f=document.getElementById("f-"+p.tab), t=setInterval(()=>{ let m=null; try{ m=f&&f.contentWindow.__cellarMap; }catch(e){}

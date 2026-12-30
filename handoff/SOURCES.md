@@ -36,6 +36,8 @@ Individuals' vineyard ownership is not public in France; those vines are drawn h
 
 | Source | Used for | Tabs | Where from | Terms |
 |---|---|---|---|---|
+| UC Davis Library, American Viticultural Areas Digitizing Project | Outlines, dates and nesting of the 120 AVAs | California | https://github.com/UCDavisLibrary/ava (`avas_by_state/CA_avas.geojson`) | CC0 1.0 (public domain) |
+| California Department of Water Resources, Statewide Crop Mapping 2022 (provisional) | Vineyard fields (class V, every kind of grape) | California | GeoParquet copy by fiboa on Source Cooperative (`fiboa/us-ca-scm`), from https://data.cnra.ca.gov/dataset/statewide-crop-mapping | Public domain (CC0). It covers table and raisin grapes too, which matters in the Central Valley |
 | Consejo Regulador DOCa Rioja, list of Viñedos Singulares (updated 15 Aug 2022) | 122 Viñedos Singulares and their promoters | Rioja | PDF on https://www.riojawine.com | Public notice from the Consejo; no open licence stated. Only names, villages and promoters were taken (facts) |
 | INAO cahiers des charges: Vin de Savoie, Roussette de Savoie, Seyssel (read Dec 2026) | Villages, colours, grapes and yields of each cru | Savoie (CC-042) | INAO's published rules, read through web search and a web-fetch tool | Official rules; facts only |
 | Producer, importer and guide pages: Guide Hachette (hachette-vins.com), iDealwine, importer price lists and sheets (Hameau Albert, Kermit Lynch, Charles Neal, Becky Wasserman, Louis/Dressner, Primal Wine), Biodyvin, the Savoie Mont Blanc and Auvergne-Rhône-Alpes tourist boards, Wine Scholar Guild, Punch | Published hectares, home village and wines of 68 producers | Savoie (CC-042) | Read Dec 2026 through a web-fetch tool | Facts only, texts in our own words. Prices and tiers are estimates |
@@ -50,7 +52,7 @@ Individuals' vineyard ownership is not public in France; those vines are drawn h
 
 | Source | Used for | Tabs | Terms |
 |---|---|---|---|
-| Wine Enthusiast ratings search | Critics' scores by vintage (vintage + score only) | Bordeaux, Jura, Loire, Northern/Southern Rhône, Piedmont (C046), Rioja (CC-004), Savoie (CC-042) | https://www.winemag.com/ratings (public search, read in the built-in browser). Scores are facts; no review text was copied. Proprietary site |
+| Wine Enthusiast ratings search | Critics' scores by vintage (vintage + score only) | Bordeaux, Jura, Loire, Northern/Southern Rhône, Piedmont (C046), Rioja (CC-004), Savoie (CC-042), California (CC-041) | https://www.winemag.com/ratings (public search, read in the built-in browser). Scores are facts; no review text was copied. Proprietary site |
 | Wine Spectator vintage charts | Vintage scores and drinking advice | Burgundy, Chablis, Bordeaux, Rhône | https://www.winespectator.com/vintage-charts . Notes are in our own words. Proprietary |
 | Jancis Robinson | Vintage notes, paraphrased in our own words | Burgundy, Chablis | https://www.jancisrobinson.com . Proprietary (subscription) |
 | Jamie Goode (wineanorak.com), Decanter, Falstaff, Vinography | Critics' scores (vintage, wine, score, critic) for Savoie producers | Savoie (CC-042) | Public pages read Dec 2026 through a web-fetch tool; scores only, no review text. Decanter's and Jancis Robinson's member-only scores are not used. Vivino is not used, on the owner's instruction |

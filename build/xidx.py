@@ -1,5 +1,5 @@
-# Builds compact cross-atlas search indices (XIDXS) across all 10 dedicated regional map tabs
-# (Burgundy, Chablis, Bordeaux, Northern Rhône, Southern Rhône, Loire, Jura, Piedmont, Rioja, Savoie),
+# Builds compact cross-atlas search indices (XIDXS) across all 11 dedicated regional map tabs
+# (Burgundy, Chablis, Bordeaux, Northern Rhône, Southern Rhône, Loire, Jura, Piedmont, Rioja, Savoie, California),
 # plus Old World map-only regions, so searching on any map tab offers direct cross-tab navigation.
 import json, os, subprocess
 
@@ -10,7 +10,7 @@ def _read_js_json(rel):
     s = open(B + rel, encoding='utf-8').read()
     return json.loads(s[s.index('=') + 1:].strip().rstrip(';'))
 
-def _from_region_data(rel, include_vs=False, include_crus=False):
+def _from_region_data(rel, include_vs=False, include_crus=False, include_vineyards=False):
     J = _read_js_json(rel)
     apps = J.get('apps', [])
     regs = J.get('regions', [])
@@ -33,6 +33,9 @@ def _from_region_data(rel, include_vs=False, include_crus=False):
             if v.get('b'):
                 out.append(['ch', ap['k'], ch[v['b'][0]]['n'], v['n'] + ' · Viñedo Singular'])
             out.append(['ap', ap['k'], v['n'], 'Viñedo Singular · ' + ap['n']])
+    if include_vineyards:   # California's famous vineyards have a panel of their own
+        for v in J['vs']:
+            out.append(['vs', apps[v['a']]['k'], v['n'], 'famous vineyard · ' + apps[v['a']]['n']])
     return out
 
 def _from_oldworld():
@@ -76,6 +79,7 @@ def all_indices():
         ('piedmont', 'Piedmont Atlas', _from_region_data('piedmont/pie_data.js', include_crus=True)),
         ('rioja',    'Rioja Atlas',    _from_region_data('rioja/rj_data.js', include_vs=True)),
         ('savoie',   'Savoie Atlas',   _from_region_data('savoie/sav_data.js', include_crus=True)),
+        ('california', 'California Atlas', _from_region_data('california/ca_data.js', include_vineyards=True)),
         ('oldworld', 'Old World Wine Map', _from_oldworld()),
     ]
     return _CACHE
@@ -94,7 +98,7 @@ def places_index():
     tabs, vine = {}, {}
     for tab, rel in (('bordeaux', 'bordeaux/bdx_data.js'), ('nrhone', 'rhone/rh_north.js'), ('srhone', 'rhone/rh_south.js'),
                      ('loire', 'loire/loire_data.js'), ('jura', 'jura/jur_data.js'), ('piedmont', 'piedmont/pie_data.js'), ('rioja', 'rioja/rj_data.js'),
-                     ('savoie', 'savoie/sav_data.js')):
+                     ('savoie', 'savoie/sav_data.js'), ('california', 'california/ca_data.js')):
         J = _read_js_json(rel); apps = J['apps']
         def key(i): return apps[i]['k'] if 0 <= i < len(apps) else ''
         tabs[tab] = {
@@ -102,6 +106,8 @@ def places_index():
             'rg': [[r[0], r[1]] for r in J.get('regions') or []],
             'ch': [[key(c['a']), c['n'], c.get('aka') or [], sorted({key(x[0]) for x in (c.get('apps') or [])} - {''} | {key(c['a'])})] for c in J['ch']],
         }
+        if tab == 'california':   # famous vineyards: a bottle whose name holds one goes there, if its producer bottles it
+            tabs[tab]['vs'] = [[key(v['a']), v['n'], [J['ch'][i]['n'] for i in v['b']]] for v in J['vs']]
     for tab in ('burgundy', 'chablis'):
         L = json.load(open(B + 'idx_%s.json' % tab, encoding='utf-8'))
         vine[tab] = {k: [[x[1], x[2]] for x in L if x[0] == k] for k in ('v', 'c', 'pl')}
