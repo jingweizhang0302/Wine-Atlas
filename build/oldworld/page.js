@@ -83,36 +83,35 @@ function clamp(v){ let [x,y,w,h]=v; const maxW=aspectFit(HOME)[2]*1.4, minW=40;
   const C=G.base.cover; if(C){ const s=Math.min(1,(C[2]-C[0])/w,(C[3]-C[1])/h); if(s<1){ x+=w*(1-s)/2; y+=h*(1-s)/2; w*=s; h*=s; }
     x=Math.min(Math.max(x,C[0]),C[2]-w); y=Math.min(Math.max(y,C[1]),C[3]-h); }
   return [x,y,w,h]; }
-function zoomAt(f,px,py){ const r=wrap.getBoundingClientRect(); const ux=(px-r.left)/r.width, uy=(py-r.top)/r.height;
-  const [x,y,w,h]=vb, nw=w*f, nh=h*f; vb=clamp([x+(w-nw)*ux,y+(h-nh)*uy,nw,nh]); apply(); }
 let anim=null;
 function flyTo(t){ t=clamp(aspectFit(t)); const s=vb.slice(), D=420; let t0=null; cancelAnimationFrame(anim);
   const step=n=>{ if(t0===null) t0=n; let u=Math.max(0,Math.min(1,(n-t0)/D)); u=1-Math.pow(1-u,3); vb=s.map((v,i)=>v+(t[i]-v)*u); apply(); if(u<1) anim=requestAnimationFrame(step); };
   anim=requestAnimationFrame(step); }
-/* pointer: pan, pinch, click */
-const pts=new Map(); let moved=0, last=null, pinch0=null;
-wrap.addEventListener("pointerdown",e=>{ if(e.target.closest(".zbtn,.nv-open")) return; wrap.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; last=[e.clientX,e.clientY];
-  if(pts.size===2){ const [a,b]=[...pts.values()]; pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:vb.slice(),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}; } });
-wrap.addEventListener("pointermove",e=>{
-  if(!pts.has(e.pointerId)){ hover(e); return; }
-  pts.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pts.size===2&&pinch0){ const [a,b]=[...pts.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(d<10) return;
-    vb=pinch0.vb.slice(); zoomAt(pinch0.d/d,pinch0.m[0],pinch0.m[1]); moved=99; return; }
-  const dx=e.clientX-last[0], dy=e.clientY-last[1]; last=[e.clientX,e.clientY]; moved+=Math.abs(dx)+Math.abs(dy);
-  if(moved>4){ wrap.classList.add("drag"); tip.style.display="none"; const k=vb[2]/wrap.clientWidth; vb=clamp([vb[0]-dx*k,vb[1]-dy*k,vb[2],vb[3]]); apply(); } });
-const up=e=>{ const was=pts.has(e.pointerId); pts.delete(e.pointerId); if(pts.size<2) pinch0=null; wrap.classList.remove("drag");
-  if(was&&e.type==="pointerup"&&moved<=4&&pts.size===0){ const t=document.elementFromPoint(e.clientX,e.clientY), k=t&&t.closest&&t.closest("[data-k]"); select(k?k.getAttribute("data-k"):null,false); } };
-wrap.addEventListener("pointerup",up); wrap.addEventListener("pointercancel",up);
-wrap.addEventListener("pointerleave",()=>{ tip.style.display="none"; });
-wrap.addEventListener("wheel",e=>{ e.preventDefault(); zoomAt(Math.exp(e.deltaY*(e.ctrlKey?0.01:0.0022)),e.clientX,e.clientY); },{passive:false});
-wrap.addEventListener("dblclick",e=>{ e.preventDefault(); zoomAt(0.5,e.clientX,e.clientY); });
-document.getElementById("zin").onclick=()=>{ const r=wrap.getBoundingClientRect(); zoomAt(0.6,r.left+r.width/2,r.top+r.height/2); };
-document.getElementById("zout").onclick=()=>{ const r=wrap.getBoundingClientRect(); zoomAt(1/0.6,r.left+r.width/2,r.top+r.height/2); };
+/* pointer, wheel and trackpad: the gestures every map shares (build/mapnav.js, CC-036) */
+const onRg=t=>t&&t.closest?t.closest("[data-k]"):null;
+/* the region under the pointer, or the nearest one a few pixels away */
+const aimAt=(t,x,y)=>onRg(t)||MAPNAV.near(wrap,x,y,12,onRg);
+const nav=MAPNAV.attach(wrap,{
+  get:()=>vb, set:v=>{ vb=clamp(v); apply(); }, min:()=>40, max:()=>aspectFit(HOME)[2]*1.4, stop:()=>cancelAnimationFrame(anim),
+  ignore:t=>!!(t&&t.closest&&t.closest(".zbtn,.nv-open")),
+  busy:(d,p)=>{ wrap.classList.toggle("drag",d); if(d||p) hideTip(); },
+  click:(t,x,y)=>{ const k=aimAt(t,x,y); select(k?k.getAttribute("data-k"):null,false); } });
+function smoothZoom(f,x,y){ const p=nav.toMap(x,y), w=Math.max(40,Math.min(aspectFit(HOME)[2]*1.4,vb[2]*f)), k=w/vb[2]; flyTo([p[0]-(p[0]-vb[0])*k,p[1]-(p[1]-vb[1])*k,w,vb[3]*k]); }
+wrap.addEventListener("dblclick",e=>{ if(e.target.closest(".zbtn,.nv-open")) return; e.preventDefault(); smoothZoom(0.5,e.clientX,e.clientY); });
+document.getElementById("zin").onclick=()=>{ const r=wrap.getBoundingClientRect(); smoothZoom(0.6,r.left+r.width/2,r.top+r.height/2); };
+document.getElementById("zout").onclick=()=>{ const r=wrap.getBoundingClientRect(); smoothZoom(1/0.6,r.left+r.width/2,r.top+r.height/2); };
 document.getElementById("zhome").onclick=()=>flyTo(HOME);
-function hover(e){ const t=e.target.closest&&e.target.closest("[data-k]");
-  if(!t){ tip.style.display="none"; return; } const k=t.getAttribute("data-k"), r=wrap.getBoundingClientRect();
-  tip.textContent=R[k].name+(hasTab(k)?" · has its own tab":""); tip.style.display="block";
-  tip.style.left=Math.min(e.clientX-r.left+12,r.width-tip.offsetWidth-6)+"px"; tip.style.top=(e.clientY-r.top+14)+"px"; }
+let tipT=null, aimed=null;
+function markAim(k){ if(aimed===k) return; if(aimed&&paths[aimed]) paths[aimed].classList.remove("aim"); aimed=k; if(k&&paths[k]) paths[k].classList.add("aim"); }
+function hideTip(){ clearTimeout(tipT); tip.style.display="none"; markAim(null); }
+function showTip(t,x,y){ const k=t.getAttribute("data-k"), r=wrap.getBoundingClientRect();
+  tip.textContent=R[k].name+(hasTab(k)?" · has its own tab":""); tip.style.display="block"; markAim(k);
+  tip.style.left=Math.min(x-r.left+12,r.width-tip.offsetWidth-6)+"px"; tip.style.top=(y-r.top+14)+"px"; }
+function hover(e){ clearTimeout(tipT); const t=onRg(e.target), x=e.clientX, y=e.clientY; if(t){ showTip(t,x,y); return; }
+  tip.style.display="none"; markAim(null);
+  if(!nav.down()&&!e.target.closest(".zbtn,.nv-open")) tipT=setTimeout(()=>{ if(nav.down()) return; const q=aimAt(null,x,y); if(q) showTip(q,x,y); },70); }
+wrap.addEventListener("pointermove",e=>{ if(!nav.down()&&e.pointerType!=="touch") hover(e); });
+wrap.addEventListener("pointerleave",hideTip);
 /* region navigation: a left pane with one collapsible section per country (v38) */
 const chips=document.getElementById("rlist"), body=document.getElementById("body");
 const CHIP_FR=["champagne","alsace","lorraine","chablis","burgundy","beaujolais","jura","savoie","bugey","rhone_n","rhone","loire","auvergne","bordeaux","southwest","languedoc","provence","corsica"];
@@ -171,7 +170,7 @@ const gcol=(g,k)=>(BOTH_IN[k]||[]).includes(g)?"b":RED.has(g)?"r":"w";
 const GLEG='<div class="gleg"><span><i class="gd w"></i>White</span><span><i class="gd r"></i>Red</span><span><i class="gd b"></i>Both white and red wine here</span></div>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function emptyPane(){ pbody.innerHTML='<div class="empty"><h2>The Old World</h2><p>The wine regions of France, Spain and Italy. Click a region on the map, or pick one from the list on the left, to see its grapes, styles and best-known appellations. Open a country in the list to zoom to it, or fold it away.</p><p>The regions with their own detailed atlas tab are listed first in the pane on the left; press <b style="color:var(--accent-ink)">TAB ↗</b> beside one to open its tab, or its name to see it here:</p><ul>'+
-  CHIP.filter(hasTab).map(k=>'<li>'+esc(R[k].name)+'</li>').join("")+'</ul><p>Burgundy is shown in two parts, as in the atlas: Chablis on its own, and the rest of Burgundy.</p></div>'; }
+  CHIP.filter(hasTab).map(k=>'<li>'+esc(R[k].name)+'</li>').join("")+'</ul><p>Burgundy is shown in two parts, as in the atlas: Chablis on its own, and the rest of Burgundy.</p></div>'; const e=pbody.querySelector(".empty"); e.insertBefore(mcSlot("owhome"),e.children[2]); mcFill(); }
 function render(k){ const f=R[k];
   let go="";
   if(f.tab){ const ok=tabExists(f.tab);
@@ -185,7 +184,11 @@ function render(k){ const f=R[k];
     '<div><dt>Appellations to know</dt><dd>'+f.aocs.map(a=>'<span class="nw">'+esc(a)+'</span>').join(" · ")+'</dd></div>'+
     (f.ha?'<div><dt>Under vine</dt><dd>'+esc(f.ha)+'</dd></div>':'')+'</dl>'+
     '<p class="foot">'+(f.note?esc(f.note)+' ':'')+'Vineyard area is a rounded, approximate figure. '+(CC(k)==="fr"?'The coloured area on the map covers '+G.reg[k].n+' communes named in the region\'s AOC areas.':'The coloured area on the map is the land inside '+G.reg[k].n+' protected designations of origin ('+(CC(k)==="es"?'DO, DOCa and Vino de Pago':'DOC and DOCG')+'), cut at the regional border, from the EU wine PDO inventory.')+'</p>';
+  pbody.querySelector(".blurb").before(mcSlot("ow~"+k)); mcFill();
   const g=document.getElementById("go"); if(g) g.onclick=()=>openTab(k); }
+/* "In your cellar" (CC-037): build/cellar_map.js fills these slots and draws the markers through window.__ow */
+function mcSlot(key){ const d=document.createElement("div"); d.className="mycel-slot"; d.dataset.mc=key; return d; }
+function mcFill(){ if(window.__cellarMap) window.__cellarMap.fill(); }
 function bboxOf(k){ const b=paths[k].getBBox(); return [b.x,b.y,b.width,b.height]; }
 function select(k,fly){
   sel=k||null; svg.classList.toggle("has-sel",!!sel); placeLabels.force=true; lastK=null;
@@ -210,4 +213,6 @@ if(window.ResizeObserver) new ResizeObserver(()=>{ if(!wrap.clientWidth||!wrap.c
 /* links from the shell: #tab=oldworld&place=rg~<key>~<name> */
 window.__openPlace=(kind,slug)=>{ if(R[slug]) select(slug,true); };
 emptyPane(); home();
+window.__ow={svg,wrap,select,fly:flyTo,name:k=>R[k]?R[k].name:k,centre:k=>G.reg[k]&&G.reg[k].c,
+  fit:b=>{ const w=b[2]-b[0], h=b[3]-b[1], m=Math.max(w,h)*0.35+20; return clamp(aspectFit([b[0]-m,b[1]-m,w+2*m,h+2*m])); }};
 })();

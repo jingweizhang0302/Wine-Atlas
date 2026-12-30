@@ -86,3 +86,27 @@ def js_for(exclude_tab, order_first=()):
         items.sort(key=lambda x: (rank.get(x[0], 999),))
     raw = json.dumps([[t, n, lst] for t, n, lst in items], ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     return 'const XIDXS=' + raw + ';\n'
+
+def places_index():
+    """Names the cellar matcher (cellar_places.js, CC-037) looks bottles up in: every producer with its other
+    names and appellations, every appellation, every Burgundy and Chablis vineyard and producer, every Old World region."""
+    tabs, vine = {}, {}
+    for tab, rel in (('bordeaux', 'bordeaux/bdx_data.js'), ('nrhone', 'rhone/rh_north.js'), ('srhone', 'rhone/rh_south.js'),
+                     ('loire', 'loire/loire_data.js'), ('jura', 'jura/jur_data.js'), ('piedmont', 'piedmont/pie_data.js'), ('rioja', 'rioja/rj_data.js')):
+        J = _read_js_json(rel); apps = J['apps']
+        def key(i): return apps[i]['k'] if 0 <= i < len(apps) else ''
+        tabs[tab] = {
+            'ap': [[a['k'], a['n']] for a in apps],
+            'rg': [[r[0], r[1]] for r in J.get('regions') or []],
+            'ch': [[key(c['a']), c['n'], c.get('aka') or [], sorted({key(x[0]) for x in (c.get('apps') or [])} - {''} | {key(c['a'])})] for c in J['ch']],
+        }
+    for tab in ('burgundy', 'chablis'):
+        L = json.load(open(B + 'idx_%s.json' % tab, encoding='utf-8'))
+        vine[tab] = {k: [[x[1], x[2]] for x in L if x[0] == k] for k in ('v', 'c', 'pl')}
+        vine[tab]['d'] = [x[2] for x in L if x[0] == 'd']
+    raw = subprocess.check_output(
+        ['node', '-e', 'global.window={};require(process.argv[1]);require(process.argv[2]);process.stdout.write(JSON.stringify(window.FRR));',
+         B + 'oldworld/regions.js', B + 'oldworld/regions_es_it.js'], text=True)
+    CTY = {'fr': 'france', 'es': 'spain', 'it': 'italy'}
+    ow = [[k, r['name'], CTY[r.get('cc') or 'fr'], r.get('tab') or ''] for k, r in json.loads(raw).items()]
+    return {'tabs': tabs, 'vine': vine, 'ow': ow}

@@ -34,7 +34,7 @@
 /* MGA (cru) outlines, traced from the Consorzio and Enogea MGA maps */
 .cru{display:none;fill:color-mix(in srgb,var(--accent) 6%,transparent);stroke:var(--accent-ink,var(--accent));stroke-opacity:.5;stroke-width:.7;vector-effect:non-scaling-stroke;cursor:pointer}
 .cru.show{display:inline}
-.cru.faint{display:inline;fill:none;stroke-opacity:.28;stroke-width:.5}
+.cru.faint{display:inline;fill:none;stroke-opacity:.28;stroke-width:.5;pointer-events:none}   /* CC-036: a click on the hairline of a cru belongs to the village under it */
 .cru:hover{fill:color-mix(in srgb,var(--accent) 20%,transparent);stroke-opacity:.9}
 .cru.pick{fill:color-mix(in srgb,var(--accent) 24%,transparent);stroke-opacity:.95;stroke-width:1.2}
 .cru.csel{fill:color-mix(in srgb,var(--accent) 34%,transparent);stroke-opacity:1;stroke-width:2}

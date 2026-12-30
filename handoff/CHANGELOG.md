@@ -1357,3 +1357,73 @@ the `## C` headings.
 - **Limits:** if the lone worker on a phone dies outright (hard process/OOM crash) after `OSMB.L` was freed, keeping `ready = false` with the existing overview canvas remains intentional so the main thread does not re-allocate 6–10 MB during an OOM.
 - **Files:** `build/basemap/osm_addon.js`, `build/check/check_feedback.js`, `build/check/rules.js`, `handoff/CHANGELOG.md`, `handoff/notes/AG-002-fallback-rescue-fixes.md`.
 - **Published:** not yet (branch `ag/cc035-fallback-fixes`).
+
+## CC-036 · 2026-12-29 · Map navigation: steady picking and moving on every map
+- **Asked:** "Take a look at each of the maps first on burgundy and other maps, the navigation is very fidgety, like I can't seem to select the village region easily. Can you fix that?"
+- **Found (real mouse input in Chromium, 1440×900):**
+  - Burgundy, opening view: most villages are 7 to 25 px across and covered by climats of 1 to 3 px. A click on a village's middle picked a climat, or fell in a gap; one that wobbled 4 px picked nothing on any of the 37 villages tried.
+  - A click on bare ground flew back out a level, or to the whole map, on Burgundy, Chablis and the six region maps. On the region maps a click on another company's (grey) vines or on the open appellation's own ground also moved the camera.
+  - Wheel events were not limited: one large scroll event zoomed the Old World map 27×. Speeds differed per map (0.0016 to 0.0024 per px; pinch 0.004 to 0.011).
+  - The scroll a Mac trackpad keeps sending after the fingers lift cancelled the flight to a place just clicked. The second click of a double click picked whatever had flown under the pointer.
+  - Old World counted the pointer's path, not its distance, so a jittery press never became a click, and a flight was not cancelled by a drag.
+  - Piedmont: the hairlines of 241 crus lay over the villages and took their clicks; with a cru picked, the first click on another village only closed the cru.
+- **Changed:**
+  - `build/mapnav.js` (new): one set of wheel, trackpad, drag, pinch and click handling for all ten maps. Click tolerance 6 px (touch 10), eased and limited zoom, scroll tail ignored after a click or drag, double click picks once, a page scroll that carries the map under the pointer keeps scrolling the page. `MAPNAV.near` finds the nearest thing a few pixels away.
+  - `build/burgundy_nav.js` (new, Burgundy and Chablis): while climats are too small to aim at, the whole village answers, up to 16 px beside it; hovering names it and lights it up, and a click opens the one named. Region names (Côte de Nuits, …) and village names are clickable. Climats and lieux-dits show a name tip in the village view. `build_rel.py` takes the original page's own listeners out (asserted).
+  - `build/region_core.js`: near misses pick the nearest area (14 px) or plot (7 px), shown by a tip and an outline before the click; region and appellation names are clickable; opening a place from a view already deep inside it leaves the camera alone.
+  - Bare ground now only lets go of the open producer, village or climat; the camera never moves. This replaces C019's "Clicking empty ground steps back a level". The way out is a new **All** button under + and − (new on Burgundy and Chablis, which had none), the button above the map, or zooming out.
+  - `build/oldworld/page.js`: the shared gestures, the same near-miss help, eased + and −.
+- **Checks:** new rule F48 on all ten maps (`checkNav` in `check_feedback.js`).
+- **Limits:** tested with Chromium mouse, wheel and touch events, not on a physical trackpad. Where two appellations share the same ground (Côte de Beaune inside Beaune, Blagny inside Meursault) the opening view offers the smaller or nearer one; zoom in once, use the village list or search for the other.
+- **Files:** `build/mapnav.js`, `build/burgundy_nav.js`, `build/build_rel.py`, `build/addon.css`, `build/region_core.js`, `build/region_base.css`, `build/{bordeaux,jura,loire,piedmont,rhone,rioja,oldworld}/build.py`, `build/piedmont/page.{js,html}`, `build/oldworld/page.{js,html}`, `build/check/{rules.js,check_feedback.js}`, `.github/workflows/ci.yml`, `README.md`, `handoff/PRIMER.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-036-map-navigation.md`.
+- **Published:** 29 Dec 2026, 8FxjUAy9 version 1798581817-db55, from this branch (ten map pages; index, cellar and wines unchanged).
+
+## CC-038 · 2026-12-29 · Drinking windows in My Cellar: over the hill, drink now or hold
+- **Asked:** "add estimated drinking window for each cuvee (and if they are over the hill, drink now or hold)", after the map navigation fix (CC-036).
+- **Changed:**
+  - `tabs/cellar-windows.json` (new): a window for all 146 wines and vintages in the cellar, keyed by `iWine`: 56 from critics' published windows, 13 from the producer's own guide, 77 our estimate with the reasoning. `tabs/build.js` embeds it in `#windows-data` and fails if the marker is missing.
+  - `tabs/cellar.src.html`: label and years on every row; three filter buttons with bottle counts; "Drink first" sort; counts per cuvée heading; a Drinking window section in the pane after the grapes; a footnote on what the labels mean. A window set in CellarTracker wins.
+- **Why / context:** the label comes from today's year, so it moves on each January with no rebuild. On 29 Dec 2026: 20 bottles over the hill, 173 drink now, 38 hold.
+- **Checks:** new rule F50 (`rules.js`, `check_feedback.js`): labels and counts against the data, filters, sort, pane, contrast in all three theme states, fit at 390 and 320 px. `static_check.js` and F38 check that every wine has a valid window and that links are http(s).
+- **Limits:** more than half the windows are estimates, marked "est."; all assume good storage. CellarTracker's community windows were not used.
+- **Files:** `tabs/{cellar.src.html,build.js,cellar-windows.json}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js,static_check.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md,SOURCES.md}`, `handoff/notes/CC-038-drinking-windows.md`.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582040-c433: `cellar.html` only, on top of the map navigation fix (CC-036, version 1798581817-db55).
+
+## CC-037 · 2026-12-29 · My Cellar on the maps
+- **Asked:** "After that, add the cellar on map", in the same message as the navigation fix (CC-036) and the drinking windows (CC-038). The idea picked: mark the producers and vineyards owned, and link each bottle to its place.
+- **Changed:**
+  - `build/cellar_places.js` (new, in the shell): matches each cellar wine to a place by exact name, against an index made from the maps' own data at build time (`build/xidx.py`, `places_index()`). Falls back to the appellation, then the region, rather than guess an estate. Holds one cellar listener for all maps.
+  - `build/cellar_map.js` (new, on all ten map pages): gold markers with the number of bottles, shared where places are too close to tell apart; gold outlines round the vines; "In your cellar" in the panels; a "My bottles" button, remembered in the browser. A drag or the wheel on a marker goes to the map.
+  - `build/oldworld/page.js`: slots for "In your cellar" and a small `window.__ow` for the markers. The first panel counts bottles per region and says how many come from places with no map.
+  - `tabs/cellar.src.html`: a Map link beside CT and WS, "On the map" in the pane, and `window.__openCellar(query)`, which the maps use to show one wine.
+- **Checked against the cellar backup (147 rows, 231 bottles):** all 129 French, Italian and Spanish bottles have a place. The other 102 come from places with no map: California 89, Hungary 7, Lebanon 4, South Africa 1, Mexico 1.
+- **Checks:** rule F49 on every map tab and My Cellar (markers, click, drag, panel lists, "My bottles", dark contrast, nothing shown when the cellar can't be read, Map link there and back); matcher cases in `static_check.js`.
+- **Follow-up the same day (13 wines added to the live cellar since the 15 Dec backup):** the maps read the live cellar, so they were already marked and the 7 that left were gone. Four now open something closer: Château La Fleur de Gay is the map's Lafleur de Gay; a "Mâcon + village" wine goes to Mâcon-Villages; a regional Burgundy (Bourgogne, Hautes-Côtes) opens its grower. `build_rel.py`: a grower opened from another tab waits until that tab is ready, so its Back button and bottles are there. F49 also changes the cellar while a map is open and checks that the markers follow. Live cellar on 29 Dec: 233 bottles, 131 on a map, 102 with none.
+- **Limits:** a producer with no vines on the map is marked in the middle of its appellation, and the marker says so. Judgement calls: Domaine des Tours goes to Château des Tours (same owner), Château-Grillet's Côtes du Rhône to Château-Grillet, second wines to their château.
+- **Files:** `build/{cellar_places,cellar_map}.js`, `build/{build_rel,xidx}.py`, `build/oldworld/page.js`, `tabs/cellar.src.html`, `build/original/cellar.html` (generated), `build/check/{rules,check_feedback,static_check}.js`, `README.md`, `handoff/PRIMER.md`, `handoff/notes/CC-037-cellar-on-maps.md`.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582414-4db4, from this branch, which holds CC-036 and CC-038 too. The follow-up is live as version 1798583526-4a41, from this branch with CC-039 merged in; wines.html was left as the Wines to Try thread had just saved it.
+
+## CC-039 · 2026-12-29 · Drinking windows for the 13 newest wines, and "No window yet"
+- **Asked:** "why are there bottles that are missing drinking windows? like the PYCM bottles"
+- **Found:** CC-038 researched the wines in `data/cellar-export.json` (15 Dec). The live cellar has 13 wines (23 bottles) added since.
+- **Changed:**
+  - `tabs/cellar-windows.json`: windows for all 13 (4 critics, 1 producer, 8 our estimates).
+  - `tabs/cellar.src.html`: a bottle with no entry says "No window yet" on its row, and a fourth button lists them, shown only when there are any.
+  - `AGENTS.md`: whoever adds a bottle to the Gist also researches its window.
+- **Why / context:** an automatic guide by type of wine was tried and dropped, because it called many mature wines over the hill (numbers in the note).
+- **Checks:** F50 also opens My Cellar with a bottle nobody has researched.
+- **Limits:** the same 13 wines still have no grapes, critics' scores or market price, so `data/cellar-export.json` is not refreshed here.
+- **Files:** `tabs/{cellar-windows.json,cellar.src.html}`, `build/original/cellar.html`, `build/check/{rules.js,check_feedback.js}`, `AGENTS.md`, `handoff/CHANGELOG.md`, `handoff/notes/CC-038-drinking-windows.md`.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798582730-4fd4: `cellar.html` only, on top of the cellar maps (CC-037, version 1798582414-4db4).
+
+## CC-040 · 2026-12-29 · Wines to Try as a buying shortlist
+- **Asked:** "how would a buying shortlist different from want to try?", then "yes, make that change" to the answer: keep one list, and show each wine's target price, the best offer found (shop and date) and what the owner already has that is similar, with a filter for wines at or under target.
+- **Changed:**
+  - `tabs/wines.src.html`: a buying section in each open card (target price to edit, best offer, "You already own"), a summary line on the closed card, and the "At or under target" button. New fields in the `wines` records: `targetUsd`, `targetBy`, `targetNote`, `offers`, `offersChecked`.
+  - `build/wines_gist_sync.js`: plain names for the new fields when the owner has to choose between the atlas and GitHub.
+  - `tabs/build.js`: `--wines` rebuilds this page alone.
+- **Data (29 Dec, in the atlas database and the owner's Gist, not in this repository):** offers for all 20 wines on the list and a suggested target for 19, 10% under the usual US price. The Gist held 3 wines and 2 researched sheets that the atlas database did not have; they are now in both.
+- **Checks:** new rule F51 on made-up wines and a made-up cellar (labels, filter, saving and clearing a target, order of what is owned, old and undated prices, an unreadable cellar, contrast in all three theme states, fit at 390 and 320 px).
+- **Limits:** offers are a snapshot, not a live feed; some come from saved copies of shop pages, and the page shows their date or says it is not known. Shipping and tax are not included. Four of the 20 have only offers for cases of six.
+- **Files:** `tabs/{wines.src.html,build.js}`, `build/original/wines.html` (generated), `build/wines_gist_sync.js`, `build/check/{rules.js,check_feedback.js}`, `README.md`, `handoff/{CHANGELOG.md,PRIMER.md}`, `handoff/notes/CC-040-buying-shortlist.md`.
+- **Published:** 29 Dec 2026, artifact 8FxjUAy9 version 1798583495-36cc: `wines.html` only, on top of version 1798582730-4fd4 (CC-039). The other pages were updated after it from the CC-037 branch (version 1798583526-4a41).

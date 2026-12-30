@@ -25,8 +25,8 @@ to Try**. Each region tab opens from the Old World map's region pane.
 | Jura | `jura` | Appellations, producers and register links. |
 | Piedmont | `piedmont` | Villages, all 241 Barolo and Barbaresco crus (MGAs) drawn, and producers. |
 | Rioja | `rioja` | Zones, bodegas, prices and Viñedos Singulares. |
-| My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends and market prices; search covers the shop each bottle was bought from. "Check GitHub" on the page pulls the latest from the Gist and lists what each update changed. |
-| Wines to Try | `wines` | A running list of wines to try, with notes. Atlas "stars" on producers add to the same list. |
+| My Cellar | `cellar` | The owner's CellarTracker collection. Group it by producer, cuvée or vintage, with critics' scores, grape blends, market prices and a drinking window for every wine (over the hill, drink now or hold); search covers the shop each bottle was bought from. "Check GitHub" on the page pulls the latest from the Gist and lists what each update changed. |
+| Wines to Try | `wines` | A running list of wines to try that doubles as a buying shortlist: each wine has a target price, the best offer found (shop and date checked) and the bottles in My Cellar that are close to it, and "At or under target" filters the list. Notes, and atlas "stars" on producers add to the same list. |
 
 All region tabs share one map engine: a canvas street base map from OpenStreetMap/Overture,
 fast zoom, list rows that open a side drawer, Wine-Searcher and CellarTracker links, and
@@ -79,7 +79,8 @@ flowchart LR
 - **My Cellar and Wines to Try** are written as `tabs/cellar.src.html` and `tabs/wines.src.html`,
   sharing theme tokens and base typography via `tabs/shared.css`. `tabs/build.js` wraps them and
   adds the static extras: critics' scores (`tabs/cellar-critics.json`), blends
-  (`tabs/cellar-blends.json`) and market prices (`data/cellar-market.json`).
+  (`tabs/cellar-blends.json`), drinking windows (`tabs/cellar-windows.json`) and market prices
+  (`data/cellar-market.json`).
 
 ### Where the data lives
 
@@ -109,7 +110,9 @@ flowchart LR
   same data:
   - Wines to Try (`wine-atlas-wines.json`) syncs both ways. `build/gist_sync.js` compares the
     atlas, the Gist and the last synced list. When only one side changed, it copies that side
-    across. When both changed, it asks the owner on the Wines to Try page.
+    across. When both changed, it asks the owner on the Wines to Try page. The shortlist's target
+    prices and offers (CC-040) are fields of the same wine records; what they are and how to
+    refresh them is in `handoff/notes/CC-040-buying-shortlist.md`.
   - My Cellar (`wine-atlas-cellar.json`) is the **master copy** of the cellar (CW-015). Claude
     writes CellarTracker changes straight into this file with the GitHub Gists connector. Whenever
     the owner has the atlas open (and again when they come back to it), `build/gist_sync.js`
@@ -149,11 +152,13 @@ flowchart LR
 | `build/xidx.py` | Builds the shared 10-region cross-atlas search index (`XIDXS`) across all dedicated map tabs plus Old World map-only regions & AOCs. |
 | `build/original/` | The base layer. Don't edit these pages by hand, except `burgundy`, `chablis`, `index`, `wines` and `cellar`, which `full-build.sh` regenerates. |
 | `build/region_core.js`, `region_base.css` | Shared regional map engine and base styles inlined into the six regional map tabs at build time. |
+| `build/mapnav.js`, `burgundy_nav.js` | Mouse, trackpad and touch handling shared by all ten maps, and what a hover or click picks on Burgundy and Chablis (CC-036). |
 | `build/<region>/` | One folder per region: data scripts (`process.py`, `data.py`, `bmap.py`, …), curated content (`chateaux.py`, `domaines.py`, `producers.py`, `bodegas.py`, `wineinfo.py`, `appinfo.py`), raw register extracts in `raw/`, and `page.html` / `page.js` / `build.py`. |
 | `build/basemap/` | The shared canvas base map (`osm_addon.js`) and the base map data. |
 | `build/addon.*`, `ter_*`, `vint.*`, `reg_*`, `idx_*` | Burgundy and Chablis add-ons and their data. |
 | `build/gist_db.js`, `gist_sync.js`, `wines_gist*.js` | The Gist stand-in for GitHub Pages, and the sync engine and sync bar on claude.ai. |
-| `build/check/` | Tests: `check_feedback.js` (`--jobs <N>`) with `rules.js` (`F00`–`F38`), `static_check.js` (`F38`), `gist_pages_test.js` (`F35`), and `gisttest.js` (`F36`). |
+| `build/cellar_places.js`, `cellar_map.js` | My Cellar on the maps (CC-037): the first runs in the shell and matches each cellar wine to a producer, vineyard or region, using an index `build/xidx.py` makes at build time; the second is added to every map page and draws the markers and the "In your cellar" lists. |
+| `build/check/` | Tests: `check_feedback.js` (`--jobs <N>`) with `rules.js` (`F00`–`F51`), `static_check.js` (`F38`), `gist_pages_test.js` (`F35`), and `gisttest.js` (`F36`). |
 | `tabs/` | Sources for My Cellar and Wines to Try, shared theme CSS (`shared.css`), frame runtime shim (`shim.js`), wrapper (`build.js`), shell template (`shell.html`), and seed wines. |
 | `audit/`, `split/`, `prod/`, `ej/`, `vendor/` | The Burgundy and Chablis pipeline: apply steps that patch `audit/atlas.v28.html`, the splitter that makes the two pages, and the data the steps read. |
 | `data/` | JSON snapshots: the cellar backup and market prices. |

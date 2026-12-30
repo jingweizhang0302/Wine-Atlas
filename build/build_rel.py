@@ -46,7 +46,7 @@ for pg,other in [('burgundy','chablis'),('chablis','burgundy')]:
     x=json.load(open(B+'idx_%s.json'%other))
     xs='const XIDX='+json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'+xidx.js_for(pg,order_first=(other,))
     assert '</script' not in ter.lower() and '</script' not in osm.lower()
-    block='<style>\n'+css+'</style>\n<script data-wa-bundle="1">\n'+ter+'\n'+osm+'\n</script>\n<script>\n'+vint+xs+js+open(B+'multiapp.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()+'</script>\n'
+    block='<style>\n'+css+'</style>\n<script data-wa-bundle="1">\n'+ter+'\n'+osm+'\n</script>\n<script>\n'+vint+xs+js+open(B+'multiapp.js').read()+'\n'+open(B+'backnav.js').read()+'\n;'+open(B+'labels.js').read()+'\n'+open(B+'basemap/osm_addon.js').read()+'\n'+open(B+'mapnav.js').read()+'\n'+open(B+'burgundy_nav.js').read()+'</script>\n'
     # speed (v11): kfold() re-folded every wine name for every plot on each render; memoise it
     kf='const kfold=s=>s.normalize("NFD")'
     assert s.count(kf)==1, 'kfold'
@@ -80,6 +80,16 @@ for pg,other in [('burgundy','chablis'),('chablis','burgundy')]:
   if(mapView===null){ pinned=null; vilPin=false; $("#mapBack").hidden=true; setVB(regionHome(),true); infoDefault(); }
   /* the cards, chart and rails below follow once the map has moved (the move takes 420 ms) */
   clearTimeout(window.__regT); window.__regT=setTimeout(()=>stay(()=>{ render(); buildRail(); buildScale(); buildVillageRank(); }, true), 470);''')
+    # map navigation (CC-036): the original's own hover, wheel, drag, pinch and click listeners come out;
+    # build/burgundy_nav.js, on the gestures every map shares (build/mapnav.js), takes their place.
+    # drag and pinch stay as the flags the base map reads to wait for a gesture to end.
+    for a_,z_,n_ in [
+      ('svgMap.addEventListener("mouseover",mapHover);\n','/* free zoom: wheel',''),
+      ('function zoomAt(px,py,f){','svgMap.addEventListener("keydown"','let drag=null, pinch=null, NAV=null;\n'),
+    ]:
+        assert s.count(a_)==1 and s.count(z_)==1, ('map gestures',pg,a_[:40])
+        i0=s.index(a_); i1=s.index(z_); assert 0<i1-i0<9000, ('map gestures span',pg,a_[:40],i1-i0)
+        s=s[:i0]+n_+s[i1:]
     i=s.rfind('</body>'); assert i>0
     s=s[:i]+block+s[i:]
     open(OUT+'%s.html'%pg,'w').write(s); print(pg,len(s))
@@ -102,6 +112,10 @@ s=s.replace(old_api,'''  /* a link straight to a vineyard: #tab=burgundy&place=c
     try{ history.replaceState(null,"","#tab="+tab+(place?"&place="+place.raw:"")); }catch(e){} };
   window.__goPlace=(tab,kind,slug,name)=>{ const f=show(tab); openIn(f,w=>w.__openPlace(kind,slug,name)); };
   /* called by the pages in the frames */''')
+# a producer opened from another tab waits for the page's add-ons too, or it opens without its Back button and bottles (CC-037)
+old_goa='if(f.contentWindow.__openProducer){'
+assert s.count(old_goa)==1, 'goAtlas'
+s=s.replace(old_goa,'if(f.contentWindow.__openProducer&&f.contentWindow.document.readyState==="complete"){')
 old_start='''  let start=(location.hash.match(/tab=(\\w+)/)||[])[1];'''
 assert old_start in s, 'start'
 s=s.replace(old_start,'''  place=parsePlace(location.hash);
@@ -344,6 +358,14 @@ assert '</script' not in gist_sync_js.lower(), 'gist_sync script tag'
 assert s.count('</script>\n<script>')==1, 'gist_sync anchor'
 s=s.replace('</script>\n<script>','</script>\n<script>\n'+gist_sync_js+'\n</script>\n<script>',1)
 # end Gist sync block
+# My Cellar on the maps (CC-037): the shell matches every cellar bottle to a place on a map; the map pages
+# (cellar_map.js, added below) and My Cellar ask it through window.parent.__cellarPlaces.
+cp_js=open(B+'cellar_places.js').read()
+assert cp_js.count('/*@CELLAR_PLACES@*/{}')==1 and '</script' not in cp_js.lower(), 'cellar_places'
+cp_js=cp_js.replace('/*@CELLAR_PLACES@*/{}',json.dumps(xidx.places_index(),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'),1)
+assert s.count('</script>\n<script>\n'+gist_sync_js)==1, 'cellar_places anchor'
+s=s.replace('</script>\n<script>\n'+gist_sync_js,'</script>\n<script>\n'+cp_js+'\n</script>\n<script>\n'+gist_sync_js,1)
+# end My Cellar on the maps block
 open(OUT+'index.html','w').write(s); print('index',len(s))
 import concurrent.futures, subprocess, tempfile
 SUB_BUILDS=[
@@ -364,6 +386,12 @@ with tempfile.NamedTemporaryFile('w',suffix='.json',encoding='utf-8',delete=True
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(8,len(SUB_BUILDS))) as pool:
         for out_txt in pool.map(_run_sub,SUB_BUILDS):
             if out_txt: sys.stdout.write(out_txt)
+
+# My Cellar on the maps (CC-037): bottle markers and "In your cellar" on every map page
+cm_js=open(B+'cellar_map.js').read(); assert '</script' not in cm_js.lower()
+for pg in ('oldworld','burgundy','chablis','bordeaux','nrhone','srhone','loire','jura','piedmont','rioja'):
+    ms=open(OUT+pg+'.html').read(); mi=ms.rfind('</body>'); assert mi>0,('cellar map',pg)
+    open(OUT+pg+'.html','w').write(ms[:mi]+'<script>\n'+cm_js+'\n</script>\n'+ms[mi:])
 
 import shutil
 # Wines to Try (CC-021): append the Private Gist sync UI (no-op inside claude.ai)

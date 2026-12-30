@@ -57,7 +57,8 @@
     grapesShort:"Grapes",priceUsd:"Price (US$)",price:"Price",myNote:"Your note",drink:"Drink",researched:"Researched",starred:"Starred",
     order:"Order",country:"Country",wineRegion:"Region",mainGrape:"Main grape",farming:"Farming",alcohol:"Alcohol",style:"Style",
     vinification:"Vinification",feedback:"Feedback",learn:"Points to learn",caveats:"Caveats",sources:"Sources",addedAt:"Added",
-    source:"Atlas link",atlasLink:"Atlas link",age:"Ageing",wineSearcher:"Wine-Searcher words",appellationNote:"Appellation note"};
+    source:"Atlas link",atlasLink:"Atlas link",age:"Ageing",wineSearcher:"Wine-Searcher words",appellationNote:"Appellation note",
+    targetUsd:"Target price (US$)",targetBy:"Target set by",targetNote:"Target note",offers:"Offers",offersChecked:"Offers checked"};
   const fv=v=>{ if(v===undefined||v===null||v==="") return "(none)"; if(v===true) return "yes"; if(v===false) return "no";
     if(Array.isArray(v)) return v.length+(v.length===1?" item":" items");
     if(typeof v==="object") return v.wine||v.name||v.years||"(details)";

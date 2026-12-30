@@ -475,6 +475,114 @@ async function checkOverview(t,p,fr){
   put(t.key,'F07',!r.chipBad.length&&r.nG>0&&r.leg,r.chipBad.length?`uncoloured grape chips in ${r.chipBad.slice(0,5).join(', ')}`:`${r.nG} grape chips coloured white/red/both${r.leg?' with a legend':' but no legend'}`);
 }
 
+/* F48 (CC-036): picking and moving on the map, with a real mouse where it matters. The scroll test sends
+   its own wheel events inside the page, so their timing does not depend on how busy the machine is. */
+async function checkNav(t,p,fr,fam){
+  const bad=[], note=[], off=await frameBox(p,t.key), W=ms=>sleep(ms);
+  await fr.evaluate(fam=>{ const s=__ck.svgOf(); s.scrollIntoView({block:"center"});
+    window.__nv={ s,
+      vb:()=>s.getAttribute("viewBox").split(/[ ,]+/).map(Number),
+      home:()=>{ if(fam==="region") goHome(); else if(fam==="burgundy") resetMap(); else { document.getElementById("px").click(); document.getElementById("zhome").click(); } },
+      state:()=>fam==="region"?[S.reg,S.app,S.sel].join("/"):fam==="burgundy"?[mapView,vilPin,pinned,plotPin].join("/"):((s.querySelector(".rg.sel")||{dataset:{}}).dataset.k||""),
+      sel:fam==="region"?".rga,.aoc,.chp,[data-vs],.cru,.la,.lr":fam==="burgundy"?"[data-ri],[data-pi],[data-vi],.rlab":"[data-k]",
+      areas:()=>[...s.querySelectorAll(fam==="region"?(S.reg===null?".rga":".aoc:not(.dim):not(.on)"):fam==="burgundy"?".extent":".rg")].filter(e=>__ck.vis(e)),
+      /* the topmost element inside the visible part of the map */
+      top(x,y){ const h=document.elementFromPoint(x,y); return h&&s.contains(h)?h:null; },
+      bare(x,y,r){ for(let q=0;q<=r;q+=3) for(let i=0;i<16;i++){ const h=this.top(x+Math.cos(i*Math.PI/8)*q,y+Math.sin(i*Math.PI/8)*q); if(!h||h.closest(this.sel)) return false; } return true; } }; },fam);
+  await W(400);
+  const vb=()=>fr.evaluate(()=>__nv.vb()), st=()=>fr.evaluate(()=>__nv.state()), home=async()=>{ await fr.evaluate(()=>__nv.home()); await rest(); };
+  /* until the view has been still for a quarter of a second, however slow the machine */
+  const rest=async()=>{ await W(450); let a=await vb(), n=0; for(let i=0;i<40&&n<3;i++){ await W(90); const b=await vb(); n=b.every((q,k)=>q===a[k])?n+1:0; a=b; } };
+  const at=(x,y)=>p.mouse.move(off.x+x,off.y+y);
+  const same=(a,b)=>a.every((q,i)=>Math.abs(q-b[i])<=Math.max(a[2],a[3])*.004);
+  await home();
+  const h0=await vb();
+
+  /* the largest area on show, by a point on it */
+  const spot=()=>fr.evaluate(()=>{ const L=__nv.areas().map(e=>({e,r:e.getBoundingClientRect()})).sort((a,b)=>b.r.width*b.r.height-a.r.width*a.r.height);
+    for(const {e} of L.slice(0,12)){ const q=__ck.hitPoint(e); if(q) return q; } return null; });
+  const q=await spot();
+  if(!q){ put(t.key,'F48',false,'no area to click on the opening view'); return; }
+
+  /* 1 a wobbly click picks */
+  const s0=await st();
+  await at(q.x-2,q.y); await at(q.x,q.y); await p.mouse.down(); await at(q.x+3,q.y+1); await at(q.x+3,q.y+3); await p.mouse.up(); await rest();
+  const s1=await st(), v1=await vb();
+  if(s1===s0) bad.push('a click that wobbled 4 px picked nothing');
+
+  /* 2 a double click ends where a single click does */
+  await home(); await at(q.x,q.y); await p.mouse.dblclick(off.x+q.x,off.y+q.y); await rest();
+  const s2=await st(), v2=await vb();
+  if(s2!==s1||(fam!=='overview'&&!same(v1,v2))) bad.push(`a double click went somewhere else than a click (${s1} / ${s2})`);
+
+  /* 3 the tail of a trackpad scroll, still arriving after the click, leaves the flight alone */
+  await home(); await W(300);
+  await fr.evaluate(async([x,y])=>{ const s=__nv.s, tk=()=>new Promise(r=>setTimeout(r,16)), T=document.elementFromPoint(x,y), o={bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y};
+    const wh=d=>T.dispatchEvent(new WheelEvent("wheel",{...o,deltaY:d,deltaMode:0}));
+    /* a scroll that hardly moves the map, then a click while it dies away, then its tail */
+    for(const d of [2,-2,3,-3]){ wh(d); await tk(); }
+    const pe=(n,b)=>T.dispatchEvent(new PointerEvent(n,{...o,pointerId:91,pointerType:"mouse",button:0,buttons:b,isPrimary:true}));
+    pe("pointerdown",1); wh(-3); pe("pointerup",0);
+    for(let d=9;d>.4;d*=.93){ wh(-d); await tk(); } },[q.x,q.y]);
+  await rest();
+  const s3=await st(), v3=await vb();
+  if(s3!==s1) bad.push(`a click while a scroll died away picked ${s3||'nothing'}, not ${s1}`);
+  else if(!same(fam==='overview'?h0:v1,v3)) bad.push('the tail of a scroll moved the map after a click');
+
+  /* 4 one wheel event cannot jump the map, and the point under the mouse stays put */
+  await home(); const v4=await vb();
+  await at(q.x,q.y); await W(500); await p.mouse.wheel(0,-1500); await rest();
+  const v5=await vb(), z=v4[2]/v5[2];
+  if(!(z>1.02&&z<1.4)) bad.push(`one wheel event zoomed ${z.toFixed(2)}x (want 1.02 to 1.4)`);
+
+  /* 5 a drag moves the map as far as the mouse, with no jump at the start */
+  await fr.evaluate(()=>{ const b=document.getElementById("zin"); b.click(); }); await rest();
+  const d0=await vb(), px=await fr.evaluate(()=>{ const r=__nv.s.getBoundingClientRect(), v=__nv.vb(); return Math.max(v[2]/r.width,v[3]/r.height); });
+  await at(q.x,q.y); await p.mouse.down(); await at(q.x+4,q.y); await W(60); const d1=await vb();
+  await at(q.x+8,q.y); await W(60); const d2=await vb();
+  for(let i=1;i<=6;i++){ await at(q.x+8+i*10,q.y); await W(20); } await W(120); const d3=await vb(); await p.mouse.up(); await W(300);
+  if(Math.abs(d1[0]-d0[0])>px*.6) bad.push('the map moved under a 4 px press');
+  if(Math.abs(d2[0]-d0[0])>px*3) bad.push(`the map jumped ${(Math.abs(d2[0]-d0[0])/px).toFixed(1)} px when the drag began`);
+  const went=(d0[0]-d3[0])/px; if(Math.abs(went-60)>4) bad.push(`a 60 px drag moved the map ${went.toFixed(0)} px`);
+
+  /* 6 a click on bare ground leaves the camera where it is */
+  await home(); await fr.evaluate(()=>document.getElementById("zin").click()); await rest();
+  const g=await fr.evaluate(()=>{ const r=__nv.s.getBoundingClientRect(); for(let y=Math.max(r.top,0)+12;y<Math.min(r.bottom,innerHeight)-12;y+=14) for(let x=r.left+12;x<r.right-60;x+=14) if(__nv.bare(x,y,18)) return {x,y}; return null; });
+  if(!g) note.push('no bare ground on show to click');
+  else { const a=await vb(); await at(g.x,g.y); await p.mouse.down(); await p.mouse.up(); await rest(); if(!same(a,await vb())) bad.push('a click on bare ground moved the camera'); }
+
+  /* 7 a near miss: a bare point 5 px from an area */
+  await home();
+  const n=await fr.evaluate(()=>{ const r=__nv.s.getBoundingClientRect(), y0=Math.max(r.top,0)+8, y1=Math.min(r.bottom,innerHeight)-8;
+    for(let y=y0;y<y1;y+=5) for(let x=r.left+8;x<r.right-60;x+=5) if(__nv.bare(x,y,3)){ const hit=[0,1,2,3,4,5,6,7].some(i=>{ const h=__nv.top(x+Math.cos(i*Math.PI/4)*5,y+Math.sin(i*Math.PI/4)*5); return h&&h.closest(__nv.sel)&&!h.closest("text"); }); if(hit) return {x,y}; } return null; });
+  if(!n) note.push('no gap beside an area to try'); else { const b=await st(); await at(n.x,n.y); await p.mouse.down(); await p.mouse.up(); await rest(); if(await st()===b) bad.push('a click 5 px beside an area picked nothing'); }
+
+  /* 8 the way out */
+  const btn=await fr.evaluate(()=>["zin","zout",document.getElementById("zall")?"zall":"zhome"].filter(i=>!document.getElementById(i)));
+  if(btn.length) bad.push('missing map buttons: '+btn.join(', '));
+  await fr.evaluate(()=>(document.getElementById("zall")||document.getElementById("zhome")).click()); await rest();
+  if(!same(h0,await vb())) bad.push('the All button does not go back to the opening view');
+
+  /* 9 Burgundy and Chablis: on the opening view villages answer, hover says which, and a click opens that one */
+  if(fam==='burgundy'){
+    await home();
+    const L=await fr.evaluate(()=>{ const M=svgMap.getBoundingClientRect(), v=vbCur, k=Math.min(M.width/v[2],M.height/v[3]), hd=document.querySelector(".controls")?document.querySelector(".controls").getBoundingClientRect().bottom:0;
+      /* a climat of each village, the biggest: what used to answer in the village's place */
+      const best={}; RF.forEach((f,i)=>{ const g=svgMap.querySelector('g.cellg[data-ri="'+i+'"]'); if(!g) return; const r=g.getBoundingClientRect(), a=r.width*r.height, s=Math.sqrt(a); if(s>=16) return; if(!best[f.v]||a>best[f.v].a) best[f.v]={a,g}; });
+      return Object.entries(best).map(([v,o])=>{ const q=__ck.hitPoint(o.g); const r=o.g.getBoundingClientRect(); return {v:+v,n:mapSites[v].n,x:q?q.x:r.left+r.width/2,y:q?q.y:r.top+r.height/2}; }).filter(q=>q.y>hd+4&&q.y<innerHeight-8&&svgMap.contains(document.elementFromPoint(q.x,q.y))); });
+    let ok=0; const miss=[];
+    for(const o of L){ await fr.evaluate(()=>{ resetMap(); setVB(HOME.slice(),false); }); await W(40);
+      await at(o.x-4,o.y); await at(o.x,o.y); await W(90);
+      const tip=await fr.evaluate(()=>{ const m=document.querySelector(".maptip"); return m&&!m.hidden&&m.querySelector("b")?m.querySelector("b").textContent:""; });
+      await p.mouse.down(); await p.mouse.up(); await W(300); for(let i=0;i<12;i++){ if(await fr.evaluate(()=>mapView!==null&&vbCur[2]<HOME[2]*.7)) break; await W(90); }
+      const r=await fr.evaluate(()=>[mapView,vilPin,vbCur[2]<HOME[2]*.7,mapView===null?"":mapSites[mapView].n.replace(" & Flagey-Échezeaux","")]);
+      if(r[1]&&r[2]&&r[3]===tip) ok++; else miss.push(`${o.n} (hover "${tip}", opened "${r[3]}")`); }
+    if(miss.length) bad.push(`${miss.length} of ${L.length} villages do not open as hovered: ${miss.slice(0,4).join('; ')}`); else note.push(`${ok} of ${L.length} villages on show open with one click on the opening view`);
+    await home(); }
+  await p.mouse.move(2,2); await fr.evaluate(()=>{ __nv.home(); }); await W(600);
+  put(t.key,'F48',!bad.length,bad.join('; ')||'steady: wobbly, near-miss and double clicks pick once, scroll tail ignored, wheel and drag do not jump, bare ground leaves the camera'+(note.length?' ('+note.join('; ')+')':''));
+}
+
 /* ---------- tab loading in the shell (F45, CC-032) ---------- */
 /* The owner (17 Dec): the Burgundy tab, opened from the Old World map on claude.ai, now and then stayed blank or
    went back to the Old World map. Each way it can go wrong is staged here: the tab's file comes back as the tab bar
@@ -801,6 +909,68 @@ async function checkCellar(browser,t,fr){
         if(!x.phover) f32.push(`${w}px: Paid tile has no "N of M bottles priced" hover text`); }
       await o.p.setViewportSize({width:1100,height:900}); await sleep(150);
       put(t.key,'F32',!f32.length,[...new Set(f32)].slice(0,6).join('; ')||`no spill from 1400 to 320 px; rows ${[...seen].join(', ')}; "bottles priced" only in the Paid and Market value hovers`); }
+    /* F50 (CC-038): drinking windows on every row, as filter buttons, as a sort and in the pane. The expected status is worked
+       out here from the JSON and today's year, so the check keeps holding after New Year */
+    { const f50=[]; let WJ={}; try{ WJ=JSON.parse(fs.readFileSync(path.join(SRC,'tabs/cellar-windows.json'),'utf8')).wines; }catch(e){ f50.push('tabs/cellar-windows.json is missing or unreadable'); }
+      const Y=new Date().getFullYear(), LBL={past:'Over the hill',now:'Drink now',hold:'Hold'}, want={past:0,now:0,hold:0}, wantR={past:0,now:0,hold:0}, yrs={}; let noWin=0;
+      cols.cellar.forEach(({data:d})=>{ const b=parseInt(d.begin,10), e=parseInt(d.end,10), set=b>1900||e>1900, w=set?{f:b,t:e}:WJ[String(d.iWine)]; if(!w){ noWin++; return; }
+        const s=w.t&&Y>w.t?'past':w.f&&Y<w.f?'hold':'now'; want[s]+=(+d.qty||0)+(+d.pending||0); wantR[s]++; if(!set){ const k=LBL[s]+' '+(w.f?w.f+'–':'to ')+w.t+(w.k==='e'?' est.':''); yrs[k]=(yrs[k]||0)+1; } });
+      if(noWin) f50.push(`${noWin} cellar rows have no window in tabs/cellar-windows.json`);
+      const w=await o.fr.evaluate(async()=>{ const W=()=>new Promise(r=>setTimeout(r,120)), $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], out={};
+        $('#viewbar [data-view="pcv"]').click(); await W(); $('#fexp').click(); await W();
+        const rows=$$('.vin.has2'); out.rows=rows.length; out.chips=rows.filter(x=>x.querySelectorAll('.wst').length===1).length;
+        out.yrs={}; rows.forEach(x=>{ const c=x.querySelector('.wst'), y=x.querySelector('.wy'); if(c&&y){ const k=c.textContent+' '+y.textContent.replace(' · last year',''); out.yrs[k]=(out.yrs[k]||0)+1; } });
+        out.btn={}; for(const k of ['past','now','hold']){ let b=$('.wbtn[data-win="'+k+'"]'); if(!b) continue; const num=parseInt(b.querySelector('span').textContent,10); b.click(); await W();
+          b=$('.wbtn[data-win="'+k+'"]'); out.btn[k]={num,rows:$$('.vin.has2').length,only:$$('.vin.has2 .wst').every(c=>c.classList.contains(k)),pressed:b.getAttribute('aria-pressed')==='true',all:$$('.wbtn').length}; b.click(); await W(); }
+        out.back=$$('.vin.has2').length;
+        const s=$('#f-sort'), was=s.value; out.sort=[...s.options].some(o=>o.value==='drink');
+        if(out.sort){ s.value='drink'; s.dispatchEvent(new Event('change')); await W(); const cs=$$('#list > .wine').map(c=>{ const q=[...c.querySelectorAll('.wst')]; return q.every(x=>x.classList.contains('hold'))?1:0; }); out.sorted=cs.join('').indexOf('10')<0; s.value=was; s.dispatchEvent(new Event('change')); await W(); }
+        out.pane=[]; for(const b of [...new Map($$('.vin.has2').map(x=>[x.querySelector('.wst')?.className,x.querySelector('.vbtn')])).values()]){ b.click(); await W(); const p=$('#cpb .pwin');
+          out.pane.push({ok:!!p&&/Drinking window/i.test(p.querySelector('h3')?.textContent||'')&&!!p.querySelector('.wst')&&!!p.querySelector('.bk')?.textContent.trim(),after:!!p&&!!p.previousElementSibling?.classList.contains('pgr')});
+          document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await W(); }
+        return out; });
+      if(w.chips!==w.rows||!w.rows) f50.push(`${w.rows-w.chips} of ${w.rows} rows have no single window label (.wst)`);
+      const off=[...new Set([...Object.keys(yrs),...Object.keys(w.yrs)])].filter(k=>yrs[k]!==w.yrs[k]); if(off.length&&!cols.cellar.some(d=>d.data.begin||d.data.end)) f50.push(`label or years differ from the data: ${off.slice(0,4).join(', ')}`);
+      for(const k of ['past','now','hold']){ const b=w.btn[k]; if(!b){ f50.push(`no "${LBL[k]}" button`); continue; }
+        if(b.num!==want[k]) f50.push(`"${LBL[k]}" button says ${b.num} bottles, the data says ${want[k]}`);
+        if(b.rows!==wantR[k]||!b.only) f50.push(`"${LBL[k]}" button lists ${b.rows} rows, wanted ${wantR[k]} of that kind only`);
+        if(!b.pressed||b.all!==3) f50.push(`"${LBL[k]}" button is not marked pressed, or the other two went away`); }
+      if(w.back!==w.rows) f50.push('pressing a button again does not bring every row back');
+      if(!w.sort) f50.push('no "Drink first" sort'); else if(!w.sorted) f50.push('"Drink first" lists a producer whose bottles are all on hold before one with bottles to drink');
+      if(!w.pane.length||w.pane.some(p=>!p.ok)) f50.push('the detail pane has no Drinking window section with its label and where it comes from');
+      else if(w.pane.some(p=>!p.after)) f50.push('the Drinking window section is not right after the grapes');
+      /* readable in every theme state, and nothing hanging out of a row on a phone */
+      const con=()=>o.fr.evaluate(()=>{ const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}); const rgb=c=>{ cv.clearRect(0,0,1,1); cv.fillStyle=c; cv.fillRect(0,0,1,1); return [...cv.getImageData(0,0,1,1).data]; };
+        const L=c=>{ const q=c.slice(0,3).map(v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }); return .2126*q[0]+.7152*q[1]+.0722*q[2]; };
+        const bg=e=>{ for(;e;e=e.parentElement){ const c=rgb(getComputedStyle(e).backgroundColor); if(c[3]>250) return c; } return [255,255,255,255]; };
+        return ['.wst.past','.wst.now','.wst.hold','.vin .wy','.wbtn b','.wbtn span'].map(s=>{ const e=document.querySelector(s); if(!e) return [s,0]; const a=L(rgb(getComputedStyle(e).color)), b=L(bg(e)); return [s,(Math.max(a,b)+.05)/(Math.min(a,b)+.05)]; }); });
+      let low=99; for(const [mode,scheme,attr] of [['light','light',''],['system dark','dark',''],['data-theme dark','light','dark']]){ await o.p.emulateMedia({colorScheme:scheme});
+        await o.fr.evaluate(a=>{ a?document.documentElement.setAttribute('data-theme',a):document.documentElement.removeAttribute('data-theme'); },attr); await sleep(250);
+        for(const [s,c] of await con()){ low=Math.min(low,c); if(c<4.5) f50.push(`${mode}: ${s} contrast ${c.toFixed(2)}:1 (< 4.5)`); } }
+      await o.p.emulateMedia({colorScheme:'light'}); await o.fr.evaluate(()=>document.documentElement.removeAttribute('data-theme'));
+      for(const wd of [390,320]){ await o.p.setViewportSize({width:wd,height:844}); await sleep(250);
+        const x=await o.fr.evaluate(()=>({out:[...document.querySelectorAll('.vin.has2')].filter(r=>r.offsetParent&&[...r.querySelectorAll('.wst,.wy')].some(e=>{ const a=e.getBoundingClientRect(), b=r.getBoundingClientRect(); return a.left<b.left-.5||a.right>b.right+.5; })).length, bar:[...document.querySelectorAll('.wbtn')].some(b=>b.scrollWidth>b.clientWidth+1), page:document.documentElement.scrollWidth>innerWidth}));
+        if(x.out) f50.push(`${wd}px: the window hangs out of ${x.out} rows`); if(x.bar) f50.push(`${wd}px: text spills out of a window button`); if(x.page) f50.push(`${wd}px: the page scrolls sideways`); }
+      await o.p.setViewportSize({width:1100,height:900}); await sleep(150);
+      /* CC-039: a bottle added since the last research (no entry) says "No window yet" on its row and has a fourth button */
+      { const known=cols.cellar.find(d=>WJ[String(d.data.iWine)]), c2=Object.assign({},cols,{cellar:[known,{id:'w999999999_750ml_c',data:Object.assign({},known.data,{iWine:'999999999',wine:'New Bottle Nobody Checked',producer:'New Bottle',qty:2,pending:0,begin:'',end:''})}]});
+        const cx=await browser.newContext({viewport:{width:390,height:844}}); await serve(cx,ATLAS,Object.keys(PAGES));
+        await cx.addInitScript(c=>{ const snap=n=>({docs:(c[n]||[]).map(d=>({id:d.id,data:()=>d.data}))}); const db={collection:n=>({onSnapshot:ok=>{ setTimeout(()=>ok(snap(n)),50); return ()=>{}; }})}; window.claude={use:async k=>k==='db'?db:k==='user'?{isOwner:async()=>false}:null}; },c2);
+        const g=await openTab(cx,t);
+        try{ await sleep(500);
+          const x=g.fr?await g.fr.evaluate(async()=>{ const W=()=>new Promise(r=>setTimeout(r,120)), all=s=>[...document.querySelectorAll(s)], out={};
+            out.rows=all('.vin.has2').length; out.chips=all('.vin.has2 .wst').map(e=>e.textContent);
+            const b=document.querySelector('.wbtn[data-win="none"]'); out.btn=b?b.textContent:'';
+            out.spill=all('.wbtn').some(e=>e.scrollWidth>e.clientWidth+1)||document.documentElement.scrollWidth>innerWidth;
+            if(b){ b.click(); await W(); out.only=all('.vin.has2').length; all('.vin.has2 .vbtn')[0]?.click(); await W(); out.pane=document.querySelector('#cpb .pwin')?.textContent||''; }
+            return out; }):null;
+          if(!x) f50.push('new bottle: page did not load');
+          else { if(x.rows!==2||x.chips.filter(c=>c==='No window yet').length!==1) f50.push(`new bottle: rows say ${x.chips.join(', ')||'nothing'}, wanted one "No window yet"`);
+            if(!/No window yet2 bottles/.test(x.btn)||x.only!==1) f50.push('new bottle: no "No window yet" button that lists it');
+            if(!/No window yet/.test(x.pane||'')) f50.push('new bottle: the pane does not say there is no window');
+            if(x.spill) f50.push('new bottle: the four buttons do not fit at 390px'); }
+        } finally { if(g.p) await g.p.close(); await cx.close(); } }
+      put(t.key,'F50',!f50.length,f50.slice(0,6).join('; ')||`all ${w.rows} rows labelled for ${Y}: ${want.past} bottles over the hill, ${want.now} drink now, ${want.hold} hold; buttons filter, "Drink first" sorts, the pane explains it; lowest contrast ${low.toFixed(1)}:1; fits at 390 and 320 px; a new bottle says "No window yet"`); }
     put(t.key,'F23',!f.length,f.join('; ')||`${r.sc} of ${r.btns} rows show scores (first: ${(r.chips||[]).join(' · ')}); the pane opens with a summary and ${r.cards} review cards and Escape closes it; rows without scores give a reason`);
   } finally { if(o.p) await o.p.close(); await ctx.close(); }
 }
@@ -1033,20 +1203,109 @@ async function checkWines(browser,t,fr){
   put(t.key,'F33',!bad.length,bad.join('; ')||`${seedN} cards expand, search/cascade/clear & CRUD pass; .btn & .btn.ghost ≥ 4.5:1 contrast + accent hover in light & dark`);
 }
 
+/* ---------- F51 (CC-040): the buying shortlist in Wines to Try, on a made-up list and cellar ---------- */
+const F51_DAY=n=>{ const d=new Date(Date.now()-n*864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const F51_WINES={
+  deal:{name:'Domaine Essai Gevrey-Chambertin 1er Cru Clos Saint-Jacques',category:'Red',producer:'Domaine Essai (Anne Essai), Gevrey-Chambertin',appellation:'Gevrey-Chambertin 1er Cru Clos Saint-Jacques',country:'France',wineRegion:'Burgundy',mainGrape:'Pinot Noir',researched:true,
+    targetUsd:240,targetBy:'suggested',targetNote:'about 10% under the usual US price of $270',offersChecked:F51_DAY(0),
+    offers:[{usd:299,shop:'Dear Shop',url:'https://example.com/a',vintage:'2021',checked:F51_DAY(0)},{usd:234.99,shop:'Good Shop',url:'https://example.com/b',vintage:'2022',checked:F51_DAY(0)},{usd:150,shop:'Case Shop',url:'https://example.com/c',vintage:'2020',checked:F51_DAY(0),min:6}]},
+  over:{name:'Château Ancien Palette Rosé',category:'Rosé',producer:'Château Ancien, Meyreuil',appellation:'AOC Palette',country:'France',wineRegion:'Provence',mainGrape:'Grenache',researched:true,
+    targetUsd:75,targetBy:'you',offersChecked:F51_DAY(60),offers:[{usd:95.5,shop:'Bad Link',url:'javascript:alert(1)',vintage:'2024',checked:F51_DAY(60)}]},
+  kase:{name:'Domaine Caisse Volnay 1er Cru Taillepieds',category:'Red',producer:'Domaine Caisse',appellation:'Volnay 1er Cru Taillepieds',country:'France',wineRegion:'Burgundy',mainGrape:'Pinot Noir',researched:true,targetUsd:200,targetBy:'suggested',offersChecked:F51_DAY(0),offers:[{usd:120,shop:'Case Shop',url:'https://example.com/d',vintage:'2019',min:6}]},
+  none:{name:'Cantina Prova Barolo',category:'Red',producer:'Cantina Prova',appellation:'Barolo DOCG',country:'Italy',wineRegion:'Piedmont',mainGrape:'Nebbiolo',researched:true,targetUsd:80,targetBy:'suggested',offers:[],offersChecked:F51_DAY(0)},
+  hand:{name:'Ridge Monte Bello',category:'Red',researched:false}};
+const F51_CELLAR=[['Burgundy','Red','Gevrey-Chambertin 1er Cru','Dominique Laurent','Dominique Laurent Gevrey-Chambertin 1er Cru Clos St. Jacques','Pinot Noir','1995',2,0],
+  ['Burgundy','White','Meursault','Domaine Essai','Domaine Essai Meursault','Chardonnay','2020',1,0],
+  ['Burgundy','Red','Gevrey-Chambertin 1er Cru','Domaine Autre','Domaine Autre Gevrey-Chambertin 1er Cru Les Cazetiers','Pinot Noir','1998',3,0],
+  ['Burgundy','Red','Nuits-Saint-Georges 1er Cru','Domaine Tiers','Domaine Tiers Nuits-Saint-Georges 1er Cru Les Vaucrains','Pinot Noir','2018',5,1],
+  ['Burgundy','White','Nuits-Saint-Georges 1er Cru','Domaine Tiers','Domaine Tiers Nuits-Saint-Georges 1er Cru La Perrière Blanc','Pinot Noir','2014',4,0],
+  ['Burgundy','Red','Gevrey-Chambertin','Domaine Bu','Domaine Bu Gevrey-Chambertin','Pinot Noir','2015',0,0],
+  ['California','Red','Santa Cruz Mountains','Ridge','Ridge Monte Bello','Red Bordeaux Blend','2024',0,2],
+  ['California','White','Santa Cruz Mountains','Ridge','Ridge Chardonnay Estate','Chardonnay','2023',1,0],
+  ['Rhône','Rosé','Tavel','La Combe','La Combe Tavel','Red Rhone Blend','2024',2,0]]
+  .map(([region,color,appellation,producer,wine,varietal,vintage,qty,pending],i)=>({id:'c'+i,data:{country:region==='California'?'USA':'France',region,color,category:'Dry',appellation,producer,wine,varietal,vintage,qty,pending,size:'750ml',price:0}}));
+async function checkShortlist(browser,t,fr){
+  if(!await fr.evaluate(()=>!!document.getElementById('addForm'))){ put(t.key,'F51',null,'not the Wines to Try page'); return; }
+  const bad=[]; let low=99;
+  const mock=async denied=>{ const ctx=await browser.newContext({viewport:{width:1100,height:900}}); await serve(ctx,ATLAS,Object.keys(PAGES));
+    await ctx.addInitScript(([W,C,denied])=>{ if(window.top!==window) return;
+      const D={wines:W,cellar:Object.fromEntries(C.map(r=>[r.id,r.data]))}, subs=[], snap=n=>({docs:Object.keys(D[n]||{}).map(id=>({id,data:()=>JSON.parse(JSON.stringify(D[n][id]))}))});
+      window.__docs=D; window.claude={use:async k=>k==='db'?{collection:n=>({onSnapshot:(ok,no)=>{ if(denied&&n==='cellar'){ setTimeout(()=>no({code:'not_granted'}),20); return ()=>{}; } subs.push([n,ok]); setTimeout(()=>ok(snap(n)),n==='cellar'?60:15); return ()=>{}; }}),
+        doc:p=>{ const [c,id]=p.split('/'); return {update:async d=>{ Object.assign(D[c][id],d); setTimeout(()=>subs.forEach(([n,f])=>n===c&&f(snap(n))),10); }}; }}:null}; },[F51_WINES,F51_CELLAR,denied]);
+    return {ctx,o:await openTab(ctx,t)}; };
+  const {ctx,o}=await mock(false);
+  try{
+    if(!o.fr){ put(t.key,'F51',false,'wines frame did not load'); return; }
+    await sleep(500);
+    const r=await o.fr.evaluate(async()=>{ const W=(ms=120)=>new Promise(r=>setTimeout(r,ms)), out={}, C=id=>document.getElementById('w-'+id), x=s=>s?s.textContent.replace(/\s+/g,' ').trim():'';
+      const D=window.parent.__docs, open=async id=>{ const h=C(id).querySelector('.head'); if(h.getAttribute('aria-expanded')!=='true'){ h.click(); await W(); } };
+      out.line={}; ['deal','over','kase','none','hand'].forEach(id=>out.line[id]=x(C(id).querySelector('.buyline')));
+      const chip=()=>document.getElementById('fdeal'), ids=()=>[...document.querySelectorAll('.wine')].map(a=>a.id.slice(2)).sort().join(',');
+      out.chip=x(chip()); chip().click(); await W(); out.only=ids(); out.pressed=chip().getAttribute('aria-pressed'); document.getElementById('fclear').click(); await W(); out.back=ids(); out.off=chip().getAttribute('aria-pressed');
+      for(const id of ['deal','over','kase','none','hand']) await open(id);
+      out.own={}; ['deal','over','kase','none','hand'].forEach(id=>out.own[id]=[...C(id).querySelectorAll('.own .ownt')].map(p=>x(p)+' → '+[...p.nextElementSibling.children].map(x).join(' | ')));
+      out.offer={}; ['deal','over','kase','none','hand'].forEach(id=>out.offer[id]=x(C(id).querySelector('.offer')));
+      out.links=[...document.querySelectorAll('.offer a')].map(a=>a.getAttribute('href')); out.hint=x(C('deal').querySelector('.tgt .hint'));
+      /* a target typed in; a note being written in another field must survive the save */
+      const set=async(id,v,enter)=>{ const i=document.getElementById('tgt-'+id); i.value=v; if(enter) i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true})); else C(id).querySelector('.tgt .btn').click(); await W(); };
+      document.getElementById('note-over').value='half-written note'; await set('over','$1,100',false);
+      out.saved=[D.wines.over.targetUsd,D.wines.over.targetBy]; out.after=x(C('over').querySelector('.buyline')); out.note=document.getElementById('note-over').value; out.you=x(C('over').querySelector('.tgt .hint')); out.chip2=x(chip());
+      await set('over','cheap',true); out.junk=[D.wines.over.targetUsd,document.getElementById('msg').classList.contains('err')];
+      await set('over','',true); out.cleared=D.wines.over.targetUsd; out.lineCleared=x(C('over').querySelector('.buyline'));
+      await set('over','75',true); return out; });
+    const want=(what,got,re)=>{ if(!(re instanceof RegExp?re.test(got):got===re)) bad.push(`${what}: "${String(got).slice(0,160)}"`); };
+    want('deal line',r.line.deal,/^At or under target ?\$234\.99 at Good Shop ?Target \$240 ?You own 2 bottles from this vineyard$/);
+    want('over line',r.line.over,/^\$21 over target ?\$95\.50 at Bad Link ?Target \$75$/);
+    want('case-only line',r.line.kase,/^6-bottle minimum ?\$120 at Case Shop ?Target \$200$/);
+    want('no-offer line',r.line.none,/^No offer found ?Target \$80$/);
+    want('hand-added line',r.line.hand,/^You own 2 bottles of this wine$/);
+    want('filter button',r.chip,'At or under target (1)'); want('filtered list',r.only,'deal'); want('filter pressed',r.pressed,'true');
+    want('list after Clear',r.back,'deal,hand,kase,none,over'); want('filter after Clear',r.off,'false');
+    want('owned, closest first, each bottle once',r.own.deal.join(' // '),/^From the same vineyard \(2 bottles\) → Dominique Laurent [^|]*Clos St\. Jacques: 1995 × 2 \/\/ From the same producer \(1 bottle\) → Domaine Essai Meursault: 2020 \/\/ From the same appellation \(3 bottles\) → Domaine Autre [^|]*: 1998 × 3 \/\/ Other Burgundy Pinot Noir \(6 bottles\) → Domaine Tiers [^|]*Vaucrains: 2018 × 6 \(1 on order\)$/);
+    want('owned rosé',r.own.over.join(' // '),/^Rosé \(2 bottles\) → La Combe Tavel: 2024 × 2$/);
+    want('owned, hand-added wine',r.own.hand.join(' // '),/^This wine \(2 bottles\) → Ridge Monte Bello: 2024 × 2 \(on order\) \/\/ From the same producer \(1 bottle\) → Ridge Chardonnay Estate: 2023$/);
+    if(r.own.none.length) bad.push('a Barolo lists '+r.own.none.join(' // ')+' as similar');
+    want('best offer cell',r.offer.deal,/\$234\.99.*2022 at Good Shop.*Also \$299 for the 2021 at Dear Shop, \$150 for the 2020 at Case Shop \(6 bottles or more\).*Checked \d+ \w+ \d{4}\. Shipping/);
+    want('old check is flagged',r.offer.over,/Checked \d+ \w+ \d{4}, so it may have changed/); want('undated price is flagged',r.offer.kase,/Date of this price not known/); want('nothing for sale',r.offer.none,/No US shop had it in stock.*Checked/); want('not looked up',r.offer.hand,/None looked up yet/);
+    if(r.links.some(u=>!/^https:\/\//.test(u))||r.links.length!==4) bad.push('offer links: '+r.links.join(', '));
+    want('suggested target says why',r.hint,/^Suggested: about 10% under the usual US price of \$270\. Change it/);
+    want('saved target',r.saved.join(','),'1100,you'); want('line after saving',r.after,/^At or under target/); want('hint after saving',r.you,/^Set by you/); want('button after saving',r.chip2,'At or under target (2)');
+    want('unsaved note kept',r.note,'half-written note'); want('a word is refused',r.junk.join(','),'1100,true'); want('a blank clears it',String(r.cleared),'null'); want('line without a target',r.lineCleared,/^\$95\.50 at Bad Link$/);
+    /* readable in every theme state, and nothing wider than the card on a phone */
+    for(const [mode,scheme,attr] of [['light','light',''],['system dark','dark',''],['data-theme dark','light','dark']]){ await o.p.emulateMedia({colorScheme:scheme});
+      await o.fr.evaluate(a=>{ a?document.documentElement.setAttribute('data-theme',a):document.documentElement.removeAttribute('data-theme'); },attr); await sleep(200);
+      const c=await o.fr.evaluate(()=>{ const rgb=c=>(c.match(/[\d.]+/g)||[]).map(Number), L=c=>{ const q=c.slice(0,3).map(v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }); return .2126*q[0]+.7152*q[1]+.0722*q[2]; };
+        const bg=e=>{ for(;e;e=e.parentElement){ const c=rgb(getComputedStyle(e).backgroundColor); if(c.length===3||c[3]>.98) return c; } return [255,255,255]; };
+        return ['.deal.ok','.deal.over','.buyline','.bcell .k','.bcell .hint','.ownt','.ownl li','.ownl .lnk','.offer a','.tgt .btn','#fdeal'].map(s=>{ const e=document.querySelector(s); if(!e) return [s,0]; const a=L(rgb(getComputedStyle(e).color)), b=L(bg(e)); return [s,(Math.max(a,b)+.05)/(Math.min(a,b)+.05)]; }); });
+      c.forEach(([s,v])=>{ low=Math.min(low,v); if(v<4.5) bad.push(`${mode}: ${s} contrast ${v.toFixed(2)}:1 (< 4.5)`); }); }
+    await o.p.emulateMedia({colorScheme:'light'}); await o.fr.evaluate(()=>document.documentElement.removeAttribute('data-theme'));
+    for(const wd of [390,320]){ await o.p.setViewportSize({width:wd,height:844}); await sleep(200);
+      const x=await o.fr.evaluate(()=>({page:document.documentElement.scrollWidth>innerWidth,out:[...document.querySelectorAll('.buy *,.buyline *')].filter(e=>{ const a=e.getBoundingClientRect(), b=e.closest('.wine').getBoundingClientRect(); return a.width&&(a.right>b.right+.5||a.left<b.left-.5); }).length}));
+      if(x.page) bad.push(wd+'px: the page scrolls sideways'); if(x.out) bad.push(`${wd}px: ${x.out} parts hang out of a card`); }
+    if(o.errs.length) bad.push('script errors: '+o.errs.slice(0,2).join(' | '));
+  } finally { await o.p.close(); await ctx.close(); }
+  /* the cellar cannot be read (signed out, or the Gist not connected): the list works and says nothing about bottles owned */
+  const m=await mock(true); try{ await sleep(400); const e=await m.o.fr.evaluate(async()=>{ document.querySelector('#w-deal .head').click(); await new Promise(r=>setTimeout(r,120)); return {n:document.querySelectorAll('.wine').length,own:document.querySelectorAll('.own,.ownc').length,offer:!!document.querySelector('#w-deal .offer')}; });
+    if(e.n!==5||e.own||!e.offer) bad.push('cellar not readable: '+JSON.stringify(e)+', want 5 wines with offers and nothing owned'); } finally { await m.o.p.close(); await m.ctx.close(); }
+  put(t.key,'F51',!bad.length,bad.slice(0,6).join('; ')||`target, best offer and bottles owned right on ${Object.keys(F51_WINES).length} test wines; filter, saving, clearing and an unreadable cellar work; lowest contrast ${low.toFixed(1)}:1; fits at 390 and 320 px`);
+}
+
 /* ---------- static: shell, publish list, build & data hygiene (F19, F25, F28, F38) ---------- */
 const GLOBAL_HYGIENE=(()=>{
   const bad=[];
   try{
     const rd=p=>JSON.parse(fs.readFileSync(path.join(SRC,p),'utf8'));
-    const exp=rd('data/cellar-export.json'), mkt=rd('data/cellar-market.json'), crit=rd('tabs/cellar-critics.json'), bl=rd('tabs/cellar-blends.json'), seed=rd('tabs/seed.json');
+    const exp=rd('data/cellar-export.json'), mkt=rd('data/cellar-market.json'), crit=rd('tabs/cellar-critics.json'), bl=rd('tabs/cellar-blends.json'), wn=rd('tabs/cellar-windows.json'), seed=rd('tabs/seed.json');
     const rows=(exp.collections&&exp.collections.cellar)||[];
     const rids=new Set(rows.map(r=>r.id)), iws=new Set(rows.map(r=>String(r.data&&r.data.iWine)).filter(Boolean));
     if([...rids].some(id=>!(id in (mkt.prices||{})))||Object.keys(mkt.prices||{}).some(id=>!rids.has(id))) bad.push('cellar-market.json ID mismatch');
     if([...iws].some(iw=>!(iw in (crit.wines||{})))) bad.push('cellar-critics.json missing iWine');
     if([...iws].some(iw=>!(iw in (bl.wines||{})))) bad.push('cellar-blends.json missing iWine');
+    if([...iws].some(iw=>!(iw in (wn.wines||{})))) bad.push('cellar-windows.json missing iWine');
     const chkU=(w,u)=>{ if(u&&!/^https?:\/\//i.test(String(u))) bad.push(`non-http URL in ${w}`); };
     Object.entries(crit.wines||{}).forEach(([iw,c])=>{ (c.src||[]).forEach(u=>chkU('critics',u)); (c.rv||[]).forEach(r=>chkU('critics.rv',r.u)); (c.old||[]).forEach(r=>chkU('critics.old',r.u)); });
     Object.entries(bl.wines||{}).forEach(([,b])=>(b.src||[]).forEach(u=>chkU('blends',u)));
+    Object.values(wn.wines||{}).forEach(w=>(w.src||[]).forEach(u=>chkU('windows',u)));
     Object.entries(seed||{}).forEach(([,w])=>{ (w.sources||[]).forEach(s=>chkU('seed',s&&s.url)); ((w.age&&w.age.sources)||[]).forEach(s=>chkU('seed.age',s&&s.url)); });
   }catch(e){ bad.push('JSON read error: '+e.message); }
   return bad;
@@ -1085,6 +1344,88 @@ function checkCellarPurchases(t){
   if(/const BUYS=\{/.test(html)||/"merchant":/.test(html)||/mail\.google\.com/.test(html)) f.push(t.file+' bundles purchase records from Gmail');
   put(t.key,'F39',!f.length,f.slice(0,6).join('; ')||'Gmail purchase records are kept out of the repo and the page; Paid is the CellarTracker price');
 }
+/* F49 (CC-037): My Cellar on the maps. A made-up cellar with wines on every map stands in for the real one, so the check
+   does not depend on what the owner has today. */
+const F49_ROWS=[['France','Burgundy','Côte de Beaune','Puligny-Montrachet 1er Cru','Domaine Leflaive','Domaine Leflaive Puligny-Montrachet 1er Cru Les Pucelles'],
+  ['France','Burgundy','Côte de Nuits','La Tâche','Domaine de la Romanée-Conti','Domaine de la Romanée-Conti La Tâche'],
+  ['France','Burgundy','Chablis','Chablis Grand Cru','William Fèvre','William Fèvre Chablis Grand Cru Les Clos'],
+  ['France','Bordeaux','Médoc','Margaux','Château Palmer','Château Palmer'],
+  ['France','Bordeaux','Médoc','Margaux','Château Rauzan-Ségla','Château Rauzan-Ségla'],
+  ['France','Rhône','Northern Rhône','Hermitage','Domaine Jean-Louis Chave','Domaine Jean-Louis Chave Hermitage'],
+  ['France','Rhône','Southern Rhône','Châteauneuf-du-Pape','Château de Beaucastel','Château de Beaucastel Châteauneuf-du-Pape'],
+  ['France','Loire Valley','Anjou-Saumur','Saumur-Champigny','Clos Rougeard','Clos Rougeard Saumur-Champigny Les Poyeux'],
+  ['France','Jura','','Arbois','Domaine Jacques Puffeney','Domaine Jacques Puffeney Arbois Trousseau'],
+  ['Italy','Piedmont','Langhe','Barbaresco','Gaja','Gaja Barbaresco'],
+  ['France','Burgundy','','Bourgogne','Domaine Leflaive','Domaine Leflaive Bourgogne Blanc'],
+  ['Spain','La Rioja','','Rioja','R. López de Heredia','R. López de Heredia Rioja Viña Tondonia'],
+  ['USA','California','Napa Valley','Napa Valley','Château Montelena','Château Montelena Cabernet']]
+  .map(([country,region,subRegion,appellation,producer,wine],i)=>({id:'t'+i,data:{country,region,subRegion,appellation,producer,wine,vintage:String(2010+i),qty:2,pending:i===3?1:0,iWine:'',size:'750ml',price:0}}));
+async function checkCellarMap(browser,t,fam){
+  if(!t.inShell){ put(t.key,'F49',null,'not in the shell yet'); return; }
+  const bad=[]; let note='';
+  const mock=async(mode,dark)=>{ const ctx=await browser.newContext({viewport:{width:1200,height:950},colorScheme:dark?'dark':'light'}); await serve(ctx,ATLAS,Object.keys(PAGES));
+    await ctx.addInitScript(([rows,mode])=>{ if(window.parent!==window) return; const docs=n=>n==='cellar'?rows.map(d=>({id:d.id,data:()=>d.data})):[];
+      const fns=[]; window.__newCellar=r=>{ rows=r; fns.forEach(f=>f()); };
+      const db={collection:n=>({onSnapshot:(ok,no)=>{ const f=()=>mode==='denied'&&no?no({code:'permission-denied'}):ok({docs:docs(n)}); if(n==='cellar') fns.push(f); setTimeout(f,50); return ()=>{}; },add:async()=>{}}),doc:()=>({set:async()=>{}})};
+      window.claude={use:async k=>k==='db'&&mode!=='nodb'?db:null}; },[F49_ROWS,mode]);
+    return {ctx,o:await openTab(ctx,t)}; };
+  const {ctx,o}=await mock('ok',true);
+  try{
+    if(!o.fr) bad.push('page did not load with the mock cellar');
+    else if(fam==='list'){
+      const r=await o.fr.evaluate(()=>document.getElementById('critics-data')?{rows:document.querySelectorAll('.vin.sub2').length,map:[...document.querySelectorAll('.acts button.lk')].map(b=>b.title)}:null);
+      if(!r){ put(t.key,'F49',null,'not the My Cellar page'); return; }
+      if(r.rows!==F49_ROWS.length||r.map.length!==F49_ROWS.length-1) bad.push(`${r.map.length} Map links on ${r.rows} rows, want one on each of the ${F49_ROWS.length-1} wines with a map`);
+      await o.fr.evaluate(()=>[...document.querySelectorAll('.acts button.lk')].find(b=>/Palmer/.test(b.title)).click()); await sleep(3500);
+      const hash=decodeURIComponent(o.p.url()); if(!/tab=bordeaux&place=ch~margaux~Château Palmer/.test(hash)) bad.push('the Map link went to '+hash.split('#')[1]);
+      const f=o.p.frames().find(x=>x.url().includes('bordeaux.html')), s=f&&await f.evaluate(()=>({slot:document.querySelector('#mapInfo .mycel')?.textContent||'',top:svgMap.getBoundingClientRect().top,h:innerHeight}));
+      if(!s||!/3 bottles/.test(s.slot)||!/2 bottles \+ 1 on order/.test(s.slot)) bad.push('the château opened from My Cellar does not list its bottles: "'+(s&&s.slot)+'"');
+      if(s&&(s.top<0||s.top>s.h*.6)) bad.push('the map is not in view after the Map link (top at '+Math.round(s.top)+')');
+      if(f){ await f.evaluate(()=>document.querySelector('#mapInfo .mc-row').click()); await sleep(600);
+        const b=await o.fr.evaluate(()=>({q:document.getElementById('fq').value,n:document.querySelectorAll('.vin.sub2').length})); if(!/Palmer 2013/.test(b.q)||b.n!==1) bad.push(`a bottle in the panel opens My Cellar with "${b.q}", ${b.n} rows`); }
+      /* a regional Burgundy opens its grower in a tab not loaded yet, with the bottle and the way back */
+      await o.p.evaluate(()=>window.__showTab('cellar')); await o.fr.evaluate(()=>window.__openCellar('Bourgogne Blanc')); await o.fr.evaluate(()=>document.querySelector('.acts button.lk').click()); await sleep(5000);
+      const g=o.p.frames().find(x=>x.url().includes('burgundy.html')), d=g&&await g.evaluate(()=>({n:document.getElementById('dwName').textContent,c:document.querySelector('#dwBody .mycel')?.textContent||'',b:!!document.querySelector('#dwBody .bk-btn')}));
+      if(!d||d.n!=='Domaine Leflaive'||!/Bourgogne Blanc/.test(d.c)||!d.b) bad.push('a regional Burgundy does not open its grower with the bottle and a Back button: '+JSON.stringify(d));
+      note='Map link on every wine with a map, opens the château and its bottles, and the bottle leads back';
+    } else {
+      await sleep(400);
+      const s=await o.fr.evaluate(()=>window.__cellarMap&&window.__cellarMap.stats());
+      const want=fam==='overview'?25:t.key==='burgundy'?4:t.key==='bordeaux'?5:2;
+      if(!s) bad.push('no cellar layer (build/cellar_map.js) on this page');
+      else { if(s.bottles!==want||!s.pins.length) bad.push(`${s.bottles} bottles marked, want ${want}`); if(s.unplaced.join()!==(t.key==='burgundy'?'Domaine Leflaive':'')) bad.push('not on the map: '+s.unplaced.join(', '));
+        const pin=async()=>{ await o.fr.evaluate(()=>document.querySelector('.mc-layer').scrollIntoView({block:'center'})); await sleep(150);
+          return o.fr.evaluate(()=>{ const b=[...document.querySelectorAll('.mc-pin')].find(e=>{ if(e.style.display==='none') return false; const r=e.getBoundingClientRect(); return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.mc-pin')===e; }); if(!b) return null; const r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2,n:+b.textContent}; }); };
+        const box=await frameBox(o.p,t.key), vb=()=>o.fr.evaluate(()=>window.__ck.svgOf().getAttribute('viewBox')); await o.fr.evaluate(HELPERS);
+        /* a drag that starts on a marker pans the map and opens nothing */
+        const a=await pin(); if(!a) bad.push('no marker can be reached with the mouse');
+        else { const v0=await vb(), h0=o.p.url(), x=box.x+a.x, y=box.y+a.y; await o.p.mouse.move(x,y); await o.p.mouse.down(); for(let i=1;i<=6;i++) await o.p.mouse.move(x-i*8,y+i*4); await o.p.mouse.up(); await sleep(250);
+          const v1=await vb(); if(v1===v0) bad.push('a drag that starts on a marker does not pan the map'); if(o.p.url()!==h0) bad.push('a drag that starts on a marker opens its place');
+          await o.p.mouse.move(x+60,y+90); await sleep(150); if(await vb()!==v1) bad.push('the map follows the mouse after a drag from a marker has ended');
+          /* clicking markers ends at a place whose panel lists the bottles; a shared marker first goes to the appellation */
+          let ok=false; for(let i=0;i<4&&!ok;i++){ const q=await pin(); if(!q) break; await o.p.mouse.click(box.x+q.x,box.y+q.y); await sleep(1100);
+            const v=await vb(); await o.p.mouse.move(box.x+q.x+7,box.y+q.y+3); await sleep(80); if(await vb()!==v) bad.push('the map follows the mouse after a marker is clicked');
+            ok=await o.fr.evaluate(()=>[...document.querySelectorAll('.mycel')].some(m=>m.querySelector('.mc-row[data-mcq],.mc-row[data-mcp]')&&/^(ch|c|pl|ow)~/.test(m.parentElement.dataset.mc))); }
+          if(!ok) bad.push('clicking a marker does not open a place that lists its bottles'); }
+        const c=await o.fr.evaluate(()=>{ const L=c=>{ const m=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(x=>{ x/=255; return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4); }); return .2126*m[0]+.7152*m[1]+.0722*m[2]; };
+          const R=(e,b)=>{ const x=L(getComputedStyle(e).color), y=L(getComputedStyle(b||e).backgroundColor); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }, card=document.querySelector('.mycel'), q=card&&card.querySelector('.q'), p=document.querySelector('.mc-pin');
+          return {card:card?R(card):0,q:q?R(q,card):0,pin:p?R(p):0}; });
+        if(Math.min(c.card,c.q,c.pin)<4.5) bad.push('dark theme contrast below 4.5: '+JSON.stringify(c));
+        const tg=await o.fr.evaluate(async()=>{ const b=document.querySelector('.mc-tog'), n=()=>document.querySelectorAll('.mc-pin').length, a=n(); b.click(); const off=n(), pr=b.getAttribute('aria-pressed'); b.click(); return {a,off,pr,back:n()}; });
+        if(!tg.a||tg.off||tg.pr!=='false'||tg.back!==tg.a) bad.push('"My bottles" does not hide and show the markers: '+JSON.stringify(tg));
+        /* the cellar changes while the atlas is open: a bottle that left loses its marker, a new one gets it */
+        if(t.key==='bordeaux'){ await o.p.evaluate(r=>window.__newCellar(r),F49_ROWS.filter(d=>!/Palmer/.test(d.data.wine)).concat([{id:'new',data:Object.assign({},F49_ROWS[3].data,{producer:'Château La Fleur de Gay',wine:'Château La Fleur de Gay',appellation:'Pomerol',subRegion:'Libournais',qty:4,pending:0})}])); await sleep(300);
+          const pl=await o.fr.evaluate(()=>window.__cellarMap.stats()), names=pl.pins.flatMap(q=>q.places).join(', '); if(pl.bottles!==6||/Palmer/.test(names)||!/Lafleur de Gay/.test(names)) bad.push('markers do not follow a change in the cellar: '+pl.bottles+' bottles at '+names); }
+        note=`${want} test bottles marked in ${s.pins.length} markers; click, drag, panel list and "My bottles" work`; } }
+    if(o.errs.length) bad.push('script errors: '+o.errs.slice(0,2).join(' | '));
+  } finally { await o.p.close(); await ctx.close(); }
+  /* the cellar cannot be read: nothing of it shows (one page of each kind of failure is enough) */
+  const mode={bordeaux:'denied',oldworld:'nodb',burgundy:'denied'}[t.key];
+  if(mode){ const m=await mock(mode,false); try{ const e=m.o.fr&&await m.o.fr.evaluate(()=>({pins:document.querySelectorAll('.mc-pin').length,tog:!!document.querySelector('.mc-tog:not([hidden])'),card:document.querySelectorAll('.mycel').length}));
+    if(!e||e.pins||e.tog||e.card) bad.push(`cellar not readable (${mode}): ${JSON.stringify(e)}, want nothing shown`); } finally { await m.o.p.close(); await m.ctx.close(); } }
+  put(t.key,'F49',!bad.length,bad.join('; ')||note);
+}
+
 /* F40: the CellarTracker push script (cellartracker/ct-push-prices.js) against a mock CellarTracker: by default it
    sets the store and purchase date from a receipt that clearly is that purchase; it never sets a date after the
    delivery date (CellarTracker refuses it); a save answered with 429 is checked against the export, not re-sent;
@@ -1179,9 +1520,10 @@ function checkStatic(t,fam){
       if(fam==='region') await checkRegion(t,o.p,o.fr);
       else if(fam==='burgundy') await checkBurgundy(t,o.p,o.fr);
       else if(fam==='overview'){ await checkOverview(t,o.p,o.fr); if(t.inShell) await checkTabLoad(browser,t); }
-      else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkCtPush(browser,t); }
-      if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
+      else if(fam==='list'){ await checkCellar(browser,t,o.fr); await checkCellarOffline(browser,t,o.fr); await checkWines(browser,t,o.fr); await checkShortlist(browser,t,o.fr); await checkCtPush(browser,t); }
+      if(fam==='region'||fam==='burgundy'||fam==='overview'){ await checkNav(t,o.p,o.fr,fam); await checkFill(t,o.p,o.fr,fam); await checkLabels(t,o.p,o.fr,fam); }
     }catch(e){ put(t.key,'F00',false,`check crashed (${fam}): ${e.message.split('\n')[0]}`); }
+    if(fam!=='unknown') try{ await checkCellarMap(browser,t,fam); }catch(e){ put(t.key,'F49',false,'check crashed: '+e.message.split('\n')[0]); }
     checkStatic(t,fam); checkCellarMarket(t); checkCellarPurchases(t);
     put(t.key,'F00',fam!=='unknown'&&!o.errs.length,fam==='unknown'?'page fits no known contract (see rules.js)':o.errs.length?`script errors: ${o.errs.slice(0,3).join(' | ')}`:`loads cleanly (${fam} page)`);
     /* F47 desktop part (AG-002): on multi-worker desktop, if the first rescuing worker dies mid-rescue,

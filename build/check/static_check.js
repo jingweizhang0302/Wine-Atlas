@@ -23,7 +23,7 @@ const PAGES = [
   "bordeaux.html", "nrhone.html", "srhone.html", "loire.html",
   "jura.html", "piedmont.html", "rioja.html", "cellar.html", "wines.html"
 ];
-const MARKERS = ["/*@WINES_SEED@*/", "/*@CELLAR_MARKET@*/null", "/*@CELLAR_SNAP@*/null", "/*@REGION_BASE_CSS@*/", "/*@SHARED_TAB_CSS@*/", "<!--DATA-->", "%%TITLE%%", "%%NAME%%"];
+const MARKERS = ["/*@CELLAR_PLACES@*/", "/*@WINES_SEED@*/", "/*@CELLAR_MARKET@*/null", "/*@CELLAR_SNAP@*/null", "/*@REGION_BASE_CSS@*/", "/*@SHARED_TAB_CSS@*/", "<!--DATA-->", "%%TITLE%%", "%%NAME%%"];
 const missingPages = [], badMarkers = [];
 for(const f of PAGES){
   const p = path.join(DIR, f);
@@ -40,6 +40,7 @@ const exp = readJson("data/cellar-export.json");
 const mkt = readJson("data/cellar-market.json");
 const crit = readJson("tabs/cellar-critics.json");
 const blends = readJson("tabs/cellar-blends.json");
+const wins = readJson("tabs/cellar-windows.json");
 const seed = readJson("tabs/seed.json");
 
 const cellarRows = (exp.collections && exp.collections.cellar) || [];
@@ -57,6 +58,13 @@ const missBlends = [...iwines].filter(iw => !(iw in (blends.wines || {})));
 const badKind = Object.entries(blends.wines || {}).filter(([, b]) => !["v", "t", "r", "g", "u"].includes(b.k)).map(([k]) => k);
 ok(missBlends.length === 0 && badKind.length === 0, `cellar-blends.json covers all ${iwines.size} cellar iWines with valid tags`);
 
+/* drinking windows (CC-038): every wine has one, first year <= last year, an estimate always says from what */
+const yr = y => Number.isInteger(y) && y >= 1950 && y <= 2100;
+const missWins = [...iwines].filter(iw => !(iw in (wins.wines || {})));
+const noVint = new Set(cellarRows.filter(r => String(r.data.vintage) === "1001").map(r => String(r.data.iWine))); /* 1001 = no vintage: may have no first year */
+const badWins = Object.entries(wins.wines || {}).filter(([iw, w]) => !["c", "p", "e"].includes(w.k) || !(yr(w.f) || (!("f" in w) && noVint.has(iw))) || !yr(w.t) || w.f > w.t || (w.k === "e" && !w.n) || (w.k === "c" && !(w.w && w.w.length) && !w.n) || (w.k === "p" && !(w.src && w.src.length))).map(([k]) => k);
+ok(missWins.length === 0 && badWins.length === 0, `cellar-windows.json covers all ${iwines.size} cellar iWines with valid windows` + (missWins.length || badWins.length ? ` (missing: ${missWins.slice(0, 5).join(", ")}; invalid: ${badWins.slice(0, 5).join(", ")})` : ""));
+
 /* 3. External URL safety across JSON datasets (must be https?://) */
 const badUrls = [];
 const checkUrl = (where, u) => { if(u && !/^https?:\/\//i.test(String(u))) badUrls.push(`${where}: ${u}`); };
@@ -68,14 +76,42 @@ Object.entries(crit.wines || {}).forEach(([iw, c]) => {
 Object.entries(blends.wines || {}).forEach(([iw, b]) => {
   (b.src || []).forEach(u => checkUrl(`blends[${iw}].src`, u));
 });
+Object.entries(wins.wines || {}).forEach(([iw, w]) => {
+  (w.src || []).forEach(u => checkUrl(`windows[${iw}].src`, u));
+});
 Object.entries(seed || {}).forEach(([id, w]) => {
   (w.sources || []).forEach(s => checkUrl(`seed[${id}].sources`, s && s.url));
   ((w.age && w.age.sources) || []).forEach(s => checkUrl(`seed[${id}].age.sources`, s && s.url));
 });
-ok(badUrls.length === 0, "all external URLs in critics, blends, and seed JSON use http(s)://" + (badUrls.length ? `: ${badUrls.slice(0, 5).join("; ")}` : ""));
+ok(badUrls.length === 0, "all external URLs in critics, blends, windows, and seed JSON use http(s)://" + (badUrls.length ? `: ${badUrls.slice(0, 5).join("; ")}` : ""));
 ok(Object.keys(seed || {}).length >= 15, `tabs/seed.json has ${Object.keys(seed || {}).length} preloaded wines (>= 15)`);
 
-/* 4. Optional git working tree cleanliness check after build */
+/* 4. My Cellar's wines find their place on the maps (CC-037): the matcher inside the built index.html, on made-up wines */
+{
+  const html = fs.readFileSync(path.join(DIR, "index.html"), "utf8");
+  const src = (html.match(/<script>(?:(?!<\/script>)[\s\S])*?window\.__cellarPlaces=[\s\S]*?<\/script>/) || [""])[0].replace(/^<script>|<\/script>$/g, "");
+  const w = {}; let M = null;
+  try { require("vm").runInNewContext(src, { window: w, document: {}, setTimeout, setInterval, clearInterval }); M = w.__cellarPlaces.match; } catch(e) {}
+  const F = "France", CASES = [   /* country, region, sub-region, appellation, producer, wine -> tab|kind|slug|name */
+    [F, "Burgundy", "Côte de Beaune", "Puligny-Montrachet 1er Cru", "Domaine Leflaive", "Domaine Leflaive Puligny-Montrachet 1er Cru Les Pucelles", /^burgundy\|c\|puligny-montrachet\|.*Pucelles/],
+    [F, "Burgundy", "Côte de Nuits", "La Tâche", "Domaine de la Romanée-Conti", "Domaine de la Romanée-Conti La Tâche", /^burgundy\|c\|.*\|La T[aâ]che/],
+    [F, "Burgundy", "Chablis", "Chablis Grand Cru", "William Fèvre", "William Fèvre Chablis Grand Cru Les Clos", /^chablis\|c\|.*Les Clos/],
+    [F, "Burgundy", "Côte de Nuits", "Chambolle-Musigny 1er Cru", "Domaine X", "Domaine X Chambolle-Musigny 1er Cru Combottes", /^burgundy\|v\|chambolle-musigny\|/],   /* two vineyards share the name: the village */
+    [F, "Burgundy", "Mâconnais", "Mâcon-Verzé", "Domaine Leflaive", "Domaine Leflaive Mâcon-Verzé", /^burgundy\|v\|macon-villages\|/],
+    [F, "Burgundy", "", "Bourgogne Hautes-Côtes de Beaune", "Pierre-Yves Colin-Morey", "Pierre-Yves Colin-Morey Bourgogne Hautes-Côtes de Beaune Au Bout du Monde", /^burgundy\|d\|\|Pierre-Yves Colin-Morey/],   /* regional: the grower */
+    [F, "Bordeaux", "Libournais", "Pomerol", "Château La Fleur de Gay", "Château La Fleur de Gay", /^bordeaux\|ch\|pomerol\|Château Lafleur de Gay/],
+    [F, "Bordeaux", "Médoc", "Saint-Julien", "Château Lagrange", "Château Lagrange", /^bordeaux\|ch\|.*\|Château Lagrange/],
+    [F, "Bordeaux", "Libournais", "Pomerol", "Château Lagrange", "Château Lagrange", /^bordeaux\|ap\|pomerol\|/],   /* another estate of the same name */
+    [F, "Rhône", "Northern Rhône", "Hermitage", "Domaine Jean-Louis Chave", "Domaine Jean-Louis Chave Hermitage", /^nrhone\|ch\|.*Chave/],
+    [F, "Rhône", "Southern Rhône", "Châteauneuf-du-Pape", "Château Rayas", "Château Rayas Châteauneuf-du-Pape", /^srhone\|ch\|.*Rayas/],
+    [F, "Champagne", "", "Champagne", "Krug", "Krug Champagne Brut", /^oldworld\|rg\|champagne\|/],
+    ["Italy", "Piedmont", "Langhe", "Barolo", "Nobody", "Nobody Barolo", /^piedmont\|rg\|barolo\|/],
+    ["USA", "California", "Napa Valley", "Napa Valley", "Château Montelena", "Château Montelena", /^$/]];
+  const wrong = M ? CASES.map(([country, region, subRegion, appellation, producer, wine, re]) => { const m = M({ country, region, subRegion, appellation, producer, wine }), got = m ? [m.tab, m.kind, m.slug, m.name].join("|") : ""; return re.test(got) ? "" : `${wine} (${appellation}) -> ${got || "nothing"}`; }).filter(Boolean) : ["the matcher did not run"];
+  ok(wrong.length === 0, `My Cellar matcher places ${CASES.length} test wines` + (wrong.length ? `: ${wrong.join("; ")}` : ""));
+}
+
+/* 5. Optional git working tree cleanliness check after build */
 if(CHECK_GIT){
   const dirty = cp.execSync("git status --porcelain --untracked-files=no", { cwd: SRC }).toString().trim();
   ok(dirty === "", "git tracked files remain clean after build" + (dirty ? `:\n${dirty}` : ""));

@@ -126,58 +126,64 @@ function fitBox(b,pad){ pad=pad==null?.08:pad; let w=b[2]-b[0], h=b[3]-b[1]; w=M
 function appBox(ai){ return APPS[ai].bb; }
 function regBox(rk){ const bs=[]; APPS.forEach((a,i)=>{ if(a.r===rk) bs.push(appBox(i)); }); return uni(bs); }
 
-/* ---------- pan, pinch & wheel zoom ---------- */
-function toMap(cx,cy){ const r=svgMap.getBoundingClientRect(), v=vbCur, sc=Math.min(r.width/v[2],r.height/v[3]);
-  const ox=(r.width-v[2]*sc)/2, oy=(r.height-v[3]*sc)/2; return [v[0]+(cx-r.left-ox)/sc, v[1]+(cy-r.top-oy)/sc, sc]; }
-function zoomAt(cx,cy,f){ cancelAnimationFrame(vbAnim); const [mx,my]=toMap(cx,cy), v=vbCur;
-  let w=v[2]*f; w=Math.max(MINW,Math.min(MAXW,w)); const k=w/v[2]; vbCur=[mx-(mx-v[0])*k,my-(my-v[1])*k,v[2]*k,v[3]*k]; applyVB(vbCur); }
+/* ---------- pan, pinch & wheel zoom (gestures shared by every map: build/mapnav.js) ---------- */
+const NAV=MAPNAV.attach(svgMap,{
+  get:()=>vbCur, set:v=>{ vbCur=v; applyVB(v); }, min:()=>MINW, max:()=>MAXW, stop:()=>cancelAnimationFrame(vbAnim),
+  busy:(d,p)=>{ drag=d||null; pinch=p||null; svgMap.classList.toggle("drag",d); if(d||p) hideTip(); },
+  click:(t,x,y)=>clickAt(aimAt(t,x,y)), end:()=>applyVB(vbCur) });
+function toMap(cx,cy){ return NAV.toMap(cx,cy); }
+function zoomAt(cx,cy,f){ NAV.zoomAt(cx,cy,f); }
 function smoothZoom(cx,cy,f){ const [mx,my]=toMap(cx,cy), v=vbCur; let w=Math.max(MINW,Math.min(MAXW,v[2]*f)); const k=w/v[2];
   setVB([mx-(mx-v[0])*k,my-(my-v[1])*k,v[2]*k,v[3]*k],true); }
-svgMap.addEventListener("wheel",e=>{ e.preventDefault(); zoomAt(e.clientX,e.clientY,Math.exp((e.ctrlKey?2.5:1)*e.deltaY*(e.deltaMode===1?0.05:0.0016))); },{passive:false});
-const ptrs=new Map(); let moved=0, downT=null;
-svgMap.addEventListener("pointerdown",e=>{ svgMap.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]); moved=0; downT=e.target;
-  cancelAnimationFrame(vbAnim);
-  const r=svgMap.getBoundingClientRect();
-  if(ptrs.size===1){ drag={x:e.clientX,y:e.clientY,v:vbCur.slice(),r}; svgMap.classList.add("drag"); }
-  if(ptrs.size===2){ const p=[...ptrs.values()]; pinch={d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),m:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],r}; drag=null; } });
-svgMap.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(pinch&&ptrs.size===2){ const p=[...ptrs.values()], d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]), m=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2];
-    const r=pinch.r||svgMap.getBoundingClientRect(), v=vbCur, sc=Math.min(r.width/v[2],r.height/v[3]);
-    const pv=[v[0]-(m[0]-pinch.m[0])/sc, v[1]-(m[1]-pinch.m[1])/sc, v[2], v[3]];
-    if(d>1){ const ox=(r.width-pv[2]*sc)/2, oy=(r.height-pv[3]*sc)/2, mx=pv[0]+(m[0]-r.left-ox)/sc, my=pv[1]+(m[1]-r.top-oy)/sc;
-      const w=Math.max(MINW,Math.min(MAXW,pv[2]*(pinch.d/d))), k=w/pv[2];
-      vbCur=[mx-(mx-pv[0])*k, my-(my-pv[1])*k, pv[2]*k, pv[3]*k]; }
-    else vbCur=pv;
-    applyVB(vbCur); pinch={d,m,r}; moved+=10; return; }
-  if(drag){ const r=drag.r||svgMap.getBoundingClientRect(), sc=Math.min(r.width/drag.v[2],r.height/drag.v[3]); const dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
-    if(moved>3){ vbCur=[drag.v[0]-dx/sc,drag.v[1]-dy/sc,drag.v[2],drag.v[3]]; applyVB(vbCur); } } });
-const endPtr=e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
-  if(ptrs.size<2) pinch=null;
-  if(ptrs.size===0){ const wasDrag=drag; drag=null; svgMap.classList.remove("drag"); if(moved<=3&&wasDrag&&e.type==="pointerup") clickAt(downT); applyVB(vbCur); }
-  else if(ptrs.size===1){ const p=[...ptrs.values()][0]; drag={x:p[0],y:p[1],v:vbCur.slice(),r:svgMap.getBoundingClientRect()}; } };
-svgMap.addEventListener("pointerup",endPtr); svgMap.addEventListener("pointercancel",endPtr);
 $("#zin").onclick=()=>{ const r=svgMap.getBoundingClientRect(); smoothZoom(r.left+r.width/2,r.top+r.height/2,0.5); };
 $("#zout").onclick=()=>{ const r=svgMap.getBoundingClientRect(); smoothZoom(r.left+r.width/2,r.top+r.height/2,2); };
+$("#zout").insertAdjacentHTML("afterend",'<button type="button" id="zall" class="zall" aria-label="Show the whole map" title="Show the whole map">All</button>');
+$("#zall").onclick=()=>goHome();
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.sel!==null){ unpin(); } });
+/* What a click or a hover at (x,y) is aimed at (CC-036). The thing under the pointer, unless that is
+   bare ground: then the nearest area, or inside an appellation the nearest producer's plot, a few
+   pixels away. Slivers of vineyard are easy to miss by one or two pixels. */
+const AIM=".rga,.lr[data-reg],.aoc,.la,.chp,.cru,[data-vs]";
+function aimAt(t,x,y){
+  const on=q=>q&&q.closest?q.closest(AIM):null, d=on(t), cur=d&&d.dataset.app!=null&&+d.dataset.app===S.app;
+  if(d&&!cur) return d;
+  if(S.app!==null){ const c=MAPNAV.near(svgMap,x,y,7,q=>q.closest(".chp:not(.dim)")); if(c) return c;
+    if(d||(t&&t.closest&&t.closest(".oth"))) return t; }
+  return MAPNAV.near(svgMap,x,y,S.app!==null?8:14,q=>{ const a=on(q); return a&&!(a.dataset.app!=null&&+a.dataset.app===S.app)?a:null; })||t; }
+/* open a place, but leave the camera alone when the view is already well inside it: flying there
+   would zoom out, away from what was clicked */
+function openNear(box,fn){ const v=vbCur.slice(), cx=v[0]+v[2]/2, cy=v[1]+v[3]/2; fn();
+  if(v[2]*2.5<box[2]&&v[3]*2.5<box[3]&&cx>box[0]&&cx<box[0]+box[2]&&cy>box[1]&&cy<box[1]+box[3]) setVB(v,false); }
+/* A click only ever goes towards something. Clicking bare ground lets go of the producer and leaves
+   the camera where it is (it used to step back a level, so a near miss threw the view away); the
+   way out is the All button on the map, the button above it, or zooming out. */
 function clickAt(t){
   if(__rcCfg.onMapClick&&__rcCfg.onMapClick(t)) return;
   const c=t&&t.closest&&t.closest("[data-ch]"); if(c){ pin(+c.dataset.ch,false); return; }
-  const rg=t&&t.closest&&t.closest(".rga"); if(rg&&rg.dataset.reg!==S.reg){ openReg(rg.dataset.reg,true); return; }
-  const a=t&&t.closest&&t.closest("[data-app]"); if(a){ openApp(+a.dataset.app,true); return; }
-  if(S.sel!==null){ unpin(); return; }
-  if(S.app!==null){ S.app=null; if(S.reg) openReg(S.reg,true); else goHome(); return; }
-  if(S.reg!==null) goHome();
+  const rg=t&&t.closest&&t.closest(".rga,.lr[data-reg]"); if(rg&&rg.dataset.reg!==S.reg){ const k=rg.dataset.reg; openNear(fitBox(regBox(k),.05),()=>openReg(k,true)); return; }
+  const a=t&&t.closest&&t.closest("[data-app]"); if(a&&+a.dataset.app!==S.app){ const i=+a.dataset.app; openNear(fitBox(appBox(i),.06),()=>openApp(i,true)); return; }
+  if(S.sel!==null) unpin();
 }
 
 /* ---------- hover tooltip ---------- */
 const tip=document.createElement("div"); tip.className="maptip"; tip.hidden=true; $("#mapbox").appendChild(tip);
-svgMap.addEventListener("pointermove",e=>{ if(e.pointerType==="touch"||drag||pinch){ tip.hidden=true; return; }
-  const h=typeof tipText==="function"?tipText(e.target):null; if(!h){ tip.hidden=true; return; }
+let tipT=null, aimed=null;
+function markAim(p){ if(aimed===p) return; if(aimed) aimed.classList.remove("aim"); aimed=p||null; if(aimed) aimed.classList.add("aim"); }
+function hideTip(){ clearTimeout(tipT); tip.hidden=true; markAim(null); }
+/* the outline a name on the map belongs to */
+const areaOf=t=>{ const l=t&&t.closest&&t.closest(".lr[data-reg],.la"); if(!l) return t;
+  return svgMap.querySelector(l.classList.contains("la")?`.aoc[data-app="${l.dataset.app}"]`:`.rga[data-reg="${l.dataset.reg}"]`)||t; };
+function showTip(t,x0,y0){ const h=typeof tipText==="function"?tipText(t):null; if(!h){ tip.hidden=true; return false; }
   if(tip.innerHTML!==h) tip.innerHTML=h; tip.hidden=false;
-  const r=$("#mapbox").getBoundingClientRect(), w=tip.offsetWidth, x=e.clientX-r.left, y=e.clientY-r.top;
-  tip.style.left=Math.min(r.width-w-6,Math.max(6,x+14))+"px"; tip.style.top=Math.max(6,y-tip.offsetHeight-10)+"px"; });
-svgMap.addEventListener("pointerleave",()=>{ tip.hidden=true; });
-svgMap.addEventListener("pointerdown",()=>{ tip.hidden=true; });
+  const r=$("#mapbox").getBoundingClientRect(), w=tip.offsetWidth, x=x0-r.left, y=y0-r.top;
+  tip.style.left=Math.min(r.width-w-6,Math.max(6,x+14))+"px"; tip.style.top=Math.max(6,y-tip.offsetHeight-10)+"px"; return true; }
+svgMap.addEventListener("pointermove",e=>{ if(e.pointerType==="touch"||drag||pinch){ hideTip(); return; }
+  clearTimeout(tipT); const t=areaOf(e.target), x=e.clientX, y=e.clientY, d=t.closest&&t.closest(AIM);
+  markAim(t!==e.target?t:null); showTip(t,x,y);
+  /* beside something small: once the pointer rests, name and light up what a click would open */
+  if(!d||(d.dataset.app!=null&&+d.dataset.app===S.app)) tipT=setTimeout(()=>{ if(NAV.down()) return; const q=areaOf(aimAt(t,x,y)); if(q!==t&&showTip(q,x,y)) markAim(q.closest(AIM)); },70); });
+svgMap.addEventListener("pointerleave",hideTip);
+svgMap.addEventListener("pointerdown",hideTip);
 
 /* ---------- Wine-Searcher / CellarTracker links & auction sync ---------- */
 let WSA=null;
